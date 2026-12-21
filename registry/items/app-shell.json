@@ -2,7 +2,7 @@
   "$schema": "https://hex-core.dev/schema/registry-item.json",
   "name": "app-shell",
   "displayName": "AppShell",
-  "description": "Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer. Client Component. Theme-driven.",
+  "description": "Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer; 'collapsible' adds an icon rail on desktop. Client Component. Theme-driven.",
   "category": "block",
   "subcategory": "app",
   "version": "0.1.0",
@@ -25,6 +25,26 @@
       "type": "ReactNode",
       "required": true,
       "description": "Main page content."
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Adds a header button that collapses the desktop sidebar to an icon rail. Give every nav item an icon."
+    },
+    {
+      "name": "defaultCollapsed",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Start with the desktop sidebar collapsed, e.g. from a cookie."
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new state when the desktop sidebar collapses or expands, e.g. to save it."
     },
     {
       "name": "className",
@@ -63,7 +83,7 @@
   "files": [
     {
       "path": "components/ui/app-shell.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Props for {@link AppShell}. */\nexport interface AppShellProps {\n\t/** Sidebar content — typically an `<AppSidebarNav>`. Fixed on ≥lg, a drawer on mobile. */\n\tsidebar: React.ReactNode;\n\t/** Top-bar content (breadcrumbs, search, account menu) shown right of the mobile menu button. */\n\theader?: React.ReactNode;\n\t/** Main page content. */\n\tchildren: React.ReactNode;\n\t/** Additional classes applied to the root wrapper. */\n\tclassName?: string;\n}\n\n/** Decorative hamburger / close glyphs. `aria-hidden` — the button carries the label. */\nfunction MenuGlyph({ open }: { open: boolean }) {\n\treturn (\n\t\t<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" aria-hidden=\"true\" className=\"size-5\">\n\t\t\t{open ? (\n\t\t\t\t<path strokeLinecap=\"round\" strokeLinejoin=\"round\" d=\"M6 6l12 12M18 6 6 18\" />\n\t\t\t) : (\n\t\t\t\t<path strokeLinecap=\"round\" strokeLinejoin=\"round\" d=\"M4 7h16M4 12h16M4 17h16\" />\n\t\t\t)}\n\t\t</svg>\n\t);\n}\n\n/**\n * Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and\n * a scrollable main region. On mobile the sidebar collapses behind a menu\n * button and slides in as an overlay drawer. Client Component (owns the\n * drawer state). Theme-driven; pass your own nav and header content.\n */\nexport function AppShell({ sidebar, header, children, className }: AppShellProps) {\n\tconst [open, setOpen] = React.useState(false);\n\treturn (\n\t\t<div className={cn(\"min-h-screen bg-background\", className)}>\n\t\t\t{/* Mobile drawer */}\n\t\t\t{open ? (\n\t\t\t\t<div className=\"relative z-40 lg:hidden\">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\taria-label=\"Close menu\"\n\t\t\t\t\t\tclassName=\"fixed inset-0 bg-foreground/40\"\n\t\t\t\t\t\tonClick={() => setOpen(false)}\n\t\t\t\t\t/>\n\t\t\t\t\t<aside className=\"fixed inset-y-0 left-0 flex w-64 flex-col border-r border-border bg-card\">\n\t\t\t\t\t\t{sidebar}\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t) : null}\n\n\t\t\t{/* Desktop sidebar */}\n\t\t\t<aside className=\"hidden border-r border-border bg-card lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col\">\n\t\t\t\t{sidebar}\n\t\t\t</aside>\n\n\t\t\t<div className=\"lg:pl-64\">\n\t\t\t\t<header className=\"sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6\">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\tclassName=\"inline-flex items-center justify-center rounded-md p-2 text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden\"\n\t\t\t\t\t\taria-label=\"Open menu\"\n\t\t\t\t\t\taria-expanded={open}\n\t\t\t\t\t\tonClick={() => setOpen(true)}\n\t\t\t\t\t>\n\t\t\t\t\t\t<MenuGlyph open={false} />\n\t\t\t\t\t</button>\n\t\t\t\t\t<div className=\"flex flex-1 items-center justify-between gap-4\">{header}</div>\n\t\t\t\t</header>\n\t\t\t\t<main className=\"p-4 sm:p-6 lg:p-8\">{children}</main>\n\t\t\t</div>\n\t\t</div>\n\t);\n}\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Props for {@link AppShell}. */\nexport interface AppShellProps {\n\t/** Sidebar content — typically an `<AppSidebarNav>`. Fixed on ≥lg, a drawer on mobile. */\n\tsidebar: React.ReactNode;\n\t/** Top-bar content (breadcrumbs, search, account menu) shown right of the mobile menu button. */\n\theader?: React.ReactNode;\n\t/** Main page content. */\n\tchildren: React.ReactNode;\n\t/**\n\t * Adds a header button that collapses the desktop sidebar to an icon rail.\n\t * `AppSidebarNav` hides its labels by itself; give every nav item an icon.\n\t */\n\tcollapsible?: boolean;\n\t/** Start with the desktop sidebar collapsed, e.g. from a cookie. */\n\tdefaultCollapsed?: boolean;\n\t/** Called when the desktop sidebar collapses or expands, e.g. to save it. */\n\tonCollapsedChange?: (collapsed: boolean) => void;\n\t/** Additional classes applied to the root wrapper. */\n\tclassName?: string;\n}\n\n/** Decorative hamburger / close glyphs. `aria-hidden` — the button carries the label. */\nfunction MenuGlyph({ open }: { open: boolean }) {\n\treturn (\n\t\t<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" aria-hidden=\"true\" className=\"size-5\">\n\t\t\t{open ? (\n\t\t\t\t<path strokeLinecap=\"round\" strokeLinejoin=\"round\" d=\"M6 6l12 12M18 6 6 18\" />\n\t\t\t) : (\n\t\t\t\t<path strokeLinecap=\"round\" strokeLinejoin=\"round\" d=\"M4 7h16M4 12h16M4 17h16\" />\n\t\t\t)}\n\t\t</svg>\n\t);\n}\n\n/**\n * Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and\n * a scrollable main region. On mobile the sidebar collapses behind a menu\n * button and slides in as an overlay drawer. Client Component (owns the\n * drawer and rail state). Theme-driven; pass your own nav and header content.\n */\nexport function AppShell({\n\tsidebar,\n\theader,\n\tchildren,\n\tcollapsible = false,\n\tdefaultCollapsed = false,\n\tonCollapsedChange,\n\tclassName,\n}: AppShellProps) {\n\tconst [open, setOpen] = React.useState(false);\n\tconst [railed, setRailed] = React.useState(defaultCollapsed);\n\tconst collapsed = collapsible && railed;\n\tconst sidebarId = React.useId();\n\treturn (\n\t\t<div\n\t\t\tdata-sidebar={collapsed ? \"collapsed\" : \"expanded\"}\n\t\t\tclassName={cn(\"group/app-shell min-h-screen bg-background\", className)}\n\t\t>\n\t\t\t{/* Mobile drawer */}\n\t\t\t{open ? (\n\t\t\t\t<div className=\"relative z-40 lg:hidden\">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\taria-label=\"Close menu\"\n\t\t\t\t\t\tclassName=\"fixed inset-0 bg-foreground/40\"\n\t\t\t\t\t\tonClick={() => setOpen(false)}\n\t\t\t\t\t/>\n\t\t\t\t\t<aside className=\"fixed inset-y-0 left-0 flex w-64 flex-col border-r border-border bg-card\">\n\t\t\t\t\t\t{sidebar}\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t) : null}\n\n\t\t\t{/* Desktop sidebar */}\n\t\t\t<aside\n\t\t\t\tid={sidebarId}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"hidden border-r border-border bg-card transition-[width] duration-[var(--duration-normal,200ms)] ease-out lg:fixed lg:inset-y-0 lg:flex lg:flex-col\",\n\t\t\t\t\tcollapsed ? \"lg:w-16\" : \"lg:w-64\",\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t{sidebar}\n\t\t\t</aside>\n\n\t\t\t<div\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"transition-[padding] duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\tcollapsed ? \"lg:pl-16\" : \"lg:pl-64\",\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t<header className=\"sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6\">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\tclassName=\"inline-flex items-center justify-center rounded-md p-2 text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden\"\n\t\t\t\t\t\taria-label=\"Open menu\"\n\t\t\t\t\t\taria-expanded={open}\n\t\t\t\t\t\tonClick={() => setOpen(true)}\n\t\t\t\t\t>\n\t\t\t\t\t\t<MenuGlyph open={false} />\n\t\t\t\t\t</button>\n\t\t\t\t\t{collapsible ? (\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\tclassName=\"hidden items-center justify-center rounded-md p-2 text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:inline-flex\"\n\t\t\t\t\t\t\taria-label={collapsed ? \"Expand sidebar\" : \"Collapse sidebar\"}\n\t\t\t\t\t\t\taria-expanded={!collapsed}\n\t\t\t\t\t\t\taria-controls={sidebarId}\n\t\t\t\t\t\t\tonClick={() => {\n\t\t\t\t\t\t\t\tsetRailed(!railed);\n\t\t\t\t\t\t\t\tonCollapsedChange?.(!railed);\n\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinejoin=\"round\" aria-hidden=\"true\" className=\"size-5\">\n\t\t\t\t\t\t\t\t<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\" />\n\t\t\t\t\t\t\t\t<path d=\"M9 4v16\" />\n\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t</button>\n\t\t\t\t\t) : null}\n\t\t\t\t\t<div className=\"flex flex-1 items-center justify-between gap-4\">{header}</div>\n\t\t\t\t</header>\n\t\t\t\t<main className=\"p-4 sm:p-6 lg:p-8\">{children}</main>\n\t\t\t</div>\n\t\t</div>\n\t);\n}\n",
       "type": "component"
     },
     {
@@ -120,17 +140,19 @@
     "commonMistakes": [
       "Rendering the whole page as a Client Component because AppShell is one — keep page content in Server Components and pass it as children.",
       "Duplicating navigation in both the sidebar and the header — the sidebar is the primary nav.",
+      "Setting collapsible while nav items have no icon — the collapsed rail then shows nothing for them.",
       "Forgetting to give the sidebar a scroll region when the nav is long — AppSidebarNav handles this; raw content may overflow."
     ],
     "relatedComponents": [
       "app-sidebar-nav",
+      "app-notification-menu",
       "app-stats",
       "app-data-table",
       "sidebar",
       "breadcrumb"
     ],
-    "accessibilityNotes": "The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
-    "tokenBudget": 778
+    "accessibilityNotes": "The mobile menu button is a <button> with aria-expanded and an aria-label. The collapse button is a <button> with aria-expanded and aria-controls; collapsed nav labels stay available to screen readers. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
+    "tokenBudget": 1276
   },
   "tags": [
     "block",

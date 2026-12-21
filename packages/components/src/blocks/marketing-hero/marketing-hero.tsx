@@ -15,10 +15,16 @@ export interface MarketingHeroProps {
 	description?: React.ReactNode;
 	/** Call-to-action buttons. Pass one or more `<Button>` elements. */
 	actions?: React.ReactNode;
-	/** Visual (screenshot / illustration). Beside the copy when `layout="split"`, below it otherwise. */
+	/**
+	 * Visual (screenshot / illustration / photo). Beside the copy when
+	 * `layout="split"`, behind it when `layout="photo"`, below it otherwise.
+	 */
 	media?: React.ReactNode;
-	/** `centered` (default) for a single-column hero, `split` for copy + media side-by-side on ≥lg. */
-	layout?: "centered" | "split";
+	/**
+	 * `centered` (default) for a single-column hero, `split` for copy + media
+	 * side-by-side on ≥lg, `photo` for a full-width photo with the copy on it.
+	 */
+	layout?: "centered" | "split" | "photo";
 	/** Additional classes applied to the root `<section>`. */
 	className?: string;
 }
@@ -53,6 +59,40 @@ export function MarketingHero({
 						{actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
 					</div>
 					{media ? <div className="lg:justify-self-end">{media}</div> : null}
+				</div>
+			</section>
+		);
+	}
+
+	if (layout === "photo") {
+		return (
+			<section
+				className={cn(
+					"relative isolate flex min-h-[34rem] items-end overflow-hidden bg-foreground sm:min-h-[42rem]",
+					className,
+				)}
+			>
+				{media ? (
+					<div className="absolute inset-0 -z-10 [&_img]:size-full [&_img]:object-cover">
+						{media}
+					</div>
+				) : null}
+				{/* Scrim: keeps the copy readable over any photo, bright ones included. */}
+				<div
+					aria-hidden="true"
+					className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/85 via-foreground/65 to-foreground/40"
+				/>
+				<div className="mx-auto w-full max-w-7xl px-6 pb-12 pt-32 sm:pb-20 lg:px-8">
+					<div className="flex max-w-2xl flex-col items-start gap-6">
+						{eyebrow ? <div className="text-background">{eyebrow}</div> : null}
+						<h1 className="text-balance text-4xl font-semibold tracking-tight text-background sm:text-6xl">
+							{title}
+						</h1>
+						{description ? (
+							<p className="max-w-xl text-pretty text-lg text-background/90">{description}</p>
+						) : null}
+						{actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
+					</div>
 				</div>
 			</section>
 		);

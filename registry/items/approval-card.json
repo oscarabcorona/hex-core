@@ -1,0 +1,220 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "approval-card",
+  "displayName": "ApprovalCard",
+  "description": "One decision an agent needs from a person: what is asked, the facts to decide on (cost cap, deadline), then approve or ask for a change with a note.",
+  "category": "ai",
+  "subcategory": "agent",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "What is asked, written as a decision."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "What happens after a yes, in one or two sentences."
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Who asks and when."
+    },
+    {
+      "name": "details",
+      "type": "object",
+      "required": false,
+      "description": "ReadonlyArray<{ label: string; value: ReactNode }>. Facts to decide on, e.g. { label: 'Cost cap', value: '$5.00' }. Labels must be unique."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Longer material: a Plan, a diff, a preview."
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "default": "pending",
+      "description": "Where the request stands (controlled). The card never marks itself approved.",
+      "enumValues": [
+        "pending",
+        "approved",
+        "changes-requested"
+      ]
+    },
+    {
+      "name": "onApprove",
+      "type": "function",
+      "required": false,
+      "description": "() => void. Called on approve."
+    },
+    {
+      "name": "onRequestChange",
+      "type": "function",
+      "required": false,
+      "description": "(note: string) => void. Called with the person's trimmed, non-empty note. Omit to offer approve only."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disables the buttons while the answer is being saved."
+    },
+    {
+      "name": "density",
+      "type": "enum",
+      "required": false,
+      "default": "default",
+      "description": "'compact' for lists and menus.",
+      "enumValues": [
+        "default",
+        "compact"
+      ]
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Partial text overrides: approve, requestChange, note, send, back, pending, approved, changesRequested."
+    }
+  ],
+  "variants": [
+    {
+      "name": "density",
+      "description": "How much room the card takes.",
+      "values": [
+        {
+          "value": "default",
+          "description": "Full card with a two-column fact panel.",
+          "useWhen": "The decision is the page's subject."
+        },
+        {
+          "value": "compact",
+          "description": "Small text, one fact per line, no shadow.",
+          "useWhen": "Several requests in a list, or inside app-notification-menu."
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Material to review before deciding.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/approval-card.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Badge } from \"../../primitives/badge/badge.js\";\nimport { Button } from \"../../primitives/button/button.js\";\nimport { Label } from \"../../primitives/label/label.js\";\nimport { Textarea } from \"../../primitives/textarea/textarea.js\";\n\n/** Where a request stands. */\nexport type ApprovalStatus = \"pending\" | \"approved\" | \"changes-requested\";\n\n/** One fact the person needs before deciding, e.g. the cost cap. */\nexport interface ApprovalDetail {\n\tlabel: string;\n\tvalue: React.ReactNode;\n}\n\nexport interface ApprovalCardProps extends Omit<React.HTMLAttributes<HTMLElement>, \"title\"> {\n\t/** What is asked, as a decision: \"Approve the scope of the new website\". */\n\ttitle: React.ReactNode;\n\t/** What happens after a yes, in one or two sentences. */\n\tdescription?: React.ReactNode;\n\t/** Who asks and when, e.g. \"Build agent, 5 min ago\". */\n\tmeta?: React.ReactNode;\n\t/** Facts to decide on: cost cap, deadline, what is out of scope. */\n\tdetails?: ReadonlyArray<ApprovalDetail>;\n\t/** Longer material: a plan, a diff, a preview. */\n\tchildren?: React.ReactNode;\n\t/** Controlled by you; the card never marks itself approved. */\n\tstatus?: ApprovalStatus;\n\t/** Called on approve. */\n\tonApprove?: () => void;\n\t/** Called with the person's note. When omitted, the card offers approve only. */\n\tonRequestChange?: (note: string) => void;\n\t/** Disables the buttons while the answer is being saved. */\n\tbusy?: boolean;\n\t/** `compact` for lists and menus. */\n\tdensity?: \"default\" | \"compact\";\n\t/** Text overrides, for translation or a more exact verb. */\n\tlabels?: Partial<typeof DEFAULT_LABELS>;\n}\n\nconst DEFAULT_LABELS = {\n\tapprove: \"Approve\",\n\trequestChange: \"Ask for a change\",\n\tnote: \"What should change?\",\n\tsend: \"Send\",\n\tback: \"Back\",\n\tpending: \"Needs your approval\",\n\tapproved: \"Approved\",\n\tchangesRequested: \"Change requested\",\n};\n\n/**\n * One decision an agent needs from a person: what is asked, the facts to\n * decide on, then approve or ask for a change with a note. `Plan` shows the\n * steps an agent proposes; put a Plan in `children` when both are needed.\n * @returns An article with the request and its answer buttons.\n */\nfunction ApprovalCard({\n\ttitle,\n\tdescription,\n\tmeta,\n\tdetails = [],\n\tchildren,\n\tstatus = \"pending\",\n\tonApprove,\n\tonRequestChange,\n\tbusy = false,\n\tdensity = \"default\",\n\tlabels,\n\tclassName,\n\t...rest\n}: ApprovalCardProps) {\n\tconst text = { ...DEFAULT_LABELS, ...labels };\n\tconst titleId = React.useId();\n\tconst noteId = React.useId();\n\tconst [asking, setAsking] = React.useState(false);\n\tconst [note, setNote] = React.useState(\"\");\n\tconst noteRef = React.useRef<HTMLTextAreaElement>(null);\n\tconst compact = density === \"compact\";\n\tconst pending = status === \"pending\";\n\tconst padding = compact ? \"px-4 py-3\" : \"p-5\";\n\n\t// The note field replaces the button that had focus, so move focus to it.\n\tReact.useEffect(() => {\n\t\tif (asking) noteRef.current?.focus();\n\t}, [asking]);\n\n\tconst trimmed = note.trim();\n\tconst send = (event: React.FormEvent) => {\n\t\tevent.preventDefault();\n\t\tif (trimmed === \"\" || busy) return;\n\t\tonRequestChange?.(trimmed);\n\t};\n\n\treturn (\n\t\t<article\n\t\t\taria-labelledby={titleId}\n\t\t\tdata-status={status}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground\",\n\t\t\t\t!compact && \"shadow-sm\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...rest}\n\t\t>\n\t\t\t<div className={cn(\"flex flex-col\", padding, compact ? \"gap-2\" : \"gap-4\")}>\n\t\t\t\t<div className=\"flex flex-col items-start gap-2\">\n\t\t\t\t\t<Badge variant={status === \"approved\" ? \"default\" : \"secondary\"}>\n\t\t\t\t\t\t{pending ? text.pending : status === \"approved\" ? text.approved : text.changesRequested}\n\t\t\t\t\t</Badge>\n\t\t\t\t\t<h3\n\t\t\t\t\t\tid={titleId}\n\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\"text-pretty font-semibold text-foreground\",\n\t\t\t\t\t\t\tcompact ? \"text-sm\" : \"text-lg tracking-tight\",\n\t\t\t\t\t\t)}\n\t\t\t\t\t>\n\t\t\t\t\t\t{title}\n\t\t\t\t\t</h3>\n\t\t\t\t\t{meta ? <p className=\"text-xs text-muted-foreground\">{meta}</p> : null}\n\t\t\t\t\t{description ? (\n\t\t\t\t\t\t<p className=\"text-pretty text-sm text-muted-foreground\">{description}</p>\n\t\t\t\t\t) : null}\n\t\t\t\t</div>\n\t\t\t\t{details.length > 0 ? (\n\t\t\t\t\t<dl\n\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\"grid gap-x-6 gap-y-2 text-sm\",\n\t\t\t\t\t\t\tcompact ? \"grid-cols-1\" : \"rounded-lg bg-muted/50 p-4 sm:grid-cols-2\",\n\t\t\t\t\t\t)}\n\t\t\t\t\t>\n\t\t\t\t\t\t{details.map((detail) => (\n\t\t\t\t\t\t\t<div\n\t\t\t\t\t\t\t\tkey={detail.label}\n\t\t\t\t\t\t\t\tclassName={cn(\"flex min-w-0\", compact ? \"justify-between gap-4\" : \"flex-col gap-0.5\")}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t<dt className=\"text-muted-foreground\">{detail.label}</dt>\n\t\t\t\t\t\t\t\t<dd className=\"font-medium text-foreground\">{detail.value}</dd>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t))}\n\t\t\t\t\t</dl>\n\t\t\t\t) : null}\n\t\t\t\t{children}\n\t\t\t</div>\n\t\t\t{pending && (onApprove || onRequestChange) ? (\n\t\t\t\t<div className={cn(\"border-t border-border bg-muted/30\", padding)}>\n\t\t\t\t\t{asking ? (\n\t\t\t\t\t\t<form onSubmit={send} className=\"flex flex-col gap-3\">\n\t\t\t\t\t\t\t<div className=\"flex flex-col gap-2\">\n\t\t\t\t\t\t\t\t<Label htmlFor={noteId}>{text.note}</Label>\n\t\t\t\t\t\t\t\t<Textarea\n\t\t\t\t\t\t\t\t\tref={noteRef}\n\t\t\t\t\t\t\t\t\tid={noteId}\n\t\t\t\t\t\t\t\t\trows={3}\n\t\t\t\t\t\t\t\t\tvalue={note}\n\t\t\t\t\t\t\t\t\tdisabled={busy}\n\t\t\t\t\t\t\t\t\tonChange={(event) => setNote(event.currentTarget.value)}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t<div className=\"flex flex-wrap gap-2\">\n\t\t\t\t\t\t\t\t<Button type=\"submit\" size=\"sm\" loading={busy} disabled={trimmed === \"\"}>\n\t\t\t\t\t\t\t\t\t{text.send}\n\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t<Button\n\t\t\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\t\t\t\tvariant=\"ghost\"\n\t\t\t\t\t\t\t\t\tdisabled={busy}\n\t\t\t\t\t\t\t\t\tonClick={() => setAsking(false)}\n\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t{text.back}\n\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</form>\n\t\t\t\t\t) : (\n\t\t\t\t\t\t<div className=\"flex flex-wrap gap-2\">\n\t\t\t\t\t\t\t{onApprove ? (\n\t\t\t\t\t\t\t\t<Button size=\"sm\" loading={busy} onClick={onApprove}>\n\t\t\t\t\t\t\t\t\t{text.approve}\n\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t\t{onRequestChange ? (\n\t\t\t\t\t\t\t\t<Button size=\"sm\" variant=\"outline\" disabled={busy} onClick={() => setAsking(true)}>\n\t\t\t\t\t\t\t\t\t{text.requestChange}\n\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t</div>\n\t\t\t\t\t)}\n\t\t\t\t</div>\n\t\t\t) : null}\n\t\t</article>\n\t);\n}\n\nexport { ApprovalCard };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/badge.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst badgeVariants = cva(\n\t[\n\t\t\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: \"border-transparent bg-primary text-primary-foreground hover:bg-primary/80\",\n\t\t\t\tsecondary:\n\t\t\t\t\t\"border-foreground/15 bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:border-foreground/20\",\n\t\t\t\tdestructive:\n\t\t\t\t\t\"border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80\",\n\t\t\t\toutline: \"border-foreground/20 text-foreground hover:border-foreground/30\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t},\n\t},\n);\n\n/**\n * A small status indicator badge with multiple style variants.\n * Used for tags, statuses, counts, and categorization.\n */\nexport interface BadgeProps\n\textends React.HTMLAttributes<HTMLDivElement>,\n\t\tVariantProps<typeof badgeVariants> {}\n\n/**\n * Renders an inline badge element with variant-based styling.\n * @param props - Badge props including variant and className\n * @returns A styled div element\n */\nfunction Badge({ className, variant, ...props }: BadgeProps) {\n\treturn <div className={cn(badgeVariants({ variant }), className)} {...props} />;\n}\n\nexport { Badge, badgeVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "content": "\"use client\";\n\nimport { Slot } from \"@radix-ui/react-slot\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { type ButtonVariantsProps, buttonVariants } from \"./button-variants.js\";\n\nexport interface ButtonProps\n\textends React.ButtonHTMLAttributes<HTMLButtonElement>,\n\t\tButtonVariantsProps {\n\tasChild?: boolean;\n\tloading?: boolean;\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n\t(\n\t\t{ className, variant, size, asChild = false, loading = false, children, disabled, ...props },\n\t\tref,\n\t) => {\n\t\tconst Comp = asChild ? Slot : \"button\";\n\t\treturn (\n\t\t\t<Comp\n\t\t\t\tclassName={cn(buttonVariants({ variant, size, className }))}\n\t\t\t\tref={ref}\n\t\t\t\tdisabled={disabled || loading}\n\t\t\t\taria-busy={loading || undefined}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{loading ? (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\tclassName=\"animate-spin h-4 w-4\"\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<circle\n\t\t\t\t\t\t\t\tclassName=\"opacity-25\"\n\t\t\t\t\t\t\t\tcx=\"12\"\n\t\t\t\t\t\t\t\tcy=\"12\"\n\t\t\t\t\t\t\t\tr=\"10\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"4\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\tclassName=\"opacity-75\"\n\t\t\t\t\t\t\t\tfill=\"currentColor\"\n\t\t\t\t\t\t\t\td=\"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t{children}\n\t\t\t\t\t</>\n\t\t\t\t) : (\n\t\t\t\t\tchildren\n\t\t\t\t)}\n\t\t\t</Comp>\n\t\t);\n\t},\n);\nButton.displayName = \"Button\";\n\nexport { Button, buttonVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/label.tsx",
+      "content": "\"use client\";\n\nimport * as LabelPrimitive from \"@radix-ui/react-label\";\nimport { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst labelVariants = cva(\n\t\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\",\n);\n\nexport interface LabelProps\n\textends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>,\n\t\tVariantProps<typeof labelVariants> {}\n\nconst Label = React.forwardRef<React.ComponentRef<typeof LabelPrimitive.Root>, LabelProps>(\n\t({ className, ...props }, ref) => (\n\t\t<LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props} />\n\t),\n);\nLabel.displayName = \"Label\";\n\nexport { Label };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/textarea.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * A styled multi-line text input with smooth focus transitions and shadow effects.\n * Extends the native HTML textarea element with Hex Core styling.\n */\nexport type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;\n\nconst Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(\n\t({ className, ...props }, ref) => {\n\t\treturn (\n\t\t\t<textarea\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm\",\n\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"placeholder:text-muted-foreground\",\n\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\"focus-visible:shadow-md focus-visible:border-ring/50\",\n\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tref={ref}\n\t\t\t\t{...props}\n\t\t\t/>\n\t\t);\n\t},\n);\nTextarea.displayName = \"Textarea\";\n\nexport { Textarea };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button-variants.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\n\n/**\n * CVA variants for the Button component.\n *\n * Lives in its own module so RSC-safe consumers (`Pagination`, future\n * link-styled buttons in static layouts) can import variants without\n * pulling in the full `Button` runtime — `Button` itself is client-only\n * because of `Slot` + `forwardRef` + the loading spinner. Splitting the\n * variants out keeps `dist/pagination.js` free of `@radix-ui/react-slot`.\n */\nexport const buttonVariants = cva(\n\t[\n\t\t\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\"disabled:pointer-events-none disabled:opacity-50\",\n\t\t\"active:scale-[0.98]\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: [\n\t\t\t\t\t\"bg-primary text-primary-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-primary/20\",\n\t\t\t\t\t\"hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tdestructive: [\n\t\t\t\t\t\"bg-destructive text-destructive-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-destructive/20\",\n\t\t\t\t\t\"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\toutline: [\n\t\t\t\t\t\"border border-input bg-background\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tsecondary: [\n\t\t\t\t\t\"bg-secondary text-secondary-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.08]\",\n\t\t\t\t\t\"hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tghost: \"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\tlink: \"text-primary underline-offset-4 hover:underline\",\n\t\t\t},\n\t\t\tsize: {\n\t\t\t\tdefault:\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\",\n\t\t\t\tsm: \"h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\",\n\t\t\t\tlg: \"h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\",\n\t\t\t\ticon: \"h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t\tsize: \"default\",\n\t\t},\n\t},\n);\n\nexport type ButtonVariantsProps = VariantProps<typeof buttonVariants>;\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nconst SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / a relative\n * URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Relative URLs have no scheme — `new URL(relative)` throws without a base,\n\t// so a thrown URL means either malformed input OR a relative path. Treat\n\t// \"throws + does not contain a colon\" as a relative path (safe).\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw);\n\t} catch {\n\t\treturn raw.includes(\":\") ? undefined : raw;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "card",
+    "card-foreground",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "border",
+    "primary",
+    "secondary"
+  ],
+  "examples": [
+    {
+      "title": "Approve a scope with a cost cap",
+      "description": "The status comes from your data, after the answer is saved.",
+      "code": "import { ApprovalCard } from \"@hex-core/components\";\n\n<ApprovalCard\n  title=\"Approve the scope of the new website\"\n  description=\"Work starts right after you approve. Nothing is published.\"\n  meta=\"Asked 5 min ago\"\n  details={[\n    { label: \"Cost cap\", value: \"$5.00\" },\n    { label: \"Ready by\", value: \"Today, 18:00\" },\n  ]}\n  status=\"pending\"\n  onApprove={() => undefined}\n  onRequestChange={() => undefined}\n/>",
+      "composition": [
+        "agent",
+        "approval",
+        "human-in-the-loop"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use at every point where an agent must wait for a person: approving a scope, a spend, a delivery or a risky action. State the cost and the effect of a yes on the card.",
+    "whenNotToUse": "Don't use to list the steps of a plan (use plan, inside children when both are needed), to confirm an action the person just started (use alert-dialog), or for news that needs no answer (use app-notification-menu).",
+    "commonMistakes": [
+      "Setting status to approved on click before the server saved it — pass busy, then set status from the saved answer.",
+      "A title that names a thing instead of a decision — 'Approve the scope', not 'Scope'.",
+      "Leaving out the cost or what cannot be undone — put them in details.",
+      "Letting an agent call onApprove — it exists for a person's click."
+    ],
+    "relatedComponents": [
+      "plan",
+      "app-notification-menu",
+      "alert-dialog",
+      "usage-meter",
+      "stepper"
+    ],
+    "accessibilityNotes": "The card is an <article> named by its title. 'Ask for a change' swaps the buttons for a labelled text field and moves focus to it. The status is text in a badge, not color alone. After an answer the buttons are removed, so move focus or announce the result if the card stays on the page.",
+    "tokenBudget": 3650
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "approval",
+    "human-in-the-loop",
+    "decision",
+    "cost"
+  ]
+}

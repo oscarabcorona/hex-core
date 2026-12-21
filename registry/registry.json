@@ -839,6 +839,23 @@
       "tokenBudget": 383
     },
     {
+      "name": "image-compare",
+      "displayName": "ImageCompare",
+      "description": "Compare two versions of one picture, such as a design against the built page or a photo before and after. A movable divider, or both pictures side by side.",
+      "category": "component",
+      "subcategory": "display",
+      "tags": [
+        "image",
+        "compare",
+        "before-after",
+        "diff",
+        "review",
+        "design"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1180
+    },
+    {
       "name": "input-otp",
       "displayName": "Input OTP",
       "description": "One-time-password / verification-code entry built on the input-otp library. Renders N character slots with active/caret state and auto-advance on type.",
@@ -969,6 +986,24 @@
       "tokenBudget": 399
     },
     {
+      "name": "preview-card",
+      "displayName": "PreviewCard",
+      "description": "Picture-first card for choosing between designs, templates or files: preview on top, then name, tags, the reason it was suggested, and an optional choose button.",
+      "category": "component",
+      "subcategory": "display",
+      "tags": [
+        "card",
+        "preview",
+        "design",
+        "template",
+        "gallery",
+        "selection",
+        "tags"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2575
+    },
+    {
       "name": "resizable",
       "displayName": "Resizable",
       "description": "Draggable split panes built on react-resizable-panels v4. Horizontal or vertical, with keyboard-accessible handles and persistable layout.",
@@ -1039,7 +1074,7 @@
     {
       "name": "stepper",
       "displayName": "Stepper",
-      "description": "Linear progress indicator for multi-step flows (form wizards, onboarding, checkout). Pure semantic <ol>/<li> with aria-current='step' on the active step and a per-step error status override.",
+      "description": "Linear progress indicator for multi-step flows (form wizards, onboarding, checkout). Pure semantic <ol>/<li> with aria-current='step' on the active step and per-step 'error' and 'attention' status overrides.",
       "category": "component",
       "subcategory": "navigation",
       "tags": [
@@ -1047,12 +1082,14 @@
         "wizard",
         "progress",
         "navigation",
-        "form"
+        "form",
+        "job",
+        "status"
       ],
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2438
+      "tokenBudget": 2974
     },
     {
       "name": "table",
@@ -1172,6 +1209,24 @@
       "tokenBudget": 6130
     },
     {
+      "name": "usage-meter",
+      "displayName": "UsageMeter",
+      "description": "How much of a limit is used: money, credits, storage or seats. Shows both amounts, warns near the limit and says so in words. A full meter is bad news, unlike Progress.",
+      "category": "component",
+      "subcategory": "feedback",
+      "tags": [
+        "meter",
+        "usage",
+        "cost",
+        "limit",
+        "budget",
+        "quota",
+        "billing"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 985
+    },
+    {
       "name": "app-data-table",
       "displayName": "AppDataTable",
       "description": "Page-level data-table view: a header row (title + description and a toolbar), a bordered table surface, and an optional footer for pagination. Layout only — supply the actual table as children. Presentational and theme-driven.",
@@ -1221,6 +1276,24 @@
       "tokenBudget": 958
     },
     {
+      "name": "app-notification-menu",
+      "displayName": "AppNotificationMenu",
+      "description": "Bell button with an unread count that opens a panel of notifications. An entry is text, a link, or any content you pass, such as a compact approval card. For the AppShell header.",
+      "category": "block",
+      "subcategory": "app",
+      "tags": [
+        "block",
+        "app",
+        "notifications",
+        "bell",
+        "inbox",
+        "approvals",
+        "dashboard"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2990
+    },
+    {
       "name": "app-settings",
       "displayName": "AppSettings",
       "description": "Settings page layout: a stack of groups, each pairing a title + description column with a card of form controls (two columns on ≥lg, stacked below). Presentational and theme-driven — pass your own fields and submit handling.",
@@ -1239,7 +1312,7 @@
     {
       "name": "app-shell",
       "displayName": "AppShell",
-      "description": "Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer. Client Component. Theme-driven.",
+      "description": "Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer; 'collapsible' adds an icon rail on desktop. Client Component. Theme-driven.",
       "category": "block",
       "subcategory": "app",
       "tags": [
@@ -1251,12 +1324,12 @@
         "sidebar"
       ],
       "internalDeps": [],
-      "tokenBudget": 778
+      "tokenBudget": 1276
     },
     {
       "name": "app-sidebar-nav",
       "displayName": "AppSidebarNav",
-      "description": "Sidebar navigation for AppShell: a pinned brand, a scrollable list of grouped links with active states and aria-current, and a pinned footer (account / sign-out). Presentational and theme-driven.",
+      "description": "Sidebar navigation for AppShell: a pinned brand, a scrollable list of grouped links with active states, aria-current and optional submenus, and a pinned footer (account / sign-out). Shows icons only in a collapsed AppShell. Presentational and theme-driven.",
       "category": "block",
       "subcategory": "app",
       "tags": [
@@ -1267,7 +1340,7 @@
         "dashboard"
       ],
       "internalDeps": [],
-      "tokenBudget": 751
+      "tokenBudget": 1490
     },
     {
       "name": "app-stacked-list",
@@ -1783,6 +1856,24 @@
       "tokenBudget": 672
     },
     {
+      "name": "marketing-gallery",
+      "displayName": "MarketingGallery",
+      "description": "Photo gallery section: a responsive grid of photos with optional captions and links. 'grid' keeps photos equal; 'mosaic' makes the first one large. Two per row on phones. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "tags": [
+        "block",
+        "marketing",
+        "gallery",
+        "photos",
+        "pictures",
+        "portfolio",
+        "local-business"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 989
+    },
+    {
       "name": "marketing-header",
       "displayName": "MarketingHeader",
       "description": "A marketing site header: brand mark, inline primary nav on desktop, and a collapsible panel on mobile. Client Component (owns the open/close state). Theme-driven.",
@@ -1801,7 +1892,7 @@
     {
       "name": "marketing-hero",
       "displayName": "MarketingHero",
-      "description": "Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column or split copy + media layout. Presentational and fully theme-driven.",
+      "description": "Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column, split copy + media, or a full-width photo with the copy on it. Presentational and fully theme-driven.",
       "category": "block",
       "subcategory": "marketing",
       "tags": [
@@ -1810,10 +1901,29 @@
         "hero",
         "landing",
         "header",
-        "cta"
+        "cta",
+        "photo"
       ],
       "internalDeps": [],
-      "tokenBudget": 817
+      "tokenBudget": 1217
+    },
+    {
+      "name": "marketing-location",
+      "displayName": "MarketingLocation",
+      "description": "Where a place is and when it opens: address, contact links and opening hours beside a map or a photo of the entrance. Presentational and theme-driven; it reads no clock.",
+      "category": "block",
+      "subcategory": "marketing",
+      "tags": [
+        "block",
+        "marketing",
+        "location",
+        "hours",
+        "address",
+        "visit",
+        "local-business"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1042
     },
     {
       "name": "marketing-logo-cloud",
@@ -1846,6 +1956,24 @@
       ],
       "internalDeps": [],
       "tokenBudget": 671
+    },
+    {
+      "name": "marketing-price-list",
+      "displayName": "MarketingPriceList",
+      "description": "Menu or price list grouped by category: name, leader line and price on each line, with optional descriptions and badges. For food, services and treatments with one price each. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "tags": [
+        "block",
+        "marketing",
+        "menu",
+        "prices",
+        "price-list",
+        "services",
+        "local-business"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1206
     },
     {
       "name": "marketing-pricing",
@@ -1911,6 +2039,23 @@
       ],
       "internalDeps": [],
       "tokenBudget": 919
+    },
+    {
+      "name": "approval-card",
+      "displayName": "ApprovalCard",
+      "description": "One decision an agent needs from a person: what is asked, the facts to decide on (cost cap, deadline), then approve or ask for a change with a note.",
+      "category": "ai",
+      "subcategory": "agent",
+      "tags": [
+        "ai",
+        "agent",
+        "approval",
+        "human-in-the-loop",
+        "decision",
+        "cost"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 3650
     },
     {
       "name": "attachment",

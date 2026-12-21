@@ -27,4 +27,30 @@ describe("AppSidebarNav", () => {
 		expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
 		expect(screen.getByRole("link", { name: "Reports" })).not.toHaveAttribute("aria-current");
 	});
+
+	it("opens a submenu that holds the active page", () => {
+		const { container } = render(
+			<AppSidebarNav
+				groups={[
+					{
+						items: [
+							{
+								label: "Settings",
+								href: "/settings",
+								items: [
+									{ label: "General", href: "/settings/general" },
+									{ label: "Members", href: "/settings/members", active: true },
+								],
+							},
+							{ label: "Help", href: "/help", items: [{ label: "Guides", href: "/help/guides" }] },
+						],
+					},
+				]}
+			/>,
+		);
+		const [settings, help] = container.querySelectorAll("details");
+		expect(settings.open).toBe(true);
+		expect(help.open).toBe(false);
+		expect(screen.getByRole("link", { name: "Members" })).toHaveAttribute("aria-current", "page");
+	});
 });

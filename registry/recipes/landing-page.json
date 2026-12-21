@@ -112,6 +112,12 @@
       "source": "derived-mistake"
     },
     {
+      "id": "marketing-hero-on-layout-photo-passing-the-default-button-it-is",
+      "check": "[MarketingHero] Avoid: On layout='photo', passing the default Button — it is dark on the dark scrim; use variant='secondary'.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "marketing-hero-hard-coding-colors-via-classname-instead-of-rely",
       "check": "[MarketingHero] Avoid: Hard-coding colors via className instead of relying on the semantic tokens, which breaks theme switching.",
       "severity": "warn",

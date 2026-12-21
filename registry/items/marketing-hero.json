@@ -2,7 +2,7 @@
   "$schema": "https://hex-core.dev/schema/registry-item.json",
   "name": "marketing-hero",
   "displayName": "MarketingHero",
-  "description": "Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column or split copy + media layout. Presentational and fully theme-driven.",
+  "description": "Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column, split copy + media, or a full-width photo with the copy on it. Presentational and fully theme-driven.",
   "category": "block",
   "subcategory": "marketing",
   "version": "0.1.0",
@@ -36,14 +36,14 @@
       "name": "media",
       "type": "ReactNode",
       "required": false,
-      "description": "Visual (screenshot / illustration). Beside the copy when layout='split', below it otherwise."
+      "description": "Visual (screenshot / illustration / photo). Beside the copy when layout='split', behind it when layout='photo', below it otherwise."
     },
     {
       "name": "layout",
       "type": "enum",
       "required": false,
       "default": "centered",
-      "description": "'centered' for a single-column hero, 'split' for copy + media side-by-side on ≥lg."
+      "description": "'centered' for a single-column hero, 'split' for copy + media side-by-side on ≥lg, 'photo' for a full-width photo with the copy on it."
     },
     {
       "name": "className",
@@ -66,6 +66,11 @@
           "value": "split",
           "description": "Copy left, media right on ≥lg.",
           "useWhen": "You have a strong screenshot or illustration to pair with the copy."
+        },
+        {
+          "value": "photo",
+          "description": "Full-width photo behind the copy, with a scrim.",
+          "useWhen": "The place, food or work sells itself: restaurants, shops, hotels, gyms, portfolios."
         }
       ],
       "default": "centered"
@@ -100,7 +105,7 @@
   "files": [
     {
       "path": "components/ui/marketing-hero.tsx",
-      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * Props for {@link MarketingHero}. Every text region is a `ReactNode` slot so\n * the caller (or an LLM assembling a page) composes content and CTAs from Hex\n * primitives rather than passing strings the block has to style blindly.\n */\nexport interface MarketingHeroProps {\n\t/** Small announcement / eyebrow above the title — e.g. a `<Badge>` pill. */\n\teyebrow?: React.ReactNode;\n\t/** The headline. Required — a hero with no title is a layout, not a hero. */\n\ttitle: React.ReactNode;\n\t/** Supporting subcopy below the title. */\n\tdescription?: React.ReactNode;\n\t/** Call-to-action buttons. Pass one or more `<Button>` elements. */\n\tactions?: React.ReactNode;\n\t/** Visual (screenshot / illustration). Beside the copy when `layout=\"split\"`, below it otherwise. */\n\tmedia?: React.ReactNode;\n\t/** `centered` (default) for a single-column hero, `split` for copy + media side-by-side on ≥lg. */\n\tlayout?: \"centered\" | \"split\";\n\t/** Additional classes applied to the root `<section>`. */\n\tclassName?: string;\n}\n\n/**\n * Top-of-page marketing hero. Presentational and theme-driven — all colors\n * come from semantic tokens so it adapts to any Hex theme. Server Component\n * by default; interactivity lives in the `actions` you pass in. See the\n * schema's `examples` for usage.\n */\nexport function MarketingHero({\n\teyebrow,\n\ttitle,\n\tdescription,\n\tactions,\n\tmedia,\n\tlayout = \"centered\",\n\tclassName,\n}: MarketingHeroProps) {\n\tif (layout === \"split\") {\n\t\treturn (\n\t\t\t<section className={cn(\"bg-background py-24 sm:py-32\", className)}>\n\t\t\t\t<div className=\"mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t\t\t\t<div className=\"flex flex-col items-start gap-6\">\n\t\t\t\t\t\t{eyebrow ? <div>{eyebrow}</div> : null}\n\t\t\t\t\t\t<h1 className=\"text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl\">\n\t\t\t\t\t\t\t{title}\n\t\t\t\t\t\t</h1>\n\t\t\t\t\t\t{description ? (\n\t\t\t\t\t\t\t<p className=\"max-w-xl text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{actions ? <div className=\"flex flex-wrap items-center gap-4\">{actions}</div> : null}\n\t\t\t\t\t</div>\n\t\t\t\t\t{media ? <div className=\"lg:justify-self-end\">{media}</div> : null}\n\t\t\t\t</div>\n\t\t\t</section>\n\t\t);\n\t}\n\n\treturn (\n\t\t<section className={cn(\"bg-background py-24 sm:py-32\", className)}>\n\t\t\t<div className=\"mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 text-center lg:px-8\">\n\t\t\t\t{eyebrow ? <div>{eyebrow}</div> : null}\n\t\t\t\t<h1 className=\"text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-6xl\">\n\t\t\t\t\t{title}\n\t\t\t\t</h1>\n\t\t\t\t{description ? (\n\t\t\t\t\t<p className=\"max-w-2xl text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t) : null}\n\t\t\t\t{actions ? (\n\t\t\t\t\t<div className=\"flex flex-wrap items-center justify-center gap-4\">{actions}</div>\n\t\t\t\t) : null}\n\t\t\t\t{media ? <div className=\"mt-8 w-full\">{media}</div> : null}\n\t\t\t</div>\n\t\t</section>\n\t);\n}\n",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * Props for {@link MarketingHero}. Every text region is a `ReactNode` slot so\n * the caller (or an LLM assembling a page) composes content and CTAs from Hex\n * primitives rather than passing strings the block has to style blindly.\n */\nexport interface MarketingHeroProps {\n\t/** Small announcement / eyebrow above the title — e.g. a `<Badge>` pill. */\n\teyebrow?: React.ReactNode;\n\t/** The headline. Required — a hero with no title is a layout, not a hero. */\n\ttitle: React.ReactNode;\n\t/** Supporting subcopy below the title. */\n\tdescription?: React.ReactNode;\n\t/** Call-to-action buttons. Pass one or more `<Button>` elements. */\n\tactions?: React.ReactNode;\n\t/**\n\t * Visual (screenshot / illustration / photo). Beside the copy when\n\t * `layout=\"split\"`, behind it when `layout=\"photo\"`, below it otherwise.\n\t */\n\tmedia?: React.ReactNode;\n\t/**\n\t * `centered` (default) for a single-column hero, `split` for copy + media\n\t * side-by-side on ≥lg, `photo` for a full-width photo with the copy on it.\n\t */\n\tlayout?: \"centered\" | \"split\" | \"photo\";\n\t/** Additional classes applied to the root `<section>`. */\n\tclassName?: string;\n}\n\n/**\n * Top-of-page marketing hero. Presentational and theme-driven — all colors\n * come from semantic tokens so it adapts to any Hex theme. Server Component\n * by default; interactivity lives in the `actions` you pass in. See the\n * schema's `examples` for usage.\n */\nexport function MarketingHero({\n\teyebrow,\n\ttitle,\n\tdescription,\n\tactions,\n\tmedia,\n\tlayout = \"centered\",\n\tclassName,\n}: MarketingHeroProps) {\n\tif (layout === \"split\") {\n\t\treturn (\n\t\t\t<section className={cn(\"bg-background py-24 sm:py-32\", className)}>\n\t\t\t\t<div className=\"mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t\t\t\t<div className=\"flex flex-col items-start gap-6\">\n\t\t\t\t\t\t{eyebrow ? <div>{eyebrow}</div> : null}\n\t\t\t\t\t\t<h1 className=\"text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl\">\n\t\t\t\t\t\t\t{title}\n\t\t\t\t\t\t</h1>\n\t\t\t\t\t\t{description ? (\n\t\t\t\t\t\t\t<p className=\"max-w-xl text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{actions ? <div className=\"flex flex-wrap items-center gap-4\">{actions}</div> : null}\n\t\t\t\t\t</div>\n\t\t\t\t\t{media ? <div className=\"lg:justify-self-end\">{media}</div> : null}\n\t\t\t\t</div>\n\t\t\t</section>\n\t\t);\n\t}\n\n\tif (layout === \"photo\") {\n\t\treturn (\n\t\t\t<section\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"relative isolate flex min-h-[34rem] items-end overflow-hidden bg-foreground sm:min-h-[42rem]\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t{media ? (\n\t\t\t\t\t<div className=\"absolute inset-0 -z-10 [&_img]:size-full [&_img]:object-cover\">\n\t\t\t\t\t\t{media}\n\t\t\t\t\t</div>\n\t\t\t\t) : null}\n\t\t\t\t{/* Scrim: keeps the copy readable over any photo, bright ones included. */}\n\t\t\t\t<div\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\tclassName=\"absolute inset-0 -z-10 bg-gradient-to-t from-foreground/85 via-foreground/65 to-foreground/40\"\n\t\t\t\t/>\n\t\t\t\t<div className=\"mx-auto w-full max-w-7xl px-6 pb-12 pt-32 sm:pb-20 lg:px-8\">\n\t\t\t\t\t<div className=\"flex max-w-2xl flex-col items-start gap-6\">\n\t\t\t\t\t\t{eyebrow ? <div className=\"text-background\">{eyebrow}</div> : null}\n\t\t\t\t\t\t<h1 className=\"text-balance text-4xl font-semibold tracking-tight text-background sm:text-6xl\">\n\t\t\t\t\t\t\t{title}\n\t\t\t\t\t\t</h1>\n\t\t\t\t\t\t{description ? (\n\t\t\t\t\t\t\t<p className=\"max-w-xl text-pretty text-lg text-background/90\">{description}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{actions ? <div className=\"flex flex-wrap items-center gap-4\">{actions}</div> : null}\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</section>\n\t\t);\n\t}\n\n\treturn (\n\t\t<section className={cn(\"bg-background py-24 sm:py-32\", className)}>\n\t\t\t<div className=\"mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 text-center lg:px-8\">\n\t\t\t\t{eyebrow ? <div>{eyebrow}</div> : null}\n\t\t\t\t<h1 className=\"text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-6xl\">\n\t\t\t\t\t{title}\n\t\t\t\t</h1>\n\t\t\t\t{description ? (\n\t\t\t\t\t<p className=\"max-w-2xl text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t) : null}\n\t\t\t\t{actions ? (\n\t\t\t\t\t<div className=\"flex flex-wrap items-center justify-center gap-4\">{actions}</div>\n\t\t\t\t) : null}\n\t\t\t\t{media ? <div className=\"mt-8 w-full\">{media}</div> : null}\n\t\t\t</div>\n\t\t</section>\n\t);\n}\n",
       "type": "component"
     },
     {
@@ -157,15 +162,27 @@
         "split",
         "landing"
       ]
+    },
+    {
+      "title": "Photo hero for a place",
+      "description": "A full-width photo of the place with the copy on top.",
+      "code": "<MarketingHero\n  layout=\"photo\"\n  title=\"Bread baked before sunrise\"\n  description=\"Sourdough, pastries and coffee on Mill Street.\"\n  actions={<Button size=\"lg\" variant=\"secondary\">See the menu</Button>}\n  media={<img src=\"/bakery.jpg\" alt=\"\" />}\n/>",
+      "composition": [
+        "marketing",
+        "hero",
+        "photo",
+        "local-business"
+      ]
     }
   ],
   "ai": {
-    "whenToUse": "Use as the first section of a landing page. Pick layout='split' when you have a screenshot or illustration; layout='centered' for a copy-led hero.",
+    "whenToUse": "Use as the first section of a landing page. Pick layout='split' when you have a screenshot or illustration; layout='photo' when a real photo of the place or work should carry the page; layout='centered' for a copy-led hero.",
     "whenNotToUse": "Don't use inside an app shell or for in-product page headers — use a page-heading pattern there. Don't stack two heroes on one page.",
     "commonMistakes": [
       "Passing a long paragraph as the title — keep the title to one line; move detail into description.",
       "Putting raw <a> tags in actions instead of <Button asChild><a>…</a></Button>, which loses the button styling and focus ring.",
       "Using layout='split' with no media — it leaves an empty column; drop to 'centered'.",
+      "On layout='photo', passing the default Button — it is dark on the dark scrim; use variant='secondary'.",
       "Hard-coding colors via className instead of relying on the semantic tokens, which breaks theme switching."
     ],
     "relatedComponents": [
@@ -175,7 +192,7 @@
       "marketing-feature-grid"
     ],
     "accessibilityNotes": "Renders a single <h1> for the page — don't place another <h1> elsewhere. Decorative media should carry an empty alt or aria-hidden. CTA focus rings come from the Button primitive.",
-    "tokenBudget": 817
+    "tokenBudget": 1217
   },
   "tags": [
     "block",
@@ -183,6 +200,7 @@
     "hero",
     "landing",
     "header",
-    "cta"
+    "cta",
+    "photo"
   ]
 }

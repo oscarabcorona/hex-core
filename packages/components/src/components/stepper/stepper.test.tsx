@@ -114,4 +114,27 @@ describe("Stepper", () => {
 		// Second connector (after error step) should remain bg-input
 		expect(connectors[1].className).toContain("bg-input");
 	});
+
+	it("orientation='responsive' stacks on phones and runs horizontally from md", () => {
+		render(<Stepper aria-label="Job" orientation="responsive" current={0} steps={baseSteps} />);
+		const list = screen.getByRole("list", { name: "Job" });
+		expect(list.className).toMatch(/(^| )flex-col/);
+		expect(list.className).toMatch(/md:flex-row/);
+	});
+
+	it("status='attention' says so in text and stays the current step", () => {
+		render(
+			<Stepper
+				aria-label="Job"
+				current={1}
+				steps={[
+					{ id: "build", label: "Build" },
+					{ id: "review", label: "Review", status: "attention" },
+				]}
+			/>,
+		);
+		const item = screen.getByText("Needs attention:").closest("li");
+		expect(item).toHaveTextContent("Review");
+		expect(item).toHaveAttribute("aria-current", "step");
+	});
 });

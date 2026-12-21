@@ -26,8 +26,21 @@ const settingsSteps = [
 	{ id: "billing", label: "Billing" },
 ];
 
+const jobSteps = [
+	{ id: "scope", label: "Scope", description: "Approved" },
+	{ id: "build", label: "Build" },
+	{ id: "qa", label: "QA" },
+	{
+		id: "review",
+		label: "Review",
+		description: "Waiting",
+		status: "attention" as const,
+	},
+	{ id: "live", label: "Live" },
+];
+
 /**
- * Stepper demo: three variants — controllable horizontal wizard, error-state
+ * Stepper demo: four variants — a responsive job tracker, a controllable horizontal wizard, error-state
  * checkout, and a vertical clickable settings stepper.
  */
 export function StepperDemo() {
@@ -36,6 +49,18 @@ export function StepperDemo() {
 
 	return (
 		<div className="flex flex-col gap-8">
+			<div>
+				<p className="mb-3 text-xs font-medium text-muted-foreground">
+					Job progress (responsive, one step waits for a person)
+				</p>
+				<Stepper
+					aria-label="Job progress"
+					orientation="responsive"
+					current={3}
+					steps={jobSteps}
+				/>
+			</div>
+
 			<div>
 				<p className="mb-3 text-xs font-medium text-muted-foreground">
 					Onboarding (controlled)

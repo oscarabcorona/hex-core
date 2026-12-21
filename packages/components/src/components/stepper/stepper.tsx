@@ -4,7 +4,9 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
-type StepStatus = "complete" | "current" | "upcoming" | "error";
+type StepStatus = "complete" | "current" | "upcoming" | "error" | "attention";
+
+type StepperOrientation = "horizontal" | "vertical" | "responsive";
 
 interface StepperStep {
 	/** Stable unique id used as the React key. */
@@ -17,7 +19,8 @@ interface StepperStep {
 	disabled?: boolean;
 	/**
 	 * Override the index-derived status. Use `"error"` to mark a failed step
-	 * (e.g. validation failure in a form wizard); `"complete"` / `"current"` /
+	 * (e.g. validation failure in a form wizard) and `"attention"` for a step
+	 * that waits for a person; `"complete"` / `"current"` /
 	 * `"upcoming"` are derived from `current` by default.
 	 */
 	status?: StepStatus;
@@ -30,6 +33,7 @@ const stepperRoot = cva(
 			orientation: {
 				horizontal: "flex-row items-start",
 				vertical: "flex-col items-stretch",
+				responsive: "flex-col items-stretch md:flex-row md:items-center",
 			},
 		},
 		defaultVariants: { orientation: "horizontal" },
@@ -48,6 +52,7 @@ const stepItem = cva("flex gap-[var(--space-3,0.75rem)]", {
 		orientation: {
 			horizontal: "flex-row items-center",
 			vertical: "flex-row items-start w-full",
+			responsive: "flex-row items-start w-full md:w-auto md:items-center",
 		},
 	},
 	defaultVariants: { orientation: "horizontal" },
@@ -68,6 +73,13 @@ const stepIndicator = cva(
 				upcoming: "bg-background border-input text-muted-foreground",
 				error:
 					"bg-destructive border-destructive text-destructive-foreground",
+				/*
+				 * Same warning token and fallback as Timeline. A ring, not a border:
+				 * the generated globals.css sets `* { border-color }` outside any
+				 * layer, which beats border-color utilities.
+				 */
+				attention:
+					"bg-background border-transparent text-foreground ring-2 ring-[var(--color-warning,oklch(0.78_0.16_82))]",
 			},
 		},
 		defaultVariants: { size: "default", status: "upcoming" },
@@ -79,6 +91,8 @@ const stepConnector = cva("bg-input transition-all duration-[var(--duration-norm
 		orientation: {
 			horizontal: "h-px flex-1 min-w-[var(--space-6,1.5rem)] mx-[var(--space-2,0.5rem)]",
 			vertical: "w-px self-stretch ml-[1.0625rem] my-[var(--space-1,0.25rem)] min-h-[var(--space-6,1.5rem)]",
+			responsive:
+				"w-px self-stretch ml-[1.0625rem] my-[var(--space-1,0.25rem)] min-h-[var(--space-6,1.5rem)] md:h-px md:min-h-0 md:w-auto md:min-w-[var(--space-6,1.5rem)] md:flex-1 md:self-center md:mx-[var(--space-2,0.5rem)] md:my-0",
 		},
 		complete: {
 			true: "bg-primary",
@@ -97,8 +111,8 @@ interface StepperProps
 	steps: StepperStep[];
 	/** Index of the current step (controlled). */
 	current: number;
-	/** Layout direction. */
-	orientation?: "horizontal" | "vertical";
+	/** Layout direction. `"responsive"` is vertical on phones and horizontal from `md` up. */
+	orientation?: StepperOrientation;
 	/** Indicator size. */
 	size?: "sm" | "default" | "lg";
 	/** When provided, each step is rendered as a clickable button. */
@@ -153,13 +167,32 @@ function StepError() {
 	);
 }
 
+/** Exclamation glyph for steps with status="attention". */
+function StepAttention() {
+	return (
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="3"
+			strokeLinecap="round"
+			className="h-4 w-4"
+			aria-hidden="true"
+		>
+			<line x1="12" y1="5" x2="12" y2="13" />
+			<line x1="12" y1="19" x2="12" y2="19" />
+		</svg>
+	);
+}
+
 interface StepIndicatorProps {
 	index: number;
 	status: StepStatus;
 	size: "sm" | "default" | "lg";
 }
 
-/** Circular indicator that flips between number, check, and cross by `status`. */
+/** Circular indicator that flips between number, check, cross and "!" by `status`. */
 function StepIndicator({ index, status, size }: StepIndicatorProps) {
 	return (
 		<span
@@ -170,6 +203,8 @@ function StepIndicator({ index, status, size }: StepIndicatorProps) {
 				<StepCheck />
 			) : status === "error" ? (
 				<StepError />
+			) : status === "attention" ? (
+				<StepAttention />
 			) : (
 				index + 1
 			)}
@@ -204,7 +239,8 @@ function Stepper({
 		>
 			{steps.map((step, index) => {
 				const status = step.status ?? deriveStatus(index, current);
-				const isCurrent = status === "current";
+				const isCurrent =
+					status === "current" || (status === "attention" && index === current);
 				const isLast = index === steps.length - 1;
 				const labelNode = (
 					<span className="flex flex-col gap-[var(--space-1,0.25rem)]">
@@ -213,6 +249,7 @@ function Stepper({
 								"text-sm font-medium whitespace-nowrap",
 								isCurrent && "text-foreground",
 								status === "complete" && "text-foreground",
+								status === "attention" && "text-foreground",
 								status === "upcoming" && "text-muted-foreground",
 								status === "error" && "text-destructive",
 							)}
@@ -222,6 +259,9 @@ function Stepper({
 							)}
 							{status === "error" && (
 								<span className="sr-only">Error: </span>
+							)}
+							{status === "attention" && (
+								<span className="sr-only">Needs attention: </span>
 							)}
 							{step.label}
 						</span>
@@ -259,6 +299,9 @@ function Stepper({
 							 */
 							!isLast && orientation === "horizontal" && "flex-1",
 							!isLast && orientation === "vertical" && "flex-col",
+							!isLast &&
+								orientation === "responsive" &&
+								"flex-col md:flex-1 md:flex-row md:items-center",
 						)}
 					>
 						{interactive ? (
@@ -303,4 +346,4 @@ function Stepper({
 Stepper.displayName = "Stepper";
 
 export { Stepper };
-export type { StepperProps, StepperStep, StepStatus };
+export type { StepperOrientation, StepperProps, StepperStep, StepStatus };

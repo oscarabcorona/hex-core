@@ -53,6 +53,7 @@ export { Dropzone, type DropzoneProps, type DropzoneRenderState } from "./compon
 export { FileTree, type FileTreeNode, type FileTreeProps } from "./components/file-tree/file-tree.js";
 export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField } from "./components/form/form.js";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./components/hover-card/hover-card.js";
+export { ImageCompare, type ImageCompareProps } from "./components/image-compare/image-compare.js";
 export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, type InputOTPProps } from "./components/input-otp/input-otp.js";
 export { Kanban, KanbanCard, KanbanColumn, findColumnIdForCard, moveCard, type KanbanCardProps, type KanbanColumnData, type KanbanColumnProps, type KanbanProps } from "./components/kanban/kanban.js";
 export { Menubar, MenubarContent, MenubarGroup, MenubarItem, MenubarLabel, MenubarMenu, MenubarPortal, MenubarRadioGroup, MenubarSeparator, MenubarShortcut, MenubarTrigger } from "./components/menubar/menubar.js";
@@ -60,11 +61,12 @@ export { MultiCombobox, type MultiComboboxOption, type MultiComboboxProps } from
 export { NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport, navigationMenuTriggerStyle } from "./components/navigation-menu/navigation-menu.js";
 export { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "./components/pagination/pagination.js";
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./components/popover/popover.js";
+export { PreviewCard, type PreviewCardProps } from "./components/preview-card/preview-card.js";
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "./components/resizable/resizable.js";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger } from "./components/sheet/sheet.js";
 export { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, SidebarProvider, SidebarTrigger, useSidebar } from "./components/sidebar/sidebar.js";
 export { Toaster, toast } from "./components/sonner/sonner.js";
-export { Stepper, type StepStatus, type StepperProps, type StepperStep } from "./components/stepper/stepper.js";
+export { Stepper, type StepStatus, type StepperOrientation, type StepperProps, type StepperStep } from "./components/stepper/stepper.js";
 export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "./components/table/table.js";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/tabs/tabs.js";
 export { TimePicker, type TimePickerProps } from "./components/time-picker/time-picker.js";
@@ -72,8 +74,10 @@ export { Timeline, type TimelineEvent, type TimelineProps, type TimelineStatus }
 export { Toolbar, ToolbarButton, ToolbarLink, ToolbarSeparator, ToolbarToggleGroup, ToolbarToggleItem, toolbarVariants, type ToolbarProps } from "./components/toolbar/toolbar.js";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip/tooltip.js";
 export { Tree, type TreeNode, type TreeProps } from "./components/tree/tree.js";
+export { UsageMeter, type UsageMeterProps } from "./components/usage-meter/usage-meter.js";
 
 // ─── ai ───
+export { ApprovalCard, type ApprovalCardProps, type ApprovalDetail, type ApprovalStatus } from "./ai/approval-card/approval-card.js";
 export { Attachment, attachmentVariants, type AttachmentFile, type AttachmentProps } from "./ai/attachment/attachment.js";
 export { AudioPlayer, type AudioPlayerProps } from "./ai/audio-player/audio-player.js";
 export { AudioWaveform, type AudioWaveformProps } from "./ai/audio-waveform/audio-waveform.js";
@@ -131,6 +135,7 @@ export { Venn, type VennProps, type VennSet } from "./artifacts/venn/venn.js";
 export { AppDataTable, type AppDataTableProps } from "./blocks/app-data-table/app-data-table.js";
 export { AppFeed, type AppFeedEvent, type AppFeedGroup, type AppFeedProps } from "./blocks/app-feed/app-feed.js";
 export { AppGridList, type AppGridListItem, type AppGridListProps } from "./blocks/app-grid-list/app-grid-list.js";
+export { AppNotificationMenu, type AppNotification, type AppNotificationMenuProps } from "./blocks/app-notification-menu/app-notification-menu.js";
 export { AppSettings, type AppSettingsGroup, type AppSettingsProps } from "./blocks/app-settings/app-settings.js";
 export { AppShell, type AppShellProps } from "./blocks/app-shell/app-shell.js";
 export { AppSidebarNav, type AppNavGroup, type AppNavItem, type AppSidebarNavProps } from "./blocks/app-sidebar-nav/app-sidebar-nav.js";
@@ -163,10 +168,13 @@ export { MarketingCta, type MarketingCtaProps } from "./blocks/marketing-cta/mar
 export { MarketingFaq, type MarketingFaqItem, type MarketingFaqProps } from "./blocks/marketing-faq/marketing-faq.js";
 export { MarketingFeatureGrid, type MarketingFeature, type MarketingFeatureGridProps } from "./blocks/marketing-feature-grid/marketing-feature-grid.js";
 export { MarketingFooter, type MarketingFooterColumn, type MarketingFooterLink, type MarketingFooterProps } from "./blocks/marketing-footer/marketing-footer.js";
+export { MarketingGallery, type MarketingGalleryPhoto, type MarketingGalleryProps } from "./blocks/marketing-gallery/marketing-gallery.js";
 export { MarketingHeader, type MarketingHeaderProps, type MarketingNavLink } from "./blocks/marketing-header/marketing-header.js";
 export { MarketingHero, type MarketingHeroProps } from "./blocks/marketing-hero/marketing-hero.js";
+export { MarketingLocation, type MarketingLocationHours, type MarketingLocationProps } from "./blocks/marketing-location/marketing-location.js";
 export { MarketingLogoCloud, type MarketingLogoCloudProps } from "./blocks/marketing-logo-cloud/marketing-logo-cloud.js";
 export { MarketingNewsletter, type MarketingNewsletterProps } from "./blocks/marketing-newsletter/marketing-newsletter.js";
+export { MarketingPriceList, type MarketingPriceListCategory, type MarketingPriceListItem, type MarketingPriceListProps } from "./blocks/marketing-price-list/marketing-price-list.js";
 export { MarketingPricing, type MarketingPricingProps, type MarketingPricingTier } from "./blocks/marketing-pricing/marketing-pricing.js";
 export { MarketingStats, type MarketingStat, type MarketingStatsProps } from "./blocks/marketing-stats/marketing-stats.js";
 export { MarketingTeam, type MarketingTeamMember, type MarketingTeamProps } from "./blocks/marketing-team/marketing-team.js";

@@ -5,6 +5,8 @@ import type { ComponentType } from "react";
 import { AccordionDemo } from "../../../../packages/components/src/components/accordion/accordion.demo";
 import { AlertDemo } from "../../../../packages/components/src/components/alert/alert.demo";
 import { AlertDialogDemo } from "../../../../packages/components/src/components/alert-dialog/alert-dialog.demo";
+import { AppNotificationMenuDemo } from "../../../../packages/components/src/blocks/app-notification-menu/app-notification-menu.demo";
+import { ApprovalCardDemo } from "../../../../packages/components/src/ai/approval-card/approval-card.demo";
 import { ArcDemo } from "../../../../packages/components/src/artifacts/arc/arc.demo";
 import { AspectRatioDemo } from "../../../../packages/components/src/primitives/aspect-ratio/aspect-ratio.demo";
 import { AttachmentDemo } from "../../../../packages/components/src/ai/attachment/attachment.demo";
@@ -65,6 +67,7 @@ import { FunnelDemo } from "../../../../packages/components/src/artifacts/funnel
 import { GanttDemo } from "../../../../packages/components/src/artifacts/gantt/gantt.demo";
 import { GridDemo } from "../../../../packages/components/src/primitives/grid/grid.demo";
 import { HoverCardDemo } from "../../../../packages/components/src/components/hover-card/hover-card.demo";
+import { ImageCompareDemo } from "../../../../packages/components/src/components/image-compare/image-compare.demo";
 import { ImageOcclusionDemo } from "../../../../packages/components/src/artifacts/image-occlusion/image-occlusion.demo";
 import { InlineCitationDemo } from "../../../../packages/components/src/ai/inline-citation/inline-citation.demo";
 import { InputDemo } from "../../../../packages/components/src/primitives/input/input.demo";
@@ -74,6 +77,10 @@ import { LabelDemo } from "../../../../packages/components/src/primitives/label/
 import { LoadingDemo } from "../../../../packages/components/src/primitives/loading/loading.demo";
 import { LoadingIndicatorDemo } from "../../../../packages/components/src/ai/loading-indicator/loading-indicator.demo";
 import { MarkdownDemo } from "../../../../packages/components/src/ai/markdown/markdown.demo";
+import { MarketingGalleryDemo } from "../../../../packages/components/src/blocks/marketing-gallery/marketing-gallery.demo";
+import { MarketingHeroDemo } from "../../../../packages/components/src/blocks/marketing-hero/marketing-hero.demo";
+import { MarketingLocationDemo } from "../../../../packages/components/src/blocks/marketing-location/marketing-location.demo";
+import { MarketingPriceListDemo } from "../../../../packages/components/src/blocks/marketing-price-list/marketing-price-list.demo";
 import { MarqueeDemo } from "../../../../packages/motion/src/components/marquee/marquee.demo";
 import { MatrixDemo } from "../../../../packages/components/src/artifacts/matrix/matrix.demo";
 import { MenubarDemo } from "../../../../packages/components/src/components/menubar/menubar.demo";
@@ -92,6 +99,7 @@ import { ParallaxDemo } from "../../../../packages/motion/src/components/paralla
 import { PlanDemo } from "../../../../packages/components/src/ai/plan/plan.demo";
 import { PopoverDemo } from "../../../../packages/components/src/components/popover/popover.demo";
 import { PresenceDemo } from "../../../../packages/motion/src/schemas/presence.demo";
+import { PreviewCardDemo } from "../../../../packages/components/src/components/preview-card/preview-card.demo";
 import { ProgressDemo } from "../../../../packages/components/src/primitives/progress/progress.demo";
 import { PulseDemo } from "../../../../packages/motion/src/components/pulse/pulse.demo";
 import { PyramidDemo } from "../../../../packages/components/src/artifacts/pyramid/pyramid.demo";
@@ -143,6 +151,7 @@ import { TooltipDemo } from "../../../../packages/components/src/components/tool
 import { TreeDemo } from "../../../../packages/components/src/components/tree/tree.demo";
 import { TreeMapDemo } from "../../../../packages/components/src/artifacts/tree-map/tree-map.demo";
 import { TypewriterDemo } from "../../../../packages/motion/src/components/typewriter/typewriter.demo";
+import { UsageMeterDemo } from "../../../../packages/components/src/components/usage-meter/usage-meter.demo";
 import { UseAnimateDemo } from "../../../../packages/motion/src/schemas/use-animate.demo";
 import { UseScrollDemo } from "../../../../packages/motion/src/schemas/use-scroll.demo";
 import { VariantsDemo } from "../../../../packages/motion/src/schemas/variants.demo";
@@ -153,6 +162,8 @@ export const demos: Record<string, ComponentType> = {
 	accordion: AccordionDemo,
 	alert: AlertDemo,
 	"alert-dialog": AlertDialogDemo,
+	"app-notification-menu": AppNotificationMenuDemo,
+	"approval-card": ApprovalCardDemo,
 	arc: ArcDemo,
 	"aspect-ratio": AspectRatioDemo,
 	attachment: AttachmentDemo,
@@ -213,6 +224,7 @@ export const demos: Record<string, ComponentType> = {
 	gantt: GanttDemo,
 	grid: GridDemo,
 	"hover-card": HoverCardDemo,
+	"image-compare": ImageCompareDemo,
 	"image-occlusion": ImageOcclusionDemo,
 	"inline-citation": InlineCitationDemo,
 	input: InputDemo,
@@ -222,6 +234,10 @@ export const demos: Record<string, ComponentType> = {
 	loading: LoadingDemo,
 	"loading-indicator": LoadingIndicatorDemo,
 	markdown: MarkdownDemo,
+	"marketing-gallery": MarketingGalleryDemo,
+	"marketing-hero": MarketingHeroDemo,
+	"marketing-location": MarketingLocationDemo,
+	"marketing-price-list": MarketingPriceListDemo,
 	marquee: MarqueeDemo,
 	matrix: MatrixDemo,
 	menubar: MenubarDemo,
@@ -240,6 +256,7 @@ export const demos: Record<string, ComponentType> = {
 	plan: PlanDemo,
 	popover: PopoverDemo,
 	presence: PresenceDemo,
+	"preview-card": PreviewCardDemo,
 	progress: ProgressDemo,
 	pulse: PulseDemo,
 	pyramid: PyramidDemo,
@@ -291,6 +308,7 @@ export const demos: Record<string, ComponentType> = {
 	tree: TreeDemo,
 	"tree-map": TreeMapDemo,
 	typewriter: TypewriterDemo,
+	"usage-meter": UsageMeterDemo,
 	"use-animate": UseAnimateDemo,
 	"use-scroll": UseScrollDemo,
 	variants: VariantsDemo,

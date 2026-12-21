@@ -2,9 +2,9 @@
   "$schema": "https://hex-core.dev/schema/graph.json",
   "version": 1,
   "meta": {
-    "itemCount": 213,
+    "itemCount": 221,
     "recipeCount": 26,
-    "edgeCount": 1042,
+    "edgeCount": 1077,
     "hubs": [
       "button",
       "motion",
@@ -97,7 +97,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1424,
-      "degree": 9,
+      "degree": 10,
       "exports": [
         "AlertDialog",
         "AlertDialogAction",
@@ -181,7 +181,7 @@
         "timeline"
       ],
       "tokenBudget": 885,
-      "degree": 5,
+      "degree": 6,
       "exports": [
         "AppFeed"
       ],
@@ -212,12 +212,57 @@
         "list"
       ],
       "tokenBudget": 958,
-      "degree": 6,
+      "degree": 7,
       "exports": [
         "AppGridList"
       ],
       "exportPaths": {
         "AppGridList": "ui/app-grid-list"
+      }
+    },
+    {
+      "id": "item:app-notification-menu",
+      "slug": "app-notification-menu",
+      "label": "AppNotificationMenu",
+      "kind": "item",
+      "category": "block",
+      "subcategory": "app",
+      "community": "block/app",
+      "communityName": "App blocks",
+      "tags": [
+        "app",
+        "approvals",
+        "bell",
+        "block",
+        "dashboard",
+        "inbox",
+        "notifications"
+      ],
+      "compositionTags": [
+        "app",
+        "approval",
+        "header",
+        "notifications"
+      ],
+      "tokenBudget": 2990,
+      "degree": 7,
+      "exports": [
+        "AppNotificationMenu",
+        "Button",
+        "Popover",
+        "PopoverAnchor",
+        "PopoverContent",
+        "PopoverTrigger",
+        "buttonVariants"
+      ],
+      "exportPaths": {
+        "AppNotificationMenu": "ui/app-notification-menu",
+        "Button": "ui/button",
+        "Popover": "ui/popover",
+        "PopoverAnchor": "ui/popover",
+        "PopoverContent": "ui/popover",
+        "PopoverTrigger": "ui/popover",
+        "buttonVariants": "ui/button"
       }
     },
     {
@@ -274,8 +319,8 @@
         "layout",
         "shell"
       ],
-      "tokenBudget": 778,
-      "degree": 10,
+      "tokenBudget": 1276,
+      "degree": 12,
       "exports": [
         "AppShell"
       ],
@@ -303,9 +348,10 @@
         "app",
         "dashboard",
         "navigation",
-        "sidebar"
+        "sidebar",
+        "submenu"
       ],
-      "tokenBudget": 751,
+      "tokenBudget": 1490,
       "degree": 6,
       "exports": [
         "AppSidebarNav"
@@ -369,12 +415,55 @@
         "stats"
       ],
       "tokenBudget": 865,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "AppStats"
       ],
       "exportPaths": {
         "AppStats": "ui/app-stats"
+      }
+    },
+    {
+      "id": "item:approval-card",
+      "slug": "approval-card",
+      "label": "ApprovalCard",
+      "kind": "item",
+      "category": "ai",
+      "subcategory": "agent",
+      "community": "ai/agent",
+      "communityName": "Agent AI components",
+      "tags": [
+        "agent",
+        "ai",
+        "approval",
+        "cost",
+        "decision",
+        "human-in-the-loop"
+      ],
+      "compositionTags": [
+        "agent",
+        "approval",
+        "human-in-the-loop"
+      ],
+      "tokenBudget": 3650,
+      "degree": 6,
+      "exports": [
+        "ApprovalCard",
+        "Badge",
+        "Button",
+        "Label",
+        "Textarea",
+        "badgeVariants",
+        "buttonVariants"
+      ],
+      "exportPaths": {
+        "ApprovalCard": "ui/approval-card",
+        "Badge": "ui/badge",
+        "Button": "ui/button",
+        "Label": "ui/label",
+        "Textarea": "ui/textarea",
+        "badgeVariants": "ui/badge",
+        "buttonVariants": "ui/button"
       }
     },
     {
@@ -428,7 +517,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 50,
-      "degree": 3,
+      "degree": 4,
       "exports": [
         "AspectRatio"
       ],
@@ -913,7 +1002,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 374,
-      "degree": 16,
+      "degree": 17,
       "exports": [
         "Badge",
         "badgeVariants"
@@ -1161,7 +1250,7 @@
         "stat"
       ],
       "tokenBudget": 623,
-      "degree": 35,
+      "degree": 36,
       "exports": [
         "Card",
         "CardContent",
@@ -1943,7 +2032,7 @@
         "storefront"
       ],
       "tokenBudget": 808,
-      "degree": 13,
+      "degree": 14,
       "exports": [
         "CommerceProductGrid"
       ],
@@ -2098,7 +2187,7 @@
         "vocabulary"
       ],
       "tokenBudget": 1455,
-      "degree": 5,
+      "degree": 6,
       "exports": [
         "CompareTable"
       ],
@@ -3038,6 +3127,37 @@
       }
     },
     {
+      "id": "item:image-compare",
+      "slug": "image-compare",
+      "label": "ImageCompare",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "display",
+      "community": "component/display",
+      "communityName": "Display components",
+      "tags": [
+        "before-after",
+        "compare",
+        "design",
+        "diff",
+        "image",
+        "review"
+      ],
+      "compositionTags": [
+        "comparison",
+        "qa",
+        "review"
+      ],
+      "tokenBudget": 1180,
+      "degree": 6,
+      "exports": [
+        "ImageCompare"
+      ],
+      "exportPaths": {
+        "ImageCompare": "ui/image-compare"
+      }
+    },
+    {
       "id": "item:image-occlusion",
       "slug": "image-occlusion",
       "label": "ImageOcclusion",
@@ -3406,7 +3526,7 @@
         "marketing"
       ],
       "tokenBudget": 625,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "MarketingContact"
       ],
@@ -3569,12 +3689,45 @@
         "navigation"
       ],
       "tokenBudget": 672,
-      "degree": 15,
+      "degree": 16,
       "exports": [
         "MarketingFooter"
       ],
       "exportPaths": {
         "MarketingFooter": "ui/marketing-footer"
+      }
+    },
+    {
+      "id": "item:marketing-gallery",
+      "slug": "marketing-gallery",
+      "label": "MarketingGallery",
+      "kind": "item",
+      "category": "block",
+      "subcategory": "marketing",
+      "community": "block/marketing",
+      "communityName": "Marketing blocks",
+      "tags": [
+        "block",
+        "gallery",
+        "local-business",
+        "marketing",
+        "photos",
+        "pictures",
+        "portfolio"
+      ],
+      "compositionTags": [
+        "gallery",
+        "local-business",
+        "marketing",
+        "photos"
+      ],
+      "tokenBudget": 989,
+      "degree": 6,
+      "exports": [
+        "MarketingGallery"
+      ],
+      "exportPaths": {
+        "MarketingGallery": "ui/marketing-gallery"
       }
     },
     {
@@ -3623,22 +3776,58 @@
         "header",
         "hero",
         "landing",
-        "marketing"
+        "marketing",
+        "photo"
       ],
       "compositionTags": [
         "cta",
         "hero",
         "landing",
+        "local-business",
         "marketing",
+        "photo",
         "split"
       ],
-      "tokenBudget": 817,
-      "degree": 13,
+      "tokenBudget": 1217,
+      "degree": 14,
       "exports": [
         "MarketingHero"
       ],
       "exportPaths": {
         "MarketingHero": "ui/marketing-hero"
+      }
+    },
+    {
+      "id": "item:marketing-location",
+      "slug": "marketing-location",
+      "label": "MarketingLocation",
+      "kind": "item",
+      "category": "block",
+      "subcategory": "marketing",
+      "community": "block/marketing",
+      "communityName": "Marketing blocks",
+      "tags": [
+        "address",
+        "block",
+        "hours",
+        "local-business",
+        "location",
+        "marketing",
+        "visit"
+      ],
+      "compositionTags": [
+        "hours",
+        "local-business",
+        "location",
+        "marketing"
+      ],
+      "tokenBudget": 1042,
+      "degree": 6,
+      "exports": [
+        "MarketingLocation"
+      ],
+      "exportPaths": {
+        "MarketingLocation": "ui/marketing-location"
       }
     },
     {
@@ -3704,6 +3893,39 @@
       }
     },
     {
+      "id": "item:marketing-price-list",
+      "slug": "marketing-price-list",
+      "label": "MarketingPriceList",
+      "kind": "item",
+      "category": "block",
+      "subcategory": "marketing",
+      "community": "block/marketing",
+      "communityName": "Marketing blocks",
+      "tags": [
+        "block",
+        "local-business",
+        "marketing",
+        "menu",
+        "price-list",
+        "prices",
+        "services"
+      ],
+      "compositionTags": [
+        "local-business",
+        "marketing",
+        "menu",
+        "prices"
+      ],
+      "tokenBudget": 1206,
+      "degree": 6,
+      "exports": [
+        "MarketingPriceList"
+      ],
+      "exportPaths": {
+        "MarketingPriceList": "ui/marketing-price-list"
+      }
+    },
+    {
       "id": "item:marketing-pricing",
       "slug": "marketing-pricing",
       "label": "MarketingPricing",
@@ -3726,7 +3948,7 @@
         "saas"
       ],
       "tokenBudget": 1261,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "MarketingPricing"
       ],
@@ -5324,7 +5546,7 @@
         "task"
       ],
       "tokenBudget": 2375,
-      "degree": 5,
+      "degree": 6,
       "exports": [
         "Button",
         "Plan",
@@ -5354,7 +5576,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 399,
-      "degree": 18,
+      "degree": 19,
       "exports": [
         "Popover",
         "PopoverAnchor",
@@ -5390,6 +5612,46 @@
       "importPath": "@hex-core/motion"
     },
     {
+      "id": "item:preview-card",
+      "slug": "preview-card",
+      "label": "PreviewCard",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "display",
+      "community": "component/display",
+      "communityName": "Display components",
+      "tags": [
+        "card",
+        "design",
+        "gallery",
+        "preview",
+        "selection",
+        "tags",
+        "template"
+      ],
+      "compositionTags": [
+        "design",
+        "gallery",
+        "selection"
+      ],
+      "tokenBudget": 2575,
+      "degree": 5,
+      "exports": [
+        "Badge",
+        "Button",
+        "PreviewCard",
+        "badgeVariants",
+        "buttonVariants"
+      ],
+      "exportPaths": {
+        "Badge": "ui/badge",
+        "Button": "ui/button",
+        "PreviewCard": "ui/preview-card",
+        "badgeVariants": "ui/badge",
+        "buttonVariants": "ui/button"
+      }
+    },
+    {
       "id": "item:progress",
       "slug": "progress",
       "label": "Progress",
@@ -5407,7 +5669,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 313,
-      "degree": 8,
+      "degree": 9,
       "exports": [
         "Progress"
       ],
@@ -6040,7 +6302,7 @@
         "with-display"
       ],
       "tokenBudget": 765,
-      "degree": 10,
+      "degree": 11,
       "exports": [
         "Slider"
       ],
@@ -6066,7 +6328,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 267,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "Toaster",
         "toast"
@@ -6276,14 +6538,21 @@
       "communityName": "Navigation components",
       "tags": [
         "form",
+        "job",
         "navigation",
         "progress",
+        "status",
         "stepper",
         "wizard"
       ],
-      "compositionTags": [],
-      "tokenBudget": 2438,
-      "degree": 7,
+      "compositionTags": [
+        "app",
+        "approval",
+        "job",
+        "progress"
+      ],
+      "tokenBudget": 2974,
+      "degree": 10,
       "exports": [
         "Stepper"
       ],
@@ -6665,7 +6934,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1151,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "Timeline"
       ],
@@ -6983,6 +7252,38 @@
       "tokenBudget": 659,
       "degree": 3,
       "importPath": "@hex-core/motion"
+    },
+    {
+      "id": "item:usage-meter",
+      "slug": "usage-meter",
+      "label": "UsageMeter",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "feedback",
+      "community": "component/feedback",
+      "communityName": "Feedback components",
+      "tags": [
+        "billing",
+        "budget",
+        "cost",
+        "limit",
+        "meter",
+        "quota",
+        "usage"
+      ],
+      "compositionTags": [
+        "billing",
+        "dashboard",
+        "limits"
+      ],
+      "tokenBudget": 985,
+      "degree": 4,
+      "exports": [
+        "UsageMeter"
+      ],
+      "exportPaths": {
+        "UsageMeter": "ui/usage-meter"
+      }
     },
     {
       "id": "item:use-ai-chat",
@@ -7782,6 +8083,41 @@
       "weight": 0.6
     },
     {
+      "source": "item:app-notification-menu",
+      "target": "item:app-feed",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:app-shell",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:approval-card",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:popover",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:sonner",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:app-settings",
       "target": "item:app-shell",
       "relation": "related",
@@ -7826,6 +8162,13 @@
     {
       "source": "item:app-shell",
       "target": "item:app-data-table",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:app-shell",
+      "target": "item:app-notification-menu",
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
@@ -7945,6 +8288,41 @@
     {
       "source": "item:app-stats",
       "target": "item:funnel",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:alert-dialog",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:app-notification-menu",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:plan",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:stepper",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:usage-meter",
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
@@ -10461,6 +10839,34 @@
       "weight": 0.6
     },
     {
+      "source": "item:image-compare",
+      "target": "item:aspect-ratio",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:image-compare",
+      "target": "item:compare-table",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:image-compare",
+      "target": "item:preview-card",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:image-compare",
+      "target": "item:slider",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:image-occlusion",
       "target": "item:cloze",
       "relation": "related",
@@ -10946,6 +11352,34 @@
       "weight": 0.6
     },
     {
+      "source": "item:marketing-gallery",
+      "target": "item:image-compare",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-gallery",
+      "target": "item:marketing-hero",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-gallery",
+      "target": "item:marketing-location",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-gallery",
+      "target": "item:marketing-price-list",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:marketing-header",
       "target": "item:button",
       "relation": "related",
@@ -11002,6 +11436,34 @@
       "weight": 0.6
     },
     {
+      "source": "item:marketing-location",
+      "target": "item:marketing-contact",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-location",
+      "target": "item:marketing-footer",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-location",
+      "target": "item:marketing-gallery",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-location",
+      "target": "item:marketing-price-list",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:marketing-logo-cloud",
       "target": "item:marketing-feature-grid",
       "relation": "related",
@@ -11046,6 +11508,34 @@
     {
       "source": "item:marketing-newsletter",
       "target": "item:marketing-footer",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-price-list",
+      "target": "item:commerce-product-grid",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-price-list",
+      "target": "item:marketing-gallery",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-price-list",
+      "target": "item:marketing-location",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:marketing-price-list",
+      "target": "item:marketing-pricing",
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
@@ -12294,6 +12784,34 @@
       "weight": 1
     },
     {
+      "source": "item:preview-card",
+      "target": "item:app-grid-list",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:preview-card",
+      "target": "item:badge",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:preview-card",
+      "target": "item:card",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:preview-card",
+      "target": "item:image-compare",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:progress",
       "target": "item:skeleton",
       "relation": "related",
@@ -13102,6 +13620,13 @@
       "weight": 0.6
     },
     {
+      "source": "item:stepper",
+      "target": "item:timeline",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:suggestion",
       "target": "item:button",
       "relation": "related",
@@ -13706,6 +14231,27 @@
       "relation": "requires",
       "confidence": "extracted",
       "weight": 1
+    },
+    {
+      "source": "item:usage-meter",
+      "target": "item:app-stats",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:usage-meter",
+      "target": "item:progress",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:usage-meter",
+      "target": "item:stepper",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
     },
     {
       "source": "item:use-ai-chat",

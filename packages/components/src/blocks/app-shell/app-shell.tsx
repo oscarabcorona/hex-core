@@ -11,6 +11,15 @@ export interface AppShellProps {
 	header?: React.ReactNode;
 	/** Main page content. */
 	children: React.ReactNode;
+	/**
+	 * Adds a header button that collapses the desktop sidebar to an icon rail.
+	 * `AppSidebarNav` hides its labels by itself; give every nav item an icon.
+	 */
+	collapsible?: boolean;
+	/** Start with the desktop sidebar collapsed, e.g. from a cookie. */
+	defaultCollapsed?: boolean;
+	/** Called when the desktop sidebar collapses or expands, e.g. to save it. */
+	onCollapsedChange?: (collapsed: boolean) => void;
 	/** Additional classes applied to the root wrapper. */
 	className?: string;
 }
@@ -32,12 +41,26 @@ function MenuGlyph({ open }: { open: boolean }) {
  * Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and
  * a scrollable main region. On mobile the sidebar collapses behind a menu
  * button and slides in as an overlay drawer. Client Component (owns the
- * drawer state). Theme-driven; pass your own nav and header content.
+ * drawer and rail state). Theme-driven; pass your own nav and header content.
  */
-export function AppShell({ sidebar, header, children, className }: AppShellProps) {
+export function AppShell({
+	sidebar,
+	header,
+	children,
+	collapsible = false,
+	defaultCollapsed = false,
+	onCollapsedChange,
+	className,
+}: AppShellProps) {
 	const [open, setOpen] = React.useState(false);
+	const [railed, setRailed] = React.useState(defaultCollapsed);
+	const collapsed = collapsible && railed;
+	const sidebarId = React.useId();
 	return (
-		<div className={cn("min-h-screen bg-background", className)}>
+		<div
+			data-sidebar={collapsed ? "collapsed" : "expanded"}
+			className={cn("group/app-shell min-h-screen bg-background", className)}
+		>
 			{/* Mobile drawer */}
 			{open ? (
 				<div className="relative z-40 lg:hidden">
@@ -54,11 +77,22 @@ export function AppShell({ sidebar, header, children, className }: AppShellProps
 			) : null}
 
 			{/* Desktop sidebar */}
-			<aside className="hidden border-r border-border bg-card lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
+			<aside
+				id={sidebarId}
+				className={cn(
+					"hidden border-r border-border bg-card transition-[width] duration-[var(--duration-normal,200ms)] ease-out lg:fixed lg:inset-y-0 lg:flex lg:flex-col",
+					collapsed ? "lg:w-16" : "lg:w-64",
+				)}
+			>
 				{sidebar}
 			</aside>
 
-			<div className="lg:pl-64">
+			<div
+				className={cn(
+					"transition-[padding] duration-[var(--duration-normal,200ms)] ease-out",
+					collapsed ? "lg:pl-16" : "lg:pl-64",
+				)}
+			>
 				<header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
 					<button
 						type="button"
@@ -69,6 +103,24 @@ export function AppShell({ sidebar, header, children, className }: AppShellProps
 					>
 						<MenuGlyph open={false} />
 					</button>
+					{collapsible ? (
+						<button
+							type="button"
+							className="hidden items-center justify-center rounded-md p-2 text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:inline-flex"
+							aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+							aria-expanded={!collapsed}
+							aria-controls={sidebarId}
+							onClick={() => {
+								setRailed(!railed);
+								onCollapsedChange?.(!railed);
+							}}
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true" className="size-5">
+								<rect x="3" y="4" width="18" height="16" rx="2" />
+								<path d="M9 4v16" />
+							</svg>
+						</button>
+					) : null}
 					<div className="flex flex-1 items-center justify-between gap-4">{header}</div>
 				</header>
 				<main className="p-4 sm:p-6 lg:p-8">{children}</main>

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "marketing-gallery",
+  "displayName": "MarketingGallery",
+  "description": "Photo gallery section: a responsive grid of photos with optional captions and links. 'grid' keeps photos equal; 'mosaic' makes the first one large. Two per row on phones. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "photos",
+      "type": "object",
+      "required": true,
+      "description": "ReadonlyArray<{ image: ReactNode; caption?: ReactNode; href?: string }>. Pass <img> or your framework's image component with real alt text."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Section heading."
+    },
+    {
+      "name": "eyebrow",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Section eyebrow above the title."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Section subcopy below the heading."
+    },
+    {
+      "name": "layout",
+      "type": "enum",
+      "required": false,
+      "default": "grid",
+      "description": "'grid' for equal photos, 'mosaic' to make the first photo four times as big.",
+      "enumValues": [
+        "grid",
+        "mosaic"
+      ]
+    },
+    {
+      "name": "columns",
+      "type": "enum",
+      "required": false,
+      "default": "three",
+      "description": "Photos per row on ≥lg. Phones always show two.",
+      "enumValues": [
+        "three",
+        "four"
+      ]
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Link or button below the photos."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional classes applied to the root <section>."
+    }
+  ],
+  "variants": [
+    {
+      "name": "layout",
+      "description": "How the photos share the space.",
+      "values": [
+        {
+          "value": "grid",
+          "description": "Equal photos.",
+          "useWhen": "Every photo matters the same: products, finished jobs, rooms."
+        },
+        {
+          "value": "mosaic",
+          "description": "First photo spans two rows and two columns.",
+          "useWhen": "One photo is clearly the best, and the count leaves no gap (6 with three columns, 5 with four)."
+        }
+      ],
+      "default": "grid"
+    }
+  ],
+  "slots": [
+    {
+      "name": "actions",
+      "description": "Link or button below the photos.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/marketing-gallery.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** One photo in {@link MarketingGallery}. */\nexport interface MarketingGalleryPhoto {\n\t/** The picture — an `<img>` or your framework's image component, with real alt text. */\n\timage: React.ReactNode;\n\t/** Short caption under the photo. */\n\tcaption?: React.ReactNode;\n\t/** Makes the photo a link, e.g. to a larger version. */\n\thref?: string;\n}\n\n/** Props for {@link MarketingGallery}. */\nexport interface MarketingGalleryProps {\n\t/** The photos, in display order. */\n\tphotos: ReadonlyArray<MarketingGalleryPhoto>;\n\t/** Section eyebrow above the title. */\n\teyebrow?: React.ReactNode;\n\t/** Section heading. */\n\ttitle?: React.ReactNode;\n\t/** Section subcopy below the heading. */\n\tdescription?: React.ReactNode;\n\t/** `grid` (default) for equal photos, `mosaic` to make the first photo four times as big. */\n\tlayout?: \"grid\" | \"mosaic\";\n\t/** Photos per row on ≥lg: `three` (default) or `four`. Phones always show two. */\n\tcolumns?: \"three\" | \"four\";\n\t/** Link or button below the photos, e.g. \"See all photos\". */\n\tactions?: React.ReactNode;\n\t/** Additional classes applied to the root `<section>`. */\n\tclassName?: string;\n}\n\n/**\n * Photo gallery section for a place or a portfolio: a responsive grid of\n * photos with optional captions. Photos are cropped to one shape, so a mixed\n * set still lines up. Presentational and theme-driven.\n */\nexport function MarketingGallery({\n\tphotos,\n\teyebrow,\n\ttitle,\n\tdescription,\n\tlayout = \"grid\",\n\tcolumns = \"three\",\n\tactions,\n\tclassName,\n}: MarketingGalleryProps) {\n\tconst hasHeading = Boolean(eyebrow || title || description);\n\treturn (\n\t\t<section className={cn(\"bg-background py-16 sm:py-24\", className)}>\n\t\t\t<div className=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t\t\t{hasHeading ? (\n\t\t\t\t\t<div className=\"flex max-w-2xl flex-col gap-4\">\n\t\t\t\t\t\t{eyebrow ? (\n\t\t\t\t\t\t\t<p className=\"text-sm font-semibold uppercase tracking-wide text-primary\">{eyebrow}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{title ? (\n\t\t\t\t\t\t\t<h2 className=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\t\t\t\t\t{title}\n\t\t\t\t\t\t\t</h2>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{description ? (\n\t\t\t\t\t\t\t<p className=\"text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</div>\n\t\t\t\t) : null}\n\t\t\t\t<ul\n\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\"grid grid-cols-2 gap-3 sm:gap-4\",\n\t\t\t\t\t\tcolumns === \"four\" ? \"lg:grid-cols-4\" : \"lg:grid-cols-3\",\n\t\t\t\t\t\thasHeading && \"mt-10\",\n\t\t\t\t\t)}\n\t\t\t\t>\n\t\t\t\t\t{photos.map((photo, index) => {\n\t\t\t\t\t\tconst featured = layout === \"mosaic\" && index === 0;\n\t\t\t\t\t\tconst frame = cn(\n\t\t\t\t\t\t\t\"block overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover\",\n\t\t\t\t\t\t\tfeatured ? \"aspect-[4/3] lg:aspect-auto lg:min-h-0 lg:flex-1\" : \"aspect-[4/3]\",\n\t\t\t\t\t\t);\n\t\t\t\t\t\treturn (\n\t\t\t\t\t\t\t<li key={index} className={cn(featured && \"col-span-2 row-span-2\")}>\n\t\t\t\t\t\t\t\t<figure className=\"flex h-full flex-col gap-2\">\n\t\t\t\t\t\t\t\t\t{photo.href ? (\n\t\t\t\t\t\t\t\t\t\t<a\n\t\t\t\t\t\t\t\t\t\t\thref={photo.href}\n\t\t\t\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\t\t\t\tframe,\n\t\t\t\t\t\t\t\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t{photo.image}\n\t\t\t\t\t\t\t\t\t\t</a>\n\t\t\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t\t\t<div className={frame}>{photo.image}</div>\n\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t\t{photo.caption ? (\n\t\t\t\t\t\t\t\t\t\t<figcaption className=\"text-sm text-muted-foreground\">{photo.caption}</figcaption>\n\t\t\t\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t\t\t</figure>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t);\n\t\t\t\t\t})}\n\t\t\t\t</ul>\n\t\t\t\t{actions ? <div className=\"mt-8 flex flex-wrap items-center gap-4\">{actions}</div> : null}\n\t\t\t</div>\n\t\t</section>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nconst SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / a relative\n * URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Relative URLs have no scheme — `new URL(relative)` throws without a base,\n\t// so a thrown URL means either malformed input OR a relative path. Treat\n\t// \"throws + does not contain a colon\" as a relative path (safe).\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw);\n\t} catch {\n\t\treturn raw.includes(\":\") ? undefined : raw;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "primary",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Photos of a bakery",
+      "description": "Mosaic with captions and a link to more photos.",
+      "code": "import { Button, MarketingGallery } from \"@hex-core/components\";\n\n<MarketingGallery\n  layout=\"mosaic\"\n  columns=\"four\"\n  title=\"From the oven\"\n  description=\"What comes out of our kitchen on a normal morning.\"\n  photos={[\n    { image: <img src=\"/loaves.jpg\" alt=\"Sourdough loaves on a wooden rack\" />, caption: \"Sourdough, every morning\" },\n    { image: <img src=\"/croissants.jpg\" alt=\"Tray of butter croissants\" />, caption: \"Butter croissants\" },\n    { image: <img src=\"/counter.jpg\" alt=\"The shop counter with fresh bread\" />, caption: \"The counter\" },\n    { image: <img src=\"/cake.jpg\" alt=\"Carrot cake with walnuts\" />, caption: \"Cakes to order\" },\n    { image: <img src=\"/coffee.jpg\" alt=\"Coffee with a cinnamon roll\" />, caption: \"Coffee and rolls\" },\n  ]}\n  actions={<Button variant=\"outline\">See all photos</Button>}\n/>",
+      "composition": [
+        "marketing",
+        "gallery",
+        "photos",
+        "local-business"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when pictures do the selling: restaurants, bakeries, salons, hotels, gyms, builders, portfolios. Use 5 to 9 real photos of the place, the people or the work.",
+    "whenNotToUse": "Don't use for a product catalog with prices (use commerce-product-grid), customer logos (use marketing-logo-cloud) or icon features (use marketing-feature-grid).",
+    "commonMistakes": [
+      "Filling the gallery with stock or placeholder pictures — leave the section out until there are real photos.",
+      "Repeating the caption as alt text — the alt says what the photo shows, the caption adds something new.",
+      "Using layout='mosaic' with a photo count that leaves an empty cell — use 6 with three columns, or 5 or 9 with four.",
+      "Passing full-size camera files — export near 1200px wide and lazy-load everything below the first screen."
+    ],
+    "relatedComponents": [
+      "marketing-hero",
+      "marketing-price-list",
+      "marketing-location",
+      "image-compare"
+    ],
+    "accessibilityNotes": "Photos are list items holding a <figure> with a <figcaption>. Every image needs alt text; when href is set, that alt text is also the link's name.",
+    "tokenBudget": 989
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "gallery",
+    "photos",
+    "pictures",
+    "portfolio",
+    "local-business"
+  ]
+}

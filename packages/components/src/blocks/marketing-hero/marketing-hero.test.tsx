@@ -26,4 +26,13 @@ describe("MarketingHero", () => {
 		render(<MarketingHero title="T" layout="split" media={<img alt="shot" src="/x.png" />} />);
 		expect(screen.getByAltText("shot")).toBeInTheDocument();
 	});
+
+	it("puts the copy on top of the media in photo layout", () => {
+		render(
+			<MarketingHero title="Bread" description="Since 1990" layout="photo" media={<img alt="oven" src="/x.png" />} />,
+		);
+		expect(screen.getByAltText("oven")).toBeInTheDocument();
+		expect(screen.getByRole("heading", { level: 1, name: "Bread" }).className).toMatch(/text-background/);
+		expect(screen.getByText("Since 1990")).toBeInTheDocument();
+	});
 });

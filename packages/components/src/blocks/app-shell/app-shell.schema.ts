@@ -4,7 +4,7 @@ export const appShellSchema: ComponentSchemaDefinition = {
 	name: "app-shell",
 	displayName: "AppShell",
 	description:
-		"Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer. Client Component. Theme-driven.",
+		"Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer; 'collapsible' adds an icon rail on desktop. Client Component. Theme-driven.",
 	category: "block",
 	subcategory: "app",
 	props: [
@@ -21,6 +21,15 @@ export const appShellSchema: ComponentSchemaDefinition = {
 			description: "Top-bar content (breadcrumbs, search, account menu) shown right of the mobile menu button.",
 		},
 		{ name: "children", type: "ReactNode", required: true, description: "Main page content." },
+		{
+			name: "collapsible",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Adds a header button that collapses the desktop sidebar to an icon rail. Give every nav item an icon.",
+		},
+		{ name: "defaultCollapsed", type: "boolean", required: false, default: false, description: "Start with the desktop sidebar collapsed, e.g. from a cookie." },
+		{ name: "onCollapsedChange", type: "function", required: false, description: "Called with the new state when the desktop sidebar collapses or expands, e.g. to save it." },
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root wrapper." },
 	],
 	variants: [],
@@ -58,11 +67,12 @@ export const appShellSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Rendering the whole page as a Client Component because AppShell is one — keep page content in Server Components and pass it as children.",
 			"Duplicating navigation in both the sidebar and the header — the sidebar is the primary nav.",
+			"Setting collapsible while nav items have no icon — the collapsed rail then shows nothing for them.",
 			"Forgetting to give the sidebar a scroll region when the nav is long — AppSidebarNav handles this; raw content may overflow.",
 		],
-		relatedComponents: ["app-sidebar-nav", "app-stats", "app-data-table", "sidebar", "breadcrumb"],
+		relatedComponents: ["app-sidebar-nav", "app-notification-menu", "app-stats", "app-data-table", "sidebar", "breadcrumb"],
 		accessibilityNotes:
-			"The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
+			"The mobile menu button is a <button> with aria-expanded and an aria-label. The collapse button is a <button> with aria-expanded and aria-controls; collapsed nav labels stay available to screen readers. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
 		tokenBudget: 838,
 	},
 	tags: ["block", "app", "shell", "layout", "dashboard", "sidebar"],

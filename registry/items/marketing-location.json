@@ -1,0 +1,173 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "marketing-location",
+  "displayName": "MarketingLocation",
+  "description": "Where a place is and when it opens: address, contact links and opening hours beside a map or a photo of the entrance. Presentational and theme-driven; it reads no clock.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "Section heading, e.g. 'Visit us'."
+    },
+    {
+      "name": "hours",
+      "type": "object",
+      "required": true,
+      "description": "ReadonlyArray<{ days: ReactNode; hours: ReactNode; current?: boolean }>. One row per day or range; current emphasizes a row."
+    },
+    {
+      "name": "hoursLabel",
+      "type": "ReactNode",
+      "required": false,
+      "default": "Opening hours",
+      "description": "Heading above the hours. Pass a translation when the page is not in English."
+    },
+    {
+      "name": "address",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Street address."
+    },
+    {
+      "name": "contact",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Phone and email links."
+    },
+    {
+      "name": "map",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Map embed (iframe with a title) or a photo of the entrance."
+    },
+    {
+      "name": "eyebrow",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Section eyebrow above the title."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Subcopy below the heading, e.g. parking or transit."
+    },
+    {
+      "name": "note",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Exceptions below the hours, e.g. holidays."
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Buttons such as 'Get directions' and 'Call'."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional classes applied to the root <section>."
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "map",
+      "description": "Map or photo beside the details on ≥lg.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "actions",
+      "description": "Directions and call buttons.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/marketing-location.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** One row of opening hours in {@link MarketingLocation}. */\nexport interface MarketingLocationHours {\n\t/** Day or range of days, e.g. \"Monday to Friday\". */\n\tdays: React.ReactNode;\n\t/** Opening times, e.g. \"7:00 – 18:00\" or \"Closed\". */\n\thours: React.ReactNode;\n\t/** Emphasize this row, e.g. today's. */\n\tcurrent?: boolean;\n}\n\n/** Props for {@link MarketingLocation}. */\nexport interface MarketingLocationProps {\n\t/** Section heading, e.g. \"Visit us\". */\n\ttitle: React.ReactNode;\n\t/** Opening hours, one row per day or range. */\n\thours: ReadonlyArray<MarketingLocationHours>;\n\t/** Heading above the hours. Defaults to \"Opening hours\"; pass a translation when needed. */\n\thoursLabel?: React.ReactNode;\n\t/** Street address. Line breaks are yours to place. */\n\taddress?: React.ReactNode;\n\t/** Phone, email or other ways to reach the place. Pass links. */\n\tcontact?: React.ReactNode;\n\t/** Map embed or a photo of the entrance. */\n\tmap?: React.ReactNode;\n\t/** Section eyebrow above the title. */\n\teyebrow?: React.ReactNode;\n\t/** Section subcopy below the heading, e.g. parking or transit. */\n\tdescription?: React.ReactNode;\n\t/** Exceptions below the hours, e.g. holidays. */\n\tnote?: React.ReactNode;\n\t/** Buttons such as \"Get directions\" and \"Call\". */\n\tactions?: React.ReactNode;\n\t/** Additional classes applied to the root `<section>`. */\n\tclassName?: string;\n}\n\n/**\n * Where a place is and when it opens: address, contact links and opening\n * hours beside a map or photo. Presentational and theme-driven. It reads no\n * clock; mark today's row yourself with `current`.\n */\nexport function MarketingLocation({\n\ttitle,\n\thours,\n\thoursLabel = \"Opening hours\",\n\taddress,\n\tcontact,\n\tmap,\n\teyebrow,\n\tdescription,\n\tnote,\n\tactions,\n\tclassName,\n}: MarketingLocationProps) {\n\treturn (\n\t\t<section className={cn(\"bg-background py-16 sm:py-24\", className)}>\n\t\t\t<div\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"mx-auto grid max-w-7xl gap-10 px-6 lg:px-8\",\n\t\t\t\t\tmap && \"lg:grid-cols-2 lg:gap-16\",\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t<div className=\"flex min-w-0 flex-col gap-8\">\n\t\t\t\t\t<div className=\"flex flex-col gap-4\">\n\t\t\t\t\t\t{eyebrow ? (\n\t\t\t\t\t\t\t<p className=\"text-sm font-semibold uppercase tracking-wide text-primary\">{eyebrow}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t<h2 className=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\t\t\t\t{title}\n\t\t\t\t\t\t</h2>\n\t\t\t\t\t\t{description ? (\n\t\t\t\t\t\t\t<p className=\"max-w-prose text-pretty text-lg text-muted-foreground\">{description}</p>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</div>\n\t\t\t\t\t{address || contact ? (\n\t\t\t\t\t\t<address className=\"flex flex-col gap-3 not-italic text-foreground [&_a]:underline [&_a]:underline-offset-4\">\n\t\t\t\t\t\t\t{address ? <div>{address}</div> : null}\n\t\t\t\t\t\t\t{contact ? <div className=\"flex flex-col items-start gap-1\">{contact}</div> : null}\n\t\t\t\t\t\t</address>\n\t\t\t\t\t) : null}\n\t\t\t\t\t<div className=\"flex max-w-md flex-col gap-3\">\n\t\t\t\t\t\t<h3 className=\"text-base font-semibold text-foreground\">{hoursLabel}</h3>\n\t\t\t\t\t\t<dl className=\"flex flex-col divide-y divide-border border-y border-border text-sm\">\n\t\t\t\t\t\t\t{hours.map((row, index) => (\n\t\t\t\t\t\t\t\t<div\n\t\t\t\t\t\t\t\t\tkey={index}\n\t\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\t\t\"flex items-baseline justify-between gap-6 py-2.5\",\n\t\t\t\t\t\t\t\t\t\trow.current ? \"font-semibold text-foreground\" : \"text-muted-foreground\",\n\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t<dt>{row.days}</dt>\n\t\t\t\t\t\t\t\t\t<dd className=\"text-right tabular-nums\">{row.hours}</dd>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t{note ? <p className=\"text-sm text-muted-foreground\">{note}</p> : null}\n\t\t\t\t\t</div>\n\t\t\t\t\t{actions ? <div className=\"flex flex-wrap items-center gap-3\">{actions}</div> : null}\n\t\t\t\t</div>\n\t\t\t\t{map ? (\n\t\t\t\t\t<div className=\"min-h-72 overflow-hidden rounded-2xl bg-muted [&>*]:size-full [&_iframe]:min-h-72 [&_img]:object-cover\">\n\t\t\t\t\t\t{map}\n\t\t\t\t\t</div>\n\t\t\t\t) : null}\n\t\t\t</div>\n\t\t</section>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nconst SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / a relative\n * URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Relative URLs have no scheme — `new URL(relative)` throws without a base,\n\t// so a thrown URL means either malformed input OR a relative path. Treat\n\t// \"throws + does not contain a colon\" as a relative path (safe).\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw);\n\t} catch {\n\t\treturn raw.includes(\":\") ? undefined : raw;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "border",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Visit us",
+      "description": "Address, phone, hours and a map.",
+      "code": "import { Button, MarketingLocation } from \"@hex-core/components\";\n\n<MarketingLocation\n  title=\"Visit us\"\n  address={<>12 Mill Street<br />Springfield</>}\n  contact={<a href=\"tel:+15550100\">555 0100</a>}\n  hours={[\n    { days: \"Monday to Friday\", hours: \"7:00 – 18:00\" },\n    { days: \"Saturday\", hours: \"8:00 – 14:00\" },\n    { days: \"Sunday\", hours: \"Closed\" },\n  ]}\n  note=\"Closed on public holidays.\"\n  map={<img src=\"/storefront.jpg\" alt=\"The entrance on Mill Street, with a green door\" />}\n  actions={<Button asChild><a href=\"https://maps.example.com\">Get directions</a></Button>}\n/>",
+      "composition": [
+        "marketing",
+        "location",
+        "hours",
+        "local-business"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use on the website of any place people visit: shops, restaurants, clinics, gyms, offices. Put it near the end of the page, and link to it from the header.",
+    "whenNotToUse": "Don't use for a business with no public address. Don't use for a contact form alone (use marketing-contact) or an event calendar (use calendar).",
+    "commonMistakes": [
+      "Inventing an address, phone or hours — ask the business; wrong hours send people to a closed door.",
+      "Computing today's row on the server — the server's time zone is not the shop's; set current from the shop's own time zone.",
+      "Leaving the title off a map iframe — a screen reader then announces an unnamed frame.",
+      "Showing the phone number as plain text — on a phone it should be a tel: link."
+    ],
+    "relatedComponents": [
+      "marketing-contact",
+      "marketing-price-list",
+      "marketing-gallery",
+      "marketing-footer"
+    ],
+    "accessibilityNotes": "Contact details sit in an <address>; hours are a description list, so each day is read with its times. The emphasized row is bold only: also write 'Today' in its text if the emphasis matters.",
+    "tokenBudget": 1042
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "location",
+    "hours",
+    "address",
+    "visit",
+    "local-business"
+  ]
+}

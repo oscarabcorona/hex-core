@@ -58,6 +58,12 @@
       "source": "derived-mistake"
     },
     {
+      "id": "app-shell-setting-collapsible-while-nav-items-have-no-icon",
+      "check": "[AppShell] Avoid: Setting collapsible while nav items have no icon — the collapsed rail then shows nothing for them.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "app-shell-forgetting-to-give-the-sidebar-a-scroll-region-w",
       "check": "[AppShell] Avoid: Forgetting to give the sidebar a scroll region when the nav is long — AppSidebarNav handles this; raw content may overflow.",
       "severity": "warn",
@@ -65,7 +71,7 @@
     },
     {
       "id": "app-shell-a11y",
-      "check": "[AppShell] A11y: The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
+      "check": "[AppShell] A11y: The mobile menu button is a <button> with aria-expanded and an aria-label. The collapse button is a <button> with aria-expanded and aria-controls; collapsed nav labels stay available to screen readers. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -89,7 +95,7 @@
     },
     {
       "id": "app-sidebar-nav-a11y",
-      "check": "[AppSidebarNav] A11y: Links are real anchors; the active link carries aria-current='page'. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
+      "check": "[AppSidebarNav] A11y: Links are real anchors; the active link carries aria-current='page'. A submenu is a native <details>, so it opens by keyboard without JavaScript. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
       "severity": "warn",
       "source": "derived-a11y"
     },

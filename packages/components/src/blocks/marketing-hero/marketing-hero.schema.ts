@@ -4,7 +4,7 @@ export const marketingHeroSchema: ComponentSchemaDefinition = {
 	name: "marketing-hero",
 	displayName: "MarketingHero",
 	description:
-		"Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column or split copy + media layout. Presentational and fully theme-driven.",
+		"Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column, split copy + media, or a full-width photo with the copy on it. Presentational and fully theme-driven.",
 	category: "block",
 	subcategory: "marketing",
 	props: [
@@ -37,14 +37,14 @@ export const marketingHeroSchema: ComponentSchemaDefinition = {
 			type: "ReactNode",
 			required: false,
 			description:
-				"Visual (screenshot / illustration). Beside the copy when layout='split', below it otherwise.",
+				"Visual (screenshot / illustration / photo). Beside the copy when layout='split', behind it when layout='photo', below it otherwise.",
 		},
 		{
 			name: "layout",
 			type: "enum",
 			required: false,
 			default: "centered",
-			description: "'centered' for a single-column hero, 'split' for copy + media side-by-side on ≥lg.",
+			description: "'centered' for a single-column hero, 'split' for copy + media side-by-side on ≥lg, 'photo' for a full-width photo with the copy on it.",
 		},
 		{
 			name: "className",
@@ -61,6 +61,7 @@ export const marketingHeroSchema: ComponentSchemaDefinition = {
 			values: [
 				{ value: "centered", description: "Single centered column.", useWhen: "Copy-led hero with no product shot, or above a full-width media strip." },
 				{ value: "split", description: "Copy left, media right on ≥lg.", useWhen: "You have a strong screenshot or illustration to pair with the copy." },
+				{ value: "photo", description: "Full-width photo behind the copy, with a scrim.", useWhen: "The place, food or work sells itself: restaurants, shops, hotels, gyms, portfolios." },
 			],
 		},
 	],
@@ -107,16 +108,29 @@ import { Badge, Button } from "@hex-core/components";
 />`,
 			composition: ["marketing", "hero", "split", "landing"],
 		},
+		{
+			title: "Photo hero for a place",
+			description: "A full-width photo of the place with the copy on top.",
+			code: `<MarketingHero
+  layout="photo"
+  title="Bread baked before sunrise"
+  description="Sourdough, pastries and coffee on Mill Street."
+  actions={<Button size="lg" variant="secondary">See the menu</Button>}
+  media={<img src="/bakery.jpg" alt="" />}
+/>`,
+			composition: ["marketing", "hero", "photo", "local-business"],
+		},
 	],
 	ai: {
 		whenToUse:
-			"Use as the first section of a landing page. Pick layout='split' when you have a screenshot or illustration; layout='centered' for a copy-led hero.",
+			"Use as the first section of a landing page. Pick layout='split' when you have a screenshot or illustration; layout='photo' when a real photo of the place or work should carry the page; layout='centered' for a copy-led hero.",
 		whenNotToUse:
 			"Don't use inside an app shell or for in-product page headers — use a page-heading pattern there. Don't stack two heroes on one page.",
 		commonMistakes: [
 			"Passing a long paragraph as the title — keep the title to one line; move detail into description.",
 			"Putting raw <a> tags in actions instead of <Button asChild><a>…</a></Button>, which loses the button styling and focus ring.",
 			"Using layout='split' with no media — it leaves an empty column; drop to 'centered'.",
+			"On layout='photo', passing the default Button — it is dark on the dark scrim; use variant='secondary'.",
 			"Hard-coding colors via className instead of relying on the semantic tokens, which breaks theme switching.",
 		],
 		relatedComponents: ["button", "badge", "marketing-cta", "marketing-feature-grid"],
@@ -124,5 +138,5 @@ import { Badge, Button } from "@hex-core/components";
 			"Renders a single <h1> for the page — don't place another <h1> elsewhere. Decorative media should carry an empty alt or aria-hidden. CTA focus rings come from the Button primitive.",
 		tokenBudget: 1261,
 	},
-	tags: ["block", "marketing", "hero", "landing", "header", "cta"],
+	tags: ["block", "marketing", "hero", "landing", "header", "cta", "photo"],
 };
