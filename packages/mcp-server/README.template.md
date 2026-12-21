@@ -75,7 +75,7 @@ The skills pack is Claude Code only today — its trigger system relies on Claud
 
 ## Verifying the server speaks standard MCP
 
-The package ships a contract test that handshakes with the server using the official `@modelcontextprotocol/sdk` Client — the same SDK every supported client uses underneath. Run it locally to confirm wiring works:
+The package ships a contract test that handshakes with the server using the official `@modelcontextprotocol/client` Client — the same SDK every supported client uses underneath. Run it locally to confirm wiring works:
 
 ```bash
 pnpm --filter @hex-core/mcp test:contract

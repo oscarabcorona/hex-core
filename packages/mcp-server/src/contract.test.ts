@@ -3,7 +3,7 @@
  * Protocol-level contract test for the MCP server.
  *
  * Spawns the built server (dist/index.js) over stdio and drives it with the
- * canonical `@modelcontextprotocol/sdk` Client — the same SDK every supported
+ * canonical `@modelcontextprotocol/client` Client — the same SDK every supported
  * MCP client uses underneath. A green run proves the server speaks standard
  * MCP regardless of which downstream client (Claude Code, Cursor, Continue,
  * Gemini CLI, ChatGPT Desktop, Zed) opens the connection.
@@ -27,8 +27,8 @@
 
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { encode } from "gpt-tokenizer/encoding/cl100k_base";
 import { TOOL, TOOL_NAMES } from "./tool-names.js";
@@ -221,7 +221,7 @@ async function main(): Promise<void> {
 		// The interactive theme browser rides on list_themes via _meta and is
 		// fetched by hosts through resources/read — never through a tool
 		// result — so it has NO token ceiling. The guard below is a byte
-		// budget for the bundled app (template + ext-apps SDK + zod ≈ 390 KB
+		// budget for the bundled app (template + ext-apps SDK + zod ≈ 210 KB
 		// today) to catch runaway growth, not a context-window concern.
 		const themeBrowser = resourcesResult.resources.find(
 			(r) => r.uri === THEME_BROWSER_URI,
@@ -242,7 +242,7 @@ async function main(): Promise<void> {
 
 		const themeBrowserRead = await client.readResource({ uri: THEME_BROWSER_URI });
 		const appContent = themeBrowserRead.contents[0];
-		if (!appContent || typeof appContent.text !== "string") {
+		if (!appContent || !("text" in appContent)) {
 			fail("resources/read theme-browser returned no text content");
 		}
 		const appHtml = appContent.text;
@@ -287,8 +287,7 @@ async function main(): Promise<void> {
 		// matched as fallbacks so a future Zod major bump that renames one but
 		// keeps the other doesn't break this test silently. If both ever change,
 		// review the SDK validation path at:
-		//   node_modules/.pnpm/@modelcontextprotocol+sdk@*/...
-		//     /server/mcp.js:safeParseAsync
+		//   node_modules/@modelcontextprotocol/server (tool input validation)
 		const strictResult = (await client.callTool({
 			name: TOOL.EMIT_APP_CONTEXT,
 			arguments: {

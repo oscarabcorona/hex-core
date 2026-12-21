@@ -1,5 +1,15 @@
 # @hex-core/mcp
 
+## 0.11.0
+
+### Minor Changes
+
+- Move the server to the MCP TypeScript SDK 2 and ext-apps 2.
+
+  Tool names, inputs and successful results are unchanged, and clients built on SDK 1 still connect. The interactive theme browser is about half its previous size.
+
+  Three details differ for clients that inspect them: tool input schemas now declare JSON Schema 2020-12, calling an unknown tool returns a JSON-RPC error instead of a tool result with `isError`, and validation messages are shorter.
+
 ## 0.10.0
 
 ### Minor Changes
