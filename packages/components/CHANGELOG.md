@@ -1,5 +1,17 @@
 # @hex-core/components
 
+## 2.1.0
+
+### Minor Changes
+
+- Support Mermaid 12 and wavesurfer.js 8, and refresh the toolchain.
+
+  **`@hex-core/components`**: the optional `mermaid` peer widens to `^11.0.0 || ^12.0.0` and `wavesurfer.js` to `^7.8.0 || ^8.0.0`. Projects on the older majors keep working and need no change. `hex add diagram` and `hex add audio-player` now install the new majors.
+
+  `Diagram` now sets the layout, look, label wrapping and node width itself. Mermaid 12 changed those defaults, which would have re-laid out and restyled existing flowcharts on upgrade. Mermaid 12 needs Safari 17.4 or later; stay on `^11` if you support older browsers.
+
+  **`@hex-core/payload`**: projects scaffolded by `hex poc` start from `react-hook-form` `^7.87.0`, `shiki` `^4.4.3` and `sonner` `^2.0.8`.
+
 ## 2.0.0
 
 ### Major Changes

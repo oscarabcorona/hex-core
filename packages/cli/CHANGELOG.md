@@ -1,5 +1,11 @@
 # @hex-core/cli
 
+## 0.12.1
+
+### Patch Changes
+
+- Ship the refreshed registry: `hex add diagram` installs Mermaid 12, and `hex add audio-player` and `hex add audio-waveform` install wavesurfer.js 8.
+
 ## 0.12.0
 
 ### Minor Changes

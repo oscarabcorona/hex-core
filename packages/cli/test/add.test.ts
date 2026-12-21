@@ -113,7 +113,7 @@ describe("addComponents — heavy peer aggregation", () => {
 		await addComponents(["terminal", "diagram"], { yes: false, overwrite: false, deps: false, install: false });
 		const stdout = logSpy.mock.calls.flat().join("\n");
 		expect(stdout).toContain("@xterm/xterm@^5.5.0");
-		expect(stdout).toContain("mermaid@^11.0.0");
+		expect(stdout).toContain("mermaid@^12.0.0");
 		// Manual install command lists both peers.
 		expect(stdout).toMatch(/Run yourself: \w+ (?:add|install) .*@xterm\/xterm.*mermaid/);
 	});
