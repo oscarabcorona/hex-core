@@ -91,7 +91,7 @@ const TEAM = [
 ];
 
 const STATS = [
-	{ value: "43", label: "Section blocks", description: "Across marketing, app, commerce, and auth." },
+	{ value: "47", label: "Section blocks", description: "Across marketing, app, commerce, and auth." },
 	{ value: "8", label: "Page recipes", description: "Each composes into a real page in this docs site." },
 	{ value: "9", label: "Packages", description: "From tokens to MCP server, all published to npm." },
 ];
@@ -105,7 +105,7 @@ const POSTS = [
 	},
 	{
 		title: "Tokens, not class names",
-		excerpt: "How a single semantic-token swap restyles 43 section blocks without touching a single component file.",
+		excerpt: "How a single semantic-token swap restyles 47 section blocks without touching a single component file.",
 		meta: "Design · Apr 2026 · 4 min",
 		href: "/docs/theming",
 	},

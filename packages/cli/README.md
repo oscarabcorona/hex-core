@@ -140,7 +140,7 @@ Both live in cookies, not query params, so a selection survives clicking through
 
 ### `hex graph explain|affected|neighbors|path`
 
-Query the catalog knowledge graph (`registry/graph.json`, generated from the registry at build time: 213 items + 26 recipes + theme presets, with `requires` / `composes` / `themes` / `related` / `instead-use` edges). These four subcommands mirror the four modes of the MCP `query_graph` tool exactly.
+Query the catalog knowledge graph (`registry/graph.json`, generated from the registry at build time: 221 items + 26 recipes + theme presets, with `requires` / `composes` / `themes` / `related` / `instead-use` edges). These four subcommands mirror the four modes of the MCP `query_graph` tool exactly.
 
 ```bash
 hex graph explain marketing-hero            # edges grouped by relation + community peers

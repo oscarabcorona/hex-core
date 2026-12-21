@@ -31,7 +31,7 @@ const TIERS = [
 		features: [
 			"1 project",
 			"Community support",
-			"All 43 section blocks",
+			"All 47 section blocks",
 			"MCP server access",
 		],
 		cta: (

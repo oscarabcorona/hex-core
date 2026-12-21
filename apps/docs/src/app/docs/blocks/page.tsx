@@ -97,8 +97,6 @@ const MOCK_EXAMPLE = `import { mockAuthAdapter } from "@hex-core/components";
 
 const ROADMAP = [
 	{ category: "Auth (advanced)", count: 3, status: "Future — passkey, MFA, social-only" },
-	{ category: "Landing", count: 8, status: "Future — hero, bento, pricing, faq, footer, …" },
-	{ category: "App shell + dashboard", count: 5, status: "Future" },
 	{ category: "Errors + utility", count: 5, status: "Future" },
 ];
 
