@@ -10,6 +10,7 @@ export const appNotificationMenuSchema: ComponentSchemaInput = {
 	props: [
 		{ name: "notifications", type: "object", required: true, description: "ReadonlyArray<{ id; title; description?; time?; href?; unread?; content? }>. content replaces the entry's own text." },
 		{ name: "label", type: "string", required: false, default: "Notifications", description: "Panel heading and name of the bell button." },
+		{ name: "unreadLabel", type: "string", required: false, default: "unread", description: "Word for unread entries, read by screen readers. Pass a translation when needed." },
 		{ name: "emptyText", type: "ReactNode", required: false, default: "Nothing needs you right now.", description: "Shown when there are no entries." },
 		{ name: "footer", type: "ReactNode", required: false, description: "Pinned below the list, e.g. a 'See all' link." },
 		{ name: "open", type: "boolean", required: false, description: "Controlled open state." },

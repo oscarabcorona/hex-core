@@ -91,7 +91,7 @@ export const appSidebarNavSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["app-shell", "sidebar", "navigation-menu", "avatar"],
 		accessibilityNotes:
-			"Links are real anchors; the active link carries aria-current='page'. A submenu is a native <details>, so it opens by keyboard without JavaScript. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
+			"Links are real anchors; the active link, or the active submenu row, carries aria-current='page'. A submenu is a native <details>, so it opens by keyboard without JavaScript. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
 		tokenBudget: 816,
 	},
 	tags: ["block", "app", "navigation", "sidebar", "dashboard"],

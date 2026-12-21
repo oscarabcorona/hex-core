@@ -42,7 +42,29 @@ describe("ApprovalCard", () => {
 		await user.click(screen.getByRole("button", { name: "Ask for a change" }));
 		await user.click(screen.getByRole("button", { name: "Back" }));
 		expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Ask for a change" })).toHaveFocus();
 		expect(onRequestChange).not.toHaveBeenCalled();
+	});
+
+	it("does not take focus when it first renders", () => {
+		render(<ApprovalCard title="T" onApprove={vi.fn()} onRequestChange={vi.fn()} />);
+		expect(document.body).toHaveFocus();
+	});
+
+	it("starts clean when an answered request returns to pending", async () => {
+		const user = userEvent.setup();
+		const card = (status: "pending" | "changes-requested") => (
+			<ApprovalCard title="T" status={status} onApprove={vi.fn()} onRequestChange={vi.fn()} />
+		);
+		const { rerender } = render(card("pending"));
+		await user.click(screen.getByRole("button", { name: "Ask for a change" }));
+		await user.type(screen.getByRole("textbox"), "Add a map");
+		await user.click(screen.getByRole("button", { name: "Send" }));
+		rerender(card("changes-requested"));
+		rerender(card("pending"));
+		expect(screen.queryByRole("textbox")).toBeNull();
+		await user.click(screen.getByRole("button", { name: "Ask for a change" }));
+		expect(screen.getByRole("textbox")).toHaveValue("");
 	});
 
 	it("disables both answers while busy", () => {

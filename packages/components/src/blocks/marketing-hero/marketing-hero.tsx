@@ -68,7 +68,7 @@ export function MarketingHero({
 		return (
 			<section
 				className={cn(
-					"relative isolate flex min-h-[34rem] items-end overflow-hidden bg-foreground sm:min-h-[42rem]",
+					"relative isolate flex min-h-[34rem] items-end overflow-hidden bg-foreground dark:bg-background sm:min-h-[42rem]",
 					className,
 				)}
 			>
@@ -77,19 +77,23 @@ export function MarketingHero({
 						{media}
 					</div>
 				) : null}
-				{/* Scrim: keeps the copy readable over any photo, bright ones included. */}
+				{/*
+				 * Scrim: keeps the copy readable over any photo, bright ones included.
+				 * Foreground and background swap in dark mode, so the scrim and the
+				 * copy swap with them. The photo is darkened in both modes.
+				 */}
 				<div
 					aria-hidden="true"
-					className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/85 via-foreground/65 to-foreground/40"
+					className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/85 via-foreground/65 to-foreground/40 dark:from-background/85 dark:via-background/65 dark:to-background/40"
 				/>
 				<div className="mx-auto w-full max-w-7xl px-6 pb-12 pt-32 sm:pb-20 lg:px-8">
 					<div className="flex max-w-2xl flex-col items-start gap-6">
-						{eyebrow ? <div className="text-background">{eyebrow}</div> : null}
-						<h1 className="text-balance text-4xl font-semibold tracking-tight text-background sm:text-6xl">
+						{eyebrow ? <div className="text-background dark:text-foreground">{eyebrow}</div> : null}
+						<h1 className="text-balance text-4xl font-semibold tracking-tight text-background dark:text-foreground sm:text-6xl">
 							{title}
 						</h1>
 						{description ? (
-							<p className="max-w-xl text-pretty text-lg text-background/90">{description}</p>
+							<p className="max-w-xl text-pretty text-lg text-background/90 dark:text-foreground/90">{description}</p>
 						) : null}
 						{actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
 					</div>

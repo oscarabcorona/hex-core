@@ -15,6 +15,12 @@ describe("AppNotificationMenu", () => {
 		expect(screen.getByRole("button", { name: "Notifications, 2 unread" })).toBeInTheDocument();
 	});
 
+	it("translates the unread wording", async () => {
+		render(<AppNotificationMenu notifications={ENTRIES} label="Avisos" unreadLabel="sin leer" />);
+		await userEvent.click(screen.getByRole("button", { name: "Avisos, 2 sin leer" }));
+		expect(screen.getByRole("link", { name: /^sin leer:\s*QA finished/ })).toBeInTheDocument();
+	});
+
 	it("opens a named panel with text, link and custom entries", async () => {
 		render(<AppNotificationMenu notifications={ENTRIES} footer={<a href="/inbox">See all</a>} />);
 		await userEvent.click(screen.getByRole("button", { name: /Notifications/ }));

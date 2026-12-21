@@ -53,4 +53,22 @@ describe("AppSidebarNav", () => {
 		expect(help.open).toBe(false);
 		expect(screen.getByRole("link", { name: "Members" })).toHaveAttribute("aria-current", "page");
 	});
+
+	it("marks an active submenu parent as the current page", () => {
+		const { container } = render(
+			<AppSidebarNav
+				groups={[
+					{
+						items: [
+							{ label: "Settings", href: "/s", active: true, items: [{ label: "General", href: "/s/g" }] },
+							{ label: "Help", href: "/help", items: [{ label: "Guides", href: "/help/guides" }] },
+						],
+					},
+				]}
+			/>,
+		);
+		const [settings, help] = container.querySelectorAll("summary");
+		expect(settings).toHaveAttribute("aria-current", "page");
+		expect(help).not.toHaveAttribute("aria-current");
+	});
 });

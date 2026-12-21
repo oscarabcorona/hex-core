@@ -32,7 +32,10 @@ describe("MarketingHero", () => {
 			<MarketingHero title="Bread" description="Since 1990" layout="photo" media={<img alt="oven" src="/x.png" />} />,
 		);
 		expect(screen.getByAltText("oven")).toBeInTheDocument();
-		expect(screen.getByRole("heading", { level: 1, name: "Bread" }).className).toMatch(/text-background/);
+		// Light copy on a dark scrim in both modes: the tokens swap, so the classes do too.
+		const { className } = screen.getByRole("heading", { level: 1, name: "Bread" });
+		expect(className).toMatch(/(^| )text-background/);
+		expect(className).toMatch(/dark:text-foreground/);
 		expect(screen.getByText("Since 1990")).toBeInTheDocument();
 	});
 });

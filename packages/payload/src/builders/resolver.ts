@@ -1,6 +1,7 @@
 import { loadRegistry, loadRegistryItem, type RegistryIndex } from "../loaders/registry-loader.js";
 import { loadRecipes, type RecipeIndex } from "../loaders/recipe-loader.js";
 import {
+	AMBIGUOUS_BUSINESS_WORDS,
 	APP_WORDS,
 	fold,
 	GENERIC_WORDS,
@@ -78,18 +79,24 @@ function hasWord(set: Set<string>, token: string): boolean {
 	return false;
 }
 
+/** Most a `public` intent can add to a brief that is not about a public page. */
+const WEAK_INTENT_CAP = 3;
+
 /** An intent the brief expresses, with the words that triggered it. */
 interface ActiveIntent {
 	intent: Intent;
 	words: string[];
 	/** Multiplier for the intent's recipe weights. */
 	recipeScale: number;
+	/** The brief is not about a public page, so this is only a hint. */
+	weak: boolean;
 }
 
 /**
  * Find the ideas a brief expresses. A local-business word unlocks the
  * `local` intents, unless the brief is about an app or an online store for
  * that business: "admin dashboard for a restaurant" is not a public page.
+ * `public` intents are only a hint unless the brief is about a public page.
  * @param tokens - Brief tokens produced by `tokenize`
  * @returns The intents to apply, in table order
  */
@@ -98,47 +105,59 @@ function detectIntents(tokens: string[]): ActiveIntent[] {
 		tokens.filter((t) => set.has(t) || set.has(stem(t)));
 
 	const active: ActiveIntent[] = [];
-	const localWords = triggered(LOCAL_BUSINESS_INTENT.triggers);
 	// "Gym website with a member login" is still a website.
 	const isSite =
 		triggered(SITE_WORDS).length > 0 || (tokens.includes("web") && !tokens.includes("app"));
 	const isApp = !isSite && triggered(APP_WORDS).length > 0;
 	const isStore =
 		triggered(STORE_WORDS).length > 0 || (tokens.includes("shop") && tokens.includes("online"));
+	const isLanding = tokens.includes("landing");
+	const businessWords = triggered(LOCAL_BUSINESS_INTENT.triggers);
+	const isAmbiguous = (t: string): boolean =>
+		AMBIGUOUS_BUSINESS_WORDS.has(t) || AMBIGUOUS_BUSINESS_WORDS.has(stem(t));
+	const localWords = isSite || isLanding || !businessWords.every(isAmbiguous) ? businessWords : [];
 	const isLocal = localWords.length > 0 && !isApp;
+	const isPublic = isSite || isLanding || isLocal || isStore;
 	if (isLocal) {
-		active.push({ intent: LOCAL_BUSINESS_INTENT, words: localWords, recipeScale: isStore ? 0.5 : 1 });
+		active.push({ intent: LOCAL_BUSINESS_INTENT, words: localWords, recipeScale: isStore ? 0.5 : 1, weak: false });
 	}
 	for (const intent of INTENTS) {
 		if (intent.scope === "local" && !isLocal) continue;
 		const words = triggered(intent.triggers);
 		if (intent.triggers === STORE_WORDS && isStore && words.length === 0) words.push("shop");
-		if (words.length > 0) active.push({ intent, words, recipeScale: 1 });
+		if (words.length === 0) continue;
+		active.push({ intent, words, recipeScale: 1, weak: intent.scope === "public" && !isPublic });
 	}
 	return active;
 }
 
 /**
- * Add the intent weights that name one catalog entry.
+ * Add the intent weights that name one catalog entry to its word score. A weak
+ * intent never stacks on word matches: it only finds an entry that the words
+ * alone would miss, such as "testimonios".
  * @param slug - Component or recipe slug
  * @param kind - Which weight table to read
  * @param intents - Intents found in the brief
- * @returns Score to add and one reason per intent
+ * @param matched - Score and reasons from the word match
+ * @returns Total score, with one reason per intent before the word reasons
  */
 function scoreIntents(
 	slug: string,
 	kind: "components" | "recipes",
 	intents: ActiveIntent[],
+	matched: { score: number; reasons: string[] },
 ): { score: number; reasons: string[] } {
-	let score = 0;
+	let score = matched.score;
 	const reasons: string[] = [];
-	for (const { intent, words, recipeScale } of intents) {
+	for (const { intent, words, recipeScale, weak } of intents) {
 		const weight = intent[kind]?.[slug];
 		if (weight === undefined) continue;
-		score += kind === "recipes" ? weight * recipeScale : weight;
+		const points = kind === "recipes" ? weight * recipeScale : weight;
+		if (weak && matched.score >= WEAK_INTENT_CAP) continue;
+		score = weak ? Math.max(score, Math.min(points, WEAK_INTENT_CAP)) : score + points;
 		reasons.push(`${words.map((w) => `"${w}"`).join(", ")} means ${intent.label}`);
 	}
-	return { score, reasons };
+	return { score, reasons: [...reasons, ...matched.reasons] };
 }
 
 interface ComponentAiMeta {
@@ -368,11 +387,14 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 		// web twin would otherwise consume a slot in the `limit` slice and
 		// push the component the caller can actually use off the list.
 		if ((item.platform ?? "web") !== platform) continue;
-		const words = scoreComponent(item, tokens);
-		const meaning = scoreIntents(item.name, "components", intents);
-		const score = words.score + meaning.score;
+		const { score, reasons } = scoreIntents(
+			item.name,
+			"components",
+			intents,
+			scoreComponent(item, tokens),
+		);
 		if (score <= 0) continue;
-		componentScored.push({ item, score, reasons: [...meaning.reasons, ...words.reasons] });
+		componentScored.push({ item, score, reasons });
 	}
 	componentScored.sort(
 		(a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name),
@@ -400,16 +422,19 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 		// renderers and score almost identically, so a web brief was offered
 		// the Expo one as its runner-up.
 		if ((recipe.platform ?? "web") !== platform) continue;
-		const words = scoreRecipe(recipe, tokens);
-		const meaning = scoreIntents(recipe.slug, "recipes", intents);
-		const score = words.score + meaning.score;
+		const { score, reasons } = scoreIntents(
+			recipe.slug,
+			"recipes",
+			intents,
+			scoreRecipe(recipe, tokens),
+		);
 		if (score <= 0) continue;
 		recipeScored.push({
 			slug: recipe.slug,
 			title: recipe.title,
 			summary: recipe.summary,
 			score,
-			matchReason: [...meaning.reasons, ...words.reasons],
+			matchReason: reasons,
 		});
 	}
 	recipeScored.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));

@@ -11,6 +11,13 @@ describe("UsageMeter", () => {
 		expect(meter).toHaveAttribute("aria-valuetext", "$2.00 of $5.00");
 	});
 
+	it("translates the word between the amounts", () => {
+		render(<UsageMeter label="Gasto" value={2} max={5} ofLabel="de" />);
+		const meter = screen.getByRole("meter", { name: "Gasto" });
+		expect(meter).toHaveAttribute("aria-valuetext", "2 de 5");
+		expect(meter.previousElementSibling).toHaveTextContent("2 de 5");
+	});
+
 	it("warns in words near the limit", () => {
 		render(<UsageMeter label="Spent" value={4} max={5} />);
 		expect(screen.getByText("Near the limit")).toBeInTheDocument();

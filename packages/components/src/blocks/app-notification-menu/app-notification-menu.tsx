@@ -29,6 +29,8 @@ export interface AppNotificationMenuProps {
 	notifications: ReadonlyArray<AppNotification>;
 	/** Panel heading and name of the bell button. */
 	label?: string;
+	/** Word for unread entries, read by screen readers: "2 unread". Pass a translation when needed. */
+	unreadLabel?: string;
 	/** Shown when there are no entries. */
 	emptyText?: React.ReactNode;
 	/** Pinned below the list, e.g. a "See all" link. */
@@ -42,7 +44,7 @@ export interface AppNotificationMenuProps {
 }
 
 /** Title, text and time of a plain entry. */
-function EntryText({ entry }: { entry: AppNotification }) {
+function EntryText({ entry, unreadLabel }: { entry: AppNotification; unreadLabel: string }) {
 	return (
 		<span className="flex gap-3">
 			<span
@@ -51,7 +53,7 @@ function EntryText({ entry }: { entry: AppNotification }) {
 			/>
 			<span className="flex min-w-0 flex-col gap-0.5">
 				<span className="text-sm font-medium text-foreground">
-					{entry.unread ? <span className="sr-only">Unread: </span> : null}
+					{entry.unread ? <span className="sr-only">{unreadLabel}: </span> : null}
 					{entry.title}
 				</span>
 				{entry.description ? (
@@ -71,6 +73,7 @@ function EntryText({ entry }: { entry: AppNotification }) {
 export function AppNotificationMenu({
 	notifications,
 	label = "Notifications",
+	unreadLabel = "unread",
 	emptyText = "Nothing needs you right now.",
 	footer,
 	open,
@@ -85,7 +88,7 @@ export function AppNotificationMenu({
 				<Button
 					variant="ghost"
 					size="icon"
-					aria-label={unread > 0 ? `${label}, ${unread} unread` : label}
+					aria-label={unread > 0 ? `${label}, ${unread} ${unreadLabel}` : label}
 					className={cn("relative", className)}
 				>
 					<svg
@@ -130,11 +133,11 @@ export function AppNotificationMenu({
 										href={entry.href}
 										className="block px-4 py-3 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 									>
-										<EntryText entry={entry} />
+										<EntryText entry={entry} unreadLabel={unreadLabel} />
 									</a>
 								) : (
 									<div className="px-4 py-3">
-										<EntryText entry={entry} />
+										<EntryText entry={entry} unreadLabel={unreadLabel} />
 									</div>
 								)}
 							</li>

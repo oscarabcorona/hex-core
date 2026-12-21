@@ -244,7 +244,7 @@
         "header",
         "notifications"
       ],
-      "tokenBudget": 2990,
+      "tokenBudget": 3048,
       "degree": 7,
       "exports": [
         "AppNotificationMenu",
@@ -351,7 +351,7 @@
         "sidebar",
         "submenu"
       ],
-      "tokenBudget": 1490,
+      "tokenBudget": 1504,
       "degree": 6,
       "exports": [
         "AppSidebarNav"
@@ -445,7 +445,7 @@
         "approval",
         "human-in-the-loop"
       ],
-      "tokenBudget": 3650,
+      "tokenBudget": 3771,
       "degree": 6,
       "exports": [
         "ApprovalCard",
@@ -3788,7 +3788,7 @@
         "photo",
         "split"
       ],
-      "tokenBudget": 1217,
+      "tokenBudget": 1289,
       "degree": 14,
       "exports": [
         "MarketingHero"
@@ -7276,7 +7276,7 @@
         "dashboard",
         "limits"
       ],
-      "tokenBudget": 985,
+      "tokenBudget": 1017,
       "degree": 4,
       "exports": [
         "UsageMeter"

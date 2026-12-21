@@ -138,6 +138,77 @@ const CASES: Case[] = [
 		brief: "gym website with member login and prices",
 		expect: { topRecipe: "landing-page" },
 	},
+	// Ordinary UI briefs that share a word with a business or a page section.
+	{
+		name: "an app for a gym is an app, not a brochure page",
+		brief: "app for a gym to track workouts",
+		expect: { topRecipe: "app-page", excludes: ["marketing-hero", "marketing-gallery"] },
+	},
+	{
+		name: "a booking app for a barber is an app",
+		brief: "mobile booking app for a barber",
+		expect: { topRecipe: "app-page", excludes: ["marketing-hero", "marketing-gallery"] },
+	},
+	{
+		name: "an inventory app for a pharmacy finds the app page and a table",
+		brief: "inventory app for a pharmacy",
+		expect: { topRecipe: "app-page", includes: ["app-data-table", "app-shell"] },
+	},
+	{
+		name: "'cleaner' describes a table",
+		brief: "cleaner data table with filters",
+		expect: { topRecipe: "data-table-view", topComponent: "table", excludes: ["marketing-hero"] },
+	},
+	{
+		name: "'spa' is a single-page app",
+		brief: "build a react spa for tracking expenses",
+		expect: { maxRecipeScore: 11, excludes: ["marketing-hero", "marketing-gallery"] },
+	},
+	{
+		name: "'nail' is a verb",
+		brief: "nail the onboarding form",
+		expect: { topRecipe: "auth-form", topComponent: "form", excludes: ["marketing-hero"] },
+	},
+	{
+		name: "a spa with a website is a place",
+		brief: "website for a spa with prices",
+		expect: { topRecipe: "landing-page", includes: ["marketing-price-list"] },
+	},
+	{
+		name: "a nail salon is a place without the word website",
+		brief: "nail salon with prices and opening hours",
+		expect: { topRecipe: "landing-page", includes: ["marketing-price-list", "marketing-location"] },
+	},
+	{
+		name: "a contacts table is a table",
+		brief: "contacts table with search",
+		expect: { topComponent: "table" },
+	},
+	{
+		name: "an opening modal is not opening hours",
+		brief: "modal opening animation",
+		expect: { topComponent: "alert-dialog" },
+	},
+	{
+		name: "a photo upload is an attachment",
+		brief: "profile photo upload",
+		expect: { topComponent: "attachment" },
+	},
+	{
+		name: "a cookie banner is an alert",
+		brief: "cookie banner",
+		expect: { topComponent: "alert" },
+	},
+	{
+		name: "a player with cover art is a player",
+		brief: "audio player with cover picture",
+		expect: { topComponent: "audio-player" },
+	},
+	{
+		name: "Spanish section names still resolve outside a page brief",
+		brief: "testimonios",
+		expect: { topComponent: "marketing-testimonial" },
+	},
 	{
 		name: "'progress bar' is not a bar",
 		brief: "progress bar",

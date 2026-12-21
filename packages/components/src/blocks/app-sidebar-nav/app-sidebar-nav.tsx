@@ -72,6 +72,7 @@ function NavSubmenu({ item, items }: { item: AppNavItem; items: ReadonlyArray<Ap
 		<>
 			<details open={childActive || item.active} className={cn("group/submenu", railHidden)}>
 				<summary
+					aria-current={item.active ? "page" : undefined}
 					className={cn(
 						rowClass,
 						"cursor-pointer list-none [&::-webkit-details-marker]:hidden",

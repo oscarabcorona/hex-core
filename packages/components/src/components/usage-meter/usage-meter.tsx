@@ -12,6 +12,8 @@ export interface UsageMeterProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 	valueText?: string;
 	/** `max` as it should read, e.g. "$5.00". Defaults to the number. */
 	maxText?: string;
+	/** Word between the two amounts. Pass a translation when needed. */
+	ofLabel?: string;
 	/** Share of the limit (0–1) from which the meter warns. */
 	warnAt?: number;
 	/** Text shown from `warnAt` up to the limit. */
@@ -43,6 +45,7 @@ function UsageMeter({
 	max,
 	valueText = String(value),
 	maxText = String(max),
+	ofLabel = "of",
 	warnAt = 0.8,
 	warnLabel = "Near the limit",
 	limitLabel = "Limit reached",
@@ -63,7 +66,7 @@ function UsageMeter({
 					{label}
 				</span>
 				<span className="tabular-nums text-muted-foreground">
-					<span className="font-semibold text-foreground">{valueText}</span> of {maxText}
+					<span className="font-semibold text-foreground">{valueText}</span> {ofLabel} {maxText}
 				</span>
 			</div>
 			<div
@@ -72,7 +75,7 @@ function UsageMeter({
 				aria-valuemin={0}
 				aria-valuemax={max}
 				aria-valuenow={Math.min(Math.max(0, value), max)}
-				aria-valuetext={`${valueText} of ${maxText}${stateLabel ? `, ${stateLabel}` : ""}`}
+				aria-valuetext={`${valueText} ${ofLabel} ${maxText}${stateLabel ? `, ${stateLabel}` : ""}`}
 				className="h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary"
 			>
 				<div

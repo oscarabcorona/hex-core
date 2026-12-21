@@ -54,9 +54,18 @@ const LOCAL_BUSINESS_WORDS = `
 	abogado contador inmobiliaria fotografo guarderia
 `;
 
+/**
+ * Business words that mean something else in a UI brief: a "cleaner" table, a
+ * React "SPA", "nail" the form. They count only when the brief is about a
+ * public website or also holds an unambiguous business word.
+ */
+export const AMBIGUOUS_BUSINESS_WORDS: ReadonlySet<string> = words(
+	"spa nail cleaner garage beauty belleza cocina comedor optica estetica",
+);
+
 /** Words that make the brief about a product people sign in to, not a public site. */
 export const APP_WORDS: ReadonlySet<string> = words(`
-	dashboard admin crm erp saas portal backoffice kanban chatbot chat login signin signup checkout settings inventory
+	app application aplicacion software dashboard admin crm erp saas portal backoffice kanban chatbot chat login signin signup checkout settings inventory
 	tablero panel administracion administrador inventario ajuste configuracion
 `);
 
@@ -78,10 +87,14 @@ export interface Intent {
 	/** Folded, stemmed trigger words. */
 	triggers: ReadonlySet<string>;
 	/**
-	 * `local` intents count only when the brief is about a local business:
-	 * "menu" and "schedule" mean other components everywhere else.
+	 * - `any`: counts in every brief.
+	 * - `public`: names a section of a public page. In any other brief it is a
+	 *   weak hint, because "photo", "contacts" and "opening" usually mean an
+	 *   upload, a table and an animation there.
+	 * - `local`: counts only when the brief is about a local business: "menu"
+	 *   and "schedule" mean other components everywhere else.
 	 */
-	scope: "any" | "local";
+	scope: "any" | "public" | "local";
 	components?: Readonly<Record<string, number>>;
 	recipes?: Readonly<Record<string, number>>;
 }
@@ -115,7 +128,7 @@ export const INTENTS: readonly Intent[] = [
 	{
 		label: "photos",
 		triggers: words("photo picture gallery foto fotografia imagen imagene galeria"),
-		scope: "any",
+		scope: "public",
 		components: { "marketing-gallery": 9 },
 	},
 	{
@@ -127,7 +140,7 @@ export const INTENTS: readonly Intent[] = [
 	{
 		label: "prices",
 		triggers: words("price cost plan precio costo tarifa"),
-		scope: "any",
+		scope: "public",
 		components: { "marketing-pricing": 5 },
 	},
 	{
@@ -141,24 +154,24 @@ export const INTENTS: readonly Intent[] = [
 	{
 		label: "opening hours",
 		triggers: words("opening horario ubicacion"),
-		scope: "any",
+		scope: "public",
 		components: { "marketing-location": 7 },
 	},
 	{
 		label: "reviews",
 		triggers: words("review testimonial opinion resena testimonio"),
-		scope: "any",
+		scope: "public",
 		components: { "marketing-testimonial": 7 },
 	},
 	{
 		label: "contact or booking",
 		triggers: words("contact booking appointment reservation contacto cita reserva reservacion"),
-		scope: "any",
+		scope: "public",
 		components: { "marketing-contact": 8 },
 	},
-	{ label: "team", triggers: words("equipo"), scope: "any", components: { "marketing-team": 6 } },
-	{ label: "questions", triggers: words("pregunta duda"), scope: "any", components: { "marketing-faq": 6 } },
-	{ label: "hero", triggers: words("portada banner"), scope: "any", components: { "marketing-hero": 6 } },
+	{ label: "team", triggers: words("equipo"), scope: "public", components: { "marketing-team": 6 } },
+	{ label: "questions", triggers: words("pregunta duda"), scope: "public", components: { "marketing-faq": 6 } },
+	{ label: "hero", triggers: words("portada banner"), scope: "public", components: { "marketing-hero": 6 } },
 	{
 		label: "landing page",
 		triggers: words("landing aterrizaje"),
@@ -170,6 +183,19 @@ export const INTENTS: readonly Intent[] = [
 		triggers: words("website webpage site sitio pagina"),
 		scope: "any",
 		recipes: { "landing-page": 4 },
+	},
+	{
+		label: "app",
+		triggers: words("app application aplicacion"),
+		scope: "any",
+		recipes: { "app-page": 8 },
+		components: { "app-shell": 4, "app-sidebar-nav": 3 },
+	},
+	{
+		label: "stock list",
+		triggers: words("inventory inventario"),
+		scope: "any",
+		components: { "app-data-table": 6 },
 	},
 	{
 		label: "online store",

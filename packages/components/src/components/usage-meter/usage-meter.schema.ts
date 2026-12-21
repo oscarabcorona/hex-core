@@ -13,6 +13,7 @@ export const usageMeterSchema: ComponentSchemaInput = {
 		{ name: "max", type: "number", required: true, description: "The limit. Zero counts as reached." },
 		{ name: "valueText", type: "string", required: false, description: "value as it should read, e.g. '$3.20'. Defaults to the number." },
 		{ name: "maxText", type: "string", required: false, description: "max as it should read, e.g. '$5.00'. Defaults to the number." },
+		{ name: "ofLabel", type: "string", required: false, default: "of", description: "Word between the two amounts. Pass a translation when needed." },
 		{ name: "warnAt", type: "number", required: false, default: 0.8, description: "Share of the limit (0–1) from which the meter warns.", constraints: { min: 0, max: 1 } },
 		{ name: "warnLabel", type: "string", required: false, default: "Near the limit", description: "Text shown from warnAt up to the limit." },
 		{ name: "limitLabel", type: "string", required: false, default: "Limit reached", description: "Text shown once the limit is reached." },

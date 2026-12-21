@@ -79,13 +79,24 @@ function ApprovalCard({
 	const [asking, setAsking] = React.useState(false);
 	const [note, setNote] = React.useState("");
 	const noteRef = React.useRef<HTMLTextAreaElement>(null);
+	const askRef = React.useRef<HTMLButtonElement>(null);
+	const wasAsking = React.useRef(false);
 	const compact = density === "compact";
 	const pending = status === "pending";
 	const padding = compact ? "px-4 py-3" : "p-5";
 
-	// The note field replaces the button that had focus, so move focus to it.
+	// An answer ends the note. A request that returns to pending starts clean.
+	if (!pending && (asking || note !== "")) {
+		setAsking(false);
+		setNote("");
+	}
+
+	// The note field and the buttons replace each other, so focus follows. After
+	// an answer neither is there, and focus is the caller's to place.
 	React.useEffect(() => {
 		if (asking) noteRef.current?.focus();
+		else if (wasAsking.current) askRef.current?.focus();
+		wasAsking.current = asking;
 	}, [asking]);
 
 	const trimmed = note.trim();
@@ -183,7 +194,13 @@ function ApprovalCard({
 								</Button>
 							) : null}
 							{onRequestChange ? (
-								<Button size="sm" variant="outline" disabled={busy} onClick={() => setAsking(true)}>
+								<Button
+									ref={askRef}
+									size="sm"
+									variant="outline"
+									disabled={busy}
+									onClick={() => setAsking(true)}
+								>
 									{text.requestChange}
 								</Button>
 							) : null}

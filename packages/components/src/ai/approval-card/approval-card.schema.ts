@@ -67,7 +67,7 @@ export const approvalCardSchema: ComponentSchemaInput = {
 		],
 		relatedComponents: ["plan", "app-notification-menu", "alert-dialog", "usage-meter", "stepper"],
 		accessibilityNotes:
-			"The card is an <article> named by its title. 'Ask for a change' swaps the buttons for a labelled text field and moves focus to it. The status is text in a badge, not color alone. After an answer the buttons are removed, so move focus or announce the result if the card stays on the page.",
+			"The card is an <article> named by its title. 'Ask for a change' swaps the buttons for a labelled text field and moves focus to it; 'Back' returns focus to the button. The status is text in a badge, not color alone. After an answer the buttons are removed, so move focus or announce the result if the card stays on the page.",
 	},
 	tags: ["ai", "agent", "approval", "human-in-the-loop", "decision", "cost"],
 };

@@ -1224,7 +1224,7 @@
         "billing"
       ],
       "internalDeps": [],
-      "tokenBudget": 985
+      "tokenBudget": 1017
     },
     {
       "name": "app-data-table",
@@ -1291,7 +1291,7 @@
         "dashboard"
       ],
       "internalDeps": [],
-      "tokenBudget": 2990
+      "tokenBudget": 3048
     },
     {
       "name": "app-settings",
@@ -1340,7 +1340,7 @@
         "dashboard"
       ],
       "internalDeps": [],
-      "tokenBudget": 1490
+      "tokenBudget": 1504
     },
     {
       "name": "app-stacked-list",
@@ -1905,7 +1905,7 @@
         "photo"
       ],
       "internalDeps": [],
-      "tokenBudget": 1217
+      "tokenBudget": 1289
     },
     {
       "name": "marketing-location",
@@ -2055,7 +2055,7 @@
         "cost"
       ],
       "internalDeps": [],
-      "tokenBudget": 3650
+      "tokenBudget": 3771
     },
     {
       "name": "attachment",
