@@ -48,6 +48,24 @@ export const premiumThemes: Record<string, Theme> = {
 };
 
 /**
+ * What a brand-named theme may be used for, as one sentence for people and
+ * agents. Attached to every brand-named row in list and search results.
+ */
+export const BRAND_THEME_NOTICE =
+	"Style reference only. Not for use as a customer's own brand.";
+
+/**
+ * Tell a brand-named style reference from a first-party theme. Nothing may
+ * pick a brand-named theme by default; a person has to ask for it.
+ *
+ * @param theme - Any theme, or its summary row
+ * @returns Whether the theme is named after a real company
+ */
+export function isBrandTheme(theme: Pick<Theme, "brand" | "attribution">): boolean {
+	return Boolean(theme.brand ?? theme.attribution?.brand);
+}
+
+/**
  * Retrieve a premium theme by slug.
  *
  * @param name - Theme slug (e.g. `"midnight"`, `"tesla"`, `"stripe"`).
@@ -64,7 +82,7 @@ export function getPremiumTheme(name: string): Theme | undefined {
  * theme switchers can drive both catalogs through the same UI without
  * adapter code.
  *
- * @returns Array of `{ name, displayName, description, category?, tags?, brand? }` summaries.
+ * @returns Array of `{ name, displayName, description, category?, tags?, brand?, usageNote? }` summaries.
  */
 export function listPremiumThemes(): Array<{
 	name: string;
@@ -73,6 +91,7 @@ export function listPremiumThemes(): Array<{
 	category?: ThemeCategory;
 	tags?: string[];
 	brand?: string;
+	usageNote?: string;
 }> {
 	return Object.values(premiumThemes).map((t) => ({
 		name: t.name,
@@ -84,6 +103,7 @@ export function listPremiumThemes(): Array<{
 		// for voltagent-derived presets) — single source of truth on the
 		// theme object, no duplicated top-level `brand` field.
 		brand: t.brand ?? t.attribution?.brand,
+		usageNote: isBrandTheme(t) ? BRAND_THEME_NOTICE : undefined,
 	}));
 }
 

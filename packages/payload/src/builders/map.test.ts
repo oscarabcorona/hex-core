@@ -8,6 +8,7 @@
  * deliberately.
  */
 import { createHash } from "node:crypto";
+import { loadGraph } from "../graph/graph-loader.js";
 import { buildApplicationMap, mapSchema, segmentBrief, stableStringifyMap } from "./map.js";
 
 const failures: string[] = [];
@@ -63,6 +64,32 @@ const multi = buildApplicationMap("landing page with pricing page and checkout")
 	}
 }
 
+// ── Local-business brief: one landing page ──
+{
+	const bakery = buildApplicationMap("website for a bakery with photos, prices and opening hours");
+	const recipes = bakery.screens.map((s) => s.recipe).join(",");
+	if (recipes !== "landing-page") fail("bakery", `expected landing-page, got ${recipes}`);
+	if (bakery.theme.preset !== "default") fail("bakery", `theme ${bakery.theme.preset} !== default`);
+}
+
+// ── A brand-named preset is never picked by itself, even when a recipe names one ──
+{
+	const graph = loadGraph();
+	const source = "recipe:landing-page";
+	const branded = {
+		...graph,
+		nodes: graph.nodes.map((n) =>
+			n.kind === "theme" ? { ...n, id: "theme:tesla", slug: "tesla", label: "tesla" } : n,
+		),
+		edges: graph.edges.map((e) => (e.target === "theme:default" ? { ...e, target: "theme:tesla" } : e)),
+	};
+	if (!branded.edges.some((e) => e.source === source && e.target === "theme:tesla")) {
+		fail("brand preset", "fixture is stale: landing-page no longer links to a theme node");
+	}
+	const { preset } = buildApplicationMap("landing page", { graph: branded }).theme;
+	if (preset !== "default") fail("brand preset", `expected default, got ${preset}`);
+}
+
 // ── Component-recipe brief ──
 const kanban = buildApplicationMap("kanban board with drag and drop columns");
 {
@@ -107,7 +134,7 @@ if (stableStringifyMap(saas) !== stableStringifyMap(buildApplicationMap(saasBrie
 // builder legitimately changes, and it moves on a machine with a different
 // ICU locale if a locale-sensitive sort ever creeps back in.
 const saasDigest = createHash("sha256").update(stableStringifyMap(saas)).digest("hex");
-const EXPECTED_SAAS_DIGEST = "f04b218922847c554be7319751452a313adb740a3955982bf9c07eaf41cb9ab4";
+const EXPECTED_SAAS_DIGEST = "6e22e245122cd43a408190855bf2fb19891acd531467a0a6b45857adf6035a0d";
 if (saasDigest !== EXPECTED_SAAS_DIGEST) {
 	fail(
 		"determinism digest",

@@ -51,6 +51,7 @@ export async function themeList(options: ListOptions = {}): Promise<void> {
 		category?: string;
 		tags?: string[];
 		brand?: string;
+		usageNote?: string;
 	}> = [];
 	for (const t of [...ossList, ...premiumList]) {
 		if (seen.has(t.name)) continue;
@@ -117,5 +118,8 @@ export async function themeList(options: ListOptions = {}): Promise<void> {
 		console.log("");
 	}
 
+	if (filtered.some((t) => t.usageNote)) {
+		console.log(`Themes named after a company: ${themesPkg.BRAND_THEME_NOTICE}`);
+	}
 	console.log(pico.dim("Use `hex theme init --name <slug>` to scaffold."));
 }

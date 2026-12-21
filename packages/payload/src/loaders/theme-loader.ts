@@ -16,7 +16,7 @@
  */
 
 import type { Theme } from "@hex-core/registry";
-import { premiumThemes } from "@hex-core/themes";
+import { BRAND_THEME_NOTICE, isBrandTheme, premiumThemes } from "@hex-core/themes";
 import {
 	defaultSemanticTokens,
 	defaultTheme,
@@ -29,6 +29,7 @@ import {
 	themeToTailwindConfig,
 } from "@hex-core/tokens";
 
+export { BRAND_THEME_NOTICE, isBrandTheme };
 export {
 	defaultSemanticTokens,
 	defaultTheme,
@@ -72,7 +73,10 @@ export interface ThemeSummary {
 	description: string;
 	category?: string;
 	tags?: string[];
+	/** Company the theme is named after; unset on first-party themes. */
 	brand?: string;
+	/** Set on brand-named themes: they are references, not a customer's brand. */
+	usageNote?: string;
 }
 
 /**
@@ -87,7 +91,7 @@ let cachedThemeSummaries: ThemeSummary[] | null = null;
 /**
  * List metadata for every theme in the merged catalog. Mirrors the
  * shape consumed by Studio's preset switcher; the optional
- * `category` / `tags` / `brand` fields land for voltagent presets
+ * `category` / `tags` / `brand` / `usageNote` fields land for voltagent presets
  * and stay `undefined` for the first-party OSS themes.
  *
  * The returned array is shared across calls — treat it as read-only.
@@ -102,7 +106,10 @@ export function listThemes(): ThemeSummary[] {
 		description: t.description,
 		category: t.category,
 		tags: t.tags,
-		brand: t.brand,
+		// Presets keep the company name in `attribution.brand`; reading only
+		// `t.brand` left this column empty for all of them.
+		brand: t.brand ?? t.attribution?.brand,
+		usageNote: isBrandTheme(t) ? BRAND_THEME_NOTICE : undefined,
 	}));
 	cachedThemeSummaries = summaries;
 	return summaries;

@@ -15,7 +15,7 @@ export function register(server: McpServer): void {
 		TOOL.SEARCH_THEMES,
 		{
 			description:
-				"Search the theme catalog by category, tags, or free-text query. Useful for AI agents that want to surface 'all fintech themes' or 'every minimalist preset' without grepping the full list. Returns the same shape as list_themes, filtered.",
+				"Search the theme catalog by category, tags, or free-text query. Useful for AI agents that want to surface 'all fintech themes' or 'every minimalist preset' without grepping the full list. Returns the same shape as list_themes, filtered. Rows with a usageNote are named after a real company: use them as style references only, never as a customer's own brand, and never pick one unless the user asks for it by name.",
 			inputSchema: z
 				.object({
 					query: z

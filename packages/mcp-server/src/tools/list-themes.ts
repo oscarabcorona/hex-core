@@ -60,7 +60,7 @@ export function register(server: McpServer): void {
 		TOOL.LIST_THEMES,
 		{
 			description:
-				"List all available Hex Core themes with names, descriptions, and (when set) category + tags + attribution. Includes 71 brand-derived voltagent presets (Tesla, Stripe, Linear, …) plus first-party themes (default, midnight, ember). Brand presets are style references inspired by publicly visible design systems — not endorsements; trademarks belong to their respective owners. In hosts that support MCP Apps, also renders an interactive theme browser with palette previews.",
+				"List all available Hex Core themes with names, descriptions, and (when set) category + tags + attribution. Includes 71 brand-derived voltagent presets (Tesla, Stripe, Linear, …) plus first-party themes (default, midnight, ember). Brand presets are style references inspired by publicly visible design systems — not endorsements; trademarks belong to their respective owners. Those rows carry a usageNote: do not use them as a customer's own brand, and never pick one unless the user asks for it by name. In hosts that support MCP Apps, also renders an interactive theme browser with palette previews.",
 			inputSchema: z.object({}).strict(),
 			_meta: { ui: { resourceUri: THEME_BROWSER_URI } },
 		},

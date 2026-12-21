@@ -1,8 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
+	BRAND_THEME_NOTICE,
 	generateGlobalsCss,
 	getTheme,
+	isBrandTheme,
 	listThemes,
 	themeToFlatJson,
 	themeToTailwindConfig,
@@ -68,14 +70,10 @@ export function register(server: McpServer): void {
 					output = generateGlobalsCss(theme);
 			}
 
-			return {
-				content: [
-					{
-						type: "text" as const,
-						text: output,
-					},
-				],
-			};
+			const content = [{ type: "text" as const, text: output }];
+			// A second block, so the first stays valid CSS or JSON.
+			if (isBrandTheme(theme)) content.push({ type: "text" as const, text: BRAND_THEME_NOTICE });
+			return { content };
 		},
 	);
 }

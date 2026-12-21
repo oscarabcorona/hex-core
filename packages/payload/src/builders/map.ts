@@ -5,6 +5,7 @@ import type { CatalogGraph } from "../graph/graph-schema.js";
 import { neighbors, requiresClosure } from "../graph/graph-query.js";
 import { loadRecipe as loadRecipeFromDisk, loadRecipes, type Recipe, type RecipeIndex } from "../loaders/recipe-loader.js";
 import { loadRegistry, type RegistryIndex } from "../loaders/registry-loader.js";
+import { getTheme, isBrandTheme } from "../loaders/theme-loader.js";
 import { resolveSpec } from "./resolver.js";
 import { slugify, titleFromSlug } from "../lib/slug.js";
 
@@ -400,11 +401,15 @@ function assembleMap(brief: string, screens: MapScreen[], ctx: AssembleContext):
 	warnings.sort((a, b) => compareStrings(a.slug, b.slug) || compareStrings(a.insteadUse, b.insteadUse));
 
 	// Theme: majority preset across matched page recipes (via graph `themes` edges).
+	// A brand-named preset never gets a vote: it carries a real company's look,
+	// so only a person may choose it.
 	const presetVotes = new Map<string, number>();
 	for (const screen of screens) {
 		if (screen.source !== "page-recipe" || !screen.recipe) continue;
 		for (const neighbor of neighbors(graph, screen.recipe, ["themes"])) {
 			if (neighbor.node.kind !== "theme") continue;
+			const theme = getTheme(neighbor.node.slug);
+			if (theme && isBrandTheme(theme)) continue;
 			presetVotes.set(neighbor.node.slug, (presetVotes.get(neighbor.node.slug) ?? 0) + 1);
 		}
 	}

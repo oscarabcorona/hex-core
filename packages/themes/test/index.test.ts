@@ -9,6 +9,7 @@ import { strictThemeSchema } from "@hex-core/registry";
 import { contrastRatio } from "@hex-core/tokens";
 import { describe, expect, it } from "vitest";
 import {
+	BRAND_THEME_NOTICE,
 	emberTheme,
 	extendTheme,
 	getPremiumTheme,
@@ -41,6 +42,14 @@ describe("@hex-core/themes catalog", () => {
 			expect(t.name).toBeTruthy();
 			expect(t.displayName).toBeTruthy();
 			expect(t.description).toBeTruthy();
+		}
+	});
+
+	it("marks every brand-named theme as a style reference, and only those", () => {
+		for (const t of listPremiumThemes()) {
+			const firstParty = t.name === "midnight" || t.name === "ember";
+			expect(t.usageNote, t.name).toBe(firstParty ? undefined : BRAND_THEME_NOTICE);
+			expect(Boolean(t.brand), t.name).toBe(!firstParty);
 		}
 	});
 

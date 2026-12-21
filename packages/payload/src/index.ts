@@ -45,6 +45,8 @@ export {
 
 // ─── Loaders (filesystem-coupled) ───
 export {
+	BRAND_THEME_NOTICE,
+	isBrandTheme,
 	defaultSemanticTokens,
 	getTheme,
 	listThemes,

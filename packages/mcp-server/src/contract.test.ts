@@ -31,6 +31,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { encode } from "gpt-tokenizer/encoding/cl100k_base";
+import { z } from "zod";
 import { TOOL, TOOL_NAMES } from "./tool-names.js";
 import { THEME_BROWSER_URI } from "./tools/list-themes.js";
 
@@ -156,6 +157,16 @@ async function main(): Promise<void> {
 			fail(`tools/call list_themes returned ${typeof parsed}, expected array`);
 		}
 		pass("tools/call list_themes returns a JSON array");
+
+		const themeRows = z
+			.array(z.object({ name: z.string(), brand: z.string().optional(), usageNote: z.string().optional() }))
+			.parse(parsed);
+		const unmarked = themeRows.filter((t) => Boolean(t.brand) !== Boolean(t.usageNote));
+		const branded = themeRows.filter((t) => t.brand).length;
+		if (unmarked.length > 0 || branded === 0) {
+			fail(`brand-named themes must carry a usageNote (${branded} branded; wrong: ${unmarked.map((t) => t.name).join(", ")})`);
+		}
+		pass(`list_themes marks all ${branded} brand-named themes as style references`);
 
 		// ─── 3a. tools/call search_components(category:"motion") surfaces every motion item ───
 		// Pins the new `motion` category to the protocol surface so a regression
