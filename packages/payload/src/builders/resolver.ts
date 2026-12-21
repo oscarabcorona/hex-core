@@ -1,5 +1,17 @@
 import { loadRegistry, loadRegistryItem, type RegistryIndex } from "../loaders/registry-loader.js";
 import { loadRecipes, type RecipeIndex } from "../loaders/recipe-loader.js";
+import {
+	APP_WORDS,
+	fold,
+	GENERIC_WORDS,
+	type Intent,
+	INTENTS,
+	LOCAL_BUSINESS_INTENT,
+	SITE_WORDS,
+	stem,
+	STOP_WORDS,
+	STORE_WORDS,
+} from "./resolver-vocabulary.js";
 
 /**
  * Cap on the number of recipe matches returned by `resolveSpec`. Recipes
@@ -39,20 +51,94 @@ export interface ResolveResult {
 }
 
 /**
- * Tokenize a freeform brief into lowercase word stems. The only
- * transformation is case-folding and splitting on non-alphanumerics; any
- * stopword-style filtering stays out of scope so a brief like "form for
- * pricing" still produces "form" + "pricing" rather than silently dropping
- * "for" via a list that would drift over time.
+ * Tokenize a freeform brief into the words worth scoring: lowercase, without
+ * accents, at least 3 characters, and without stop words. Filler used to be
+ * scored like any other word, so "website for a bakery with photos" returned
+ * `badge` and `cluster` because their descriptions contain "for" and "with".
  * @param input - Freeform text to tokenize
- * @returns Deduped lowercase tokens of length >= 3
+ * @returns Deduped tokens in brief order
  */
 function tokenize(input: string): string[] {
-	const tokens = input
-		.toLowerCase()
+	const tokens = fold(input)
 		.split(/[^a-z0-9]+/)
-		.filter((t) => t.length >= 3);
+		.filter((t) => t.length >= 3 && !STOP_WORDS.has(t));
 	return Array.from(new Set(tokens));
+}
+
+/**
+ * Check a word list for a token, in the exact form or as a singular/plural pair.
+ * @param set - Words from one field of a catalog entry
+ * @param token - Brief token
+ * @returns Whether the field holds the word
+ */
+function hasWord(set: Set<string>, token: string): boolean {
+	if (set.has(token)) return true;
+	const stemmed = stem(token);
+	for (const word of set) if (stem(word) === stemmed) return true;
+	return false;
+}
+
+/** An intent the brief expresses, with the words that triggered it. */
+interface ActiveIntent {
+	intent: Intent;
+	words: string[];
+	/** Multiplier for the intent's recipe weights. */
+	recipeScale: number;
+}
+
+/**
+ * Find the ideas a brief expresses. A local-business word unlocks the
+ * `local` intents, unless the brief is about an app or an online store for
+ * that business: "admin dashboard for a restaurant" is not a public page.
+ * @param tokens - Brief tokens produced by `tokenize`
+ * @returns The intents to apply, in table order
+ */
+function detectIntents(tokens: string[]): ActiveIntent[] {
+	const triggered = (set: ReadonlySet<string>): string[] =>
+		tokens.filter((t) => set.has(t) || set.has(stem(t)));
+
+	const active: ActiveIntent[] = [];
+	const localWords = triggered(LOCAL_BUSINESS_INTENT.triggers);
+	// "Gym website with a member login" is still a website.
+	const isSite =
+		triggered(SITE_WORDS).length > 0 || (tokens.includes("web") && !tokens.includes("app"));
+	const isApp = !isSite && triggered(APP_WORDS).length > 0;
+	const isStore =
+		triggered(STORE_WORDS).length > 0 || (tokens.includes("shop") && tokens.includes("online"));
+	const isLocal = localWords.length > 0 && !isApp;
+	if (isLocal) {
+		active.push({ intent: LOCAL_BUSINESS_INTENT, words: localWords, recipeScale: isStore ? 0.5 : 1 });
+	}
+	for (const intent of INTENTS) {
+		if (intent.scope === "local" && !isLocal) continue;
+		const words = triggered(intent.triggers);
+		if (intent.triggers === STORE_WORDS && isStore && words.length === 0) words.push("shop");
+		if (words.length > 0) active.push({ intent, words, recipeScale: 1 });
+	}
+	return active;
+}
+
+/**
+ * Add the intent weights that name one catalog entry.
+ * @param slug - Component or recipe slug
+ * @param kind - Which weight table to read
+ * @param intents - Intents found in the brief
+ * @returns Score to add and one reason per intent
+ */
+function scoreIntents(
+	slug: string,
+	kind: "components" | "recipes",
+	intents: ActiveIntent[],
+): { score: number; reasons: string[] } {
+	let score = 0;
+	const reasons: string[] = [];
+	for (const { intent, words, recipeScale } of intents) {
+		const weight = intent[kind]?.[slug];
+		if (weight === undefined) continue;
+		score += kind === "recipes" ? weight * recipeScale : weight;
+		reasons.push(`${words.map((w) => `"${w}"`).join(", ")} means ${intent.label}`);
+	}
+	return { score, reasons };
 }
 
 interface ComponentAiMeta {
@@ -120,7 +206,9 @@ export function wordSet(text: string): Set<string> {
  * so a component with "form" in name + tags + description still scores +10
  * for that token, not +14. Matches are word-boundary only — `name` is
  * compared token-equal, every other field is tokenized into a word set —
- * so short tokens like "and" cannot substring-match "command".
+ * so short tokens like "and" cannot substring-match "command". Singular and
+ * plural forms count as the same word, and an entry that matched only generic
+ * words ("page", "site") scores zero.
  * @param item - Registry index entry to score
  * @param tokens - Brief tokens produced by `tokenize`
  * @returns Aggregate score and a list of per-token match reasons
@@ -131,6 +219,12 @@ function scoreComponent(item: RegistryIndexItemLike, tokens: string[]): {
 } {
 	const reasons: string[] = [];
 	let score = 0;
+	let specific = tokens.every((t) => GENERIC_WORDS.has(t));
+	const award = (points: number, reason: string, token: string): void => {
+		score += points;
+		reasons.push(reason);
+		if (!GENERIC_WORDS.has(token)) specific = true;
+	};
 
 	const name = item.name.toLowerCase();
 	const nameWords = wordSet(item.name);
@@ -139,33 +233,28 @@ function scoreComponent(item: RegistryIndexItemLike, tokens: string[]): {
 	const tagSet = new Set(item.tags.map((t) => t.toLowerCase()));
 
 	for (const token of tokens) {
-		if (name === token) {
-			score += 10;
-			reasons.push(`name === "${token}"`);
+		if (name === token || stem(name) === stem(token)) {
+			award(10, `name === "${token}"`, token);
 			continue;
 		}
-		if (nameWords.has(token)) {
-			score += 6;
-			reasons.push(`name contains word "${token}"`);
+		if (hasWord(nameWords, token)) {
+			award(6, `name contains word "${token}"`, token);
 			continue;
 		}
-		if (tagSet.has(token)) {
-			score += 5;
-			reasons.push(`tag matches "${token}"`);
+		if (hasWord(tagSet, token)) {
+			award(5, `tag matches "${token}"`, token);
 			continue;
 		}
-		if (displayWords.has(token)) {
-			score += 3;
-			reasons.push(`displayName contains word "${token}"`);
+		if (hasWord(displayWords, token)) {
+			award(3, `displayName contains word "${token}"`, token);
 			continue;
 		}
-		if (descriptionWords.has(token)) {
-			score += 1;
-			reasons.push(`description mentions word "${token}"`);
+		if (hasWord(descriptionWords, token)) {
+			award(1, `description mentions word "${token}"`, token);
 		}
 	}
 
-	return { score, reasons };
+	return specific ? { score, reasons } : { score: 0, reasons: [] };
 }
 
 /**
@@ -188,6 +277,12 @@ function scoreRecipe(
 } {
 	const reasons: string[] = [];
 	let score = 0;
+	let specific = tokens.every((t) => GENERIC_WORDS.has(t));
+	const award = (points: number, reason: string, token: string): void => {
+		score += points;
+		reasons.push(reason);
+		if (!GENERIC_WORDS.has(token)) specific = true;
+	};
 
 	const slugWords = wordSet(recipe.slug);
 	const titleWords = wordSet(recipe.title);
@@ -195,28 +290,24 @@ function scoreRecipe(
 	const tagSet = new Set(recipe.tags.map((t) => t.toLowerCase()));
 
 	for (const token of tokens) {
-		if (slugWords.has(token)) {
-			score += 8;
-			reasons.push(`recipe slug contains word "${token}"`);
+		if (hasWord(slugWords, token)) {
+			award(8, `recipe slug contains word "${token}"`, token);
 			continue;
 		}
-		if (tagSet.has(token)) {
-			score += 6;
-			reasons.push(`recipe tag matches "${token}"`);
+		if (hasWord(tagSet, token)) {
+			award(6, `recipe tag matches "${token}"`, token);
 			continue;
 		}
-		if (titleWords.has(token)) {
-			score += 4;
-			reasons.push(`recipe title contains word "${token}"`);
+		if (hasWord(titleWords, token)) {
+			award(4, `recipe title contains word "${token}"`, token);
 			continue;
 		}
-		if (summaryWords.has(token)) {
-			score += 2;
-			reasons.push(`recipe summary mentions word "${token}"`);
+		if (hasWord(summaryWords, token)) {
+			award(2, `recipe summary mentions word "${token}"`, token);
 		}
 	}
 
-	return { score, reasons };
+	return specific ? { score, reasons } : { score: 0, reasons: [] };
 }
 
 export interface ResolverOptions {
@@ -241,7 +332,8 @@ export interface ResolverOptions {
  * recipes. Deterministic: same input + same registry snapshot always
  * produces the same output, so agents can cite a specific slug with
  * confidence and CI can regression-test the resolver against fixed
- * briefs.
+ * briefs. Everyday words ("bakery", "photos", "horarios") reach the catalog
+ * through the local table in `resolver-vocabulary.ts`.
  * @param brief - Freeform description of the UI the agent wants to build
  * @param options - Optional overrides for the registry / recipe snapshots and result limit
  * @returns A ranked result containing component and recipe matches
@@ -252,6 +344,7 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 		return { brief, components: [], recipes: [] };
 	}
 
+	const intents = detectIntents(tokens);
 	const registry = options.registry ?? loadRegistry();
 	const recipes = options.recipes ?? loadRecipes();
 	const limit = options.limit ?? 8;
@@ -275,9 +368,11 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 		// web twin would otherwise consume a slot in the `limit` slice and
 		// push the component the caller can actually use off the list.
 		if ((item.platform ?? "web") !== platform) continue;
-		const { score, reasons } = scoreComponent(item, tokens);
+		const words = scoreComponent(item, tokens);
+		const meaning = scoreIntents(item.name, "components", intents);
+		const score = words.score + meaning.score;
 		if (score <= 0) continue;
-		componentScored.push({ item, score, reasons });
+		componentScored.push({ item, score, reasons: [...meaning.reasons, ...words.reasons] });
 	}
 	componentScored.sort(
 		(a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name),
@@ -305,14 +400,16 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 		// renderers and score almost identically, so a web brief was offered
 		// the Expo one as its runner-up.
 		if ((recipe.platform ?? "web") !== platform) continue;
-		const { score, reasons } = scoreRecipe(recipe, tokens);
+		const words = scoreRecipe(recipe, tokens);
+		const meaning = scoreIntents(recipe.slug, "recipes", intents);
+		const score = words.score + meaning.score;
 		if (score <= 0) continue;
 		recipeScored.push({
 			slug: recipe.slug,
 			title: recipe.title,
 			summary: recipe.summary,
 			score,
-			matchReason: reasons,
+			matchReason: [...meaning.reasons, ...words.reasons],
 		});
 	}
 	recipeScored.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
