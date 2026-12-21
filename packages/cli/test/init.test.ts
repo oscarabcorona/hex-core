@@ -257,7 +257,7 @@ describe("init", () => {
 			const stdout = logSpy.mock.calls.flat().join("\n");
 			// Prints the opt-in tip pointing at --mcp + the docs URL.
 			expect(stdout).toMatch(/--mcp/);
-			expect(stdout).toMatch(/hex-core\.dev\/mcp/);
+			expect(stdout).toMatch(/hex-core\.dev\/docs\/mcp/);
 		});
 
 		it("writes .mcp.json at repo root when --mcp is passed and no MCP config exists yet", async () => {

@@ -67,7 +67,7 @@ const CONFIG_WRITE_MESSAGE: Record<ConfigWrite, string> = {
 };
 
 /** URL of the @hex-core/mcp manual-install docs. Surfaced when --mcp is off. */
-const MCP_DOCS_URL = "https://hex-core.dev/mcp";
+const MCP_DOCS_URL = "https://hex-core.dev/docs/mcp";
 
 function shouldOverwrite(
 	value: boolean | OverwriteTargets | undefined,
