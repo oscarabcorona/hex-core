@@ -81,6 +81,8 @@ function ApprovalCard({
 	const noteRef = React.useRef<HTMLTextAreaElement>(null);
 	const askRef = React.useRef<HTMLButtonElement>(null);
 	const wasAsking = React.useRef(false);
+	const pressed = React.useRef<HTMLButtonElement | null>(null);
+	const wasBusy = React.useRef(busy);
 	const compact = density === "compact";
 	const pending = status === "pending";
 	const padding = compact ? "px-4 py-3" : "p-5";
@@ -98,6 +100,17 @@ function ApprovalCard({
 		else if (wasAsking.current) askRef.current?.focus();
 		wasAsking.current = asking;
 	}, [asking]);
+
+	// `busy` disables the button that was just pressed, and a disabled button
+	// drops focus. When saving fails the card is still pending, so give focus
+	// back, unless the person has moved on.
+	React.useEffect(() => {
+		const { activeElement, body } = document;
+		if (wasBusy.current && !busy && pending && (activeElement === null || activeElement === body)) {
+			pressed.current?.focus();
+		}
+		wasBusy.current = busy;
+	}, [busy, pending]);
 
 	const trimmed = note.trim();
 	const send = (event: React.FormEvent) => {
@@ -172,7 +185,15 @@ function ApprovalCard({
 								/>
 							</div>
 							<div className="flex flex-wrap gap-2">
-								<Button type="submit" size="sm" loading={busy} disabled={trimmed === ""}>
+								<Button
+									type="submit"
+									size="sm"
+									loading={busy}
+									disabled={busy || trimmed === ""}
+									onClick={(event) => {
+										pressed.current = event.currentTarget;
+									}}
+								>
 									{text.send}
 								</Button>
 								<Button
@@ -189,7 +210,14 @@ function ApprovalCard({
 					) : (
 						<div className="flex flex-wrap gap-2">
 							{onApprove ? (
-								<Button size="sm" loading={busy} onClick={onApprove}>
+								<Button
+									size="sm"
+									loading={busy}
+									onClick={(event) => {
+										pressed.current = event.currentTarget;
+										onApprove();
+									}}
+								>
 									{text.approve}
 								</Button>
 							) : null}

@@ -54,12 +54,20 @@ describe("shadcn registry-item projection", () => {
 			const path = join(ITEMS_DIR, `${slug}.json`);
 			return registryItemSchema.parse(JSON.parse(readFileSync(path, "utf8")));
 		};
-		// combobox bundles dialog.tsx (via command) but lists neither dialog's
-		// npm dep nor dialog in its own internal list — only the closure walk
-		// reaches it. Without a resolver, the dep must be absent.
-		const bare = toShadcnRegistryItem(load("combobox"));
+		// The build lists every package an item's files import, so drop dialog's
+		// here: then only the closure walk (via command) reaches it. Without a
+		// resolver, the dep must be absent.
+		const full = load("combobox");
+		const combobox = {
+			...full,
+			dependencies: {
+				...full.dependencies,
+				npm: full.dependencies.npm.filter((dep) => dep !== "@radix-ui/react-dialog"),
+			},
+		};
+		const bare = toShadcnRegistryItem(combobox);
 		expect(bare.dependencies).not.toContain("@radix-ui/react-dialog");
-		const resolved = toShadcnRegistryItem(load("combobox"), {
+		const resolved = toShadcnRegistryItem(combobox, {
 			resolveInternalItem: (slug) => load(slug),
 		});
 		expect(resolved.dependencies).toContain("@radix-ui/react-dialog");

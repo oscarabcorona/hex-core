@@ -64,12 +64,49 @@ const multi = buildApplicationMap("landing page with pricing page and checkout")
 	}
 }
 
-// ── Local-business brief: one landing page ──
+// ── Local-business brief: one page, holding the sections the brief names ──
 {
 	const bakery = buildApplicationMap("website for a bakery with photos, prices and opening hours");
 	const recipes = bakery.screens.map((s) => s.recipe).join(",");
-	if (recipes !== "landing-page") fail("bakery", `expected landing-page, got ${recipes}`);
+	if (recipes !== "local-business-page") fail("bakery", `expected local-business-page, got ${recipes}`);
 	if (bakery.theme.preset !== "default") fail("bakery", `theme ${bakery.theme.preset} !== default`);
+	for (const slug of ["marketing-gallery", "marketing-price-list", "marketing-location"]) {
+		if (!bakery.install.components.includes(slug)) fail("bakery", `install missing ${slug}`);
+		if (!bakery.screens[0]?.sections?.some((s) => s.block === slug)) fail("bakery", `page has no ${slug} section`);
+	}
+}
+
+// ── Each brief maps to the one screen it asks for ──
+// `resolveSpec` can rank well while the map still comes out empty or as a
+// whole page, because the map applies its own thresholds.
+for (const [brief, expected] of [
+	["web app for invoices", "app-page"],
+	["crm app", "app-page"],
+	["app for a gym to track workouts", "app-page"],
+	["inventory app for a pharmacy", "app-page"],
+	["kanban app", "kanban"],
+	["calendar app", "calendar"],
+	["add a cmd-k command palette to the app", "command-palette"],
+	["settings screen to store user preferences", "settings-page"],
+	["hotel booking calendar", "calendar"],
+	["hotel booking form", "form"],
+	["restaurant dropdown menu", "dropdown-menu"],
+	["lawyer case management table", "table"],
+	["online store for shoes", "storefront-page"],
+	["landing page for a SaaS app", "landing-page"],
+] as const) {
+	const [screen] = buildApplicationMap(brief).screens;
+	const got = screen?.recipe ?? screen?.components[0] ?? "nothing";
+	if (got !== expected) fail(`map("${brief}")`, `expected ${expected}, got ${got}`);
+}
+
+// ── Every segment of a longer brief keeps its own answer ──
+{
+	const clinic = buildApplicationMap(
+		"Web app for a clinic. Patient list with search. Appointment calendar for doctors. Billing table.",
+	);
+	const got = clinic.screens.map((s) => s.recipe ?? s.components[0]).join(",");
+	if (got !== "app-page,app-grid-list,calendar,table") fail("clinic app", `got ${got}`);
 }
 
 // ── A brand-named preset is never picked by itself, even when a recipe names one ──

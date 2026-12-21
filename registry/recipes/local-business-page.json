@@ -1,0 +1,295 @@
+{
+  "$schema": "https://hex-core.dev/schema/recipe.json",
+  "slug": "local-business-page",
+  "kind": "page",
+  "title": "Local business page",
+  "summary": "A one-page website for a place people visit, composed from header, photo hero, gallery, price list, reviews, location with opening hours, contact form, and a footer.",
+  "tags": [
+    "local-business",
+    "marketing",
+    "page"
+  ],
+  "brief": "Assemble the public page of a real place: a header with the phone number or booking button, a full-width photo hero, a gallery of real photos, the menu or services with prices, a few reviews, the address with opening hours, a contact or booking form, and a footer. A visitor on a phone should find the prices, the hours and the way there within one scroll.",
+  "steps": [],
+  "pageType": "landing",
+  "theme": {
+    "preset": "default",
+    "tokenBudget": 4200
+  },
+  "sections": [
+    {
+      "id": "header",
+      "block": "marketing-header",
+      "intent": "Name of the business, section links, and a call or book button.",
+      "role": "primary"
+    },
+    {
+      "id": "hero",
+      "block": "marketing-hero",
+      "intent": "One real photo of the place or the work, with layout='photo'.",
+      "role": "primary"
+    },
+    {
+      "id": "gallery",
+      "block": "marketing-gallery",
+      "intent": "Real photos of the place, the people and the work.",
+      "role": "supporting"
+    },
+    {
+      "id": "prices",
+      "block": "marketing-price-list",
+      "intent": "Menu, services or classes with prices.",
+      "role": "primary"
+    },
+    {
+      "id": "reviews",
+      "block": "marketing-testimonial",
+      "intent": "Reviews from real customers.",
+      "role": "optional"
+    },
+    {
+      "id": "location",
+      "block": "marketing-location",
+      "intent": "Address, opening hours and directions.",
+      "role": "primary"
+    },
+    {
+      "id": "contact",
+      "block": "marketing-contact",
+      "intent": "Booking or contact form for questions.",
+      "role": "supporting"
+    },
+    {
+      "id": "footer",
+      "block": "marketing-footer",
+      "intent": "Phone, social links, and legal line.",
+      "role": "primary"
+    }
+  ],
+  "layout": "Stack the sections vertically in declared order inside a single page wrapper (no max-width on the page itself — each block manages its own container and padding). Header first, footer last. Drop the gallery or the reviews when there are no real photos or quotes rather than filling them with placeholders, and drop the contact form when people only call or walk in. Each section installs as its own file — import a block from `@/components/ui/<section.block>` (e.g. import { MarketingLocation } from \"@/components/ui/marketing-location\").",
+  "checklist": [
+    {
+      "id": "marketing-header-passing-more-than-5-links-the-inline-row-gets-cr",
+      "check": "[MarketingHeader] Avoid: Passing more than ~5 links — the inline row gets crowded; group secondary items under the CTA or a footer.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-header-putting-raw-a-tags-in-actions-instead-of-button-",
+      "check": "[MarketingHeader] Avoid: Putting raw <a> tags in actions instead of <Button asChild><a>…</a></Button>, losing button styling.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-header-forgetting-the-logo-links-to-wrap-the-logo-node-",
+      "check": "[MarketingHeader] Avoid: Forgetting the logo links to '/' — wrap the logo node in an anchor.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-header-a11y",
+      "check": "[MarketingHeader] A11y: The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Links are real anchors, keyboard-focusable, with visible focus rings.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-hero-passing-a-long-paragraph-as-the-title-keep-the-t",
+      "check": "[MarketingHero] Avoid: Passing a long paragraph as the title — keep the title to one line; move detail into description.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-hero-putting-raw-a-tags-in-actions-instead-of-button-",
+      "check": "[MarketingHero] Avoid: Putting raw <a> tags in actions instead of <Button asChild><a>…</a></Button>, which loses the button styling and focus ring.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-hero-using-layout-split-with-no-media-it-leaves-an-em",
+      "check": "[MarketingHero] Avoid: Using layout='split' with no media — it leaves an empty column; drop to 'centered'.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-hero-on-layout-photo-passing-the-default-button-it-is",
+      "check": "[MarketingHero] Avoid: On layout='photo', passing the default Button — it is dark on the dark scrim; use variant='secondary'.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-hero-hard-coding-colors-via-classname-instead-of-rely",
+      "check": "[MarketingHero] Avoid: Hard-coding colors via className instead of relying on the semantic tokens, which breaks theme switching.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-hero-a11y",
+      "check": "[MarketingHero] A11y: Renders a single <h1> for the page — don't place another <h1> elsewhere. Decorative media should carry an empty alt or aria-hidden. CTA focus rings come from the Button primitive.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-gallery-filling-the-gallery-with-stock-or-placeholder-pi",
+      "check": "[MarketingGallery] Avoid: Filling the gallery with stock or placeholder pictures — leave the section out until there are real photos.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-gallery-repeating-the-caption-as-alt-text-the-alt-says-w",
+      "check": "[MarketingGallery] Avoid: Repeating the caption as alt text — the alt says what the photo shows, the caption adds something new.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-gallery-using-layout-mosaic-with-a-photo-count-that-leav",
+      "check": "[MarketingGallery] Avoid: Using layout='mosaic' with a photo count that leaves an empty cell — use 6 with three columns, or 5 or 9 with four.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-gallery-passing-full-size-camera-files-export-near-1200p",
+      "check": "[MarketingGallery] Avoid: Passing full-size camera files — export near 1200px wide and lazy-load everything below the first screen.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-gallery-a11y",
+      "check": "[MarketingGallery] A11y: Photos are list items holding a <figure> with a <figcaption>. Every image needs alt text; when href is set, that alt text is also the link's name.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-price-list-inventing-prices-use-the-business-s-own-list-or-",
+      "check": "[MarketingPriceList] Avoid: Inventing prices — use the business's own list, or leave the section out.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-price-list-putting-20-items-in-one-category-split-them-so-p",
+      "check": "[MarketingPriceList] Avoid: Putting 20 items in one category — split them so people can scan.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-price-list-writing-the-price-inside-the-name-price-is-its-o",
+      "check": "[MarketingPriceList] Avoid: Writing the price inside the name — price is its own field and lines up at the right.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-price-list-mixing-price-formats-7-7-00-7-dollars-in-one-lis",
+      "check": "[MarketingPriceList] Avoid: Mixing price formats ($7, 7.00, 7 dollars) in one list.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-price-list-a11y",
+      "check": "[MarketingPriceList] A11y: Categories are headings, one level below the section title, each followed by a list. The leader line is aria-hidden, so a screen reader reads name then price.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-testimonial-using-grid-layout-with-a-single-testimonial-leav",
+      "check": "[MarketingTestimonial] Avoid: Using 'grid' layout with a single testimonial — leaves a lopsided row; use 'single'.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-testimonial-putting-the-author-name-inside-the-quote-text-in",
+      "check": "[MarketingTestimonial] Avoid: Putting the author name inside the quote text instead of authorName, which breaks the figure/figcaption structure.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-testimonial-avatars-with-no-empty-alt-decorative-avatars-sho",
+      "check": "[MarketingTestimonial] Avoid: Avatars with no empty alt — decorative avatars should have alt=\"\" since the name is already in text.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-testimonial-a11y",
+      "check": "[MarketingTestimonial] A11y: Each testimonial is a <figure> with the attribution in <figcaption>, so the quote and its author are programmatically associated. Avatars are decorative (the name is text) and should carry empty alt.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-location-inventing-an-address-phone-or-hours-ask-the-busi",
+      "check": "[MarketingLocation] Avoid: Inventing an address, phone or hours — ask the business; wrong hours send people to a closed door.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-location-computing-today-s-row-on-the-server-the-server-s",
+      "check": "[MarketingLocation] Avoid: Computing today's row on the server — the server's time zone is not the shop's; set current from the shop's own time zone.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-location-leaving-the-title-off-a-map-iframe-a-screen-read",
+      "check": "[MarketingLocation] Avoid: Leaving the title off a map iframe — a screen reader then announces an unnamed frame.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-location-showing-the-phone-number-as-plain-text-on-a-phon",
+      "check": "[MarketingLocation] Avoid: Showing the phone number as plain text — on a phone it should be a tel: link.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-location-a11y",
+      "check": "[MarketingLocation] A11y: Contact details sit in an <address>; hours are a description list, so each day is read with its times. The emphasized row is bold only: also write 'Today' in its text if the emphasis matters.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-contact-inputs-without-label-htmlfor-the-block-is-layout",
+      "check": "[MarketingContact] Avoid: Inputs without <Label htmlFor> — the block is layout; pairing labels is the form's job.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-contact-hard-coding-mailto-tel-in-details-copy-without-m",
+      "check": "[MarketingContact] Avoid: Hard-coding mailto:/tel: in details copy without making them links — visitors expect to click.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-contact-submitting-via-a-button-s-onclick-instead-of-for",
+      "check": "[MarketingContact] Avoid: Submitting via a button's onClick instead of <form onSubmit> — breaks keyboard Enter.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-contact-a11y",
+      "check": "[MarketingContact] A11y: Section title is <h2>. Details and form columns are siblings, so screen readers reach details first in source order — put the most important channel first. Form labels and submit handling are your responsibility.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    },
+    {
+      "id": "marketing-footer-one-column-with-20-links-instead-of-a-few-groupe",
+      "check": "[MarketingFooter] Avoid: One column with 20 links instead of a few grouped columns — group by topic.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-footer-omitting-the-copyright-line-which-most-footers-a",
+      "check": "[MarketingFooter] Avoid: Omitting the copyright line, which most footers are expected to carry.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-footer-putting-social-icons-with-no-accessible-label-wr",
+      "check": "[MarketingFooter] Avoid: Putting social icons with no accessible label — wrap each in a link with an aria-label or sr-only text.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "marketing-footer-a11y",
+      "check": "[MarketingFooter] A11y: Each column title renders as an <h3>. Links are real anchors with visible hover/focus states. Social icon links need an accessible name (aria-label or sr-only text) since the icon alone isn't announced.",
+      "severity": "warn",
+      "source": "derived-a11y"
+    }
+  ],
+  "tokenBudget": 4200
+}

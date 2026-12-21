@@ -61,7 +61,7 @@ export const marketingHeroSchema: ComponentSchemaDefinition = {
 			values: [
 				{ value: "centered", description: "Single centered column.", useWhen: "Copy-led hero with no product shot, or above a full-width media strip." },
 				{ value: "split", description: "Copy left, media right on ≥lg.", useWhen: "You have a strong screenshot or illustration to pair with the copy." },
-				{ value: "photo", description: "Full-width photo behind the copy, darkened by a scrim in light and dark mode.", useWhen: "The place, food or work sells itself: restaurants, shops, hotels, gyms, portfolios." },
+				{ value: "photo", description: "Full-width photo behind the copy, darkened by the same scrim in every theme and mode.", useWhen: "The place, food or work sells itself: restaurants, shops, hotels, gyms, portfolios." },
 			],
 		},
 	],

@@ -12,6 +12,7 @@ import { encode } from "gpt-tokenizer/encoding/cl100k_base";
 import { defaultTheme } from "@hex-core/tokens";
 import {
 	componentSchemaDefinition,
+	internalDepToSlug,
 	recipeSchemaDefinition,
 	isNativeSlug,
 	toNativeSlug,
@@ -19,6 +20,7 @@ import {
 	type Platform,
 	type RecipeChecklistItem,
 } from "@hex-core/registry";
+import { collectNpmImports, packageName, runtimeImports } from "./lib/npm-imports.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -620,6 +622,56 @@ function resolveSourceFile(fromDir: string, spec: string): string | null {
 	return null;
 }
 
+/**
+ * Work out an item's dependencies from the code it ships, and add whatever
+ * the schema declares on top. Schemas may omit `dependencies`: before this ran,
+ * eight items did, and `hex add approval-card` copied files that import Radix
+ * while reporting "0 deps would be installed".
+ *
+ * `npm` covers every shipped file, plus the `lib/` modules those files reach.
+ * `internal` covers the entry file alone, because each component it names
+ * brings its own. Packages declared as a peer stay a peer.
+ * @param declared - The schema's own `dependencies`
+ * @param files - The item's emitted files, entry first
+ * @param componentPath - Absolute path to the entry source file
+ * @param srcRoot - Source root that internal paths are relative to
+ * @returns The complete dependencies block
+ */
+function deriveDependencies(
+	declared: ComponentSchemaDefinition["dependencies"],
+	files: readonly RegistryFile[],
+	componentPath: string | null,
+	srcRoot: string,
+): ComponentSchemaDefinition["dependencies"] {
+	const entry = files[0];
+	if (componentPath === null || !entry) return declared;
+
+	const npm = new Set(declared.npm);
+	const peer = new Set(declared.peer);
+	const known = new Set(
+		[...npm, ...peer, ...(declared.heavyPeer ?? []).map((p) => p.name)].map(packageName),
+	);
+	for (const name of collectNpmImports(files)) {
+		if (known.has(name)) continue;
+		if (name === "react" || name === "react-dom") {
+			peer.add(name);
+			// Every web item names both: rendering React on the web needs both.
+			if (srcRoot === COMPONENTS_SRC) peer.add("react-dom");
+		}
+		else npm.add(name);
+	}
+
+	const internal = new Set(declared.internal);
+	for (const spec of runtimeImports(entry.content)) {
+		if (!spec.startsWith(".")) continue;
+		const source = resolveSourceFile(path.dirname(componentPath), spec);
+		if (!source) continue;
+		const dep = path.relative(srcRoot, source).split(path.sep).join("/").replace(/\.tsx?$/, "");
+		if (internalDepToSlug(dep) !== null && path.dirname(dep).endsWith(`/${path.basename(dep)}`)) internal.add(dep);
+	}
+	return { ...declared, npm: [...npm], internal: [...internal], peer: [...peer] };
+}
+
 // ─── Main ───
 
 console.log("Building Hex Core registry...\n");
@@ -717,6 +769,13 @@ for (const sf of schemaFiles) {
 					];
 				})();
 
+	const dependencies = deriveDependencies(
+		schema.dependencies,
+		itemFiles,
+		sf.componentPath,
+		sf.platform === "native" ? NATIVE_SRC : COMPONENTS_SRC,
+	);
+
 	const ai = { ...schema.ai, tokenBudget: deriveTokenBudget(itemFiles, schema.ai.tokenBudget) };
 
 	// `platform` is emitted only when it is not the default, so every
@@ -739,7 +798,7 @@ for (const sf of schemaFiles) {
 		variants: schema.variants,
 		slots: schema.slots,
 		files: itemFiles,
-		dependencies: schema.dependencies,
+		dependencies,
 		// Native items derive this from their own source; see deriveTokensUsed.
 		tokensUsed: declaredPlatform === "native" && itemFiles.length > 0 ? deriveTokensUsed(itemFiles) : schema.tokensUsed,
 		examples: schema.examples,
@@ -762,7 +821,7 @@ for (const sf of schemaFiles) {
 		subcategory: schema.subcategory,
 		...platformField,
 		tags: schema.tags,
-		internalDeps: schema.dependencies.internal,
+		internalDeps: dependencies.internal,
 		tokenBudget: ai.tokenBudget,
 	});
 

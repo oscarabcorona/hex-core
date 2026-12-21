@@ -33,6 +33,7 @@ import {
 	resolveInternalDepForPlatform,
 } from "../packages/registry/src/recipe-schema.js";
 import { NATIVE_SLUG_PREFIX } from "../packages/registry/src/derive-native.js";
+import { collectNpmImports, packageName } from "./lib/npm-imports.js";
 import { schemaWireShape } from "../packages/mcp-server/src/tools/get-component-schema.js";
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -259,6 +260,18 @@ function checkItem(item: RegistryItem, slugs: Set<string>): string[] {
 		if (!slugs.has(anti.insteadUse)) {
 			errors.push(`ai.antiPatterns insteadUse references unknown slug "${anti.insteadUse}"`);
 		}
+	}
+	// A shipped file that imports an undeclared package does not compile once
+	// `hex add` has copied it.
+	const declared = new Set(
+		[
+			...item.dependencies.npm,
+			...item.dependencies.peer,
+			...(item.dependencies.heavyPeer ?? []).map((p) => p.name),
+		].map(packageName),
+	);
+	for (const name of collectNpmImports(item.files)) {
+		if (!declared.has(name)) errors.push(`files import "${name}", which dependencies does not declare`);
 	}
 	// `dependencies.internal` went unchecked, which is how the native items
 	// shipped deps that resolved to nothing: the graph dropped their edges and

@@ -102,6 +102,12 @@ const stepConnector = cva("bg-input transition-all duration-[var(--duration-norm
 	defaultVariants: { orientation: "horizontal", complete: false },
 });
 
+const DEFAULT_STATUS_LABELS = {
+	complete: "Completed",
+	error: "Error",
+	attention: "Needs attention",
+};
+
 interface StepperProps
 	extends Omit<
 		React.HTMLAttributes<HTMLOListElement>,
@@ -117,6 +123,8 @@ interface StepperProps
 	size?: "sm" | "default" | "lg";
 	/** When provided, each step is rendered as a clickable button. */
 	onStepClick?: (index: number) => void;
+	/** Hidden words that say a step's status, for translation. */
+	statusLabels?: Partial<typeof DEFAULT_STATUS_LABELS>;
 	/** Required accessible name for the ordered list. */
 	"aria-label": string;
 }
@@ -226,10 +234,12 @@ function Stepper({
 	orientation = "horizontal",
 	size = "default",
 	onStepClick,
+	statusLabels,
 	"aria-label": ariaLabel,
 	className,
 	...rest
 }: StepperProps) {
+	const statusText = { ...DEFAULT_STATUS_LABELS, ...statusLabels };
 	const interactive = typeof onStepClick === "function";
 	return (
 		<ol
@@ -254,15 +264,9 @@ function Stepper({
 								status === "error" && "text-destructive",
 							)}
 						>
-							{status === "complete" && (
-								<span className="sr-only">Completed: </span>
-							)}
-							{status === "error" && (
-								<span className="sr-only">Error: </span>
-							)}
-							{status === "attention" && (
-								<span className="sr-only">Needs attention: </span>
-							)}
+							{status === "complete" || status === "error" || status === "attention" ? (
+								<span className="sr-only">{`${statusText[status]}: `}</span>
+							) : null}
 							{step.label}
 						</span>
 						{step.description ? (
@@ -324,16 +328,16 @@ function Stepper({
 						)}
 						{!isLast ? (
 							/*
-							 * Connector "complete" iff THIS step is finished. An
-							 * explicit "error" status on the current step never
-							 * fills the gap to the next step — the user hasn't
-							 * cleared this milestone.
+							 * Connector "complete" iff THIS step is finished. A step
+							 * marked "error" or "attention" never fills the gap to the
+							 * next step — nobody has cleared this milestone.
 							 */
 							<span
 								aria-hidden="true"
 								className={stepConnector({
 									orientation,
-									complete: index < current && step.status !== "error",
+									complete:
+										index < current && step.status !== "error" && step.status !== "attention",
 								})}
 							/>
 						) : null}

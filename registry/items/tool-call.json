@@ -94,7 +94,8 @@
     ],
     "internal": [
       "lib/utils",
-      "ai/types"
+      "ai/types",
+      "components/collapsible/collapsible"
     ],
     "peer": [
       "react",

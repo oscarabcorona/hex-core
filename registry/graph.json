@@ -3,8 +3,8 @@
   "version": 1,
   "meta": {
     "itemCount": 221,
-    "recipeCount": 26,
-    "edgeCount": 1077,
+    "recipeCount": 27,
+    "edgeCount": 1099,
     "hubs": [
       "button",
       "motion",
@@ -244,8 +244,8 @@
         "header",
         "notifications"
       ],
-      "tokenBudget": 3048,
-      "degree": 7,
+      "tokenBudget": 3105,
+      "degree": 9,
       "exports": [
         "AppNotificationMenu",
         "Button",
@@ -319,7 +319,7 @@
         "layout",
         "shell"
       ],
-      "tokenBudget": 1276,
+      "tokenBudget": 1345,
       "degree": 12,
       "exports": [
         "AppShell"
@@ -351,7 +351,7 @@
         "sidebar",
         "submenu"
       ],
-      "tokenBudget": 1504,
+      "tokenBudget": 1643,
       "degree": 6,
       "exports": [
         "AppSidebarNav"
@@ -445,8 +445,8 @@
         "approval",
         "human-in-the-loop"
       ],
-      "tokenBudget": 3771,
-      "degree": 6,
+      "tokenBudget": 3962,
+      "degree": 10,
       "exports": [
         "ApprovalCard",
         "Badge",
@@ -1002,7 +1002,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 374,
-      "degree": 17,
+      "degree": 19,
       "exports": [
         "Badge",
         "badgeVariants"
@@ -1156,7 +1156,7 @@
         "toolbar"
       ],
       "tokenBudget": 1192,
-      "degree": 59,
+      "degree": 62,
       "exports": [
         "Button",
         "buttonVariants"
@@ -1534,7 +1534,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 106,
-      "degree": 3,
+      "degree": 7,
       "exports": [
         "Collapsible",
         "CollapsibleContent",
@@ -3339,7 +3339,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 173,
-      "degree": 32,
+      "degree": 33,
       "exports": [
         "Label"
       ],
@@ -3526,7 +3526,7 @@
         "marketing"
       ],
       "tokenBudget": 625,
-      "degree": 8,
+      "degree": 9,
       "exports": [
         "MarketingContact"
       ],
@@ -3689,7 +3689,7 @@
         "navigation"
       ],
       "tokenBudget": 672,
-      "degree": 16,
+      "degree": 17,
       "exports": [
         "MarketingFooter"
       ],
@@ -3721,8 +3721,8 @@
         "marketing",
         "photos"
       ],
-      "tokenBudget": 989,
-      "degree": 6,
+      "tokenBudget": 1026,
+      "degree": 7,
       "exports": [
         "MarketingGallery"
       ],
@@ -3753,7 +3753,7 @@
         "navigation"
       ],
       "tokenBudget": 951,
-      "degree": 13,
+      "degree": 14,
       "exports": [
         "MarketingHeader"
       ],
@@ -3788,8 +3788,8 @@
         "photo",
         "split"
       ],
-      "tokenBudget": 1289,
-      "degree": 14,
+      "tokenBudget": 1249,
+      "degree": 15,
       "exports": [
         "MarketingHero"
       ],
@@ -3822,7 +3822,7 @@
         "marketing"
       ],
       "tokenBudget": 1042,
-      "degree": 6,
+      "degree": 7,
       "exports": [
         "MarketingLocation"
       ],
@@ -3917,7 +3917,7 @@
         "prices"
       ],
       "tokenBudget": 1206,
-      "degree": 6,
+      "degree": 7,
       "exports": [
         "MarketingPriceList"
       ],
@@ -4042,7 +4042,7 @@
         "testimonial"
       ],
       "tokenBudget": 919,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "MarketingTestimonial"
       ],
@@ -4717,7 +4717,7 @@
         "streaming"
       ],
       "tokenBudget": 1464,
-      "degree": 5,
+      "degree": 6,
       "exports": [
         "Composer",
         "Text",
@@ -5250,7 +5250,7 @@
         "truncate"
       ],
       "tokenBudget": 654,
-      "degree": 31,
+      "degree": 32,
       "exports": [
         "Text",
         "textVariants"
@@ -5576,7 +5576,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 399,
-      "degree": 19,
+      "degree": 20,
       "exports": [
         "Popover",
         "PopoverAnchor",
@@ -5634,8 +5634,8 @@
         "gallery",
         "selection"
       ],
-      "tokenBudget": 2575,
-      "degree": 5,
+      "tokenBudget": 2602,
+      "degree": 7,
       "exports": [
         "Badge",
         "Button",
@@ -5811,7 +5811,7 @@
         "reasoning"
       ],
       "tokenBudget": 1007,
-      "degree": 10,
+      "degree": 11,
       "exports": [
         "Collapsible",
         "CollapsibleContent",
@@ -6362,7 +6362,7 @@
         "streaming"
       ],
       "tokenBudget": 1991,
-      "degree": 10,
+      "degree": 11,
       "exports": [
         "Citation",
         "Collapsible",
@@ -6551,7 +6551,7 @@
         "job",
         "progress"
       ],
-      "tokenBudget": 2974,
+      "tokenBudget": 3014,
       "degree": 10,
       "exports": [
         "Stepper"
@@ -6787,7 +6787,7 @@
         "task"
       ],
       "tokenBudget": 2219,
-      "degree": 6,
+      "degree": 7,
       "exports": [
         "Collapsible",
         "CollapsibleContent",
@@ -6852,7 +6852,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 301,
-      "degree": 7,
+      "degree": 8,
       "exports": [
         "Textarea"
       ],
@@ -7025,7 +7025,7 @@
         "tool-use"
       ],
       "tokenBudget": 1628,
-      "degree": 10,
+      "degree": 11,
       "exports": [
         "Collapsible",
         "CollapsibleContent",
@@ -7814,6 +7814,24 @@
       "degree": 12
     },
     {
+      "id": "recipe:local-business-page",
+      "slug": "local-business-page",
+      "label": "Local business page",
+      "kind": "recipe",
+      "recipeKind": "page",
+      "pageType": "landing",
+      "community": "recipe/page",
+      "communityName": "Page recipes",
+      "tags": [
+        "local-business",
+        "marketing",
+        "page"
+      ],
+      "compositionTags": [],
+      "tokenBudget": 4200,
+      "degree": 9
+    },
+    {
       "id": "recipe:order-page",
       "slug": "order-page",
       "label": "Order page",
@@ -7938,7 +7956,7 @@
       "communityName": "Themes",
       "tags": [],
       "compositionTags": [],
-      "degree": 8
+      "degree": 9
     }
   ],
   "edges": [
@@ -8116,6 +8134,20 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:app-notification-menu",
+      "target": "item:popover",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:app-settings",
@@ -8326,6 +8358,34 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:badge",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:label",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:approval-card",
+      "target": "item:textarea",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:arc",
@@ -12138,6 +12198,13 @@
       "weight": 0.6
     },
     {
+      "source": "item:native-composer",
+      "target": "item:native-text",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:native-dialog",
       "target": "item:native-bottom-sheet",
       "relation": "instead-use",
@@ -12812,6 +12879,20 @@
       "weight": 0.6
     },
     {
+      "source": "item:preview-card",
+      "target": "item:badge",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:preview-card",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:progress",
       "target": "item:skeleton",
       "relation": "related",
@@ -12978,6 +13059,13 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:reasoning",
+      "target": "item:collapsible",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:resizable",
@@ -13473,6 +13561,13 @@
       "weight": 1
     },
     {
+      "source": "item:sources",
+      "target": "item:collapsible",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:spaced-repetition",
       "target": "item:cloze",
       "relation": "related",
@@ -13835,6 +13930,13 @@
       "weight": 0.6
     },
     {
+      "source": "item:task",
+      "target": "item:collapsible",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:terminal",
       "target": "item:code-block",
       "relation": "related",
@@ -14008,6 +14110,13 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:tool-call",
+      "target": "item:collapsible",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:toolbar",
@@ -15550,6 +15659,101 @@
       "weight": 0.9,
       "order": 10,
       "role": "supporting"
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-contact",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 6,
+      "role": "supporting",
+      "sectionId": "contact",
+      "intent": "Booking or contact form for questions."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-footer",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 7,
+      "role": "primary",
+      "sectionId": "footer",
+      "intent": "Phone, social links, and legal line."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-gallery",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 2,
+      "role": "supporting",
+      "sectionId": "gallery",
+      "intent": "Real photos of the place, the people and the work."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-header",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 0,
+      "role": "primary",
+      "sectionId": "header",
+      "intent": "Name of the business, section links, and a call or book button."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-hero",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 1,
+      "role": "primary",
+      "sectionId": "hero",
+      "intent": "One real photo of the place or the work, with layout='photo'."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-location",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 5,
+      "role": "primary",
+      "sectionId": "location",
+      "intent": "Address, opening hours and directions."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-price-list",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 3,
+      "role": "primary",
+      "sectionId": "prices",
+      "intent": "Menu, services or classes with prices."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "item:marketing-testimonial",
+      "relation": "composes",
+      "confidence": "extracted",
+      "weight": 0.9,
+      "order": 4,
+      "role": "optional",
+      "sectionId": "reviews",
+      "intent": "Reviews from real customers."
+    },
+    {
+      "source": "recipe:local-business-page",
+      "target": "theme:default",
+      "relation": "themes",
+      "confidence": "extracted",
+      "weight": 0.8
     },
     {
       "source": "recipe:order-page",

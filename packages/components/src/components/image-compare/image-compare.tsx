@@ -23,7 +23,7 @@ export interface ImageCompareProps extends Omit<React.HTMLAttributes<HTMLElement
 }
 
 const frame =
-	"overflow-hidden bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top";
+	"relative overflow-hidden bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top";
 
 /** Corner label naming one of the two pictures. */
 function PictureLabel({ children, className }: { children: string; className?: string }) {
@@ -86,7 +86,7 @@ function ImageCompare({
 
 	return (
 		<figure
-			className={cn("relative w-full rounded-lg border border-border", frame, className)}
+			className={cn("w-full rounded-lg border border-border", frame, className)}
 			{...rest}
 			style={{ aspectRatio: ratio, ...rest.style }}
 		>

@@ -11,6 +11,7 @@ export const previewCardSchema: ComponentSchemaInput = {
 		{ name: "image", type: "ReactNode", required: true, description: "The picture. An <img> or your framework's image component." },
 		{ name: "title", type: "ReactNode", required: true, description: "Name of the item." },
 		{ name: "tags", type: "object", required: false, description: "readonly string[]. Short words shown as badges; keep them unique." },
+		{ name: "tagsLabel", type: "string", required: false, default: "Tags", description: "Name of the tag list for screen readers." },
 		{ name: "reason", type: "ReactNode", required: false, description: "Why this item was suggested, in one sentence." },
 		{ name: "reasonLabel", type: "string", required: false, default: "Why it fits", description: "Heading of the reason." },
 		{ name: "meta", type: "ReactNode", required: false, description: "Small text beside the title, e.g. a match score or a date." },

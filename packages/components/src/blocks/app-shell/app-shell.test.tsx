@@ -35,6 +35,18 @@ describe("AppShell", () => {
 		expect(screen.queryByRole("button", { name: "Collapse sidebar" })).toBeNull();
 	});
 
+	it("translates the names of its buttons", async () => {
+		const user = userEvent.setup();
+		render(
+			<AppShell sidebar={<nav>Nav</nav>} collapsible labels={{ collapse: "Contraer", expand: "Expandir" }}>
+				Body
+			</AppShell>,
+		);
+		await user.click(screen.getByRole("button", { name: "Contraer" }));
+		expect(screen.getByRole("button", { name: "Expandir" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
+	});
+
 	it("collapses the sidebar to a rail and reports it", async () => {
 		const user = userEvent.setup();
 		const onCollapsedChange = vi.fn();

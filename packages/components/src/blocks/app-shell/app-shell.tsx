@@ -20,9 +20,18 @@ export interface AppShellProps {
 	defaultCollapsed?: boolean;
 	/** Called when the desktop sidebar collapses or expands, e.g. to save it. */
 	onCollapsedChange?: (collapsed: boolean) => void;
+	/** Names of the icon buttons, for translation. */
+	labels?: Partial<typeof DEFAULT_LABELS>;
 	/** Additional classes applied to the root wrapper. */
 	className?: string;
 }
+
+const DEFAULT_LABELS = {
+	openMenu: "Open menu",
+	closeMenu: "Close menu",
+	collapse: "Collapse sidebar",
+	expand: "Expand sidebar",
+};
 
 /** Decorative hamburger / close glyphs. `aria-hidden` — the button carries the label. */
 function MenuGlyph({ open }: { open: boolean }) {
@@ -50,8 +59,10 @@ export function AppShell({
 	collapsible = false,
 	defaultCollapsed = false,
 	onCollapsedChange,
+	labels,
 	className,
 }: AppShellProps) {
+	const text = { ...DEFAULT_LABELS, ...labels };
 	const [open, setOpen] = React.useState(false);
 	const [railed, setRailed] = React.useState(defaultCollapsed);
 	const collapsed = collapsible && railed;
@@ -66,7 +77,7 @@ export function AppShell({
 				<div className="relative z-40 lg:hidden">
 					<button
 						type="button"
-						aria-label="Close menu"
+						aria-label={text.closeMenu}
 						className="fixed inset-0 bg-foreground/40"
 						onClick={() => setOpen(false)}
 					/>
@@ -97,7 +108,7 @@ export function AppShell({
 					<button
 						type="button"
 						className="inline-flex items-center justify-center rounded-md p-2 text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden"
-						aria-label="Open menu"
+						aria-label={text.openMenu}
 						aria-expanded={open}
 						onClick={() => setOpen(true)}
 					>
@@ -107,7 +118,7 @@ export function AppShell({
 						<button
 							type="button"
 							className="hidden items-center justify-center rounded-md p-2 text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:inline-flex"
-							aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+							aria-label={collapsed ? text.expand : text.collapse}
 							aria-expanded={!collapsed}
 							aria-controls={sidebarId}
 							onClick={() => {

@@ -85,7 +85,8 @@
       "tailwind-merge"
     ],
     "internal": [
-      "lib/utils"
+      "lib/utils",
+      "components/collapsible/collapsible"
     ],
     "peer": [
       "react",

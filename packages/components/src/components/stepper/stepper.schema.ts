@@ -43,6 +43,12 @@ export const stepperSchema: ComponentSchemaDefinition = {
 				"When provided, each step renders as a clickable <button>; otherwise steps are non-interactive <span>s. Signature: (index: number) => void",
 		},
 		{
+			name: "statusLabels",
+			type: "object",
+			required: false,
+			description: "Partial<{ complete; error; attention }>. Hidden words that say a step's status, for translation. Default: 'Completed', 'Error', 'Needs attention'.",
+		},
+		{
 			name: "aria-label",
 			type: "string",
 			required: true,

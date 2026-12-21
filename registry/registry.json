@@ -675,7 +675,8 @@
       "internalDeps": [
         "lib/utils",
         "components/table/table",
-        "dnd"
+        "dnd",
+        "components/dnd/dnd"
       ],
       "tokenBudget": 5075
     },
@@ -1000,8 +1001,11 @@
         "selection",
         "tags"
       ],
-      "internalDeps": [],
-      "tokenBudget": 2575
+      "internalDeps": [
+        "primitives/badge/badge",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 2602
     },
     {
       "name": "resizable",
@@ -1089,7 +1093,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2974
+      "tokenBudget": 3014
     },
     {
       "name": "table",
@@ -1204,7 +1208,8 @@
         "ARIA-tree"
       ],
       "internalDeps": [
-        "dnd"
+        "dnd",
+        "components/dnd/dnd"
       ],
       "tokenBudget": 6130
     },
@@ -1290,8 +1295,11 @@
         "approvals",
         "dashboard"
       ],
-      "internalDeps": [],
-      "tokenBudget": 3048
+      "internalDeps": [
+        "components/popover/popover",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 3105
     },
     {
       "name": "app-settings",
@@ -1324,7 +1332,7 @@
         "sidebar"
       ],
       "internalDeps": [],
-      "tokenBudget": 1276
+      "tokenBudget": 1345
     },
     {
       "name": "app-sidebar-nav",
@@ -1340,7 +1348,7 @@
         "dashboard"
       ],
       "internalDeps": [],
-      "tokenBudget": 1504
+      "tokenBudget": 1643
     },
     {
       "name": "app-stacked-list",
@@ -1871,7 +1879,7 @@
         "local-business"
       ],
       "internalDeps": [],
-      "tokenBudget": 989
+      "tokenBudget": 1026
     },
     {
       "name": "marketing-header",
@@ -1905,7 +1913,7 @@
         "photo"
       ],
       "internalDeps": [],
-      "tokenBudget": 1289
+      "tokenBudget": 1249
     },
     {
       "name": "marketing-location",
@@ -2054,8 +2062,13 @@
         "decision",
         "cost"
       ],
-      "internalDeps": [],
-      "tokenBudget": 3771
+      "internalDeps": [
+        "primitives/badge/badge",
+        "primitives/button/button",
+        "primitives/label/label",
+        "primitives/textarea/textarea"
+      ],
+      "tokenBudget": 3962
     },
     {
       "name": "attachment",
@@ -2423,7 +2436,8 @@
         "collapsible"
       ],
       "internalDeps": [
-        "lib/utils"
+        "lib/utils",
+        "components/collapsible/collapsible"
       ],
       "tokenBudget": 1007
     },
@@ -2460,7 +2474,8 @@
       ],
       "internalDeps": [
         "lib/utils",
-        "components/citation/citation"
+        "components/citation/citation",
+        "components/collapsible/collapsible"
       ],
       "tokenBudget": 1991
     },
@@ -2517,7 +2532,8 @@
         "tool-use"
       ],
       "internalDeps": [
-        "lib/utils"
+        "lib/utils",
+        "components/collapsible/collapsible"
       ],
       "tokenBudget": 2219
     },
@@ -2557,7 +2573,8 @@
       ],
       "internalDeps": [
         "lib/utils",
-        "ai/types"
+        "ai/types",
+        "components/collapsible/collapsible"
       ],
       "tokenBudget": 1628
     },
@@ -3460,7 +3477,8 @@
         "react-native"
       ],
       "internalDeps": [
-        "lib/utils"
+        "lib/utils",
+        "primitives/text/text"
       ],
       "tokenBudget": 1464
     },

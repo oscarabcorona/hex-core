@@ -107,7 +107,9 @@
       "rehype-sanitize",
       "unist-util-visit",
       "clsx",
-      "tailwind-merge"
+      "tailwind-merge",
+      "@radix-ui/react-collapsible",
+      "@radix-ui/react-hover-card"
     ],
     "internal": [
       "lib/utils",

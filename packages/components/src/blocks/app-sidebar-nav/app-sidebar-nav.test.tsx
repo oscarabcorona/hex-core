@@ -67,8 +67,19 @@ describe("AppSidebarNav", () => {
 				]}
 			/>,
 		);
-		const [settings, help] = container.querySelectorAll("summary");
-		expect(settings).toHaveAttribute("aria-current", "page");
-		expect(help).not.toHaveAttribute("aria-current");
+		expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
+		expect(screen.getByRole("link", { name: "Help" })).not.toHaveAttribute("aria-current");
+		expect(container.querySelector("details")?.open).toBe(true);
+	});
+
+	it("keeps the page of a submenu parent reachable, and says a page under it is open", () => {
+		render(
+			<AppSidebarNav
+				groups={[{ items: [{ label: "Settings", href: "/s", items: [{ label: "Members", href: "/s/m", active: true }] }] }]}
+			/>,
+		);
+		const parent = screen.getByRole("link", { name: "Settings" });
+		expect(parent).toHaveAttribute("href", "/s");
+		expect(parent).toHaveAttribute("aria-current", "true");
 	});
 });

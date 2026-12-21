@@ -26,5 +26,7 @@ describe("MarketingGallery", () => {
 		const [first, second] = screen.getAllByRole("listitem");
 		expect(first.className).toMatch(/row-span-2/);
 		expect(second.className).not.toMatch(/row-span-2/);
+		// Without containment a portrait photo sizes the rows and leaves gaps.
+		expect(first.querySelector("figure > *")?.className).toMatch(/contain:size/);
 	});
 });

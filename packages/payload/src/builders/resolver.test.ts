@@ -12,14 +12,17 @@
  * machine-readable contract: 0 = pass, 1 = fail. Stdout is left empty
  * so piping this into another command stays clean.
  */
+import { loadRecipes } from "../loaders/recipe-loader.js";
+import { loadRegistry } from "../loaders/registry-loader.js";
 import { resolveSpec } from "./resolver.js";
+import { INTENTS, LOCAL_BUSINESS_INTENT } from "./resolver-vocabulary.js";
 
 interface Case {
 	name: string;
 	brief: string;
 	expect: {
 		topRecipe?: string | null; // null means "no recipe should win"
-		maxRecipeScore?: number; // cap on the top recipe score (for "no good match" cases)
+		maxRecipeScore?: number; // cap on the top recipe score, whichever recipe it is
 		topComponent?: string;
 		/** Every slug here must be in the component shortlist, in any order. */
 		includes?: string[];
@@ -68,10 +71,10 @@ const CASES: Case[] = [
 	// "website for a bakery…" used to return badge, cluster and empty: only the
 	// filler words matched. Business and feature words now map to blocks.
 	{
-		name: "bakery brief resolves to the landing page and the local-business blocks",
+		name: "bakery brief resolves to the local-business page and its blocks",
 		brief: "website for a bakery with photos, prices and opening hours",
 		expect: {
-			topRecipe: "landing-page",
+			topRecipe: "local-business-page",
 			includes: ["marketing-gallery", "marketing-price-list", "marketing-location", "marketing-hero"],
 			excludes: ["badge", "cluster", "empty"],
 		},
@@ -80,7 +83,7 @@ const CASES: Case[] = [
 		name: "Spanish bakery brief resolves without accents",
 		brief: "pagina web para una panaderia con precios",
 		expect: {
-			topRecipe: "landing-page",
+			topRecipe: "local-business-page",
 			includes: ["marketing-price-list", "marketing-hero"],
 		},
 	},
@@ -88,15 +91,15 @@ const CASES: Case[] = [
 		name: "Spanish brief resolves with accents and plurals",
 		brief: "Página web para una panadería con fotos, precios, ubicación y horarios",
 		expect: {
-			topRecipe: "landing-page",
+			topRecipe: "local-business-page",
 			includes: ["marketing-gallery", "marketing-price-list", "marketing-location"],
 		},
 	},
 	{
-		name: "gym brief resolves to the landing page",
+		name: "gym brief resolves to the local-business page",
 		brief: "a site for my gym with class schedule and membership prices",
 		expect: {
-			topRecipe: "landing-page",
+			topRecipe: "local-business-page",
 			includes: ["marketing-price-list", "marketing-location"],
 		},
 	},
@@ -104,7 +107,7 @@ const CASES: Case[] = [
 		name: "dentist brief picks up team, reviews and appointments",
 		brief: "website for a dentist with our team, patient reviews and appointment booking",
 		expect: {
-			topRecipe: "landing-page",
+			topRecipe: "local-business-page",
 			includes: ["marketing-team", "marketing-testimonial", "marketing-contact"],
 		},
 	},
@@ -126,7 +129,7 @@ const CASES: Case[] = [
 	{
 		name: "a coffee shop is a place, not an online store",
 		brief: "coffee shop website with menu and photos",
-		expect: { topRecipe: "landing-page", includes: ["marketing-price-list", "marketing-gallery"] },
+		expect: { topRecipe: "local-business-page", includes: ["marketing-price-list", "marketing-gallery"] },
 	},
 	{
 		name: "an online shop is a store",
@@ -136,7 +139,7 @@ const CASES: Case[] = [
 	{
 		name: "a login on a public website does not turn it into an app",
 		brief: "gym website with member login and prices",
-		expect: { topRecipe: "landing-page" },
+		expect: { topRecipe: "local-business-page" },
 	},
 	// Ordinary UI briefs that share a word with a business or a page section.
 	{
@@ -162,7 +165,59 @@ const CASES: Case[] = [
 	{
 		name: "'spa' is a single-page app",
 		brief: "build a react spa for tracking expenses",
+		expect: { topRecipe: null, excludes: ["marketing-hero", "marketing-gallery"] },
+	},
+	// A named piece of interface outranks the business it is for.
+	...[
+		["restaurant reservations table with filters", "table"],
+		["hotel booking form", "form"],
+		["doctor appointment calendar", "calendar"],
+		["photographer photo upload form", "form"],
+		["restaurant dropdown menu", "dropdown-menu"],
+		["pub sub message viewer", "message"],
+		["table of stores with filters", "table"],
+		["file upload that stores documents", "attachment"],
+	].map(
+		([brief, topComponent]): Case => ({
+			name: `'${brief}' asks for a ${topComponent}`,
+			brief,
+			expect: { topComponent, maxRecipeScore: 11, excludes: ["marketing-hero", "marketing-gallery"] },
+		}),
+	),
+	{
+		name: "a patient list is a list, not a brochure page",
+		brief: "clinic patient list with search",
 		expect: { maxRecipeScore: 11, excludes: ["marketing-hero", "marketing-gallery"] },
+	},
+	{
+		name: "three page sections make a page, even with a form",
+		brief: "bakery with photos, prices and a contact form",
+		expect: { topRecipe: "local-business-page", includes: ["marketing-gallery", "marketing-price-list", "marketing-contact"] },
+	},
+	{
+		name: "'store' is a verb in a settings brief",
+		brief: "settings screen to store user preferences",
+		expect: { topRecipe: "settings-page", topComponent: "app-settings" },
+	},
+	{
+		name: "an online shoe store is a store",
+		brief: "online shoe store with a product list",
+		expect: { topRecipe: "storefront-page" },
+	},
+	{
+		name: "a signup form does not turn a gym landing page into an app",
+		brief: "gym landing page with signup form, class schedule and prices",
+		expect: { topRecipe: "local-business-page", includes: ["marketing-price-list", "marketing-location"] },
+	},
+	{
+		name: "a landing page for a gym app sells the app",
+		brief: "landing page for a gym app",
+		expect: { topRecipe: "landing-page", excludes: ["marketing-price-list"] },
+	},
+	{
+		name: "a catalog tag still counts beside another word",
+		brief: "text editor",
+		expect: { topComponent: "input" },
 	},
 	{
 		name: "'nail' is a verb",
@@ -172,12 +227,12 @@ const CASES: Case[] = [
 	{
 		name: "a spa with a website is a place",
 		brief: "website for a spa with prices",
-		expect: { topRecipe: "landing-page", includes: ["marketing-price-list"] },
+		expect: { topRecipe: "local-business-page", includes: ["marketing-price-list"] },
 	},
 	{
 		name: "a nail salon is a place without the word website",
 		brief: "nail salon with prices and opening hours",
-		expect: { topRecipe: "landing-page", includes: ["marketing-price-list", "marketing-location"] },
+		expect: { topRecipe: "local-business-page", includes: ["marketing-price-list", "marketing-location"] },
 	},
 	{
 		name: "a contacts table is a table",
@@ -239,6 +294,19 @@ const CASES: Case[] = [
 
 const failures: string[] = [];
 
+// A renamed block or recipe would silently lose its weight, so every slug the
+// vocabulary names has to exist.
+const componentSlugs = new Set(loadRegistry().items.map((item) => item.name));
+const recipeSlugs = new Set(loadRecipes().items.map((recipe) => recipe.slug));
+for (const intent of [LOCAL_BUSINESS_INTENT, ...INTENTS]) {
+	for (const slug of Object.keys(intent.components ?? {})) {
+		if (!componentSlugs.has(slug)) failures.push(`intent "${intent.label}" names unknown component ${slug}`);
+	}
+	for (const slug of Object.keys(intent.recipes ?? {})) {
+		if (!recipeSlugs.has(slug)) failures.push(`intent "${intent.label}" names unknown recipe ${slug}`);
+	}
+}
+
 for (const c of CASES) {
 	const result = resolveSpec(c.brief, { platform: c.platform });
 	const slugs = result.components.map((m) => m.component);
@@ -248,18 +316,19 @@ for (const c of CASES) {
 
 	if (c.expect.topRecipe !== undefined) {
 		if (c.expect.topRecipe === null) {
-			// Accept "no recipe" or "weak recipe under maxRecipeScore".
-			const maxAllowed = c.expect.maxRecipeScore ?? 0;
-			if (topRecipeScore > maxAllowed) {
-				failures.push(
-					`${c.name}: expected no recipe (or score <= ${maxAllowed}), got ${topRecipe}(${topRecipeScore})`,
-				);
+			if (topRecipe !== null && c.expect.maxRecipeScore === undefined) {
+				failures.push(`${c.name}: expected no recipe, got ${topRecipe}(${topRecipeScore})`);
 			}
 		} else if (topRecipe !== c.expect.topRecipe) {
 			failures.push(
 				`${c.name}: expected top recipe ${c.expect.topRecipe}, got ${topRecipe}(${topRecipeScore})`,
 			);
 		}
+	}
+	if (c.expect.maxRecipeScore !== undefined && topRecipeScore > c.expect.maxRecipeScore) {
+		failures.push(
+			`${c.name}: expected every recipe at or under ${c.expect.maxRecipeScore}, got ${topRecipe}(${topRecipeScore})`,
+		);
 	}
 	if (c.expect.topComponent !== undefined && topComponent !== c.expect.topComponent) {
 		failures.push(`${c.name}: expected top component ${c.expect.topComponent}, got ${topComponent}`);

@@ -2,16 +2,22 @@ import { loadRegistry, loadRegistryItem, type RegistryIndex } from "../loaders/r
 import { loadRecipes, type RecipeIndex } from "../loaders/recipe-loader.js";
 import {
 	AMBIGUOUS_BUSINESS_WORDS,
+	APP_FEATURE_WORDS,
+	APP_PAGE,
 	APP_WORDS,
 	fold,
+	GENERAL_PAGE,
 	GENERIC_WORDS,
 	type Intent,
 	INTENTS,
 	LOCAL_BUSINESS_INTENT,
+	PAGE_SECTION_COUNT,
+	RECIPE_SCORE_THRESHOLD,
 	SITE_WORDS,
 	stem,
 	STOP_WORDS,
 	STORE_WORDS,
+	UI_WORDS,
 } from "./resolver-vocabulary.js";
 
 /**
@@ -93,9 +99,9 @@ interface ActiveIntent {
 }
 
 /**
- * Find the ideas a brief expresses. A local-business word unlocks the
- * `local` intents, unless the brief is about an app or an online store for
- * that business: "admin dashboard for a restaurant" is not a public page.
+ * Find the ideas a brief expresses. A local-business word unlocks the `local`
+ * intents, unless the brief is about something else for that business: an app,
+ * an online store, or one named piece of interface such as a booking calendar.
  * `public` intents are only a hint unless the brief is about a public page.
  * @param tokens - Brief tokens produced by `tokenize`
  * @returns The intents to apply, in table order
@@ -103,32 +109,64 @@ interface ActiveIntent {
 function detectIntents(tokens: string[]): ActiveIntent[] {
 	const triggered = (set: ReadonlySet<string>): string[] =>
 		tokens.filter((t) => set.has(t) || set.has(stem(t)));
+	const names = (set: ReadonlySet<string>): boolean => triggered(set).length > 0;
 
-	const active: ActiveIntent[] = [];
 	// "Gym website with a member login" is still a website.
-	const isSite =
-		triggered(SITE_WORDS).length > 0 || (tokens.includes("web") && !tokens.includes("app"));
-	const isApp = !isSite && triggered(APP_WORDS).length > 0;
-	const isStore =
-		triggered(STORE_WORDS).length > 0 || (tokens.includes("shop") && tokens.includes("online"));
+	const isSite = names(SITE_WORDS) || (tokens.includes("web") && !tokens.includes("app"));
 	const isLanding = tokens.includes("landing");
+	const saysPage = isSite || isLanding;
+	const isApp = !isSite && (names(APP_WORDS) || (!isLanding && names(APP_FEATURE_WORDS)));
+	const sections = new Set(
+		INTENTS.filter((intent) => intent.scope !== "any").flatMap((intent) => triggered(intent.triggers)),
+	);
+	const isOneWidget = !saysPage && names(UI_WORDS) && sections.size < PAGE_SECTION_COUNT;
+
+	// "Online store" and "online shoe store" sell online. "Store user
+	// preferences" and "table of stores" do not.
+	const online = tokens.indexOf("online");
+	const store = tokens.findIndex((t) => stem(t) === "store");
+	const isOnlineStore = online >= 0 && store > online && store - online <= 2;
+	const isOnlineShop = online >= 0 && tokens.includes("shop");
+	const storeWords = triggered(STORE_WORDS);
+	if (isOnlineStore || (store >= 0 && saysPage)) storeWords.push(tokens[store]);
+	if (isOnlineShop) storeWords.push("shop");
+	const isStore = storeWords.length > 0 && (isOnlineStore || isOnlineShop || !isOneWidget);
+
 	const businessWords = triggered(LOCAL_BUSINESS_INTENT.triggers);
 	const isAmbiguous = (t: string): boolean =>
 		AMBIGUOUS_BUSINESS_WORDS.has(t) || AMBIGUOUS_BUSINESS_WORDS.has(stem(t));
-	const localWords = isSite || isLanding || !businessWords.every(isAmbiguous) ? businessWords : [];
-	const isLocal = localWords.length > 0 && !isApp;
-	const isPublic = isSite || isLanding || isLocal || isStore;
+	const localWords = saysPage || !businessWords.every(isAmbiguous) ? businessWords : [];
+	const isLocal = localWords.length > 0 && !isApp && !isOneWidget;
+	const isPublic = saysPage || isLocal || isStore;
+
+	const active: ActiveIntent[] = [];
 	if (isLocal) {
 		active.push({ intent: LOCAL_BUSINESS_INTENT, words: localWords, recipeScale: isStore ? 0.5 : 1, weak: false });
 	}
 	for (const intent of INTENTS) {
 		if (intent.scope === "local" && !isLocal) continue;
-		const words = triggered(intent.triggers);
-		if (intent.triggers === STORE_WORDS && isStore && words.length === 0) words.push("shop");
+		const isStoreIntent = intent.triggers === STORE_WORDS;
+		if (isStoreIntent && !isStore) continue;
+		const words = isStoreIntent ? storeWords : triggered(intent.triggers);
 		if (words.length === 0) continue;
 		active.push({ intent, words, recipeScale: 1, weak: intent.scope === "public" && !isPublic });
 	}
 	return active;
+}
+
+/**
+ * Whether an app is what the brief asks for ("web app for invoices", "a CRM
+ * app") and not where the answer goes ("a command palette for my app", "app
+ * header"). In the first case "app" closes the noun phrase and no preposition
+ * leads into it.
+ * @param brief - The brief as written
+ * @returns True when the app itself is the subject
+ */
+function asksForApp(brief: string): boolean {
+	const text = fold(brief).replace(/[^a-z0-9.,;:!?]+/g, " ").trim();
+	const place = /\b(?:to|for|in|into|inside|of|on|within|para|en|de) (?:(?:the|my|our|your|an?|this|la|mi|una|nuestra) )?(?:[a-z0-9]+ )?(?:app|application|aplicacion)\b/;
+	const subject = /\b(?:app|application|aplicacion)(?:$|[.,;:!?]| (?:for|to|that|with|where|which|who|and|so|called|named|like|para|con|que|donde|y|de)\b)/;
+	return subject.test(text) && !place.test(text);
 }
 
 /**
@@ -416,8 +454,12 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 			};
 		});
 
+	// The local-business page replaces the general one: `hex map` gives every
+	// matching page its own screen, and one business needs one page.
+	const isLocal = intents.some(({ intent }) => intent === LOCAL_BUSINESS_INTENT);
 	const recipeScored: RecipeMatch[] = [];
 	for (const recipe of recipes.items) {
+		if (isLocal && recipe.slug === GENERAL_PAGE) continue;
 		// `chatbot` and `chatbot-native` describe the same product for two
 		// renderers and score almost identically, so a web brief was offered
 		// the Expo one as its runner-up.
@@ -436,6 +478,20 @@ export function resolveSpec(brief: string, options: ResolverOptions = {}): Resol
 			score,
 			matchReason: reasons,
 		});
+	}
+	// "Web app for invoices" names no screen the catalog knows better, so the app
+	// page has to claim it. A more exact recipe or a named part still wins.
+	const namesPart = tokens.some((t) =>
+		[t, stem(t)].some((word) => UI_WORDS.has(word) || APP_FEATURE_WORDS.has(word)),
+	);
+	const appPage = recipeScored.find((r) => r.slug === APP_PAGE);
+	if (
+		appPage &&
+		asksForApp(brief) &&
+		!namesPart &&
+		recipeScored.every((r) => r === appPage || r.score < RECIPE_SCORE_THRESHOLD)
+	) {
+		appPage.score = Math.max(appPage.score, RECIPE_SCORE_THRESHOLD);
 	}
 	recipeScored.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
 

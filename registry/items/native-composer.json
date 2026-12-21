@@ -95,10 +95,12 @@
   "dependencies": {
     "npm": [
       "clsx",
-      "tailwind-merge"
+      "tailwind-merge",
+      "class-variance-authority"
     ],
     "internal": [
-      "lib/utils"
+      "lib/utils",
+      "primitives/text/text"
     ],
     "peer": [
       "react",

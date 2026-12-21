@@ -451,6 +451,29 @@
       "tokenBudget": 3200
     },
     {
+      "slug": "local-business-page",
+      "kind": "page",
+      "pageType": "landing",
+      "title": "Local business page",
+      "summary": "A one-page website for a place people visit, composed from header, photo hero, gallery, price list, reviews, location with opening hours, contact form, and a footer.",
+      "tags": [
+        "local-business",
+        "marketing",
+        "page"
+      ],
+      "components": [
+        "marketing-header",
+        "marketing-hero",
+        "marketing-gallery",
+        "marketing-price-list",
+        "marketing-testimonial",
+        "marketing-location",
+        "marketing-contact",
+        "marketing-footer"
+      ],
+      "tokenBudget": 4200
+    },
+    {
       "slug": "order-page",
       "kind": "page",
       "pageType": "ecommerce",

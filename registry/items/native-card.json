@@ -57,7 +57,8 @@
   "dependencies": {
     "npm": [
       "clsx",
-      "tailwind-merge"
+      "tailwind-merge",
+      "class-variance-authority"
     ],
     "internal": [
       "lib/utils",

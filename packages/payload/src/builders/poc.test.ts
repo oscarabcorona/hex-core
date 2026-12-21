@@ -332,7 +332,7 @@ try {
 // Originally scoped to page recipes, this guard could not see `timeline` —
 // it is not a section of any page recipe, so the defect it was meant to
 // catch stayed green. Scope by *composability* instead: every block (the
-// page-section family — all 8 page recipes compose only blocks) plus any
+// page-section family — all 9 page recipes compose only blocks) plus any
 // item whose example is import-led, i.e. claims to be usable as a section.
 //
 // Items whose example is a bare JSX snippet with no imports are docs

@@ -89,7 +89,10 @@
     "npm": [
       "@radix-ui/react-popover",
       "@radix-ui/react-slider",
-      "@radix-ui/react-label"
+      "@radix-ui/react-label",
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
     ],
     "internal": [
       "primitives/slider/slider",

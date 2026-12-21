@@ -96,7 +96,8 @@
     "internal": [
       "lib/utils",
       "components/table/table",
-      "dnd"
+      "dnd",
+      "components/dnd/dnd"
     ],
     "peer": [
       "react",

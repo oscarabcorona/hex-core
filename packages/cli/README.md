@@ -95,7 +95,7 @@ hex list --platform native  # the React Native catalog, and only its recipes
 
 ### `hex recipe list`
 
-Lists every available spec-driven recipe (auth flows, settings page, pricing table, data table view, destructive confirm, command palette, the `layout-starter` primitives bundle, and the eight page recipes: `landing-page`, `app-page`, `storefront-page`, `about-page`, `order-page`, `checkout-page`, `pricing-page`, `product-page`) with summary and component list. `hex recipe add layout-starter` drops in the 12 foundation primitives most apps compose from.
+Lists every available spec-driven recipe (auth flows, settings page, pricing table, data table view, destructive confirm, command palette, the `layout-starter` primitives bundle, and the nine page recipes: `landing-page`, `local-business-page`, `app-page`, `storefront-page`, `about-page`, `order-page`, `checkout-page`, `pricing-page`, `product-page`) with summary and component list. `hex recipe add layout-starter` drops in the 12 foundation primitives most apps compose from.
 
 ### `hex recipe add <slug>`
 
@@ -140,7 +140,7 @@ Both live in cookies, not query params, so a selection survives clicking through
 
 ### `hex graph explain|affected|neighbors|path`
 
-Query the catalog knowledge graph (`registry/graph.json`, generated from the registry at build time: 221 items + 26 recipes + theme presets, with `requires` / `composes` / `themes` / `related` / `instead-use` edges). These four subcommands mirror the four modes of the MCP `query_graph` tool exactly.
+Query the catalog knowledge graph (`registry/graph.json`, generated from the registry at build time: 221 items + 27 recipes + theme presets, with `requires` / `composes` / `themes` / `related` / `instead-use` edges). These four subcommands mirror the four modes of the MCP `query_graph` tool exactly.
 
 ```bash
 hex graph explain marketing-hero            # edges grouped by relation + community peers

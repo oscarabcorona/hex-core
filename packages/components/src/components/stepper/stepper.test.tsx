@@ -115,6 +115,23 @@ describe("Stepper", () => {
 		expect(connectors[1].className).toContain("bg-input");
 	});
 
+	it("connector after an attention step does NOT render as complete", () => {
+		const { container } = render(
+			<Stepper
+				aria-label="Job"
+				current={1}
+				steps={[
+					{ id: "review", label: "Review", status: "attention" },
+					{ id: "live", label: "Live" },
+				]}
+				statusLabels={{ attention: "Requiere atención" }}
+			/>,
+		);
+		const [connector] = container.querySelectorAll('[aria-hidden="true"].bg-input, [aria-hidden="true"].bg-primary');
+		expect(connector.className).toContain("bg-input");
+		expect(screen.getByText("Requiere atención:")).toBeInTheDocument();
+	});
+
 	it("orientation='responsive' stacks on phones and runs horizontally from md", () => {
 		render(<Stepper aria-label="Job" orientation="responsive" current={0} steps={baseSteps} />);
 		const list = screen.getByRole("list", { name: "Job" });

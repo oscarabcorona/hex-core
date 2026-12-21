@@ -118,9 +118,15 @@
     }
   ],
   "dependencies": {
-    "npm": [],
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
     "internal": [],
-    "peer": []
+    "peer": [
+      "react",
+      "react-dom"
+    ]
   },
   "tokensUsed": [
     "background",

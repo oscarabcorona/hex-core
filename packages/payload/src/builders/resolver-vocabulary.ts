@@ -34,7 +34,7 @@ export const STOP_WORDS: ReadonlySet<string> = words(`
  */
 export const GENERIC_WORDS: ReadonlySet<string> = words(`
 	page web website webpage site app application ui component block section view screen design layout
-	business company customer client user modern simple beautiful clean content text image
+	business company customer client user modern simple beautiful clean content
 	pagina sitio aplicacion pantalla seccion diseno negocio empresa cliente usuario moderno sencillo bonito
 `);
 
@@ -56,29 +56,57 @@ const LOCAL_BUSINESS_WORDS = `
 
 /**
  * Business words that mean something else in a UI brief: a "cleaner" table, a
- * React "SPA", "nail" the form. They count only when the brief is about a
+ * React "SPA", "nail" the form, "vet" a list, a "pub/sub" viewer. They count only when the brief is about a
  * public website or also holds an unambiguous business word.
  */
 export const AMBIGUOUS_BUSINESS_WORDS: ReadonlySet<string> = words(
-	"spa nail cleaner garage beauty belleza cocina comedor optica estetica",
+	"spa nail cleaner garage beauty vet pub belleza cocina comedor optica estetica contador",
 );
 
 /** Words that make the brief about a product people sign in to, not a public site. */
 export const APP_WORDS: ReadonlySet<string> = words(`
-	app application aplicacion software dashboard admin crm erp saas portal backoffice kanban chatbot chat login signin signup checkout settings inventory
-	tablero panel administracion administrador inventario ajuste configuracion
+	app application aplicacion software dashboard admin crm erp saas portal backoffice inventory
+	tablero panel administracion administrador inventario
 `);
+
+/** Parts of a product that a public page can also have: a landing page with a signup form. */
+export const APP_FEATURE_WORDS: ReadonlySet<string> = words(`
+	kanban chatbot chat login signin signup checkout settings ajuste configuracion
+`);
+
+/**
+ * Words that name one piece of interface. "Hotel booking calendar" asks for a
+ * calendar, whatever the business, so these outrank a business or store word
+ * unless the brief also says it is about a public page.
+ */
+export const UI_WORDS: ReadonlySet<string> = words(`
+	table datatable form list calendar editor viewer modal dialog popover tooltip dropdown sidebar navbar toolbar
+	board timeline picker selector select input button checkbox toggle switch slider tab accordion wizard stepper
+	chart graph tracker screen upload uploader search filter pagination command palette toast drawer
+	tabla formulario lista calendario visor dialogo desplegable boton selectore grafica grafico pantalla buscador filtro
+`);
+
+/**
+ * Sections of a public page a brief has to name before a UI word stops
+ * outranking the business: "bakery with photos, prices and a contact form" is
+ * a page.
+ */
+export const PAGE_SECTION_COUNT = 3;
 
 /** Words that say outright that the brief is a public website, whatever else it mentions. */
 export const SITE_WORDS: ReadonlySet<string> = words("website webpage site sitio");
 
 /**
- * Words that make the brief about selling online. "shop" is missing on
- * purpose: a coffee shop is a place, and only "online shop" is a store.
+ * Words that make the brief about selling online. "shop" and "store" are
+ * missing on purpose: a coffee shop is a place, a form can "store" data, and
+ * only an "online shop" or a store with a website sells online.
  */
 export const STORE_WORDS: ReadonlySet<string> = words(`
-	store ecommerce storefront tienda catalogo carrito
+	ecommerce storefront tienda catalogo carrito
 `);
+
+/** Score a recipe needs to claim a whole screen in `hex map`. */
+export const RECIPE_SCORE_THRESHOLD = 12;
 
 /** One idea a brief can express, and what in the catalog answers it. */
 export interface Intent {
@@ -99,8 +127,15 @@ export interface Intent {
 	recipes?: Readonly<Record<string, number>>;
 }
 
-/** Recipe weight that puts the landing page first, and clears `hex map`'s page threshold. */
-const LOCAL_RECIPE_WEIGHT = 18;
+/** Recipe weight that beats a recipe matched by one or two words. */
+const LOCAL_RECIPE_WEIGHT = RECIPE_SCORE_THRESHOLD * 1.5;
+
+/** The page for a local business. It stands in for {@link GENERAL_PAGE}, so a brief never gets both. */
+export const LOCAL_BUSINESS_PAGE = "local-business-page";
+export const GENERAL_PAGE = "landing-page";
+
+/** The recipe for "an app for X" when the brief names nothing more exact. */
+export const APP_PAGE = "app-page";
 
 /**
  * The local-business idea itself. Separate from {@link INTENTS} because it
@@ -110,7 +145,7 @@ export const LOCAL_BUSINESS_INTENT: Intent = {
 	label: "local business website",
 	triggers: words(LOCAL_BUSINESS_WORDS),
 	scope: "local",
-	recipes: { "landing-page": LOCAL_RECIPE_WEIGHT },
+	recipes: { [LOCAL_BUSINESS_PAGE]: LOCAL_RECIPE_WEIGHT },
 	components: {
 		"marketing-hero": 9,
 		"marketing-gallery": 7,
@@ -176,19 +211,19 @@ export const INTENTS: readonly Intent[] = [
 		label: "landing page",
 		triggers: words("landing aterrizaje"),
 		scope: "any",
-		recipes: { "landing-page": 12 },
+		recipes: { [GENERAL_PAGE]: RECIPE_SCORE_THRESHOLD },
 	},
 	{
 		label: "website",
 		triggers: words("website webpage site sitio pagina"),
 		scope: "any",
-		recipes: { "landing-page": 4 },
+		recipes: { [GENERAL_PAGE]: 4 },
 	},
 	{
 		label: "app",
 		triggers: words("app application aplicacion"),
 		scope: "any",
-		recipes: { "app-page": 8 },
+		recipes: { [APP_PAGE]: 8 },
 		components: { "app-shell": 4, "app-sidebar-nav": 3 },
 	},
 	{
@@ -201,21 +236,21 @@ export const INTENTS: readonly Intent[] = [
 		label: "online store",
 		triggers: STORE_WORDS,
 		scope: "any",
-		recipes: { "storefront-page": 12 },
+		recipes: { "storefront-page": RECIPE_SCORE_THRESHOLD },
 		components: { "commerce-product-grid": 8, "commerce-store-nav": 4, "commerce-cart": 3 },
 	},
 	{
 		label: "dashboard",
 		triggers: words("tablero"),
 		scope: "any",
-		recipes: { "app-page": 10 },
+		recipes: { [APP_PAGE]: 10 },
 		components: { "app-shell": 3, "app-stats": 3 },
 	},
 	{
 		label: "settings",
 		triggers: words("ajuste configuracion preferencia"),
 		scope: "any",
-		recipes: { "settings-page": 12 },
+		recipes: { "settings-page": RECIPE_SCORE_THRESHOLD },
 	},
 	{
 		label: "sign in",

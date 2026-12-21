@@ -11,7 +11,11 @@ export interface AppNavItem {
 	icon?: React.ReactNode;
 	/** Marks the current page (applies active styling + `aria-current`). */
 	active?: boolean;
-	/** Pages under this one, shown as a submenu that opens when one of them is active. */
+	/**
+	 * Pages under this one, shown as a submenu that opens when one of them is
+	 * active. `href` stays a link to its own page. The icon rail of a collapsed
+	 * AppShell shows only that link.
+	 */
 	items?: ReadonlyArray<AppNavItem>;
 }
 
@@ -50,14 +54,14 @@ const railLabel = "lg:group-data-[sidebar=collapsed]/app-shell:sr-only";
 const railHidden = "lg:group-data-[sidebar=collapsed]/app-shell:hidden";
 const railRow = "lg:group-data-[sidebar=collapsed]/app-shell:justify-center";
 
-/** One linked row. */
-function NavLink({ item, active, className }: { item: AppNavItem; active?: boolean; className?: string }) {
+/** One linked row. `className` comes last, so it can override the state colors. */
+function NavLink({ item, childActive, className }: { item: AppNavItem; childActive?: boolean; className?: string }) {
 	return (
 		<a
 			href={item.href}
 			title={typeof item.label === "string" ? item.label : undefined}
-			aria-current={item.active ? "page" : undefined}
-			className={cn(rowClass, railRow, stateClass(active ?? item.active), className)}
+			aria-current={item.active ? "page" : childActive ? "true" : undefined}
+			className={cn(rowClass, railRow, stateClass(item.active), className)}
 		>
 			{item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
 			<span className={railLabel}>{item.label}</span>
@@ -65,22 +69,27 @@ function NavLink({ item, active, className }: { item: AppNavItem; active?: boole
 	);
 }
 
-/** A row that opens a submenu. In the icon rail it becomes a link to its own page. */
+/**
+ * A linked row with a disclosure button for the pages under it. Link and
+ * button are separate, so the parent's own page stays reachable. The icon rail
+ * keeps only the link, highlighted while a page under it is open.
+ */
 function NavSubmenu({ item, items }: { item: AppNavItem; items: ReadonlyArray<AppNavItem> }) {
 	const childActive = items.some((child) => child.active);
 	return (
-		<>
+		<div className="relative">
+			<NavLink
+				item={item}
+				childActive={childActive}
+				className={cn(
+					"pr-11 lg:group-data-[sidebar=collapsed]/app-shell:px-3",
+					childActive &&
+						"lg:group-data-[sidebar=collapsed]/app-shell:bg-muted lg:group-data-[sidebar=collapsed]/app-shell:text-foreground",
+				)}
+			/>
 			<details open={childActive || item.active} className={cn("group/submenu", railHidden)}>
-				<summary
-					aria-current={item.active ? "page" : undefined}
-					className={cn(
-						rowClass,
-						"cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-						stateClass(item.active),
-					)}
-				>
-					{item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
-					<span className="flex-1">{item.label}</span>
+				<summary className="absolute right-1 top-1.5 flex size-7 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+					<span className="sr-only">{item.label}</span>
 					<svg
 						viewBox="0 0 24 24"
 						fill="none"
@@ -89,7 +98,7 @@ function NavSubmenu({ item, items }: { item: AppNavItem; items: ReadonlyArray<Ap
 						strokeLinecap="round"
 						strokeLinejoin="round"
 						aria-hidden="true"
-						className="transition-transform duration-[var(--duration-normal,200ms)] ease-out group-open/submenu:rotate-90"
+						className="size-4 transition-transform duration-[var(--duration-normal,200ms)] ease-out group-open/submenu:rotate-90"
 					>
 						<path d="m9 6 6 6-6 6" />
 					</svg>
@@ -102,12 +111,7 @@ function NavSubmenu({ item, items }: { item: AppNavItem; items: ReadonlyArray<Ap
 					))}
 				</ul>
 			</details>
-			<NavLink
-				item={item}
-				active={childActive || item.active}
-				className="hidden lg:group-data-[sidebar=collapsed]/app-shell:flex"
-			/>
-		</>
+		</div>
 	);
 }
 

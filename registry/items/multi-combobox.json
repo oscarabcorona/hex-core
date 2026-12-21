@@ -124,7 +124,8 @@
       "cmdk",
       "@radix-ui/react-popover",
       "clsx",
-      "tailwind-merge"
+      "tailwind-merge",
+      "@radix-ui/react-dialog"
     ],
     "internal": [
       "components/command/command",

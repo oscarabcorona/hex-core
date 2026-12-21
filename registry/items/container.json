@@ -130,7 +130,9 @@
   "dependencies": {
     "npm": [
       "class-variance-authority",
-      "@radix-ui/react-slot"
+      "@radix-ui/react-slot",
+      "clsx",
+      "tailwind-merge"
     ],
     "internal": [
       "lib/utils"

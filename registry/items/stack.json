@@ -168,7 +168,9 @@
   ],
   "dependencies": {
     "npm": [
-      "class-variance-authority"
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
     ],
     "internal": [
       "lib/utils"

@@ -74,9 +74,11 @@ export function MarketingGallery({
 				>
 					{photos.map((photo, index) => {
 						const featured = layout === "mosaic" && index === 0;
+						// The large frame takes its height from the photos beside it. `size`
+						// containment keeps a tall photo from stretching the whole mosaic.
 						const frame = cn(
-							"block overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover",
-							featured ? "aspect-[4/3] lg:aspect-auto lg:min-h-0 lg:flex-1" : "aspect-[4/3]",
+							"relative block overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover",
+							featured ? "aspect-[4/3] lg:aspect-auto lg:min-h-72 lg:flex-1 lg:[contain:size]" : "aspect-[4/3]",
 						);
 						return (
 							<li key={index} className={cn(featured && "col-span-2 row-span-2")}>

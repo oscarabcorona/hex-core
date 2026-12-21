@@ -12,6 +12,8 @@ export interface PreviewCardProps extends Omit<React.HTMLAttributes<HTMLElement>
 	title: React.ReactNode;
 	/** Short words that describe the item, shown as badges. */
 	tags?: readonly string[];
+	/** Name of the tag list for screen readers. */
+	tagsLabel?: string;
 	/** Why this item was suggested, in one sentence. */
 	reason?: React.ReactNode;
 	/** Heading of the reason. */
@@ -42,6 +44,7 @@ function PreviewCard({
 	image,
 	title,
 	tags = [],
+	tagsLabel = "Tags",
 	reason,
 	reasonLabel = "Why it fits",
 	meta,
@@ -69,7 +72,7 @@ function PreviewCard({
 			{...rest}
 		>
 			<div
-				className="overflow-hidden border-b border-border bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
+				className="relative overflow-hidden border-b border-border bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
 				style={{ aspectRatio: ratio }}
 			>
 				{image}
@@ -84,7 +87,7 @@ function PreviewCard({
 					) : null}
 				</div>
 				{tags.length > 0 ? (
-					<ul aria-label="Tags" className="flex flex-wrap gap-1.5">
+					<ul aria-label={tagsLabel} className="flex flex-wrap gap-1.5">
 						{tags.map((tag) => (
 							<li key={tag}>
 								<Badge variant="secondary">{tag}</Badge>

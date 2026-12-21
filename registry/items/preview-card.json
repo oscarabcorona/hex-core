@@ -27,6 +27,13 @@
       "description": "readonly string[]. Short words shown as badges; keep them unique."
     },
     {
+      "name": "tagsLabel",
+      "type": "string",
+      "required": false,
+      "default": "Tags",
+      "description": "Name of the tag list for screen readers."
+    },
+    {
       "name": "reason",
       "type": "ReactNode",
       "required": false,
@@ -108,7 +115,7 @@
   "files": [
     {
       "path": "components/ui/preview-card.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Badge } from \"../../primitives/badge/badge.js\";\nimport { Button } from \"../../primitives/button/button.js\";\n\nexport interface PreviewCardProps extends Omit<React.HTMLAttributes<HTMLElement>, \"title\" | \"onSelect\"> {\n\t/** The picture — an `<img>` or your framework's image component. */\n\timage: React.ReactNode;\n\t/** Name of the item. */\n\ttitle: React.ReactNode;\n\t/** Short words that describe the item, shown as badges. */\n\ttags?: readonly string[];\n\t/** Why this item was suggested, in one sentence. */\n\treason?: React.ReactNode;\n\t/** Heading of the reason. */\n\treasonLabel?: string;\n\t/** Small text beside the title, e.g. a match score or a date. */\n\tmeta?: React.ReactNode;\n\t/** Whether the item is the chosen one. */\n\tselected?: boolean;\n\t/** When provided, the card shows a choose button. Called with the next state. */\n\tonSelectedChange?: (selected: boolean) => void;\n\t/** Text of the choose button. */\n\tselectLabel?: string;\n\t/** Text of the choose button once selected. */\n\tselectedLabel?: string;\n\t/** Extra controls beside the choose button, e.g. a preview link. */\n\tactions?: React.ReactNode;\n\t/** Width divided by height of the picture. */\n\tratio?: number;\n}\n\n/**\n * A picture-first card for choosing between designs, templates or files:\n * preview on top, then name, tags and the reason it was suggested. Pass\n * `onSelectedChange` to let the person pick it.\n * @returns An article with the preview and its details.\n */\nfunction PreviewCard({\n\timage,\n\ttitle,\n\ttags = [],\n\treason,\n\treasonLabel = \"Why it fits\",\n\tmeta,\n\tselected = false,\n\tonSelectedChange,\n\tselectLabel = \"Choose\",\n\tselectedLabel = \"Chosen\",\n\tactions,\n\tratio = 4 / 3,\n\tclassName,\n\t...rest\n}: PreviewCardProps) {\n\tconst titleId = React.useId();\n\tconst buttonId = React.useId();\n\treturn (\n\t\t<article\n\t\t\taria-labelledby={titleId}\n\t\t\tdata-selected={selected ? \"\" : undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\"data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...rest}\n\t\t>\n\t\t\t<div\n\t\t\t\tclassName=\"overflow-hidden border-b border-border bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top\"\n\t\t\t\tstyle={{ aspectRatio: ratio }}\n\t\t\t>\n\t\t\t\t{image}\n\t\t\t</div>\n\t\t\t<div className=\"flex flex-1 flex-col gap-3 p-4\">\n\t\t\t\t<div className=\"flex items-baseline justify-between gap-3\">\n\t\t\t\t\t<h3 id={titleId} className=\"min-w-0 text-base font-semibold text-foreground\">\n\t\t\t\t\t\t{title}\n\t\t\t\t\t</h3>\n\t\t\t\t\t{meta ? (\n\t\t\t\t\t\t<span className=\"flex-none text-xs tabular-nums text-muted-foreground\">{meta}</span>\n\t\t\t\t\t) : null}\n\t\t\t\t</div>\n\t\t\t\t{tags.length > 0 ? (\n\t\t\t\t\t<ul aria-label=\"Tags\" className=\"flex flex-wrap gap-1.5\">\n\t\t\t\t\t\t{tags.map((tag) => (\n\t\t\t\t\t\t\t<li key={tag}>\n\t\t\t\t\t\t\t\t<Badge variant=\"secondary\">{tag}</Badge>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t))}\n\t\t\t\t\t</ul>\n\t\t\t\t) : null}\n\t\t\t\t{reason ? (\n\t\t\t\t\t<p className=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\t\t<span className=\"font-medium text-foreground\">{reasonLabel}: </span>\n\t\t\t\t\t\t{reason}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t\t{onSelectedChange || actions ? (\n\t\t\t\t\t<div className=\"mt-auto flex flex-wrap items-center gap-2 pt-1\">\n\t\t\t\t\t\t{onSelectedChange ? (\n\t\t\t\t\t\t\t<Button\n\t\t\t\t\t\t\t\tid={buttonId}\n\t\t\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\t\t\tvariant={selected ? \"default\" : \"outline\"}\n\t\t\t\t\t\t\t\taria-pressed={selected}\n\t\t\t\t\t\t\t\taria-labelledby={`${buttonId} ${titleId}`}\n\t\t\t\t\t\t\t\tonClick={() => onSelectedChange(!selected)}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t{selected ? selectedLabel : selectLabel}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{actions}\n\t\t\t\t\t</div>\n\t\t\t\t) : null}\n\t\t\t</div>\n\t\t</article>\n\t);\n}\nPreviewCard.displayName = \"PreviewCard\";\n\nexport { PreviewCard };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Badge } from \"../../primitives/badge/badge.js\";\nimport { Button } from \"../../primitives/button/button.js\";\n\nexport interface PreviewCardProps extends Omit<React.HTMLAttributes<HTMLElement>, \"title\" | \"onSelect\"> {\n\t/** The picture — an `<img>` or your framework's image component. */\n\timage: React.ReactNode;\n\t/** Name of the item. */\n\ttitle: React.ReactNode;\n\t/** Short words that describe the item, shown as badges. */\n\ttags?: readonly string[];\n\t/** Name of the tag list for screen readers. */\n\ttagsLabel?: string;\n\t/** Why this item was suggested, in one sentence. */\n\treason?: React.ReactNode;\n\t/** Heading of the reason. */\n\treasonLabel?: string;\n\t/** Small text beside the title, e.g. a match score or a date. */\n\tmeta?: React.ReactNode;\n\t/** Whether the item is the chosen one. */\n\tselected?: boolean;\n\t/** When provided, the card shows a choose button. Called with the next state. */\n\tonSelectedChange?: (selected: boolean) => void;\n\t/** Text of the choose button. */\n\tselectLabel?: string;\n\t/** Text of the choose button once selected. */\n\tselectedLabel?: string;\n\t/** Extra controls beside the choose button, e.g. a preview link. */\n\tactions?: React.ReactNode;\n\t/** Width divided by height of the picture. */\n\tratio?: number;\n}\n\n/**\n * A picture-first card for choosing between designs, templates or files:\n * preview on top, then name, tags and the reason it was suggested. Pass\n * `onSelectedChange` to let the person pick it.\n * @returns An article with the preview and its details.\n */\nfunction PreviewCard({\n\timage,\n\ttitle,\n\ttags = [],\n\ttagsLabel = \"Tags\",\n\treason,\n\treasonLabel = \"Why it fits\",\n\tmeta,\n\tselected = false,\n\tonSelectedChange,\n\tselectLabel = \"Choose\",\n\tselectedLabel = \"Chosen\",\n\tactions,\n\tratio = 4 / 3,\n\tclassName,\n\t...rest\n}: PreviewCardProps) {\n\tconst titleId = React.useId();\n\tconst buttonId = React.useId();\n\treturn (\n\t\t<article\n\t\t\taria-labelledby={titleId}\n\t\t\tdata-selected={selected ? \"\" : undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\"data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...rest}\n\t\t>\n\t\t\t<div\n\t\t\t\tclassName=\"relative overflow-hidden border-b border-border bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:object-top\"\n\t\t\t\tstyle={{ aspectRatio: ratio }}\n\t\t\t>\n\t\t\t\t{image}\n\t\t\t</div>\n\t\t\t<div className=\"flex flex-1 flex-col gap-3 p-4\">\n\t\t\t\t<div className=\"flex items-baseline justify-between gap-3\">\n\t\t\t\t\t<h3 id={titleId} className=\"min-w-0 text-base font-semibold text-foreground\">\n\t\t\t\t\t\t{title}\n\t\t\t\t\t</h3>\n\t\t\t\t\t{meta ? (\n\t\t\t\t\t\t<span className=\"flex-none text-xs tabular-nums text-muted-foreground\">{meta}</span>\n\t\t\t\t\t) : null}\n\t\t\t\t</div>\n\t\t\t\t{tags.length > 0 ? (\n\t\t\t\t\t<ul aria-label={tagsLabel} className=\"flex flex-wrap gap-1.5\">\n\t\t\t\t\t\t{tags.map((tag) => (\n\t\t\t\t\t\t\t<li key={tag}>\n\t\t\t\t\t\t\t\t<Badge variant=\"secondary\">{tag}</Badge>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t))}\n\t\t\t\t\t</ul>\n\t\t\t\t) : null}\n\t\t\t\t{reason ? (\n\t\t\t\t\t<p className=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\t\t<span className=\"font-medium text-foreground\">{reasonLabel}: </span>\n\t\t\t\t\t\t{reason}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t\t{onSelectedChange || actions ? (\n\t\t\t\t\t<div className=\"mt-auto flex flex-wrap items-center gap-2 pt-1\">\n\t\t\t\t\t\t{onSelectedChange ? (\n\t\t\t\t\t\t\t<Button\n\t\t\t\t\t\t\t\tid={buttonId}\n\t\t\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\t\t\tvariant={selected ? \"default\" : \"outline\"}\n\t\t\t\t\t\t\t\taria-pressed={selected}\n\t\t\t\t\t\t\t\taria-labelledby={`${buttonId} ${titleId}`}\n\t\t\t\t\t\t\t\tonClick={() => onSelectedChange(!selected)}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t{selected ? selectedLabel : selectLabel}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{actions}\n\t\t\t\t\t</div>\n\t\t\t\t) : null}\n\t\t\t</div>\n\t\t</article>\n\t);\n}\nPreviewCard.displayName = \"PreviewCard\";\n\nexport { PreviewCard };\n",
       "type": "component"
     },
     {
@@ -143,9 +150,20 @@
     }
   ],
   "dependencies": {
-    "npm": [],
-    "internal": [],
-    "peer": []
+    "npm": [
+      "@radix-ui/react-slot",
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/badge/badge",
+      "primitives/button/button"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
   },
   "tokensUsed": [
     "card",
@@ -183,7 +201,7 @@
       "image-compare"
     ],
     "accessibilityNotes": "The card is an <article> named by its title. The choose button is a toggle with aria-pressed, and its name includes the title, so 'Choose Warm editorial' is read. Give the image an empty alt when the title already describes it. The chosen state is a border and a text change, not color alone.",
-    "tokenBudget": 2575
+    "tokenBudget": 2602
   },
   "tags": [
     "card",

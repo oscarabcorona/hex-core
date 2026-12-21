@@ -70,7 +70,8 @@
     ],
     "internal": [
       "lib/utils",
-      "components/citation/citation"
+      "components/citation/citation",
+      "components/collapsible/collapsible"
     ],
     "peer": [
       "react",

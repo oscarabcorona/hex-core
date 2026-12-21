@@ -105,7 +105,8 @@
       "tailwind-merge"
     ],
     "internal": [
-      "dnd"
+      "dnd",
+      "components/dnd/dnd"
     ],
     "peer": [
       "react",

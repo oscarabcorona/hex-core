@@ -54,7 +54,8 @@
       "@radix-ui/react-label",
       "@radix-ui/react-slot",
       "clsx",
-      "tailwind-merge"
+      "tailwind-merge",
+      "class-variance-authority"
     ],
     "internal": [
       "primitives/label/label"

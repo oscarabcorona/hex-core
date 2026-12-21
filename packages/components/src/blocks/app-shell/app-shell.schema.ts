@@ -30,6 +30,7 @@ export const appShellSchema: ComponentSchemaDefinition = {
 		},
 		{ name: "defaultCollapsed", type: "boolean", required: false, default: false, description: "Start with the desktop sidebar collapsed, e.g. from a cookie." },
 		{ name: "onCollapsedChange", type: "function", required: false, description: "Called with the new state when the desktop sidebar collapses or expands, e.g. to save it." },
+		{ name: "labels", type: "object", required: false, description: "Partial<{ openMenu; closeMenu; collapse; expand }>. Names of the icon buttons, for translation." },
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root wrapper." },
 	],
 	variants: [],

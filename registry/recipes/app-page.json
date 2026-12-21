@@ -82,6 +82,12 @@
       "source": "derived-mistake"
     },
     {
+      "id": "app-sidebar-nav-giving-a-submenu-parent-an-href-with-no-page-beh",
+      "check": "[AppSidebarNav] Avoid: Giving a submenu parent an href with no page behind it — the row is a link, and the collapsed rail shows nothing else of that submenu.",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "app-sidebar-nav-passing-an-img-as-an-item-icon-the-icon-slot-is-",
       "check": "[AppSidebarNav] Avoid: Passing an <img> as an item icon — the icon slot is sized for a glyph (size-4); use an SVG.",
       "severity": "warn",
@@ -95,7 +101,7 @@
     },
     {
       "id": "app-sidebar-nav-a11y",
-      "check": "[AppSidebarNav] A11y: Links are real anchors; the active link, or the active submenu row, carries aria-current='page'. A submenu is a native <details>, so it opens by keyboard without JavaScript. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
+      "check": "[AppSidebarNav] A11y: Links are real anchors; the active link carries aria-current='page', and the parent of an active page aria-current='true'. A submenu is a native <details> beside the parent link, named after it, so it opens by keyboard without JavaScript. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
       "severity": "warn",
       "source": "derived-a11y"
     },

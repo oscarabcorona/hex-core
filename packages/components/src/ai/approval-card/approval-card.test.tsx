@@ -72,6 +72,39 @@ describe("ApprovalCard", () => {
 		for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
 	});
 
+	it("gives focus back when saving fails", async () => {
+		const user = userEvent.setup();
+		const card = (busy: boolean) => <ApprovalCard title="T" busy={busy} onApprove={vi.fn()} />;
+		const { rerender } = render(card(false));
+		const approve = screen.getByRole("button", { name: "Approve" });
+		await user.click(approve);
+		rerender(card(true));
+		// Browsers drop focus from a disabled button; jsdom does not, so move it
+		// to an element that goes away.
+		const gone = document.body.appendChild(document.createElement("button"));
+		gone.focus();
+		gone.remove();
+		expect(document.body).toHaveFocus();
+		rerender(card(false));
+		expect(approve).toHaveFocus();
+	});
+
+	it("does not steal focus when saving ends and the person has moved on", async () => {
+		const user = userEvent.setup();
+		const page = (busy: boolean) => (
+			<>
+				<ApprovalCard title="T" busy={busy} onApprove={vi.fn()} />
+				<button type="button">Elsewhere</button>
+			</>
+		);
+		const { rerender } = render(page(false));
+		await user.click(screen.getByRole("button", { name: "Approve" }));
+		rerender(page(true));
+		screen.getByRole("button", { name: "Elsewhere" }).focus();
+		rerender(page(false));
+		expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
+	});
+
 	it("removes the buttons once answered", () => {
 		render(<ApprovalCard title="T" status="approved" onApprove={vi.fn()} labels={{ approved: "Aprobado" }} />);
 		expect(screen.getByText("Aprobado")).toBeInTheDocument();

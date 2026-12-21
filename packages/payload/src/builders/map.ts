@@ -7,6 +7,7 @@ import { loadRecipe as loadRecipeFromDisk, loadRecipes, type Recipe, type Recipe
 import { loadRegistry, type RegistryIndex } from "../loaders/registry-loader.js";
 import { getTheme, isBrandTheme } from "../loaders/theme-loader.js";
 import { resolveSpec } from "./resolver.js";
+import { RECIPE_SCORE_THRESHOLD } from "./resolver-vocabulary.js";
 import { slugify, titleFromSlug } from "../lib/slug.js";
 
 /**
@@ -55,8 +56,6 @@ export function parseMap(raw: unknown): { success: true; data: ApplicationMap } 
 /** `$schema` URL stamped on every emitted map. */
 export const MAP_SCHEMA_URL = "https://hex-core.dev/schema/map.json";
 
-/** Minimum `resolveSpec` score for a recipe to claim a whole segment. */
-const RECIPE_SCORE_THRESHOLD = 12;
 /** Minimum component score to appear on a `components` screen. */
 const COMPONENT_SCORE_THRESHOLD = 5;
 /** Max components kept on a `components` screen. */

@@ -123,7 +123,12 @@ export function AppNotificationMenu({
 					{label}
 				</h2>
 				{notifications.length > 0 ? (
-					<ul className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto">
+					<ul
+						// Safari does not let the keyboard scroll a list without links otherwise.
+						tabIndex={0}
+						aria-labelledby={titleId}
+						className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+					>
 						{notifications.map((entry) => (
 							<li key={entry.id}>
 								{entry.content ? (

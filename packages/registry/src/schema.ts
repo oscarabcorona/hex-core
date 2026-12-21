@@ -675,7 +675,7 @@ export type SemanticTokenSet = z.infer<typeof semanticTokenSetSchema>;
  * registry build fills the rest:
  *
  * - `dependencies` — re-derived from the component's import graph by
- *   `discoverDependencies()` in `scripts/build-registry.ts`. Declare it
+ *   `deriveDependencies()` in `scripts/build-registry.ts`. Declare it
  *   only to pin something the import scan cannot see.
  * - `ai.tokenBudget` — measured from the emitted registry item.
  * - `props` / `variants` / `slots` / `tokensUsed` / `examples` / `tags` —
