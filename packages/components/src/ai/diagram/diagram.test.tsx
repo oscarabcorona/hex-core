@@ -36,6 +36,21 @@ describe("Diagram", () => {
 		expect(container.querySelector("[data-hex-diagram]")).toHaveAttribute("data-theme", "dark");
 	});
 
+	it("pins the layout and look so Mermaid 12 renders like 11", async () => {
+		renderMock.mockResolvedValue({ svg: "<svg/>" });
+		render(<Diagram>{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => {
+			expect(initializeMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					layout: "dagre",
+					look: "classic",
+					flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
+					securityLevel: "strict",
+				}),
+			);
+		});
+	});
+
 	it("renders an error fallback and calls onError on parse failure", async () => {
 		renderMock.mockRejectedValue(new Error("Parse error: unexpected token"));
 		const onError = vi.fn();

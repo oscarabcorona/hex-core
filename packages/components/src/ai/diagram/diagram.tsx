@@ -53,7 +53,17 @@ function Diagram({ children: source, theme = "default", id, onError, className, 
 			try {
 				const { default: mermaid } = await import("mermaid");
 				if (cancelled) return;
-				mermaid.initialize({ startOnLoad: false, theme, securityLevel: "strict" });
+				// Mermaid 12 changed these defaults (ELK layout, "neo" look, narrower
+				// label wrapping, a minimum node width). Pin the v11 values so a
+				// diagram renders the same on both majors.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme,
+					securityLevel: "strict",
+					layout: "dagre",
+					look: "classic",
+					flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
+				});
 				const { svg: rendered } = await mermaid.render(stableId, source);
 				if (!cancelled) setSvg(rendered);
 			} catch (err) {

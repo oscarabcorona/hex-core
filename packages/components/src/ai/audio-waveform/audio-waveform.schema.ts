@@ -62,7 +62,7 @@ export const audioWaveformSchema: ComponentSchemaDefinition = {
 		heavyPeer: [
 			{
 				name: "wavesurfer.js",
-				version: "^7.8.0",
+				version: "^8.0.0",
 				bundleKbGzip: 50,
 				reason: "Audio decode + waveform rendering engine",
 			},

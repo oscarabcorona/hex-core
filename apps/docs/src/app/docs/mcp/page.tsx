@@ -37,7 +37,7 @@ export default function McpPage() {
 				<p className="text-sm leading-6">
 					The server speaks standard MCP over stdio — the same protocol all 6
 					supported clients use. A protocol-level contract test (using the
-					official <InlineCode>@modelcontextprotocol/sdk</InlineCode> Client) runs
+					official <InlineCode>@modelcontextprotocol/client</InlineCode> Client) runs
 					on every push, so the same wiring works everywhere.
 				</p>
 			</DocSection>

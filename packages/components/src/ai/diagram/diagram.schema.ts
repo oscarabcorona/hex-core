@@ -50,7 +50,7 @@ export const diagramSchema: ComponentSchemaDefinition = {
 		heavyPeer: [
 			{
 				name: "mermaid",
-				version: "^11.0.0",
+				version: "^12.0.0",
 				bundleKbGzip: 700,
 				reason: "Renders diagrams from Mermaid syntax (the largest engine in this set)",
 			},

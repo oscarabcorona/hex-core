@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { loadRecipe, loadRegistryItem, resolveInternalDepForPlatform } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";

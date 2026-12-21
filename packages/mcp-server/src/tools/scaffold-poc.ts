@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
 	buildApplicationMap,
@@ -84,7 +84,7 @@ export function register(server: McpServer): void {
 
 	// ─── Resources ───
 
-	server.resource(
+	server.registerResource(
 		"catalog",
 		"hex://catalog",
 		{
