@@ -122,7 +122,7 @@
 		"date-fns": "^4.4.0",
 		"fast-glob": "^3.3.3",
 		"input-otp": "^1.4.2",
-		"mermaid": "^12.4.0",
+		"mermaid": "^13.0.0",
 		"react-day-picker": "^10.0.1",
 		"react-hook-form": "^7.87.0",
 		"react-resizable-panels": "catalog:",
