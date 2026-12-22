@@ -2466,7 +2466,7 @@
         "diagram",
         "flowchart"
       ],
-      "tokenBudget": 995,
+      "tokenBudget": 1883,
       "degree": 13,
       "exports": [
         "Diagram"

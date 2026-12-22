@@ -4,18 +4,21 @@ import { Diagram } from "./diagram.js";
 
 const renderMock = vi.fn();
 const initializeMock = vi.fn();
-
-vi.mock("mermaid", () => ({
+// Toggled per test: Mermaid 13 is detected by its `renderSync` export.
+const mermaidModule: { default: Record<string, unknown> } = {
 	default: {
 		initialize: (...args: unknown[]) => initializeMock(...args),
 		render: (...args: unknown[]) => renderMock(...args),
 	},
-}));
+};
+
+vi.mock("mermaid", () => mermaidModule);
 
 describe("Diagram", () => {
 	beforeEach(() => {
 		renderMock.mockReset();
 		initializeMock.mockReset();
+		delete mermaidModule.default.renderSync;
 	});
 
 	it("renders the container with data-hex-diagram once mermaid resolves", async () => {
@@ -36,7 +39,7 @@ describe("Diagram", () => {
 		expect(container.querySelector("[data-hex-diagram]")).toHaveAttribute("data-theme", "dark");
 	});
 
-	it("pins the layout and look so Mermaid 12 renders like 11", async () => {
+	it("pins the layout and look on Mermaid 11 and 12", async () => {
 		renderMock.mockResolvedValue({ svg: "<svg/>" });
 		render(<Diagram>{"graph TD; A-->B"}</Diagram>);
 		await waitFor(() => {
@@ -49,6 +52,49 @@ describe("Diagram", () => {
 				}),
 			);
 		});
+	});
+
+	it("maps default and dark to the v12 palettes on Mermaid 13", async () => {
+		mermaidModule.default.renderSync = vi.fn();
+		renderMock.mockResolvedValue({ svg: "<svg/>" });
+		render(<Diagram>{"graph TD; A-->B"}</Diagram>);
+		render(<Diagram theme="dark">{"graph TD; A-->B"}</Diagram>);
+		render(<Diagram theme="forest">{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => expect(initializeMock).toHaveBeenCalledTimes(3));
+		const themes = initializeMock.mock.calls.map((call) => (call[0] as { theme: string }).theme);
+		expect(themes).toEqual(["classic", "classic-dark", "forest"]);
+		const config = initializeMock.mock.calls[0][0] as Record<string, unknown>;
+		expect(config).not.toHaveProperty("look");
+		expect(config).toMatchObject({
+			securityLevel: "strict",
+			fontFamily: '"trebuchet ms", verdana, arial, sans-serif',
+			flowchart: { wrappingWidth: 200, minNodeWidth: 0, curve: "basis" },
+		});
+	});
+
+	it("names an unnamed SVG from its diagram type, or from the label prop", async () => {
+		renderMock.mockResolvedValue({ svg: '<svg role="img" aria-roledescription="flowchart"></svg>' });
+		const { container } = render(<Diagram>{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => expect(container.querySelector("svg")).toHaveAttribute("aria-label", "flowchart diagram"));
+
+		const labelled = render(<Diagram label="Retrieval pipeline">{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() =>
+			expect(labelled.container.querySelector("svg")).toHaveAttribute("aria-label", "Retrieval pipeline"),
+		);
+
+		labelled.rerender(<Diagram label="Updated pipeline">{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() =>
+			expect(labelled.container.querySelector("svg")).toHaveAttribute("aria-label", "Updated pipeline"),
+		);
+	});
+
+	it("keeps the name from an accTitle in the source", async () => {
+		renderMock.mockResolvedValue({
+			svg: '<svg role="img" aria-labelledby="d-title"><title id="d-title">From source</title></svg>',
+		});
+		const { container } = render(<Diagram label="Ignored">{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => expect(container.querySelector("svg")).not.toBeNull());
+		expect(container.querySelector("svg")).not.toHaveAttribute("aria-label");
 	});
 
 	it("renders an error fallback and calls onError on parse failure", async () => {
