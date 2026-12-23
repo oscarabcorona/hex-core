@@ -17,6 +17,6 @@ import { Animated } from "react-native";
  * (Progress, Skeleton, BottomSheet) must use this rather than
  * `Animated.View` directly.
  */
-export const AnimatedView = Animated.View;
+export const AnimatedView: typeof Animated.View = Animated.View;
 
 cssInterop(AnimatedView, { className: "style" });
