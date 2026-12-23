@@ -70,10 +70,10 @@ module.exports = {
 				"slow": "var(--duration-slow)"
 			},
 			"height": {
-				"container-sm": "var(--container-sm)",
-				"container-md": "var(--container-md)",
-				"container-lg": "var(--container-lg)",
-				"container-xl": "var(--container-xl)",
+				"container-prose-sm": "var(--container-prose-sm)",
+				"container-prose-md": "var(--container-prose-md)",
+				"container-prose-lg": "var(--container-prose-lg)",
+				"container-prose-xl": "var(--container-prose-xl)",
 				"height-sm": "var(--control-height-sm)",
 				"height-md": "var(--control-height-md)",
 				"height-lg": "var(--control-height-lg)"

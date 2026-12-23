@@ -6,17 +6,17 @@ import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
 /**
- * CVA variants for Container — max-width wrapper bound to `--container-*` tokens.
- * Variant names match token names (`sm`/`md`/`lg`/`xl`/`full`); `full` removes the clamp.
+ * CVA variants for Container — max-width wrapper bound to `--container-prose-*` tokens.
+ * Variant names match the token suffix (`sm`/`md`/`lg`/`xl`/`full`); `full` removes the clamp.
  * Padding maps to `--space-*` tokens.
  */
 const containerVariants = cva("mx-auto w-full", {
 	variants: {
 		size: {
-			sm: "max-w-[var(--container-sm,33rem)]",
-			md: "max-w-[var(--container-md,40rem)]",
-			lg: "max-w-[var(--container-lg,50rem)]",
-			xl: "max-w-[var(--container-xl,66rem)]",
+			sm: "max-w-[var(--container-prose-sm,33rem)]",
+			md: "max-w-[var(--container-prose-md,40rem)]",
+			lg: "max-w-[var(--container-prose-lg,50rem)]",
+			xl: "max-w-[var(--container-prose-xl,66rem)]",
 			full: "max-w-full",
 		},
 		padding: {

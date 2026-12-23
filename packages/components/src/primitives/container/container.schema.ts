@@ -4,7 +4,7 @@ export const containerSchema: ComponentSchemaDefinition = {
 	name: "container",
 	displayName: "Container",
 	description:
-		"Centered max-width wrapper that constrains content to readable widths. Sizes map to `--container-*` prose-width tokens; padding maps to `--space-*`.",
+		"Centered max-width wrapper that constrains content to readable widths. Sizes map to `--container-prose-*` prose-width tokens; padding maps to `--space-*`.",
 	category: "primitive",
 	subcategory: "layout",
 	props: [
@@ -14,7 +14,7 @@ export const containerSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "lg",
 			description:
-				"Max-width preset bound to `--container-*` tokens (sm=33rem, md=40rem, lg=50rem, xl=66rem, full=100%).",
+				"Max-width preset bound to `--container-prose-*` tokens (sm=33rem, md=40rem, lg=50rem, xl=66rem, full=100%).",
 			enumValues: ["sm", "md", "lg", "xl", "full"],
 		},
 		{
@@ -38,7 +38,7 @@ export const containerSchema: ComponentSchemaDefinition = {
 	variants: [
 		{
 			name: "size",
-			description: "Max-width preset bound to `--container-*` tokens.",
+			description: "Max-width preset bound to `--container-prose-*` tokens.",
 			values: [
 				{ value: "sm", description: "33rem (≈530px) — narrow column for short content." },
 				{ value: "md", description: "40rem (≈640px) — comfortable reading width." },
@@ -74,10 +74,10 @@ export const containerSchema: ComponentSchemaDefinition = {
 		peer: ["react"],
 	},
 	tokensUsed: [
-		"--container-sm",
-		"--container-md",
-		"--container-lg",
-		"--container-xl",
+		"--container-prose-sm",
+		"--container-prose-md",
+		"--container-prose-lg",
+		"--container-prose-xl",
 		"--space-3",
 		"--space-4",
 		"--space-8",
