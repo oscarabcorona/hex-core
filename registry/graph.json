@@ -2154,7 +2154,7 @@
         "wrapper"
       ],
       "compositionTags": [],
-      "tokenBudget": 607,
+      "tokenBudget": 618,
       "degree": 11,
       "exports": [
         "Container",

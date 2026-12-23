@@ -90,7 +90,7 @@ export default function ThemingPage() {
 				<p className="text-sm leading-6">
 					The token surface is grouped by purpose:{" "}
 					<strong>color</strong> (background, primary, destructive, …),{" "}
-					<strong>layout</strong> (space-*, gap-*, control-height-*),{" "}
+					<strong>layout</strong> (space-*, gap-*, container-prose-*, control-height-*),{" "}
 					<strong>typography</strong> (text-*),{" "}
 					<strong>motion</strong> (duration-*), and{" "}
 					<strong>radius</strong>. Fallback values on every component match Tailwind

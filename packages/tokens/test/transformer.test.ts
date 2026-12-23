@@ -147,6 +147,7 @@ describe("themeToCss", () => {
 		expect(css).toContain("--control-height-md:");
 		expect(css).toContain("--duration-normal:");
 		expect(css).toContain("--text-base:");
+		expect(css).toContain("--container-prose-md:");
 	});
 
 	it.each(allThemes)("produces a valid block for theme %s", (_name, theme) => {
