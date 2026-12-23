@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Terminal } from "./terminal.js";
 
-// xterm.js drives a canvas + DOM — jsdom can mount the wrapper but not run
+// xterm.js drives a canvas + DOM — the test DOM can mount the wrapper but not run
 // the engine. The dynamic import inside `useEffect` is mocked so the test
 // asserts wrapper structure + prop forwarding without booting xterm.
 vi.mock("@xterm/xterm", () => {

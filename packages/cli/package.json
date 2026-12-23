@@ -37,7 +37,7 @@
 	},
 	"scripts": {
 		"prebuild": "rm -rf skills registry && cp -R ../../skills ./skills && cp -R ../../registry ./registry",
-		"build": "tsup",
+		"build": "tsdown --config-loader tsx",
 		"dev": "tsx src/index.ts",
 		"clean": "rm -rf dist skills registry",
 		"test": "vitest run",
@@ -57,7 +57,7 @@
 	"devDependencies": {
 		"@types/culori": "^4.0.1",
 		"@types/node": "catalog:",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:"
 	}

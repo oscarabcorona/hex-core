@@ -7,6 +7,9 @@ export default definePackageTests({
 	// suite silently fails-open if the inferred type drifts.
 	typecheck: {
 		enabled: true,
+		// TypeScript 7 (Go) through the wrapper that names it explicitly; it
+		// fails a wrong `expectTypeOf` the same way tsc does, several times faster.
+		checker: "../../scripts/tsgo.mjs",
 		tsconfig: "./tsconfig.test.json",
 		include: ["test/**/*.test.ts"],
 	},

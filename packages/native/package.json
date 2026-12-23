@@ -48,10 +48,10 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown --config-loader tsx",
 		"clean": "rm -rf dist",
 		"test": "jest",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit"
 	},
 	"dependencies": {
 		"@hex-core/registry": "workspace:^",
@@ -96,7 +96,7 @@
 		"react-native-safe-area-context": "^5.7.0",
 		"tailwindcss": "^3.4.0",
 		"test-renderer": "^1.2.0",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	},
 	"peerDependencies": {

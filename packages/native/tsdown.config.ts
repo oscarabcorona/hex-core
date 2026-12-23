@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import fg from "fast-glob";
-import { defineConfig } from "tsup";
+import { defineConfig } from "tsdown";
+import { selfContainedEntries } from "../../tsdown.base.js";
 
 /**
  * One entry per component, mirroring `@hex-core/components`.
@@ -22,7 +23,7 @@ const entryFiles = fg.sync(
 	],
 	{
 		ignore: ["**/*.test.tsx", "**/*.test.ts", "**/*.schema.ts", "**/*.demo.tsx", "**/*.d.ts"],
-		cwd: path.resolve(__dirname),
+		cwd: import.meta.dirname,
 		absolute: false,
 	},
 );
@@ -38,45 +39,42 @@ for (const relPath of entryFiles) {
 	const existing = entry[key];
 	if (existing !== undefined) {
 		throw new Error(
-			`tsup entry collision on "${key}": ${existing} and ${relPath} share a basename. ` +
+			`tsdown entry collision on "${key}": ${existing} and ${relPath} share a basename. ` +
 				`Rename one — the entry map is flat, so the second would overwrite the first.`,
 		);
 	}
 	entry[key] = relPath;
 }
 
-export default defineConfig({
-	entry,
-	format: ["esm"],
-	dts: true,
-	clean: true,
-	sourcemap: true,
-	// Self-contained modules, same reasoning as the web package: no shared
-	// chunks means each deep import pulls exactly its own component.
-	splitting: false,
-	treeshake: true,
-	esbuildOptions(options) {
-		// The whole point of the package: `className` on a React Native
-		// element only becomes a style because NativeWind's JSX runtime
-		// intercepts element creation. Compile JSX against that runtime so
-		// the published dist styles itself without the consumer's Babel
-		// config having to re-transform node_modules.
-		options.jsx = "automatic";
-		options.jsxImportSource = "nativewind";
-	},
-	external: [
-		"react",
-		"react-native",
-		"nativewind",
-		"react-native-css-interop",
-		/^@rn-primitives\//,
-		"class-variance-authority",
-		"clsx",
-		"tailwind-merge",
-		"@hex-core/registry",
-	],
-	// The schema entry derives from the web schemas. Inline that data so
-	// `@hex-core/components` (React DOM, Radix, 27 peer deps) never becomes
-	// a runtime dependency of a React Native app.
-	noExternal: ["@hex-core/components"],
-});
+// Self-contained modules, same reasoning as the web package: no shared
+// chunks means each deep import pulls exactly its own component.
+export default defineConfig(
+	selfContainedEntries(entry, {
+		platform: "neutral",
+		inputOptions: {
+			// The whole point of the package: `className` on a React Native
+			// element only becomes a style because NativeWind's JSX runtime
+			// intercepts element creation. Compile JSX against that runtime so
+			// the published dist styles itself without the consumer's Babel
+			// config having to re-transform node_modules.
+			transform: { jsx: { runtime: "automatic", importSource: "nativewind" } },
+		},
+		deps: {
+			neverBundle: [
+				"react",
+				"react-native",
+				"nativewind",
+				"react-native-css-interop",
+				/^@rn-primitives\//,
+				"class-variance-authority",
+				"clsx",
+				"tailwind-merge",
+				"@hex-core/registry",
+			],
+			// The schema entry derives from the web schemas. Inline that data so
+			// `@hex-core/components` (React DOM, Radix, 27 peer deps) never
+			// becomes a runtime dependency of a React Native app.
+			alwaysBundle: ["@hex-core/components"],
+		},
+	}),
+);

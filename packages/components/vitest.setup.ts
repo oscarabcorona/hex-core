@@ -3,12 +3,14 @@ import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 /*
- * jsdom does not implement ResizeObserver; Radix primitives that read element
- * size (Slider, ScrollArea, Tabs) crash on mount without it. A no-op shim is
- * sufficient — tests assert ARIA wiring, not layout.
+ * The shims below fill gaps in the test DOM. happy-dom (the default) ships
+ * all three, so they only install under a DOM that lacks them, such as a
+ * file that opts back into jsdom.
  *
- * Patch on both `globalThis` and `window` so the shim survives a future
- * switch to happy-dom (which separates the two).
+ * ResizeObserver: Radix primitives that read element size (Slider,
+ * ScrollArea, Tabs) crash on mount without it. A no-op shim is sufficient,
+ * since tests assert ARIA wiring, not layout. Vitest makes `window` the
+ * global object, so setting it on `globalThis` covers `window` too.
  */
 if (typeof globalThis.ResizeObserver === "undefined") {
 	const Stub = class {
@@ -17,13 +19,10 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 		disconnect(): void {}
 	};
 	globalThis.ResizeObserver = Stub;
-	if (typeof window !== "undefined" && typeof window.ResizeObserver === "undefined") {
-		window.ResizeObserver = Stub;
-	}
 }
 
 /*
- * jsdom doesn't implement Element.scrollIntoView; cmdk calls it when the
+ * Element.scrollIntoView: cmdk calls it when the
  * active item changes (e.g. opening a Combobox), which would otherwise crash
  * any test that opens a cmdk-backed component.
  */
@@ -35,7 +34,7 @@ if (
 }
 
 /*
- * jsdom doesn't implement document.elementFromPoint; input-otp uses it for
+ * document.elementFromPoint: input-otp uses it for
  * caret-position handling and crashes inside a setTimeout if absent. A no-op
  * shim is sufficient — tests assert wiring + state, not pointer behavior.
  */

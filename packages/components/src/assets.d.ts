@@ -8,7 +8,7 @@
  * ambient types (it ships `.tsx` source, not a Next.js app), so declare
  * them here.
  *
- * Demos are excluded from the tsup entries, so nothing here reaches the
+ * Demos are excluded from the build entries, so nothing here reaches the
  * published bundle.
  */
 declare module "*.css";

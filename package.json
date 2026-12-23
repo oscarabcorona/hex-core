@@ -24,7 +24,8 @@
 		"version": "changeset version && pnpm install --lockfile-only",
 		"release": "changeset publish",
 		"smoke:native": "./scripts/smoke-native.sh",
-		"native:screens": "tsx scripts/native-screens.ts"
+		"native:screens": "tsx scripts/native-screens.ts",
+		"bench:toolchain": "tsx scripts/bench-toolchain.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.11.3",
@@ -36,6 +37,7 @@
 		"@testing-library/react": "catalog:",
 		"@testing-library/user-event": "^14.6.1",
 		"@types/node": "catalog:",
+		"@typescript/native": "npm:typescript@^7.1.2",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-jsdoc": "^65.5.7",
@@ -46,6 +48,7 @@
 		"prettier": "^3.8.3",
 		"react": "19.2.5",
 		"react-dom": "19.2.5",
+		"tsdown": "catalog:",
 		"tsx": "catalog:",
 		"turbo": "^2.3.0",
 		"typescript": "catalog:",

@@ -1,6 +1,6 @@
 /**
- * Used only by Jest. Published output is built by tsup/esbuild (see
- * tsup.config.ts), and consumers' Metro builds bring their own Babel
+ * Used only by Jest. Published output is built by tsdown/Rolldown (see
+ * tsdown.config.ts), and consumers' Metro builds bring their own Babel
  * config with `jsxImportSource: "nativewind"`.
  */
 module.exports = {

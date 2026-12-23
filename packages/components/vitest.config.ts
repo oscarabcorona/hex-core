@@ -1,7 +1,7 @@
 import { definePackageTests } from "../../vitest.base.js";
 
 export default definePackageTests({
-	environment: "jsdom",
+	environment: "happy-dom",
 	tsx: true,
 	setupFiles: ["./vitest.setup.ts"],
 });

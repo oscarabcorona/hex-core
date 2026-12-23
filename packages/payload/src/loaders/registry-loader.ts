@@ -19,14 +19,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 export function buildRegistryCandidates(here: string, cwd: string): string[] {
 	return [
-		// Bundled inside the published @hex-core/payload tarball: tsup outputs
+		// Bundled inside the published @hex-core/payload tarball: tsdown outputs
 		// dist/index.js and the prebuild step copies registry/ into the package
 		// root, so the bundled path is `dist/../registry`. Node-resolution
 		// anchors `import.meta.url` at the consumer's installed
 		// `node_modules/@hex-core/payload/dist/index.js`, so this is what every
 		// downstream consumer (MCP server, Studio, CLI scripts) hits first.
 		path.resolve(here, "../registry"),
-		// Defensive: tsup-bundled output in a nested subdir scenario.
+		// Defensive: bundled output in a nested subdir scenario.
 		path.resolve(here, "../../registry"),
 		// Monorepo dev (tsx): packages/payload/src/loaders → ../../../../registry
 		path.resolve(here, "../../../../registry"),

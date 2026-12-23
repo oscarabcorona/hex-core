@@ -15,7 +15,7 @@ packages:
 catalog:
   # Toolchain
   eslint: ^10.16.0
-  tsup: ^8.5.1
+  tsdown: ^0.23.11
   tsx: ^4.21.0
   typescript: ^6.0.3
   vitest: ^5.0.0
@@ -23,6 +23,7 @@ catalog:
   # Test environment
   "@testing-library/jest-dom": ^8.0.0
   "@testing-library/react": ^16.3.2
+  happy-dom: ^21.0.4
   jsdom: ^30.0.1
 
   # Types

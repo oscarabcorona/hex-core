@@ -9,7 +9,7 @@
 		"ios": "expo start --ios",
 		"android": "expo start --android",
 		"export": "expo export --platform ios --output-dir .expo-export",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit",
 		"build:theme": "tsx scripts/build-theme.mts"
 	},
 	"dependencies": {

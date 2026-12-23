@@ -62,7 +62,7 @@ describe("DatePicker captionLayout pass-through", () => {
 			/>,
 		);
 		await userEvent.click(screen.getByRole("button", { name: "Date" }));
-		// Pick any visible day button; jsdom renders the grid as <button> elements.
+		// Pick any visible day button; the test DOM renders the grid as <button> elements.
 		const day = (await screen.findAllByRole("gridcell")).find((cell) =>
 			cell.querySelector("button"),
 		);

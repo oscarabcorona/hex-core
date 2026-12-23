@@ -1,8 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { defineConfig } from "tsup";
+import { defineConfig } from "tsdown";
+import { library } from "../../tsdown.base.js";
 
-const PRESETS_DIR = path.resolve(__dirname, "src/presets");
+const PRESETS_DIR = path.resolve(import.meta.dirname, "src/presets");
 
 /**
  * Build the entry map: the main barrel + one entry per voltagent
@@ -10,6 +11,7 @@ const PRESETS_DIR = path.resolve(__dirname, "src/presets");
  * known set of theme slugs) deep-import a single brand without
  * pulling the full 1.6MB catalog. The barrel still works for
  * "pick from anything" UIs.
+ * @returns Output name → source file, for every entry above
  */
 function buildEntries(): Record<string, string> {
 	const entries: Record<string, string> = { index: "src/index.ts" };
@@ -36,15 +38,13 @@ function buildEntries(): Record<string, string> {
 	return entries;
 }
 
-export default defineConfig({
-	entry: buildEntries(),
-	format: ["esm"],
-	dts: true,
-	clean: true,
-	sourcemap: true,
-	// `splitting: true` is what makes `loadThemeBrief`'s dynamic
-	// imports actually code-split. Without it, tsup inlines every
-	// brief into the top-level barrel (~1.6MB) defeating tree-shake.
-	splitting: true,
-	external: ["@hex-core/registry", "@hex-core/tokens"],
-});
+export default defineConfig(
+	library({
+		entry: buildEntries(),
+		platform: "neutral",
+		// Rolldown splits shared code into chunks by default, which is what
+		// makes `loadThemeBrief`'s dynamic imports code-split. Inlining every
+		// brief into the barrel (~1.6MB) would defeat tree-shaking.
+		deps: { neverBundle: ["@hex-core/registry", "@hex-core/tokens"] },
+	}),
+);

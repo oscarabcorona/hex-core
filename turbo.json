@@ -1,5 +1,12 @@
 {
 	"$schema": "https://turbo.build/schema.json",
+	"globalDependencies": [
+		"tsconfig.base.json",
+		"tsdown.base.ts",
+		"vitest.base.ts",
+		"scripts/tsgo.mjs",
+		".github/workflows/ci.yml"
+	],
 	"tasks": {
 		"//#build:barrels": {
 			"inputs": [
@@ -40,7 +47,7 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
 				"tsconfig.json"
 			],
 			"outputs": [
@@ -57,7 +64,7 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"next.config.ts",
@@ -78,13 +85,15 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"../../skills/**"
 			],
 			"outputs": [
-				"dist/**"
+				"dist/**",
+				"registry/**",
+				"skills/**"
 			]
 		},
 		"@hex-core/payload#build": {
@@ -97,13 +106,14 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"../../skills/**"
 			],
 			"outputs": [
-				"dist/**"
+				"dist/**",
+				"registry/**"
 			]
 		},
 		"build:registry": {
@@ -127,14 +137,23 @@
 				"build"
 			],
 			"inputs": [
-				"src/**",
-				"test/**",
-				"vitest.config.ts",
-				"vitest.setup.ts",
-				"jest.config.cjs",
-				"babel.config.cjs",
-				"tsconfig.json",
-				"package.json"
+				"$TURBO_DEFAULT$"
+			],
+			"outputs": [],
+			"env": [
+				"CI"
+			],
+			"passThroughEnv": [
+				"PLAYWRIGHT_PORT"
+			]
+		},
+		"@hex-core/registry#test": {
+			"dependsOn": [
+				"build"
+			],
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"../../registry/**"
 			],
 			"outputs": [],
 			"env": [
@@ -152,10 +171,7 @@
 				"^build"
 			],
 			"inputs": [
-				"src/**",
-				"app/**",
-				"tsconfig.json",
-				"package.json"
+				"$TURBO_DEFAULT$"
 			],
 			"outputs": []
 		},

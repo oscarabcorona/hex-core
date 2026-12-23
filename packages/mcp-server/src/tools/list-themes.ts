@@ -20,7 +20,7 @@ import { TOOL } from "../tool-names.js";
 export const THEME_BROWSER_URI = "ui://hex-core/theme-browser.html";
 
 /**
- * Candidate locations of the bundled app HTML. The build (`tsup` +
+ * Candidate locations of the bundled app HTML. The build (`tsdown` +
  * `scripts/build-app.mjs`) emits `dist/apps/theme-browser.html` next to the
  * bundled `dist/index.js`, so the first candidate resolves in production.
  * The second covers `pnpm dev` (tsx runs from `src/tools/`, two levels above

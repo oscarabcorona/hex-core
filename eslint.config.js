@@ -85,6 +85,8 @@ export default tseslint.config(
 		ignores: [
 			"**/dist/**",
 			"**/node_modules/**",
+			// tsup (replaced by tsdown) left declaration output here; older
+			// checkouts still have it, and linting it fails.
 			"**/.tsup/**",
 			"registry/**",
 			"apps/**",

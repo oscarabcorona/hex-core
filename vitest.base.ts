@@ -2,11 +2,15 @@ import { defineConfig, type ViteUserConfig } from "vitest/config";
 
 /** The knobs that actually differ between packages. Everything else is shared. */
 export interface PackageTestOptions {
-	/** `"node"` for logic-only packages, `"jsdom"` for anything rendering React. */
-	environment?: "node" | "jsdom";
+	/**
+	 * `"node"` for logic-only packages, `"happy-dom"` for anything rendering
+	 * React. `"jsdom"` stays available for a suite that needs its fuller
+	 * emulation; a single file can opt in with `// @vitest-environment jsdom`.
+	 */
+	environment?: "node" | "happy-dom" | "jsdom";
 	/** Also pick up `.test.tsx` files. Set for packages that render components. */
 	tsx?: boolean;
-	/** Setup modules run before the suite (jsdom shims, matchers). */
+	/** Setup modules run before the suite (DOM shims, matchers). */
 	setupFiles?: string[];
 	/** Globs to exclude on top of the defaults. */
 	exclude?: string[];
@@ -32,7 +36,7 @@ export interface PackageTestOptions {
  * export default definePackageTests();
  * // packages/components/vitest.config.ts
  * export default definePackageTests({
- *   environment: "jsdom",
+ *   environment: "happy-dom",
  *   tsx: true,
  *   setupFiles: ["./vitest.setup.ts"],
  * });

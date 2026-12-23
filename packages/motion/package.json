@@ -49,7 +49,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown --config-loader tsx",
 		"clean": "rm -rf dist",
 		"test": "vitest run",
 		"prepack": "pnpm run build"
@@ -60,10 +60,10 @@
 		"@testing-library/react": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
-		"jsdom": "catalog:",
+		"happy-dom": "catalog:",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	},

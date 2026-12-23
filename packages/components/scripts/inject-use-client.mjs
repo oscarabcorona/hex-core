@@ -2,11 +2,12 @@
 /**
  * Re-inject `"use client"` directives into per-component dist files.
  *
- * Why: tsup (rollup under the hood) strips directives during bundling. Our
- * source files declare `"use client"` correctly, but `dist/dialog.js`,
- * `dist/button.js`, etc. lose them. Without this step, every consumer-facing
- * file is treated as RSC-safe — which silently breaks Radix and any hook
- * call at runtime.
+ * Why: a file is client-only either because its source says so or because
+ * of what it uses (Radix, hooks). Rolldown keeps a source file's own
+ * directive (each entry builds alone), but a file that is client-only by
+ * use and lacks the directive would be treated as RSC-safe, which silently
+ * breaks Radix and any hook call at runtime. The classifier decides; this
+ * step makes the dist agree.
  *
  * What: classifies sources via the shared heuristic in `_client-patterns.mjs`
  * (single source of truth, also used by `audit:use-client`), then writes
@@ -14,7 +15,7 @@
  * `"client"`. Idempotent — skips files that already carry the directive.
  *
  * Mapping: src files like `primitives/button/button.tsx` map to dist files
- * like `dist/button.js` (entry name = source basename, per tsup config).
+ * like `dist/button.js` (entry name = source basename, per tsdown config).
  *
  * Usage: runs automatically as part of the `build` script (postbuild).
  * Manual invocation: `node scripts/inject-use-client.mjs`.
@@ -26,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import {
 	hasUseClientDirective,
 	isClientSource,
-	walkTsx,
+	walkEntrySources,
 } from "./_client-patterns.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -47,7 +48,7 @@ let alreadyMarked = 0;
 let serverSafe = 0;
 let missingDist = 0;
 
-for (const sourceFile of walkTsx(srcDir)) {
+for (const sourceFile of walkEntrySources(srcDir)) {
 	const content = fs.readFileSync(sourceFile, "utf8");
 	if (!isClientSource(content)) {
 		serverSafe++;
@@ -64,7 +65,8 @@ for (const sourceFile of walkTsx(srcDir)) {
 }
 
 // Barrel `dist/index.js` re-exports both server-safe and client-only modules.
-// Since `splitting: false` inlines all of them into one file, the barrel must
+// Since its entry builds self-contained (`codeSplitting: false`, see
+// `selfContainedEntries`), all of them are inlined into one file, so it must
 // be marked client — a server import would crash at first Radix call. Deep
 // imports (`@hex-core/components/<name>`) remain the RSC-safe path.
 const barrelResult = injectDirective(path.join(distDir, "index.js"));
@@ -80,7 +82,7 @@ console.error(
 );
 
 // Hard-fail when a source file expected a dist counterpart that didn't
-// land. Otherwise a tsup entry-name regression silently publishes
+// land. Otherwise an entry-name regression silently publishes
 // unmarked client bundles — bundle.test.ts would catch it but plain
 // `pnpm build` would not, and `publish-local.sh` runs build directly.
 if (missingDist > 0 || barrelResult === "missing") {

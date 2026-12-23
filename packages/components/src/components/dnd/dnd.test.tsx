@@ -131,14 +131,14 @@ describe("DndProvider", () => {
 		expect(screen.getByTestId("child")).toBeInTheDocument();
 	});
 
-	it("forwards onDragEnd to dnd-kit (smoke — handler attached, no drag in jsdom)", () => {
+	it("forwards onDragEnd to dnd-kit (smoke — handler attached, no drag in the test DOM)", () => {
 		const onDragEnd = vi.fn();
 		render(
 			<DndProvider onDragEnd={onDragEnd}>
 				<div>x</div>
 			</DndProvider>,
 		);
-		// Real drag emission requires a pointer engine jsdom doesn't have. We
+		// Real drag emission requires a pointer engine the test DOM doesn't have. We
 		// trust dnd-kit's own tests for the wiring; this renders without throwing.
 		expect(onDragEnd).not.toHaveBeenCalled();
 	});

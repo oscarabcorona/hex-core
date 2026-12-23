@@ -66,7 +66,7 @@ describe("Combobox a11y wiring", () => {
 		await userEvent.click(trigger);
 
 		// Open: aria-controls is now set; the live a11y audit verifies the
-		// referenced listbox actually exists in the rendered DOM (jsdom +
+		// referenced listbox actually exists in the rendered DOM (the test DOM +
 		// Radix portal interaction is unreliable for that assertion here).
 		expect(trigger).toHaveAttribute("aria-expanded", "true");
 		expect(trigger.getAttribute("aria-controls")).toBeTruthy();

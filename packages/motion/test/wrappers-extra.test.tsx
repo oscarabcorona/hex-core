@@ -13,7 +13,7 @@ import { MotionConfig } from "../src/react/MotionConfig.js";
  * Coverage for the 7 wrappers that don't go through the recording driver
  * (they call `el.animate()` directly OR don't animate at all). We check
  * the rendered DOM shape, the reduced-motion bypass, and consumer-prop
- * pass-through. WAAPI side-effects are hard to introspect under jsdom's
+ * pass-through. WAAPI side-effects are hard to introspect under the test DOM's
  * shim, so these tests stay structural.
  */
 
@@ -52,7 +52,7 @@ describe("Shine", () => {
 		render(<Shine className="probe">overlay</Shine>);
 		const el = screen.getByText("overlay") as HTMLElement;
 		expect(el.style.backgroundImage).toContain("linear-gradient");
-		// jsdom normalizes the unitless 0 to 0px in inline styles.
+		// the test DOM normalizes the unitless 0 to 0px in inline styles.
 		expect(el.style.backgroundPosition).toMatch(/^-100% 0(px)?$/);
 	});
 	it("accepts a consumer-supplied color", () => {

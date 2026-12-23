@@ -117,7 +117,7 @@ describe("Branch — controls", () => {
 		);
 		const group = screen.getByRole("group");
 		group.focus();
-		// jsdom doesn't focus the div, so dispatch via the inner button instead.
+		// the test DOM doesn't focus the div, so dispatch via the inner button instead.
 		const next = screen.getByRole("button", { name: /next response/i });
 		next.focus();
 		await user.keyboard("{ArrowRight}");
