@@ -40,6 +40,7 @@
 		"build": "tsdown --config-loader tsx",
 		"dev": "tsx src/index.ts",
 		"clean": "rm -rf dist skills registry",
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit",
 		"test": "vitest run",
 		"test:integration": "vitest run --config vitest.integration.config.ts"
 	},

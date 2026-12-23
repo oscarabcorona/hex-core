@@ -50,6 +50,7 @@
 		"start": "node dist/index.js",
 		"dev": "tsx src/index.ts",
 		"test:contract": "node dist/contract-test.js",
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit",
 		"test": "pnpm test:contract",
 		"clean": "rm -rf dist"
 	},

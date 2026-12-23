@@ -34,7 +34,9 @@ export async function promptHeavyPeers(
 	if (peers.length === 0) return true;
 
 	const stdout = options.stdout ?? process.stdout;
-	const stdin = options.stdin ?? process.stdin;
+	// Annotated: `process.stdin` is a `ReadStream`, and the union with the
+	// injected `ReadableStream` has overloads TypeScript can't call through.
+	const stdin: NodeJS.ReadableStream = options.stdin ?? process.stdin;
 
 	stdout.write("\n");
 	stdout.write(
