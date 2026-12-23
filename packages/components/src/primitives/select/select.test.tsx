@@ -10,7 +10,7 @@ import {
 
 /*
  * Radix Select renders its content inside a portal triggered by pointer events
- * that jsdom doesn't fully implement (hasPointerCapture, getBoundingClientRect
+ * that the test DOM doesn't fully implement (hasPointerCapture, getBoundingClientRect
  * geometry). These tests cover the trigger surface only — the parts that mount
  * synchronously without opening the popover.
  */

@@ -10,7 +10,7 @@ describe("Avatar", () => {
 				<AvatarFallback>JD</AvatarFallback>
 			</Avatar>,
 		);
-		// Radix renders the fallback synchronously when no src loads in jsdom.
+		// Radix renders the fallback synchronously when no src loads in the test DOM.
 		expect(screen.getByText("JD")).toBeInTheDocument();
 	});
 

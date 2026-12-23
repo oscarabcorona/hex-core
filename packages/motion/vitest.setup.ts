@@ -3,9 +3,13 @@ import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 /*
- * jsdom doesn't implement the Web Animations API (Element.prototype.animate).
- * The motion engine drives every animation through it, so a tiny shim that
- * mirrors the WAAPI surface we actually use is the bare minimum for tests.
+ * The motion engine drives every animation through the Web Animations API
+ * (Element.prototype.animate), so a tiny shim mirrors the WAAPI surface we
+ * actually use.
+ *
+ * Installed unconditionally. happy-dom ships a real, timer-driven `animate`;
+ * letting it through would make the suite depend on wall-clock timing, which
+ * is exactly what this shim exists to rule out.
  *
  * The shim is deterministic: time advances only via the manualClock the
  * engine injects in tests; no rAF wall-clock leaks. Production code paths
@@ -24,7 +28,7 @@ type ShimAnimation = Animation & {
 	__options: ShimKeyframeOptions;
 };
 
-if (typeof Element !== "undefined" && typeof Element.prototype.animate !== "function") {
+if (typeof Element !== "undefined") {
 	Element.prototype.animate = function animate(
 		this: Element,
 		keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
@@ -81,19 +85,20 @@ if (typeof Element !== "undefined" && typeof Element.prototype.animate !== "func
 	} as Element["animate"];
 }
 
-if (typeof globalThis.matchMedia === "undefined") {
-	globalThis.matchMedia = (query: string) =>
-		({
-			matches: false,
-			media: query,
-			onchange: null,
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			addListener: () => {},
-			removeListener: () => {},
-			dispatchEvent: () => false,
-		}) as MediaQueryList;
-}
+// Always stubbed so `prefers-reduced-motion` reads "no preference" in every
+// test unless a test overrides it; happy-dom would otherwise evaluate the
+// query against its own window settings.
+globalThis.matchMedia = (query: string) =>
+	({
+		matches: false,
+		media: query,
+		onchange: null,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+		addListener: () => {},
+		removeListener: () => {},
+		dispatchEvent: () => false,
+	}) as MediaQueryList;
 
 afterEach(() => {
 	cleanup();
