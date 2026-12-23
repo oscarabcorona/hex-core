@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "../components/theme-provider";
 import { listComponents } from "../lib/registry";
+import { SITE_URL } from "../lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,13 +15,12 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hex-core.dev";
 const siteTitle = "Hex Core — AI-Native Component Library";
 const componentCount = listComponents().length;
 const siteDescription = `Component library designed for LLMs and humans. MCP-first distribution, Radix UI + Tailwind CSS, ${componentCount} polished primitives and compounds.`;
 
 export const metadata: Metadata = {
-	metadataBase: new URL(siteUrl),
+	metadataBase: new URL(SITE_URL),
 	title: {
 		default: siteTitle,
 		template: "%s — Hex Core",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 	],
 	openGraph: {
 		type: "website",
-		url: siteUrl,
+		url: SITE_URL,
 		siteName: "Hex Core",
 		title: siteTitle,
 		description: siteDescription,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 		images: ["/opengraph-image"],
 	},
 	alternates: {
-		canonical: siteUrl,
+		canonical: SITE_URL,
 	},
 };
 

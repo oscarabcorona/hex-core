@@ -86,7 +86,7 @@ const wire = toShadcnRegistryItem(item, {
 shadcnRegistryItemSchema.parse(wire); // throws if the projection drifted
 ```
 
-This is what the docs site serves at `/r/{name}.json`. Declare it once in `components.json` — `{ "registries": { "@hex": "https://hex-core.dev/r/{name}.json" } }` — and `npx shadcn@latest add @hex/button` installs from the `@hex` namespace.
+This is what the docs site serves at `/r/{name}.json`. Declare it once in `components.json` — `{ "registries": { "@hex": "https://docs.hex-core.dev/r/{name}.json" } }` — and `npx shadcn@latest add @hex/button` installs from the `@hex` namespace.
 
 ## Render targets (0.10.0+)
 
@@ -118,7 +118,7 @@ Most users of Hex Core never touch this package directly. If you're building a c
 
 ## Docs
 
-[hex-core.dev](https://hex-core.dev)
+[docs.hex-core.dev](https://docs.hex-core.dev/docs)
 
 ## License
 

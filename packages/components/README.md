@@ -230,7 +230,7 @@ Hard peers: `react` 18+/19, `react-dom` 18+/19.
 
 ## Docs
 
-Full component catalog, demos, theming, and MCP integration: [hex-core.dev](https://hex-core.dev)
+Full component catalog, demos, theming, and MCP integration: [docs.hex-core.dev](https://docs.hex-core.dev/docs)
 
 ## License
 

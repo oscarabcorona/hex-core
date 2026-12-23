@@ -18,7 +18,7 @@ shadcn/ui is built for humans browsing docs. Hex Core is built for **AI agents**
 - **AI hints** — `whenToUse`, `whenNotToUse`, `commonMistakes`, `accessibilityNotes` per component
 - **Recipes** — spec-driven blueprints (auth flows, settings page, pricing table, data table, confirm-destructive, command palette, and the `layout-starter` layout-primitives bundle) with ordered install steps and post-install checklists
 - **MCP server** — 19 tools for component discovery, installation, theming, scaffolding, spec resolution, and emitting paste-into-LLM app context. `list_themes` renders an interactive theme browser in MCP Apps hosts (Claude, ChatGPT, VS Code)
-- **Agent surface over HTTP** — [`llms.txt`](https://hex-core.dev/llms.txt) (+ `llms-full.txt` with per-item `whenToUse`), `/registry.json`, `/recipes.json`, `/graph.json`, and `/r/{name}.json` in shadcn registry-item format, so `npx shadcn@latest add @hex/<slug>` works from the `@hex` namespace
+- **Agent surface over HTTP** — [`llms.txt`](https://docs.hex-core.dev/llms.txt) (+ `llms-full.txt` with per-item `whenToUse`), [`/registry.json`](https://docs.hex-core.dev/registry.json), [`/recipes.json`](https://docs.hex-core.dev/recipes.json), [`/graph.json`](https://docs.hex-core.dev/graph.json), and `/r/{name}.json` in shadcn registry-item format, so `npx shadcn@latest add @hex/<slug>` works from the `@hex` namespace
 - **Three render targets, one catalog** — the same schemas, tokens and AI hints serve React DOM, React Native, and plain HTML + Tailwind v4 (53 items, installed with `hex add`). An agent building an Expo app gets the same guidance it gets on the web, and the CLI installs the right renderer's component without being told
 - **Token budgets** — each component declares its token cost for efficient LLM context usage
 
@@ -49,7 +49,7 @@ Then ask Claude: *"Search hex-core for a button component and add it to my proje
 Declare the `@hex` namespace once in `components.json`, then install any catalog slug with the tool you already run:
 
 ```json
-{ "registries": { "@hex": "https://hex-core.dev/r/{name}.json" } }
+{ "registries": { "@hex": "https://docs.hex-core.dev/r/{name}.json" } }
 ```
 
 ```bash
@@ -108,7 +108,7 @@ npx @hex-core/cli graph affected button                      # reverse blast rad
 | `query_graph` | Query the catalog knowledge graph — `explain`, `neighbors`, `path`, `affected` |
 | `scaffold_poc` | Generate a standalone runnable Next.js demo app — frames plus a panel to demo them by role and data state |
 
-See **[hex-core.dev/docs/spec-driven](https://hex-core.dev/docs/spec-driven)** for the full spec-driven workflow.
+See **[docs.hex-core.dev/docs/spec-driven](https://docs.hex-core.dev/docs/spec-driven)** for the full spec-driven workflow.
 
 ## Spec-driven example
 
@@ -130,7 +130,7 @@ Hex Core ships nine prose context packs in `SKILL.md` format — overview, MCP t
 npx @hex-core/cli skills install
 ```
 
-This copies the skills into `.claude/skills/` so any agent working in your repo loads them via trigger keywords on demand. See **[hex-core.dev/docs/skills](https://hex-core.dev/docs/skills)**.
+This copies the skills into `.claude/skills/` so any agent working in your repo loads them via trigger keywords on demand. See **[docs.hex-core.dev/docs/skills](https://docs.hex-core.dev/docs/skills)**.
 
 ## Themes
 
@@ -150,7 +150,7 @@ This copies the skills into `.claude/skills/` so any agent working in your repo 
 
 Every item ships with a machine-readable `.schema.ts` containing props, variants, AI hints (`whenToUse`, `whenNotToUse`, `commonMistakes`, `accessibilityNotes`), and a token budget. `pnpm verify:schema-quality` gates the `ai` block on every push — placeholder prose, unresolvable slugs, and missing examples fail CI, and on a native item it also fails DOM idioms that would not run on a device.
 
-Full catalog + live demos: **[hex-core.dev/docs](https://hex-core.dev/docs)**
+Full catalog + live demos: **[docs.hex-core.dev/docs](https://docs.hex-core.dev/docs)**
 
 ## React Native
 
@@ -165,7 +165,7 @@ The platform comes from the project, not the slug — on an Expo app `hex add bu
 
 Tokens resolve to literal HSL triplets rather than `var()` chains, because React Native has no cascade for one to resolve through. The Markdown component is a real native renderer sharing the web component's micromark parser, so a partially-streamed reply parses as text instead of throwing.
 
-Catalog: **[hex-core.dev/native](https://hex-core.dev/native)**
+Catalog: **[docs.hex-core.dev/native](https://docs.hex-core.dev/native)**
 
 ## Development
 

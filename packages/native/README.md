@@ -93,9 +93,9 @@ These are the ones that change how you write the code, not just how it looks.
 
 ## Links
 
-- [React Native catalog](https://hex-core.dev/native) — every component, its props, and its AI guidance
-- [Installation](https://hex-core.dev/docs/installation)
-- [CLI](https://hex-core.dev/docs/cli)
+- [React Native catalog](https://docs.hex-core.dev/native) — every component, its props, and its AI guidance
+- [Installation](https://docs.hex-core.dev/docs/installation)
+- [CLI](https://docs.hex-core.dev/docs/cli)
 
 ## License
 

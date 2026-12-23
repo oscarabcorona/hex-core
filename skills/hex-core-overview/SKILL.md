@@ -13,7 +13,7 @@ Hex Core is an AI-native React component library. Think shadcn/ui with machine-r
 - **The `.schema.ts` file** next to each component is the contract. It declares props, variants, slots, and an `ai` block: `whenToUse`, `whenNotToUse`, `commonMistakes`, `relatedComponents`, `accessibilityNotes`, `tokenBudget`. All 19 MCP tools read from this.
 - **Recipes** are static JSON (`registry/recipes/*.json`) that map a goal ("settings page", "auth form") to an ordered list of component slugs + a post-install checklist. 25 ship — 17 component recipes (`auth-form`, `settings-page`, `pricing-table`, `data-table-view`, `confirm-destructive`, `command-palette`, the `layout-starter` layout-primitives bundle, …) and 8 page recipes.
 - **The MCP server** (`@hex-core/mcp`) exposes 19 tools. 11 for components + themes (search_components, get_component, get_component_schema, describe_intent, search_compositions, list_themes, get_theme, search_themes, emit_figma_tokens, scaffold_project, customize_component). 5 for spec-driven flow (list_recipes, get_recipe, resolve_spec, verify_checklist, emit_app_context). 3 for agent-building (map_application, query_graph, scaffold_poc). In MCP Apps hosts, `list_themes` also renders an interactive theme browser.
-- **The HTTP agent surface** on hex-core.dev needs no MCP server: `llms.txt` / `llms-full.txt`, `/registry.json`, `/recipes.json`, `/graph.json`, and `/r/{name}.json` in shadcn registry-item format — `npx shadcn@latest add @hex/button` works after one `components.json` line.
+- **The HTTP agent surface** on docs.hex-core.dev needs no MCP server: `llms.txt` / `llms-full.txt`, `/registry.json`, `/recipes.json`, `/graph.json`, and `/r/{name}.json` in shadcn registry-item format — `npx shadcn@latest add @hex/button` works after one `components.json` line.
 - **The CLI** (`@hex-core/cli`) is the human + scripted entry point: `hex init`, `hex add <slug>`, `hex list`, `hex recipe add <slug>`, `hex map <brief>`, `hex poc --from hex.map.json`, `hex graph affected <slug>`, `hex doctor`, `hex skills install`.
 
 ## When to reach for hex-core
@@ -40,4 +40,4 @@ Hex Core is an AI-native React component library. Think shadcn/ui with machine-r
 - Building a UI from a brief? Load `hex-core-recipes-workflow`.
 - Deciding which MCP tool to call? Load `hex-core-mcp-tools`.
 - Theming? Load `hex-core-theming`.
-- Full catalog: https://hex-core.dev/docs
+- Full catalog: https://docs.hex-core.dev/docs

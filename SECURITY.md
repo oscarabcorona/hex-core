@@ -16,7 +16,7 @@ Please include:
 - Remote code execution via the CLI (`hex add`, `hex init`)
 - MCP server tool-call escalation (path traversal, arbitrary file read/write)
 - Supply-chain issues in our published npm packages
-- XSS in the docs site (`hex-core.dev`)
+- XSS in the docs site (`docs.hex-core.dev`)
 
 ## What we consider out of scope
 

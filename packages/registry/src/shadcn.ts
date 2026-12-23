@@ -10,7 +10,7 @@ import { aiHintSchema, type Platform, type RegistryItem } from "./schema.js";
  * `components.json`:
  *
  * ```json
- * { "registries": { "@hex": "https://hex-core.dev/r/{name}.json" } }
+ * { "registries": { "@hex": "https://docs.hex-core.dev/r/{name}.json" } }
  * ```
  *
  * after which `npx shadcn@latest add @hex/button` fetches that URL and

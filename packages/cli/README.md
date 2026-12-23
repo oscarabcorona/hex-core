@@ -199,7 +199,7 @@ The published `@hex-core/cli` tarball ships the registry JSON inside it, so `hex
 
 ## Docs
 
-[hex-core.dev/docs/installation](https://hex-core.dev/docs/installation)
+[docs.hex-core.dev/docs/installation](https://docs.hex-core.dev/docs/installation)
 
 ## License
 

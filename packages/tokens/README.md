@@ -12,7 +12,7 @@ Design token engine for Hex Core — HSL color tokens + typography scale + shado
 pnpm add @hex-core/tokens
 ```
 
-Or, more commonly, copy the CSS block from the [Theming guide](https://hex-core.dev/docs/theming) directly into your app's `globals.css`.
+Or, more commonly, copy the CSS block from the [Theming guide](https://docs.hex-core.dev/docs/theming) directly into your app's `globals.css`.
 
 ## Contents
 
@@ -160,11 +160,11 @@ Output uses `hsl(var(--<key>))` references (no `--color-` prefix needed in v3).
 
 ## Overriding
 
-Every token is a CSS custom property. Override on `:root` or inside `.dark` for per-theme overrides. See the [Theming guide](https://hex-core.dev/docs/theming) for examples (accent hue swap, custom palette, typography scale).
+Every token is a CSS custom property. Override on `:root` or inside `.dark` for per-theme overrides. See the [Theming guide](https://docs.hex-core.dev/docs/theming) for examples (accent hue swap, custom palette, typography scale).
 
 ## Docs
 
-[hex-core.dev/docs/theming](https://hex-core.dev/docs/theming)
+[docs.hex-core.dev/docs/theming](https://docs.hex-core.dev/docs/theming)
 
 ## License
 

@@ -89,7 +89,7 @@ The `npx @hex-core/mcp` binary works exactly as before — no config changes for
 
 ## Docs
 
-[hex-core.dev/docs/mcp](https://hex-core.dev/docs/mcp)
+[docs.hex-core.dev/docs/mcp](https://docs.hex-core.dev/docs/mcp)
 
 ## License
 

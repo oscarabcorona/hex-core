@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/oscarabcorona/hex-core/discussions
     about: Ask questions, discuss ideas, or share usage patterns here instead of opening an issue.
   - name: Documentation
-    url: https://hex-core.dev
+    url: https://docs.hex-core.dev/docs
     about: Full component catalog, MCP tools, and recipes.
