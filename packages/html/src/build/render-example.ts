@@ -91,6 +91,9 @@ async function readStream(stream: ReadableStream<Uint8Array>): Promise<string> {
 	return out + decoder.decode();
 }
 
+/** What React writes between text nodes and around a resolved Suspense boundary. */
+const RENDERER_COMMENTS = ["<!-- -->", "<!---->", "<!--$-->", "<!--/$-->"];
+
 /**
  * Remove the comments React's renderer writes between adjacent text nodes
  * and around resolved Suspense boundaries. They carry no meaning outside
@@ -100,7 +103,7 @@ async function readStream(stream: ReadableStream<Uint8Array>): Promise<string> {
  * @returns The same markup without React's bookkeeping comments
  */
 function stripRendererComments(html: string): string {
-	return html.replace(/<!--(?:\s*|\/?\$)-->/g, "");
+	return RENDERER_COMMENTS.reduce((out, comment) => out.split(comment).join(""), html);
 }
 
 /**

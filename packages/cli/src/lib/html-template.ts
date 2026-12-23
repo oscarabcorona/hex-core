@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { isErrnoException } from "./fs-errors.js";
 
 /**
  * What `hex init --platform html` sets up: a Tailwind v4 stylesheet with
@@ -120,8 +121,13 @@ export type BuildScriptResult = "added" | "present" | "no-package-json" | "unrea
  */
 export function ensureBuildCssScript(cwd: string): BuildScriptResult {
 	const pkgPath = path.join(cwd, "package.json");
-	if (!fs.existsSync(pkgPath)) return "no-package-json";
-	const source = fs.readFileSync(pkgPath, "utf8");
+	let source: string;
+	try {
+		source = fs.readFileSync(pkgPath, "utf8");
+	} catch (error) {
+		if (isErrnoException(error) && error.code === "ENOENT") return "no-package-json";
+		throw error;
+	}
 	let raw: unknown;
 	try {
 		raw = JSON.parse(source);

@@ -346,10 +346,14 @@ async function initHtmlProject(cwd: string, options: InitOptions): Promise<void>
 
 	const cssPath = path.join(cwd, HTML_STYLESHEET);
 	const overwriteCss = shouldOverwriteByName(options.overwrite, HTML_STYLESHEET);
-	const cssExisted = fs.existsSync(cssPath);
-	if (!cssExisted || overwriteCss) {
-		const themeCss = tokens.generateGlobalsCss(themeData, { target: "v4" });
-		fs.writeFileSync(cssPath, `${themeCss.trimEnd()}\n${HTML_BASE_CSS}`, "utf8");
+	const themeCss = tokens.generateGlobalsCss(themeData, { target: "v4" });
+	let keptCss = false;
+	try {
+		// `wx` fails when the file is there, so it can never be replaced by accident.
+		fs.writeFileSync(cssPath, `${themeCss.trimEnd()}\n${HTML_BASE_CSS}`, { flag: overwriteCss ? "w" : "wx" });
+	} catch (error) {
+		if (!isErrnoException(error) || error.code !== "EEXIST") throw error;
+		keptCss = true;
 	}
 
 	const pkg = readPackageJson(cwd);
@@ -365,7 +369,7 @@ async function initHtmlProject(cwd: string, options: InitOptions): Promise<void>
 		: { ran: false, skipped: peerDeps, installed: [], manager: "(no package.json)" };
 
 	console.log(`\n${pc.green("✓")} Hex Core initialized for HTML + Tailwind v4.\n`);
-	console.log(`  ${cssExisted && !overwriteCss ? `${HTML_STYLESHEET} already existed — left in place (pass --overwrite hex.css to replace).` : `Wrote ${HTML_STYLESHEET} (Tailwind v4 + theme tokens)`}`);
+	console.log(`  ${keptCss ? `${HTML_STYLESHEET} already existed — left in place (pass --overwrite hex.css to replace).` : `Wrote ${HTML_STYLESHEET} (Tailwind v4 + theme tokens)`}`);
 	console.log(`  ${CONFIG_WRITE_MESSAGE[wroteConfig]}`);
 	if (vite?.kind === "created") console.log(`  Wrote ${vite.file} with the Tailwind plugin`);
 	if (vite?.kind === "present") console.log(`  ${vite.file} already loads @tailwindcss/vite`);
