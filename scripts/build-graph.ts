@@ -2,10 +2,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+	fromPlatformSlug,
+	isComponentItem,
 	internalDepToSlug,
-	NATIVE_SLUG_PREFIX,
+	type Platform,
 	resolveInternalDepForPlatform,
-	toNativeSlug,
+	toPlatformSlug,
 } from "@hex-core/registry";
 import { compareStrings } from "../packages/payload/src/lib/compare.js";
 import { titleFromSlug } from "../packages/payload/src/lib/slug.js";
@@ -46,7 +48,7 @@ interface IndexItem {
 	category: string;
 	subcategory?: string;
 	/** Absent for web items — the emitted default. */
-	platform?: "web" | "native";
+	platform?: Platform;
 	tags: string[];
 	internalDeps: string[];
 	tokenBudget?: number;
@@ -64,11 +66,7 @@ interface IndexItem {
  * @returns The path of the item's entry module inside `files[]`
  */
 function mainFileFor(item: IndexItem): string {
-	const slug =
-		item.platform === "native" && item.name.startsWith(NATIVE_SLUG_PREFIX)
-			? item.name.slice(NATIVE_SLUG_PREFIX.length)
-			: item.name;
-	return `components/ui/${slug}.tsx`;
+	return `components/ui/${fromPlatformSlug(item.name, item.platform ?? "web")}.tsx`;
 }
 
 interface RawItemFile {
@@ -218,7 +216,7 @@ function scanExports(files: RawItemFile[]): { names: string[]; paths: Record<str
 function resolveInternalDep(
 	dep: string,
 	itemNames: Set<string>,
-	ownerPlatform: "web" | "native",
+	ownerPlatform: Platform,
 ): string | null {
 	const exists = (name: string): boolean => itemNames.has(name);
 	// Platform-aware first: a native item's `primitives/text/text` names
@@ -230,9 +228,10 @@ function resolveInternalDep(
 	// "dnd", "presence"), which the path resolver rejects. It has to honour
 	// the platform too, or the first native item to declare one gets a hard
 	// `requires` edge to the WEB component of that name.
-	if (ownerPlatform === "native") {
-		const native = toNativeSlug(dep);
-		if (itemNames.has(native)) return native;
+	if (ownerPlatform !== "web") {
+		const own = toPlatformSlug(dep, ownerPlatform);
+		if (itemNames.has(own)) return own;
+		if (ownerPlatform === "html") return null;
 		return itemNames.has(dep) ? dep : null;
 	}
 	if (itemNames.has(dep)) return dep;
@@ -252,7 +251,11 @@ function readJson<T>(filePath: string): T {
 
 console.log("Building Hex Core catalog graph...\n");
 
-const registryIndex = readJson<{ items: IndexItem[] }>(path.join(REGISTRY_DIR, "registry.json"));
+// HTML items are installed by `hex add` only. The graph feeds the agent
+// tools that assemble React screens (`map_application`, `hex poc`), where an
+// `html-*` node would be a component they cannot import.
+const fullIndex = readJson<{ items: IndexItem[] }>(path.join(REGISTRY_DIR, "registry.json"));
+const registryIndex = { items: fullIndex.items.filter(isComponentItem) };
 const recipesIndex = fs.existsSync(RECIPES_INDEX)
 	? readJson<{ items: RawRecipeIndexItem[] }>(RECIPES_INDEX)
 	: { items: [] };

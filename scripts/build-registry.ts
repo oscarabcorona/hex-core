@@ -19,6 +19,7 @@ import {
 	type Platform,
 	type RecipeChecklistItem,
 } from "@hex-core/registry";
+import { collectHtmlItems } from "../packages/html/src/build/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -656,6 +657,76 @@ interface CompiledComponent {
 
 const componentsBySlug = new Map<string, CompiledComponent>();
 
+/** Every web schema, by name: the HTML items are derived from them. */
+const webSchemas = new Map<string, ComponentSchemaDefinition>();
+
+/**
+ * Write one registry item and record it in the index and the recipe map.
+ *
+ * Shared by the React items (web and native) and the HTML items, so the
+ * three platforms emit the same shape and the same budget measurement.
+ * @param schema - The validated schema
+ * @param itemFiles - The files the CLI copies
+ * @param platform - The item's platform
+ */
+function emitItem(schema: ComponentSchemaDefinition, itemFiles: RegistryFile[], platform: Platform): void {
+	const ai = { ...schema.ai, tokenBudget: deriveTokenBudget(itemFiles, schema.ai.tokenBudget) };
+
+	// `platform` is emitted only when it is not the default, so every
+	// existing web item stays byte-identical. Readers of the raw JSON treat
+	// a missing field as "web"; the Zod schema fills the default on parse.
+	const platformField = platform === "web" ? {} : { platform };
+
+	const registryItem = {
+		$schema: "https://hex-core.dev/schema/registry-item.json",
+		name: schema.name,
+		displayName: schema.displayName,
+		description: schema.description,
+		category: schema.category,
+		subcategory: schema.subcategory,
+		version: "0.1.0",
+		// An HTML item has no UI framework; a native one is still React.
+		framework: platform === "html" ? ("html" as const) : ("react" as const),
+		...platformField,
+		props: schema.props,
+		variants: schema.variants,
+		slots: schema.slots,
+		files: itemFiles,
+		dependencies: schema.dependencies,
+		// Native items derive this from their own source; see deriveTokensUsed.
+		tokensUsed: platform === "native" && itemFiles.length > 0 ? deriveTokensUsed(itemFiles) : schema.tokensUsed,
+		examples: schema.examples,
+		ai,
+		tags: schema.tags,
+	};
+
+	// Keyed by the item name (which carries the platform prefix) rather than
+	// the folder name, so `native-button`, `html-button` and `button` never
+	// share a file.
+	const itemPath = path.join(ITEMS_OUT, `${schema.name}.json`);
+	fs.writeFileSync(itemPath, JSON.stringify(registryItem, null, 2));
+	console.log(`  → ${path.relative(ROOT, itemPath)}`);
+
+	indexItems.push({
+		name: schema.name,
+		displayName: schema.displayName,
+		description: schema.description,
+		category: schema.category,
+		subcategory: schema.subcategory,
+		...platformField,
+		tags: schema.tags,
+		internalDeps: schema.dependencies.internal,
+		tokenBudget: ai.tokenBudget,
+	});
+
+	componentsBySlug.set(schema.name, {
+		name: schema.name,
+		displayName: schema.displayName,
+		commonMistakes: schema.ai.commonMistakes,
+		accessibilityNotes: schema.ai.accessibilityNotes,
+	});
+}
+
 for (const sf of schemaFiles) {
 	console.log(`Processing: ${sf.name} (${sf.category})`);
 
@@ -717,62 +788,20 @@ for (const sf of schemaFiles) {
 					];
 				})();
 
-	const ai = { ...schema.ai, tokenBudget: deriveTokenBudget(itemFiles, schema.ai.tokenBudget) };
-
-	// `platform` is emitted only when it is not the default, so every
-	// existing web item stays byte-identical. Readers of the raw JSON treat
-	// a missing field as "web"; the Zod schema fills the default on parse.
-	const platformField = declaredPlatform === "native" ? { platform: declaredPlatform } : {};
-
-	// Build the registry item
-	const registryItem = {
-		$schema: "https://hex-core.dev/schema/registry-item.json",
-		name: schema.name,
-		displayName: schema.displayName,
-		description: schema.description,
-		category: schema.category,
-		subcategory: schema.subcategory,
-		version: "0.1.0",
-		framework: "react" as const,
-		...platformField,
-		props: schema.props,
-		variants: schema.variants,
-		slots: schema.slots,
-		files: itemFiles,
-		dependencies: schema.dependencies,
-		// Native items derive this from their own source; see deriveTokensUsed.
-		tokensUsed: declaredPlatform === "native" && itemFiles.length > 0 ? deriveTokensUsed(itemFiles) : schema.tokensUsed,
-		examples: schema.examples,
-		ai,
-		tags: schema.tags,
-	};
-
-	// Write individual registry item, keyed by the item name (which carries
-	// the `native-` prefix) rather than the folder name, so `native-button`
-	// and `button` never share a file.
-	const itemPath = path.join(ITEMS_OUT, `${schema.name}.json`);
-	fs.writeFileSync(itemPath, JSON.stringify(registryItem, null, 2));
-	console.log(`  → ${path.relative(ROOT, itemPath)}`);
-
-	indexItems.push({
-		name: schema.name,
-		displayName: schema.displayName,
-		description: schema.description,
-		category: schema.category,
-		subcategory: schema.subcategory,
-		...platformField,
-		tags: schema.tags,
-		internalDeps: schema.dependencies.internal,
-		tokenBudget: ai.tokenBudget,
-	});
-
-	componentsBySlug.set(schema.name, {
-		name: schema.name,
-		displayName: schema.displayName,
-		commonMistakes: schema.ai.commonMistakes,
-		accessibilityNotes: schema.ai.accessibilityNotes,
-	});
+	emitItem(schema, itemFiles, declaredPlatform);
+	if (declaredPlatform === "web") webSchemas.set(schema.name, schema);
 }
+
+// ─── HTML items ───
+//
+// Derived, not authored: each is rendered from a web item's own examples,
+// so they are built after every web schema has loaded.
+console.log("\nBuilding HTML items...\n");
+const html = await collectHtmlItems(webSchemas, COMPONENTS_SRC);
+for (const s of html.skipped) {
+	console.log(`  skip ${s.item}${s.example === undefined ? "" : ` / "${s.example}"`}: ${s.reason}`);
+}
+for (const item of html.items) emitItem(item.schema, item.files, "html");
 
 // Write registry index
 const registryIndex = {

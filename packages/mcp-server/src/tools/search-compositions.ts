@@ -1,8 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { loadRegistryItem } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
-import { registry } from "./_shared.js";
+import { loadItem, registry } from "./_shared.js";
 
 /**
  * Register the `search-compositions` tool.
@@ -56,7 +55,7 @@ export function register(server: McpServer): void {
 
 			const matches: Match[] = [];
 			for (const indexEntry of registry.items) {
-				const item = loadRegistryItem(indexEntry.name);
+				const item = loadItem(indexEntry.name);
 				if (!item) continue;
 				const examples = (item.examples ?? []) as ExampleRow[];
 				for (const example of examples) {

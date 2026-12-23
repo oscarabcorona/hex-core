@@ -1,0 +1,59 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-skeleton",
+  "displayName": "Skeleton",
+  "description": "A pulsing placeholder shown while content is loading. Pair with explicit dimensions.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/skeleton.html",
+      "content": "<!-- Example: Card skeleton | Avatar + two lines of text placeholder -->\n<div class=\"flex items-center gap-4\">\n\t<div class=\"animate-pulse border border-foreground/[0.06] bg-muted h-12 w-12 rounded-full\"></div>\n\t<div class=\"space-y-2\">\n\t\t<div\n\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-[250px]\"\n\t\t></div>\n\t\t<div\n\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-[200px]\"\n\t\t></div>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted"
+  ],
+  "examples": [
+    {
+      "title": "Card skeleton",
+      "description": "Avatar + two lines of text placeholder",
+      "code": "<div class=\"flex items-center gap-4\">\n\t<div class=\"animate-pulse border border-foreground/[0.06] bg-muted h-12 w-12 rounded-full\"></div>\n\t<div class=\"space-y-2\">\n\t\t<div\n\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-[250px]\"\n\t\t></div>\n\t\t<div\n\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-[200px]\"\n\t\t></div>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use during async data loads to show the shape of forthcoming content. Match the dimensions and layout of the real content to avoid layout shift on load.",
+    "whenNotToUse": "Don't use for fast operations (<200ms — users prefer a brief spinner or nothing). Don't use as a permanent empty state (use proper empty-state UI).",
+    "commonMistakes": [
+      "Skeleton dimensions don't match loaded content — causes layout shift",
+      "Leaving Skeleton visible for long loads without a timeout/retry",
+      "Using Skeleton for interactive elements users might tap"
+    ],
+    "relatedComponents": [
+      "html-card",
+      "html-table"
+    ],
+    "accessibilityNotes": "Add aria-busy='true' on the loading container and a visually hidden status (aria-live='polite') to announce load completion to screen readers.",
+    "tokenBudget": 141
+  },
+  "tags": [
+    "skeleton",
+    "loading",
+    "placeholder",
+    "shimmer",
+    "html",
+    "tailwind"
+  ]
+}

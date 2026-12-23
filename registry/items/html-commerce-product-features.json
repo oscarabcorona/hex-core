@@ -1,0 +1,83 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-commerce-product-features",
+  "displayName": "CommerceProductFeatures",
+  "description": "Product features spotlight on a PDP — either an alternating row layout (image + copy, sides flip each row) or a compact icon-grid for spec lists. Presentational and theme-driven. Sits between commerce-product-detail and commerce-reviews on a product page.",
+  "category": "block",
+  "subcategory": "commerce",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Layout.",
+      "values": [
+        {
+          "value": "alternating",
+          "description": "One feature per row, media alternating sides.",
+          "useWhen": "Detail-photo features that earn the full row width."
+        },
+        {
+          "value": "grid",
+          "description": "Three-column icon-grid.",
+          "useWhen": "Compact spec lists — material, dimensions, warranty, care."
+        }
+      ],
+      "default": "alternating"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/commerce-product-features.html",
+      "content": "<!-- Example: Alternating PDP features | Two feature rows with detail photos on alternating sides. -->\n<link rel=\"preload\" as=\"image\" href=\"/features/canvas.jpg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/features/handles.jpg\"\n/>\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-3 text-center\">\n\t\t\t<p class=\"text-sm font-semibold uppercase tracking-wide text-primary\">Built to last</p>\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tWhy this tote earns its keep\n\t\t\t</h2>\n\t\t</div>\n\t\t<div class=\"flex flex-col gap-16 mt-16\">\n\t\t\t<div class=\"grid items-center gap-10 lg:grid-cols-2 lg:gap-16\">\n\t\t\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t\t\t<h3 class=\"text-balance text-2xl font-semibold tracking-tight text-foreground\">\n\t\t\t\t\t\tHeavyweight canvas\n\t\t\t\t\t</h3>\n\t\t\t\t\t<p class=\"text-pretty text-base text-muted-foreground\">\n\t\t\t\t\t\t16 oz natural canvas, twice as thick as standard totes.\n\t\t\t\t\t</p>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover\">\n\t\t\t\t\t<img src=\"/features/canvas.jpg\" alt=\"Close-up of canvas weave\" />\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div class=\"grid items-center gap-10 lg:grid-cols-2 lg:gap-16\">\n\t\t\t\t<div class=\"flex flex-col gap-4 lg:order-2\">\n\t\t\t\t\t<h3 class=\"text-balance text-2xl font-semibold tracking-tight text-foreground\">\n\t\t\t\t\t\tReinforced handles\n\t\t\t\t\t</h3>\n\t\t\t\t\t<p class=\"text-pretty text-base text-muted-foreground\">\n\t\t\t\t\t\tBar-tacked at every stress point so handles never tear.\n\t\t\t\t\t</p>\n\t\t\t\t</div>\n\t\t\t\t<div\n\t\t\t\t\tclass=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover lg:order-1\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/features/handles.jpg\" alt=\"Close-up of bar-tacked handle\" />\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "primary",
+    "primary-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Alternating PDP features",
+      "description": "Two feature rows with detail photos on alternating sides.",
+      "code": "<link rel=\"preload\" as=\"image\" href=\"/features/canvas.jpg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/features/handles.jpg\"\n/>\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-3 text-center\">\n\t\t\t<p class=\"text-sm font-semibold uppercase tracking-wide text-primary\">Built to last</p>\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tWhy this tote earns its keep\n\t\t\t</h2>\n\t\t</div>\n\t\t<div class=\"flex flex-col gap-16 mt-16\">\n\t\t\t<div class=\"grid items-center gap-10 lg:grid-cols-2 lg:gap-16\">\n\t\t\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t\t\t<h3 class=\"text-balance text-2xl font-semibold tracking-tight text-foreground\">\n\t\t\t\t\t\tHeavyweight canvas\n\t\t\t\t\t</h3>\n\t\t\t\t\t<p class=\"text-pretty text-base text-muted-foreground\">\n\t\t\t\t\t\t16 oz natural canvas, twice as thick as standard totes.\n\t\t\t\t\t</p>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover\">\n\t\t\t\t\t<img src=\"/features/canvas.jpg\" alt=\"Close-up of canvas weave\" />\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div class=\"grid items-center gap-10 lg:grid-cols-2 lg:gap-16\">\n\t\t\t\t<div class=\"flex flex-col gap-4 lg:order-2\">\n\t\t\t\t\t<h3 class=\"text-balance text-2xl font-semibold tracking-tight text-foreground\">\n\t\t\t\t\t\tReinforced handles\n\t\t\t\t\t</h3>\n\t\t\t\t\t<p class=\"text-pretty text-base text-muted-foreground\">\n\t\t\t\t\t\tBar-tacked at every stress point so handles never tear.\n\t\t\t\t\t</p>\n\t\t\t\t</div>\n\t\t\t\t<div\n\t\t\t\t\tclass=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover lg:order-1\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/features/handles.jpg\" alt=\"Close-up of bar-tacked handle\" />\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use on a PDP below commerce-product-detail to spotlight materials, construction, or signature details. 'alternating' for detail photos that deserve the full row; 'grid' for compact spec lists.",
+    "whenNotToUse": "Don't use for marketing claims on the storefront (use marketing-feature-grid). Don't put pricing here. Don't repeat the product title — that's the PDP's <h1>.",
+    "commonMistakes": [
+      "Three+ alternating rows that all look the same — mix in copy length, image crop, or add a grid section to break the rhythm.",
+      "Tiny icons in 'grid' that look like noise — use 24px glyphs sized to the size-5 well.",
+      "Forgetting alt text on feature media — these are informative, not decorative."
+    ],
+    "relatedComponents": [
+      "html-commerce-reviews",
+      "html-marketing-feature-grid"
+    ],
+    "accessibilityNotes": "Section title is <h2>; per-feature titles render as <h3>. The alternating order flip is purely visual — source order stays top-to-bottom, so screen readers reach features in declared order regardless of which side the image is on.",
+    "tokenBudget": 554
+  },
+  "tags": [
+    "block",
+    "commerce",
+    "product-features",
+    "pdp",
+    "storefront",
+    "html",
+    "tailwind"
+  ]
+}

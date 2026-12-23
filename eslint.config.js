@@ -146,6 +146,7 @@ export default tseslint.config(
 			"scripts/**/*.ts",
 			"packages/*/scripts/**/*.{js,mjs}",
 			"tests/regression/scripts/**/*.ts",
+			"scripts/**/*.mjs",
 		],
 		languageOptions: {
 			globals: {
@@ -156,6 +157,28 @@ export default tseslint.config(
 		rules: {
 			"no-console": "off",
 		},
+	},
+	{
+		// The HTML items' behavior scripts run in the browser as plain ES
+		// modules, copied into the consumer's page by `hex add`.
+		files: ["packages/html/src/**/*.js"],
+		languageOptions: {
+			globals: {
+				document: "readonly",
+				Element: "readonly",
+				HTMLElement: "readonly",
+				HTMLDialogElement: "readonly",
+				navigator: "readonly",
+				setTimeout: "readonly",
+				clearTimeout: "readonly",
+			},
+		},
+	},
+	{
+		// Node script, but the callbacks it hands to `page.evaluate` run in
+		// the browser under test.
+		files: ["scripts/smoke-html-check.mjs"],
+		languageOptions: { globals: { URL: "readonly", document: "readonly", navigator: "readonly", getComputedStyle: "readonly" } },
 	},
 	{
 		files: ["**/*.schema.ts"],

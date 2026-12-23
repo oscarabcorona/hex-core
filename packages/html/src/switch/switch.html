@@ -1,0 +1,65 @@
+<!-- Example: With label | A checkbox with role="switch": screen readers announce it as on or off. -->
+<div class="group/field flex items-center gap-2">
+	<span class="relative inline-flex items-center">
+		<input
+			type="checkbox"
+			role="switch"
+			id="hex-switch-airplane"
+			class="peer inline-flex h-6 w-[var(--control-height-lg,2.75rem)] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 hover:shadow-md appearance-none bg-input inset-ring-1 inset-ring-foreground/[0.08] checked:bg-primary checked:inset-ring-0"
+		/>
+		<span
+			aria-hidden="true"
+			class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform duration-[var(--duration-normal,200ms)] ease-out absolute left-0.5 translate-x-0 peer-checked:translate-x-5"
+		></span>
+	</span>
+	<label
+		for="hex-switch-airplane"
+		class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+		>Airplane mode</label
+	>
+</div>
+
+<!-- Example: On and disabled | checked sets it on; disabled blocks input. -->
+<div class="flex flex-col gap-3">
+	<div class="group/field flex items-center gap-2">
+		<span class="relative inline-flex items-center">
+			<input
+				type="checkbox"
+				role="switch"
+				id="hex-switch-wifi"
+				checked
+				class="peer inline-flex h-6 w-[var(--control-height-lg,2.75rem)] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 hover:shadow-md appearance-none bg-input inset-ring-1 inset-ring-foreground/[0.08] checked:bg-primary checked:inset-ring-0"
+			/>
+			<span
+				aria-hidden="true"
+				class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform duration-[var(--duration-normal,200ms)] ease-out absolute left-0.5 translate-x-0 peer-checked:translate-x-5"
+			></span>
+		</span>
+		<label
+			for="hex-switch-wifi"
+			class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+			>Wi-Fi</label
+		>
+	</div>
+	<div class="group/field flex items-center gap-2">
+		<span class="relative inline-flex items-center">
+			<input
+				type="checkbox"
+				role="switch"
+				id="hex-switch-managed"
+				checked
+				disabled
+				class="peer inline-flex h-6 w-[var(--control-height-lg,2.75rem)] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 hover:shadow-md appearance-none bg-input inset-ring-1 inset-ring-foreground/[0.08] checked:bg-primary checked:inset-ring-0"
+			/>
+			<span
+				aria-hidden="true"
+				class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform duration-[var(--duration-normal,200ms)] ease-out absolute left-0.5 translate-x-0 peer-checked:translate-x-5"
+			></span>
+		</span>
+		<label
+			for="hex-switch-managed"
+			class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+			>Managed by your administrator</label
+		>
+	</div>
+</div>

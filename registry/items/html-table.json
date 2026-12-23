@@ -1,0 +1,60 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-table",
+  "displayName": "Table",
+  "description": "Styled HTML table primitives (Table / TableHeader / TableBody / TableRow / TableHead / TableCell / TableCaption / TableFooter). Low-level building blocks — use DataTable for sorting/filtering/pagination.",
+  "category": "component",
+  "subcategory": "data",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/table.html",
+      "content": "<!-- Example: Basic table | Three-column styled table with header + rows -->\n<div class=\"relative w-full overflow-auto\">\n\t<table class=\"w-full caption-bottom text-sm\">\n\t\t<caption class=\"caption-bottom mt-[var(--space-4,1rem)] text-sm text-muted-foreground\">\n\t\t\tA list of your recent invoices.\n\t\t</caption>\n\t\t<thead class=\"[&_tr]:border-b [&_tr]:border-b-foreground/[0.08]\">\n\t\t\t<tr\n\t\t\t\tclass=\"border-b border-b-foreground/[0.08] transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/50 data-[state=selected]:bg-muted\"\n\t\t\t>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0\"\n\t\t\t\t>\n\t\t\t\t\tInvoice\n\t\t\t\t</th>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0\"\n\t\t\t\t>\n\t\t\t\t\tStatus\n\t\t\t\t</th>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 text-right\"\n\t\t\t\t>\n\t\t\t\t\tAmount\n\t\t\t\t</th>\n\t\t\t</tr>\n\t\t</thead>\n\t\t<tbody class=\"[&_tr:last-child]:border-0\">\n\t\t\t<tr\n\t\t\t\tclass=\"border-b border-b-foreground/[0.08] transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/50 data-[state=selected]:bg-muted\"\n\t\t\t>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0 font-medium\">\n\t\t\t\t\tINV001\n\t\t\t\t</td>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0\">Paid</td>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0 text-right\">\n\t\t\t\t\t$250.00\n\t\t\t\t</td>\n\t\t\t</tr>\n\t\t</tbody>\n\t</table>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "Basic table",
+      "description": "Three-column styled table with header + rows",
+      "code": "<div class=\"relative w-full overflow-auto\">\n\t<table class=\"w-full caption-bottom text-sm\">\n\t\t<caption class=\"caption-bottom mt-[var(--space-4,1rem)] text-sm text-muted-foreground\">\n\t\t\tA list of your recent invoices.\n\t\t</caption>\n\t\t<thead class=\"[&_tr]:border-b [&_tr]:border-b-foreground/[0.08]\">\n\t\t\t<tr\n\t\t\t\tclass=\"border-b border-b-foreground/[0.08] transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/50 data-[state=selected]:bg-muted\"\n\t\t\t>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0\"\n\t\t\t\t>\n\t\t\t\t\tInvoice\n\t\t\t\t</th>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0\"\n\t\t\t\t>\n\t\t\t\t\tStatus\n\t\t\t\t</th>\n\t\t\t\t<th\n\t\t\t\t\tclass=\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 text-right\"\n\t\t\t\t>\n\t\t\t\t\tAmount\n\t\t\t\t</th>\n\t\t\t</tr>\n\t\t</thead>\n\t\t<tbody class=\"[&_tr:last-child]:border-0\">\n\t\t\t<tr\n\t\t\t\tclass=\"border-b border-b-foreground/[0.08] transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/50 data-[state=selected]:bg-muted\"\n\t\t\t>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0 font-medium\">\n\t\t\t\t\tINV001\n\t\t\t\t</td>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0\">Paid</td>\n\t\t\t\t<td class=\"p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0 text-right\">\n\t\t\t\t\t$250.00\n\t\t\t\t</td>\n\t\t\t</tr>\n\t\t</tbody>\n\t</table>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for simple tabular data where you render rows manually: invoice lists, pricing rows, settings tables. Responsive container wraps the <table> to allow horizontal scroll on small screens.",
+    "whenNotToUse": "Don't use for large datasets that need sorting/filtering/pagination (use DataTable). Don't use for layout (use CSS grid/flex). Don't use for <form> field arrays (use native fields).",
+    "commonMistakes": [
+      "Using <div> grids instead of a real <table> for tabular data (breaks a11y)",
+      "Putting interactive controls in headers without keyboard semantics",
+      "Missing TableCaption when the table has no other label"
+    ],
+    "relatedComponents": [
+      "html-pagination"
+    ],
+    "accessibilityNotes": "Semantic <table> / <thead> / <tbody> is used, so screen readers announce rows/columns. Include a TableCaption or aria-label. Mark column sort buttons with aria-sort.",
+    "tokenBudget": 557
+  },
+  "tags": [
+    "table",
+    "data",
+    "rows",
+    "tabular",
+    "html",
+    "tailwind"
+  ]
+}

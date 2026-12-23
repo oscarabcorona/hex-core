@@ -1,0 +1,78 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-input",
+  "displayName": "Input",
+  "description": "A styled text input with smooth focus transitions, shadow effects, and full HTML input compatibility.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/input.html",
+      "content": "<!-- Example: Basic usage | A simple text input -->\n<input\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"Enter your name\"\n/>\n\n<!-- Example: Email input | An email-type input -->\n<input\n\ttype=\"email\"\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"you@example.com\"\n/>\n\n<!-- Example: File upload | File input with styled file button -->\n<input\n\ttype=\"file\"\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n/>\n\n<!-- Example: With label | Input paired with a Label component -->\n<div class=\"grid w-full max-w-sm gap-1.5\">\n\t<label\n\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\tfor=\"email\"\n\t\t>Email</label\n\t><input\n\t\ttype=\"email\"\n\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\tid=\"email\"\n\t\tplaceholder=\"Email\"\n\t/>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "ring",
+    "muted-foreground",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Basic usage",
+      "description": "A simple text input",
+      "code": "<input\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"Enter your name\"\n/>"
+    },
+    {
+      "title": "Email input",
+      "description": "An email-type input",
+      "code": "<input\n\ttype=\"email\"\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"you@example.com\"\n/>"
+    },
+    {
+      "title": "File upload",
+      "description": "File input with styled file button",
+      "code": "<input\n\ttype=\"file\"\n\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n/>"
+    },
+    {
+      "title": "With label",
+      "description": "Input paired with a Label component",
+      "code": "<div class=\"grid w-full max-w-sm gap-1.5\">\n\t<label\n\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\tfor=\"email\"\n\t\t>Email</label\n\t><input\n\t\ttype=\"email\"\n\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\tid=\"email\"\n\t\tplaceholder=\"Email\"\n\t/>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for single-line text input: names, emails, passwords, search, numbers. Always pair with a Label for accessibility.",
+    "whenNotToUse": "Don't use for multi-line text (use Textarea). Don't use for selection from predefined options (use Select). Don't use for rich text editing.",
+    "commonMistakes": [
+      "Missing associated Label element for accessibility",
+      "Using type='number' without min/max constraints",
+      "Not providing placeholder text for context"
+    ],
+    "relatedComponents": [
+      "html-textarea"
+    ],
+    "accessibilityNotes": "Always pair with a Label using htmlFor/id. Consider aria-describedby for helper text or error messages.",
+    "tokenBudget": 794
+  },
+  "tags": [
+    "input",
+    "text",
+    "form",
+    "field",
+    "text-field",
+    "html",
+    "tailwind"
+  ]
+}

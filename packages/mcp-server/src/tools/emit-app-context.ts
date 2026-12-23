@@ -4,11 +4,10 @@ import {
 	buildAppContext,
 	getTheme,
 	loadRecipe,
-	loadRegistry,
-	loadRegistryItem,
 	SLUG_REGEX,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
+import { loadItem, registry } from "./_shared.js";
 
 /**
  * Register the `emit-app-context` tool.
@@ -59,7 +58,7 @@ export function register(server: McpServer): void {
 			const uniqueRecipes = Array.from(new Set(recipes ?? []));
 			const componentSlots = uniqueComponents.map((slug) => ({
 				slug,
-				item: SLUG_REGEX.test(slug) ? loadRegistryItem(slug) : null,
+				item: SLUG_REGEX.test(slug) ? loadItem(slug) : null,
 			}));
 			const recipeSlots = uniqueRecipes.map((slug) => ({
 				slug,
@@ -70,7 +69,7 @@ export function register(server: McpServer): void {
 			// platform that declared them, which needs the whole catalog: a
 			// native component's dep on `primitives/text/text` is satisfied by
 			// `native-text`, whether or not the caller asked for it.
-			const catalog = new Set(loadRegistry().items.map((i) => i.name));
+			const catalog = new Set(registry.items.map((i) => i.name));
 
 			const markdown = buildAppContext({
 				theme: { requested: theme, resolved: resolvedTheme },

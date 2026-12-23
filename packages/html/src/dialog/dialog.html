@@ -1,0 +1,64 @@
+<!-- Example: Edit profile | data-hex-open opens the dialog as a modal; Escape, the close button or a click on the backdrop closes it, and focus returns to the trigger. Long content scrolls inside while the close button stays put. -->
+<button
+	type="button"
+	data-hex-open="hex-dialog-profile"
+	class="inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]"
+>
+	Edit profile
+</button>
+<dialog
+	id="hex-dialog-profile"
+	data-hex-dialog
+	aria-labelledby="hex-dialog-profile-title"
+	aria-describedby="hex-dialog-profile-description"
+	class="fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] max-h-[calc(100vh-2rem)] border border-foreground/[0.08] bg-background shadow-lg rounded-lg duration-[var(--duration-normal,200ms)] m-0 text-foreground open:grid open:animate-in open:fade-in-0 open:zoom-in-95 [html:has(&:modal)]:overflow-hidden backdrop:bg-background/80 backdrop:backdrop-blur-sm"
+>
+	<div class="grid gap-[var(--gap-md,1rem)] overflow-y-auto p-[var(--space-6,1.5rem)]">
+		<div class="flex flex-col space-y-1.5 text-center sm:text-left">
+			<h2 id="hex-dialog-profile-title" class="text-lg font-semibold leading-none tracking-tight">
+				Edit profile
+			</h2>
+			<p id="hex-dialog-profile-description" class="text-sm text-muted-foreground">
+				Make changes to your profile, then save.
+			</p>
+		</div>
+		<form method="dialog" class="grid gap-4">
+			<label for="hex-dialog-profile-name" class="text-sm font-medium leading-none">Name</label>
+			<input
+				id="hex-dialog-profile-name"
+				name="name"
+				value="Pedro Duarte"
+				class="flex h-[var(--control-height-sm,2.25rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			/>
+			<div class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+				<button
+					type="submit"
+					class="inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]"
+				>
+					Save changes
+				</button>
+			</div>
+		</form>
+	</div>
+	<button
+		type="button"
+		data-hex-close
+		class="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background bg-background/80 backdrop-blur-sm transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+	>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			class="h-4 w-4"
+		>
+			<path d="M18 6 6 18" />
+			<path d="m6 6 12 12" />
+		</svg>
+		<span class="sr-only">Close</span>
+	</button>
+</dialog>

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-select",
+  "displayName": "Select",
+  "description": "A native select for choosing one option from a list, styled with the theme. The browser supplies the option list, keyboard support and type-ahead.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/select.html",
+      "content": "<!-- Example: With label | A native select: the browser draws the option list, keyboard and screen-reader support included. -->\n<div class=\"grid w-full max-w-xs gap-1.5\">\n\t<label for=\"hex-select-fruit\" class=\"text-sm font-medium leading-none\">Fruit</label>\n\t<div class=\"relative flex items-center\">\n\t\t<select\n\t\t\tid=\"hex-select-fruit\"\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]\"\n\t\t>\n\t\t\t<option value=\"\" disabled selected>Select a fruit</option>\n\t\t\t<option value=\"apple\">Apple</option>\n\t\t\t<option value=\"banana\">Banana</option>\n\t\t\t<option value=\"blueberry\">Blueberry</option>\n\t\t</select>\n\t\t<svg\n\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstroke-width=\"2\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-linejoin=\"round\"\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]\"\n\t\t>\n\t\t\t<path d=\"m7 15 5 5 5-5\" />\n\t\t\t<path d=\"m7 9 5-5 5 5\" />\n\t\t</svg>\n\t</div>\n</div>\n\n<!-- Example: Grouped options | optgroup gives the list headings without any script. -->\n<div class=\"relative flex w-full max-w-xs items-center\">\n\t<select\n\t\taria-label=\"Timezone\"\n\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]\"\n\t>\n\t\t<optgroup label=\"North America\">\n\t\t\t<option value=\"est\">Eastern Time</option>\n\t\t\t<option value=\"pst\">Pacific Time</option>\n\t\t</optgroup>\n\t\t<optgroup label=\"Europe\">\n\t\t\t<option value=\"gmt\">Greenwich Mean Time</option>\n\t\t\t<option value=\"cet\">Central European Time</option>\n\t\t</optgroup>\n\t</select>\n\t<svg\n\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\tviewBox=\"0 0 24 24\"\n\t\tfill=\"none\"\n\t\tstroke=\"currentColor\"\n\t\tstroke-width=\"2\"\n\t\tstroke-linecap=\"round\"\n\t\tstroke-linejoin=\"round\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]\"\n\t>\n\t\t<path d=\"m7 15 5 5 5-5\" />\n\t\t<path d=\"m7 9 5-5 5 5\" />\n\t</svg>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "ring",
+    "muted-foreground",
+    "popover",
+    "popover-foreground",
+    "accent",
+    "accent-foreground",
+    "muted",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "With label",
+      "description": "A native select: the browser draws the option list, keyboard and screen-reader support included.",
+      "code": "<div class=\"grid w-full max-w-xs gap-1.5\">\n\t<label for=\"hex-select-fruit\" class=\"text-sm font-medium leading-none\">Fruit</label>\n\t<div class=\"relative flex items-center\">\n\t\t<select\n\t\t\tid=\"hex-select-fruit\"\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]\"\n\t\t>\n\t\t\t<option value=\"\" disabled selected>Select a fruit</option>\n\t\t\t<option value=\"apple\">Apple</option>\n\t\t\t<option value=\"banana\">Banana</option>\n\t\t\t<option value=\"blueberry\">Blueberry</option>\n\t\t</select>\n\t\t<svg\n\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstroke-width=\"2\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-linejoin=\"round\"\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]\"\n\t\t>\n\t\t\t<path d=\"m7 15 5 5 5-5\" />\n\t\t\t<path d=\"m7 9 5-5 5 5\" />\n\t\t</svg>\n\t</div>\n</div>"
+    },
+    {
+      "title": "Grouped options",
+      "description": "optgroup gives the list headings without any script.",
+      "code": "<div class=\"relative flex w-full max-w-xs items-center\">\n\t<select\n\t\taria-label=\"Timezone\"\n\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]\"\n\t>\n\t\t<optgroup label=\"North America\">\n\t\t\t<option value=\"est\">Eastern Time</option>\n\t\t\t<option value=\"pst\">Pacific Time</option>\n\t\t</optgroup>\n\t\t<optgroup label=\"Europe\">\n\t\t\t<option value=\"gmt\">Greenwich Mean Time</option>\n\t\t\t<option value=\"cet\">Central European Time</option>\n\t\t</optgroup>\n\t</select>\n\t<svg\n\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\tviewBox=\"0 0 24 24\"\n\t\tfill=\"none\"\n\t\tstroke=\"currentColor\"\n\t\tstroke-width=\"2\"\n\t\tstroke-linecap=\"round\"\n\t\tstroke-linejoin=\"round\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]\"\n\t>\n\t\t<path d=\"m7 15 5 5 5-5\" />\n\t\t<path d=\"m7 9 5-5 5 5\" />\n\t</svg>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for choosing one option from a known, finite list (<= ~20 items): timezones, categories, roles, country codes. Pair with Label.",
+    "whenNotToUse": "Don't use for large searchable lists (use Combobox). Don't use for boolean choices (use Switch/Checkbox). Don't use for action menus (use DropdownMenu). Don't use for multi-select (needs a different component).",
+    "commonMistakes": [
+      "Removing appearance-none, so the browser draws its own arrow beside the icon",
+      "A select with no <label for> or aria-label",
+      "Using a disabled first option as the only label: screen readers do not always read it"
+    ],
+    "relatedComponents": [
+      "html-dropdown-menu"
+    ],
+    "accessibilityNotes": "A native select: the browser draws the option list and handles the keyboard, type-ahead and screen readers on every platform, including the mobile pickers. The chevron is decorative and aria-hidden.",
+    "tokenBudget": 939
+  },
+  "tags": [
+    "select",
+    "dropdown",
+    "form",
+    "field",
+    "options",
+    "choose",
+    "html",
+    "tailwind"
+  ]
+}

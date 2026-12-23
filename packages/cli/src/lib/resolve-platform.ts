@@ -1,18 +1,20 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { toNativeSlug } from "@hex-core/registry";
+import { PLATFORM_SLUG_PREFIX, toPlatformSlug } from "@hex-core/registry";
 import { detectFramework, type PlatformKind } from "./detect-framework.js";
 
 /**
  * Decide which render target a command should install for, and map a typed
  * slug onto the item that actually serves it.
  *
- * A React Native project holds only one platform, so a user there types
- * `hex add button` and means `native-button`. Resolution order:
+ * A React Native or plain HTML project holds only one platform, so a user
+ * there types `hex add button` and means `native-button` or `html-button`.
+ * Resolution order:
  *
  *   1. an explicit `--platform` flag,
  *   2. `platform` recorded in `hex.config.json` by `hex init`,
- *   3. framework detection (an Expo or React Native app is native).
+ *   3. framework detection (an Expo or React Native app is native; a root
+ *      index.html with no React dependency is HTML).
  */
 
 /** Where the resolved platform came from, for the CLI's diagnostic line. */
@@ -37,7 +39,7 @@ function platformFromConfig(cwd: string): PlatformKind | null {
 		const raw: unknown = JSON.parse(fs.readFileSync(configPath, "utf-8"));
 		if (typeof raw !== "object" || raw === null || !("platform" in raw)) return null;
 		const { platform } = raw;
-		return platform === "native" || platform === "web" ? platform : null;
+		return platform === "native" || platform === "web" || platform === "html" ? platform : null;
 	} catch {
 		return null;
 	}
@@ -62,11 +64,11 @@ export function resolvePlatform(cwd: string, flag?: PlatformKind): ResolvedPlatf
 /**
  * Map a user-typed slug onto the registry item for a platform.
  *
- * On web, and for a slug that already names a native item, this is the
- * identity. On native it adds the `native-` prefix — but only when that item
- * exists, so `hex add data-table` on an Expo project still reports the real
- * "not found" for a component with no native port rather than a confusing
- * "native-data-table not found".
+ * On web, and for a slug that already names the platform's item, this is
+ * the identity. On native and HTML it adds the platform prefix — but only
+ * when that item exists, so `hex add data-table` on an Expo project still
+ * reports the real "not found" for a component with no native port rather
+ * than a confusing "native-data-table not found".
  * @param slug - What the user typed
  * @param platform - The resolved render target
  * @param itemExists - Whether a given item name is in the registry
@@ -77,10 +79,10 @@ export function resolveSlugForPlatform(
 	platform: PlatformKind,
 	itemExists: (name: string) => boolean,
 ): { slug: string; rewritten: boolean } {
-	if (platform !== "native") return { slug, rewritten: false };
-	if (slug.startsWith("native-")) return { slug, rewritten: false };
+	if (platform === "web") return { slug, rewritten: false };
+	if (slug.startsWith(PLATFORM_SLUG_PREFIX[platform])) return { slug, rewritten: false };
 
-	const native = toNativeSlug(slug);
-	if (itemExists(native)) return { slug: native, rewritten: true };
+	const own = toPlatformSlug(slug, platform);
+	if (itemExists(own)) return { slug: own, rewritten: true };
 	return { slug, rewritten: false };
 }

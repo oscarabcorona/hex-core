@@ -1,0 +1,105 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-loading",
+  "displayName": "Loading",
+  "description": "A composed loading-placeholder pattern for lists, cards, and stacks. Skeleton is the atom; Loading is the canonical molecule most surfaces want.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Layout family for the placeholder rows.",
+      "values": [
+        {
+          "value": "list",
+          "description": "Single full-width line per row — table / list / sidebar nav loaders.",
+          "useWhen": "the surface being filled is a flat list of equally-shaped rows"
+        },
+        {
+          "value": "card",
+          "description": "Heading + two body lines inside a bordered card surface.",
+          "useWhen": "loading a Card-shaped widget (settings panel, dashboard tile)"
+        },
+        {
+          "value": "stack",
+          "description": "Avatar + two-line text block per row — message / contact / search-result loaders.",
+          "useWhen": "loading a list of avatar-paired items (chat history, contact list, comment thread)"
+        }
+      ],
+      "default": "list"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/loading.html",
+      "content": "<!-- Example: List loader | 5 placeholder rows for a dashboard table -->\n<div role=\"status\" aria-live=\"polite\" class=\"flex w-full flex-col gap-[var(--space-3,0.75rem)]\">\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n</div>\n\n<!-- Example: Card loader | Card-shaped placeholder with heading + 2 body lines -->\n<div\n\trole=\"status\"\n\taria-live=\"polite\"\n\tclass=\"flex w-full flex-col gap-[var(--space-2,0.5rem)] rounded-md border border-border bg-card p-[var(--space-4,1rem)]\"\n>\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n</div>\n\n<!-- Example: Stack loader (chat / contacts) | Avatar + 2-line text rows -->\n<div role=\"status\" aria-live=\"polite\" class=\"flex w-full flex-col gap-[var(--space-4,1rem)]\">\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted",
+    "card",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "List loader",
+      "description": "5 placeholder rows for a dashboard table",
+      "code": "<div role=\"status\" aria-live=\"polite\" class=\"flex w-full flex-col gap-[var(--space-3,0.75rem)]\">\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-full\"></div>\n</div>"
+    },
+    {
+      "title": "Card loader",
+      "description": "Card-shaped placeholder with heading + 2 body lines",
+      "code": "<div\n\trole=\"status\"\n\taria-live=\"polite\"\n\tclass=\"flex w-full flex-col gap-[var(--space-2,0.5rem)] rounded-md border border-border bg-card p-[var(--space-4,1rem)]\"\n>\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-3/4\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-full\"></div>\n\t<div class=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-5/6\"></div>\n</div>"
+    },
+    {
+      "title": "Stack loader (chat / contacts)",
+      "description": "Avatar + 2-line text rows",
+      "code": "<div role=\"status\" aria-live=\"polite\" class=\"flex w-full flex-col gap-[var(--space-4,1rem)]\">\n\t<span class=\"sr-only\">Loading…</span>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n\t<div class=\"flex items-center gap-[var(--space-3,0.75rem)]\">\n\t\t<div\n\t\t\tclass=\"animate-pulse border border-foreground/[0.06] bg-muted h-10 w-10 shrink-0 rounded-full\"\n\t\t></div>\n\t\t<div class=\"flex flex-1 flex-col gap-[var(--space-2,0.5rem)]\">\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-4 w-1/3\"\n\t\t\t></div>\n\t\t\t<div\n\t\t\t\tclass=\"animate-pulse rounded-md border border-foreground/[0.06] bg-muted h-3 w-2/3\"\n\t\t\t></div>\n\t\t</div>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when fetching data for a list, card, or avatar-paired stack and you want pre-arranged placeholders. Pair the rows count with how many items you expect — avoid 10-row loaders for 2-item results (jarring on resolve).",
+    "whenNotToUse": "Don't use for a single shaped placeholder (use Skeleton). Don't use when the wait has a measurable percent-done (use Progress). Don't use for full-page transitions where a top progress bar is more informative.",
+    "commonMistakes": [
+      "Forgetting `aria-live` would prevent screen-reader announcement — Loading already wires it; don't override role",
+      "Using too many rows — flashes a heavy 'something's wrong' impression",
+      "Applying Loading inside a Card AND also wrapping in another Card — double-bordered shimmer"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using Loading for a single shaped placeholder (avatar circle, heading line, image rectangle)",
+        "insteadUse": "html-skeleton",
+        "why": "Skeleton is the atom; render exactly one Skeleton with the right size class. Loading composes Skeletons for canonical multi-row patterns — no value if you only need one shape."
+      },
+      {
+        "mistake": "Using Loading for a full-page route transition where the user just clicked a link",
+        "insteadUse": "html-skeleton",
+        "why": "Compose page-shaped Skeletons via `generateStaticParams` + Suspense; full-page Loading flashes 'work is happening here' while the right answer is 'show the page shell instantly.'"
+      }
+    ],
+    "relatedComponents": [
+      "html-skeleton"
+    ],
+    "accessibilityNotes": "role='status' + aria-live='polite' + sr-only label, so screen readers announce on first render. Caller doesn't need to wire any of this.",
+    "tokenBudget": 1290
+  },
+  "tags": [
+    "loading",
+    "skeleton",
+    "placeholder",
+    "feedback",
+    "html",
+    "tailwind"
+  ]
+}

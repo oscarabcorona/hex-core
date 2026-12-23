@@ -567,6 +567,19 @@ async function main(): Promise<void> {
 		}
 		pass("get_component(auth-sign-in-split) round-trips with adapter prop + bundled adapter source");
 
+		// ─── 11b. HTML items stay out, by name as well as in the index ───
+		// Every tool here describes components an agent imports; an `html-*`
+		// item is markup that `hex add` installs.
+		for (const tool of ["get_component", "get_component_schema"]) {
+			const text = JSON.stringify(await client.callTool({ name: tool, arguments: { name: "html-button" } }));
+			if (!/not found/i.test(text)) fail(`${tool}(html-button) returned an HTML item: ${text.slice(0, 160)}`);
+		}
+		const htmlContext = JSON.stringify(
+			await client.callTool({ name: "emit_app_context", arguments: { theme: "default", components: ["html-button"] } }),
+		);
+		if (htmlContext.includes("components/hex/")) fail("emit_app_context(html-button) described an HTML item");
+		pass("HTML items are not served by name");
+
 		// ─── 12. Token budget ceilings ───
 		// Ceilings = current max + ~25 % buffer, derived from `pnpm audit:tokens`
 		// (packages/mcp-server/TOKEN_AUDIT.md). A regression that pushes any wire

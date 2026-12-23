@@ -1,0 +1,82 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-content",
+  "displayName": "MarketingContent",
+  "description": "A blog / content grid: an optional heading block above a responsive grid of content cards (preview image, meta, title, excerpt). Cards become a single linked surface when href is set. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "columns",
+      "description": "Cards per row on desktop.",
+      "values": [
+        {
+          "value": "three",
+          "description": "Three across.",
+          "useWhen": "Standard blog index — 6 or 9 cards."
+        },
+        {
+          "value": "two",
+          "description": "Two across.",
+          "useWhen": "Longer excerpts or larger preview imagery."
+        }
+      ],
+      "default": "three"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-content.html",
+      "content": "<!-- Example: Blog index grid | Three-up grid of linked posts with images and meta. -->\n<link rel=\"preload\" as=\"image\" href=\"/blog/recipes.jpg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/blog/theming.jpg\"\n/>\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-4 text-center\">\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tFrom the blog\n\t\t\t</h2>\n\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">Notes on shipping spec-driven UI.</p>\n\t\t</div>\n\t\t<div class=\"grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 mt-16\">\n\t\t\t<a\n\t\t\t\thref=\"/blog/page-recipes\"\n\t\t\t\tclass=\"group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t><div\n\t\t\t\t\tclass=\"aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/blog/recipes.jpg\" alt=\"Page recipes hero\" />\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-xs font-medium text-muted-foreground\">May 22 · 4 min read</p>\n\t\t\t\t<h3 class=\"text-base font-semibold text-foreground group-hover:text-primary\">\n\t\t\t\t\tPage recipes, explained\n\t\t\t\t</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tWhy we built a page-level recipe model.\n\t\t\t\t</p></a\n\t\t\t><a\n\t\t\t\thref=\"/blog/theming\"\n\t\t\t\tclass=\"group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t><div\n\t\t\t\t\tclass=\"aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/blog/theming.jpg\" alt=\"Theme cards\" />\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-xs font-medium text-muted-foreground\">May 14 · 6 min read</p>\n\t\t\t\t<h3 class=\"text-base font-semibold text-foreground group-hover:text-primary\">\n\t\t\t\t\tTheming with semantic tokens\n\t\t\t\t</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tOne swap, the whole site restyles.\n\t\t\t\t</p></a\n\t\t\t>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Blog index grid",
+      "description": "Three-up grid of linked posts with images and meta.",
+      "code": "<link rel=\"preload\" as=\"image\" href=\"/blog/recipes.jpg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/blog/theming.jpg\"\n/>\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-4 text-center\">\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tFrom the blog\n\t\t\t</h2>\n\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">Notes on shipping spec-driven UI.</p>\n\t\t</div>\n\t\t<div class=\"grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 mt-16\">\n\t\t\t<a\n\t\t\t\thref=\"/blog/page-recipes\"\n\t\t\t\tclass=\"group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t><div\n\t\t\t\t\tclass=\"aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/blog/recipes.jpg\" alt=\"Page recipes hero\" />\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-xs font-medium text-muted-foreground\">May 22 · 4 min read</p>\n\t\t\t\t<h3 class=\"text-base font-semibold text-foreground group-hover:text-primary\">\n\t\t\t\t\tPage recipes, explained\n\t\t\t\t</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tWhy we built a page-level recipe model.\n\t\t\t\t</p></a\n\t\t\t><a\n\t\t\t\thref=\"/blog/theming\"\n\t\t\t\tclass=\"group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t><div\n\t\t\t\t\tclass=\"aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105\"\n\t\t\t\t>\n\t\t\t\t\t<img src=\"/blog/theming.jpg\" alt=\"Theme cards\" />\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-xs font-medium text-muted-foreground\">May 14 · 6 min read</p>\n\t\t\t\t<h3 class=\"text-base font-semibold text-foreground group-hover:text-primary\">\n\t\t\t\t\tTheming with semantic tokens\n\t\t\t\t</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tOne swap, the whole site restyles.\n\t\t\t\t</p></a\n\t\t\t>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use on a /blog index, an about page's 'latest writing' section, or below the hero to surface fresh content. Three columns for short cards; two when excerpts are longer.",
+    "whenNotToUse": "Don't use for product features (use marketing-feature-grid) or product cards (use commerce-product-grid). Don't pad with stale posts to fill a row.",
+    "commonMistakes": [
+      "Omitting alt on preview images, so the index isn't navigable by screen reader.",
+      "Putting the meta as part of the title — keep it as a separate line so search results and feeds parse the title cleanly.",
+      "Mixing aspect ratios — the card uses 16/10; supply consistently cropped previews."
+    ],
+    "relatedComponents": [
+      "html-marketing-feature-grid",
+      "html-commerce-product-grid"
+    ],
+    "accessibilityNotes": "When href is set, the whole card is a single anchor with an accessible name from the title (and excerpt becomes adjacent text). When unset, the card renders as <article>. Images need alt text describing the preview.",
+    "tokenBudget": 677
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "content",
+    "blog",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

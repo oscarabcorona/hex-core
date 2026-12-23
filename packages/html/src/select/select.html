@@ -1,0 +1,60 @@
+<!-- Example: With label | A native select: the browser draws the option list, keyboard and screen-reader support included. -->
+<div class="grid w-full max-w-xs gap-1.5">
+	<label for="hex-select-fruit" class="text-sm font-medium leading-none">Fruit</label>
+	<div class="relative flex items-center">
+		<select
+			id="hex-select-fruit"
+			class="flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]"
+		>
+			<option value="" disabled selected>Select a fruit</option>
+			<option value="apple">Apple</option>
+			<option value="banana">Banana</option>
+			<option value="blueberry">Blueberry</option>
+		</select>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			class="h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]"
+		>
+			<path d="m7 15 5 5 5-5" />
+			<path d="m7 9 5-5 5 5" />
+		</svg>
+	</div>
+</div>
+
+<!-- Example: Grouped options | optgroup gives the list headings without any script. -->
+<div class="relative flex w-full max-w-xs items-center">
+	<select
+		aria-label="Timezone"
+		class="flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] has-[option[value='']:checked]:text-muted-foreground [&_option]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 appearance-none pr-[var(--space-8,2rem)]"
+	>
+		<optgroup label="North America">
+			<option value="est">Eastern Time</option>
+			<option value="pst">Pacific Time</option>
+		</optgroup>
+		<optgroup label="Europe">
+			<option value="gmt">Greenwich Mean Time</option>
+			<option value="cet">Central European Time</option>
+		</optgroup>
+	</select>
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+		class="h-4 w-4 opacity-50 pointer-events-none absolute right-[var(--space-3,0.75rem)]"
+	>
+		<path d="m7 15 5 5 5-5" />
+		<path d="m7 9 5-5 5 5" />
+	</svg>
+</div>

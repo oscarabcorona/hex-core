@@ -128,3 +128,13 @@ export type {
 	RecipeIndexItem,
 	RecipeStep,
 } from "./recipe-schema.js";
+export { fromPlatformSlug, PLATFORM_SLUG_PREFIX, isComponentItem, toPlatformSlug } from "./platform.js";
+export {
+	deriveHtmlSchema,
+	findReactIdioms,
+	HTML_REACT_IDIOMS,
+	HTML_SLUG_PREFIX,
+	isHtmlSlug,
+	toHtmlSlug,
+} from "./derive-html.js";
+export type { HtmlSchemaOverrides } from "./derive-html.js";

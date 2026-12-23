@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { parseGraph } from "@hex-core/payload";
 import pc from "picocolors";
 import { detectTailwind } from "../lib/detect-tailwind.js";
+import { HTML_STYLESHEET } from "../lib/html-template.js";
 import type { PlatformKind } from "../lib/detect-framework.js";
 import { detectSrcLayout, resolveAlias } from "../lib/resolve-alias.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
@@ -65,6 +66,12 @@ export async function runDoctor(
 	const checks: Check[] = [];
 	checks.push(checkHexConfig(ctx));
 	checks.push(checkTailwind(ctx));
+	// An HTML project has no aliases, no lib/utils, no React peers and no
+	// shadcn to migrate from: the stylesheet is the whole setup.
+	if (ctx.platform === "html") {
+		checks.push(checkHtmlStylesheet(ctx));
+		return checks;
+	}
 	checks.push(checkAliasConsistency(ctx));
 	checks.push(checkLibUtils(ctx));
 	if (ctx.platform === "native") {
@@ -349,6 +356,28 @@ function pickComponentsDir(cwd: string, aliases: AliasConfig): string {
 	return resolved;
 }
 
+/**
+ * The HTML project's stylesheet: `hex.css`, which `hex init --platform html`
+ * writes with Tailwind and the theme tokens.
+ * @param ctx - Doctor context
+ * @returns The check result
+ */
+function checkHtmlStylesheet(ctx: DoctorContext): Check {
+	const target = path.join(ctx.cwd, HTML_STYLESHEET);
+	if (!fs.existsSync(target)) {
+		return { name: HTML_STYLESHEET, status: "fail", hint: "Run `hex init --platform html` to write it." };
+	}
+	const css = fs.readFileSync(target, "utf8");
+	if (!css.includes('@import "tailwindcss"')) {
+		return {
+			name: HTML_STYLESHEET,
+			status: "warn",
+			hint: `${HTML_STYLESHEET} does not import tailwindcss; run \`hex init --platform html --overwrite hex.css\` to restore it.`,
+		};
+	}
+	return { name: HTML_STYLESHEET, status: "pass" };
+}
+
 function checkHexConfig(ctx: DoctorContext): Check {
 	const exists = fs.existsSync(path.join(ctx.cwd, "hex.config.json"));
 	return {
@@ -376,6 +405,14 @@ function checkTailwind(ctx: DoctorContext): Check {
 			name: `tailwindcss ${ctx.tailwindVersion}`,
 			status: "fail",
 			hint: "NativeWind 4 requires Tailwind 3.4.x; the scaffolded config is the v3 shape and v4 cannot load it. Run `pnpm add -D tailwindcss@^3.4.0`.",
+		};
+	}
+	// The HTML items use v4 syntax (`inset-ring-*`, `@custom-variant`).
+	if (ctx.platform === "html" && ctx.tailwindVersion !== "v4") {
+		return {
+			name: `tailwindcss ${ctx.tailwindVersion}`,
+			status: "fail",
+			hint: "The HTML items need Tailwind v4. Run `npm install -D tailwindcss@^4`.",
 		};
 	}
 	return {

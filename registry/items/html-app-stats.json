@@ -1,0 +1,90 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-app-stats",
+  "displayName": "AppStats",
+  "description": "A row of KPI stat cards: label, value, and an optional colored delta with a directional caret (increase / decrease / neutral). Two, three, or four columns. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "app",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "columns",
+      "description": "Cards per row on desktop.",
+      "values": [
+        {
+          "value": "four",
+          "description": "Four across.",
+          "useWhen": "Four headline KPIs on a wide dashboard."
+        },
+        {
+          "value": "three",
+          "description": "Three across.",
+          "useWhen": "Three primary metrics."
+        },
+        {
+          "value": "two",
+          "description": "Two across.",
+          "useWhen": "Two metrics, or a narrow content column."
+        }
+      ],
+      "default": "four"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/app-stats.html",
+      "content": "<!-- Example: Four KPI cards with deltas | Headline metrics with colored change indicators. -->\n<div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4\">\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Revenue</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">$48.2k</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-primary\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 4l4 5H4l4-5z\"></path></svg\n\t\t\t\t>+12%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Active users</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">12,480</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-primary\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 4l4 5H4l4-5z\"></path></svg\n\t\t\t\t>+4%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Churn</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">1.8%</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-destructive\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 12L4 7h8l-4 5z\"></path></svg\n\t\t\t\t>-0.3%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Open tickets</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">37</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-muted-foreground\">0%</span>\n\t\t</div>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "card",
+    "card-foreground",
+    "border",
+    "primary",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Four KPI cards with deltas",
+      "description": "Headline metrics with colored change indicators.",
+      "code": "<div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4\">\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Revenue</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">$48.2k</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-primary\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 4l4 5H4l4-5z\"></path></svg\n\t\t\t\t>+12%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Active users</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">12,480</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-primary\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 4l4 5H4l4-5z\"></path></svg\n\t\t\t\t>+4%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Churn</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">1.8%</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-destructive\"\n\t\t\t\t><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" class=\"size-3.5\">\n\t\t\t\t\t<path d=\"M8 12L4 7h8l-4 5z\"></path></svg\n\t\t\t\t>-0.3%</span\n\t\t\t>\n\t\t</div>\n\t</div>\n\t<div\n\t\tclass=\"flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm\"\n\t>\n\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t<span class=\"text-sm font-medium text-muted-foreground\">Open tickets</span>\n\t\t</div>\n\t\t<div class=\"flex items-baseline gap-2\">\n\t\t\t<span class=\"text-2xl font-semibold tracking-tight text-foreground\">37</span\n\t\t\t><span class=\"flex items-center gap-0.5 text-sm font-medium text-muted-foreground\">0%</span>\n\t\t</div>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use at the top of a dashboard to surface headline KPIs. Match the columns count to the number of stats. Set changeType so deltas read as good/bad at a glance.",
+    "whenNotToUse": "Don't use for a single metric (use plain text) or for time-series data (use a chart artifact). Don't pack more than four cards per row.",
+    "commonMistakes": [
+      "Relying on color alone for increase/decrease — the caret direction and the sign in the change text both encode it, so keep the sign (e.g. '-0.3%').",
+      "Setting changeType='increase' for a metric where down is good (e.g. churn) — pick the type by sentiment, not arithmetic.",
+      "Mismatched columns and stat count, leaving a ragged row."
+    ],
+    "relatedComponents": [
+      "html-card",
+      "html-app-data-table"
+    ],
+    "accessibilityNotes": "Deltas don't rely on color alone: a directional caret plus the signed change text convey direction. Carets are aria-hidden. Values and labels are plain text, read in source order.",
+    "tokenBudget": 796
+  },
+  "tags": [
+    "block",
+    "app",
+    "stats",
+    "kpi",
+    "dashboard",
+    "metrics",
+    "html",
+    "tailwind"
+  ]
+}

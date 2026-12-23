@@ -1,0 +1,84 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-app-grid-list",
+  "displayName": "AppGridList",
+  "description": "Grid variant of app-stacked-list — same item shape rendered as cards in a 2- or 3-column grid. Each card: optional leading media + title + meta + description + actions. Cards become a single linked surface when href is set. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "app",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "columns",
+      "description": "Cards per row on desktop.",
+      "values": [
+        {
+          "value": "three",
+          "description": "Three across.",
+          "useWhen": "Standard card grid for entities (projects, dashboards)."
+        },
+        {
+          "value": "two",
+          "description": "Two across.",
+          "useWhen": "Longer descriptions or larger media previews."
+        }
+      ],
+      "default": "three"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/app-grid-list.html",
+      "content": "<!-- Example: Projects grid | Three cards with leading icon, title, meta, description, and an action. -->\n<section class=\"flex flex-col gap-4\">\n\t<div class=\"flex flex-col gap-1\">\n\t\t<h2 class=\"text-lg font-semibold text-foreground\">Projects</h2>\n\t</div>\n\t<div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3\">\n\t\t<a\n\t\t\thref=\"/projects/customer-dashboard\"\n\t\t\tclass=\"flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n\t\t\t><div class=\"flex flex-1 flex-col gap-1\">\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Customer dashboard</h3>\n\t\t\t\t<p class=\"text-xs text-muted-foreground\">Updated 2h ago</p>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tInternal analytics for the sales team.\n\t\t\t\t</p>\n\t\t\t</div></a\n\t\t>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "card",
+    "card-foreground",
+    "border",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Projects grid",
+      "description": "Three cards with leading icon, title, meta, description, and an action.",
+      "code": "<section class=\"flex flex-col gap-4\">\n\t<div class=\"flex flex-col gap-1\">\n\t\t<h2 class=\"text-lg font-semibold text-foreground\">Projects</h2>\n\t</div>\n\t<div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3\">\n\t\t<a\n\t\t\thref=\"/projects/customer-dashboard\"\n\t\t\tclass=\"flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n\t\t\t><div class=\"flex flex-1 flex-col gap-1\">\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Customer dashboard</h3>\n\t\t\t\t<p class=\"text-xs text-muted-foreground\">Updated 2h ago</p>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">\n\t\t\t\t\tInternal analytics for the sales team.\n\t\t\t\t</p>\n\t\t\t</div></a\n\t\t>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for browsing entities (projects, dashboards, files) where a card preview reads better than a row. Pair href on each card to navigate to the entity's detail page. For columnar data, use app-data-table; for compact row lists, use app-stacked-list.",
+    "whenNotToUse": "Don't use for tabular data (use app-data-table) or feed-style activity (use app-feed). Don't mix card sizes — let the grid stay uniform.",
+    "commonMistakes": [
+      "Putting actions inside a linked card — nested interactive elements; either drop href or move actions off the card.",
+      "Mixing very short descriptions with very long ones — cards line up by max content; truncate or normalize."
+    ],
+    "relatedComponents": [
+      "html-app-stacked-list",
+      "html-app-data-table",
+      "html-card"
+    ],
+    "accessibilityNotes": "When href is set the card is a single anchor with an accessible name from the title. Focus ring is visible (not inset). Unlinked cards render as <article>.",
+    "tokenBudget": 267
+  },
+  "tags": [
+    "block",
+    "app",
+    "list",
+    "grid-list",
+    "dashboard",
+    "html",
+    "tailwind"
+  ]
+}

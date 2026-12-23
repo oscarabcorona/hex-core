@@ -1,0 +1,85 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-testimonial",
+  "displayName": "MarketingTestimonial",
+  "description": "A testimonials section. 'single' features one large centered quote; 'grid' lays out several quote cards with author + avatar. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "layout",
+      "description": "Testimonial composition.",
+      "values": [
+        {
+          "value": "single",
+          "description": "One large centered quote.",
+          "useWhen": "You have one strong, high-trust quote to feature."
+        },
+        {
+          "value": "grid",
+          "description": "A grid of quote cards.",
+          "useWhen": "You have several shorter quotes to show as social proof."
+        }
+      ],
+      "default": "single"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-testimonial.html",
+      "content": "<!-- Example: Featured single quote | One large centered testimonial with author and avatar. -->\n<section class=\"bg-background py-24 sm:py-32\">\n\t<figure class=\"mx-auto flex max-w-3xl flex-col items-center gap-8 px-6 text-center lg:px-8\">\n\t\t<blockquote class=\"text-balance text-2xl font-medium text-foreground sm:text-3xl\">\n\t\t\tHex cut our design-to-ship time in half.\n\t\t</blockquote>\n\t\t<figcaption>\n\t\t\t<div class=\"flex items-center gap-3\">\n\t\t\t\t<div class=\"flex-none\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"relative flex h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)] shrink-0 overflow-hidden rounded-full\"\n\t\t\t\t\t\t><span\n\t\t\t\t\t\t\tclass=\"flex h-full w-full items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground\"\n\t\t\t\t\t\t\t>JL</span\n\t\t\t\t\t\t></span\n\t\t\t\t\t>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"text-sm\">\n\t\t\t\t\t<div class=\"font-semibold text-foreground\">Jordan Lee</div>\n\t\t\t\t\t<div class=\"text-muted-foreground\">Head of Design, Acme</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</figcaption>\n\t</figure>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "card",
+    "card-foreground",
+    "border",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Featured single quote",
+      "description": "One large centered testimonial with author and avatar.",
+      "code": "<section class=\"bg-background py-24 sm:py-32\">\n\t<figure class=\"mx-auto flex max-w-3xl flex-col items-center gap-8 px-6 text-center lg:px-8\">\n\t\t<blockquote class=\"text-balance text-2xl font-medium text-foreground sm:text-3xl\">\n\t\t\tHex cut our design-to-ship time in half.\n\t\t</blockquote>\n\t\t<figcaption>\n\t\t\t<div class=\"flex items-center gap-3\">\n\t\t\t\t<div class=\"flex-none\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"relative flex h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)] shrink-0 overflow-hidden rounded-full\"\n\t\t\t\t\t\t><span\n\t\t\t\t\t\t\tclass=\"flex h-full w-full items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground\"\n\t\t\t\t\t\t\t>JL</span\n\t\t\t\t\t\t></span\n\t\t\t\t\t>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"text-sm\">\n\t\t\t\t\t<div class=\"font-semibold text-foreground\">Jordan Lee</div>\n\t\t\t\t\t<div class=\"text-muted-foreground\">Head of Design, Acme</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</figcaption>\n\t</figure>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to add social proof below features or pricing. 'single' for one high-trust quote; 'grid' for several shorter quotes.",
+    "whenNotToUse": "Don't use for logo-only social proof (use marketing-logo-cloud) or for case-study long-form content. Don't fabricate quotes.",
+    "commonMistakes": [
+      "Using 'grid' layout with a single testimonial — leaves a lopsided row; use 'single'.",
+      "Putting the author name inside the quote text instead of authorName, which breaks the figure/figcaption structure.",
+      "Avatars with no empty alt — decorative avatars should have alt=\"\" since the name is already in text."
+    ],
+    "relatedComponents": [
+      "html-marketing-logo-cloud",
+      "html-marketing-feature-grid",
+      "html-card"
+    ],
+    "accessibilityNotes": "Each testimonial is a <figure> with the attribution in <figcaption>, so the quote and its author are programmatically associated. Avatars are decorative (the name is text) and should carry empty alt.",
+    "tokenBudget": 288
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "testimonial",
+    "social-proof",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

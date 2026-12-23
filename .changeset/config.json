@@ -9,7 +9,8 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "docs",
-    "native-playground"
+    "native-playground",
+    "@hex-core/html"
   ],
   "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
     "onlyUpdatePeerDependentsWhenOutOfRange": true

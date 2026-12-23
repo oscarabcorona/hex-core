@@ -12,14 +12,16 @@ export type FrameworkKind =
 	| "expo-router"
 	| "expo"
 	| "react-native"
+	| "html"
 	| "unknown";
 
 /**
  * Which renderer the project targets. Mirrors the `platform` field on
- * registry items: a React Native project installs `native-*` items, a web
+ * registry items: a React Native project installs `native-*` items, a plain
+ * HTML + Tailwind project installs `html-*` items, and a web (React DOM)
  * project installs the unprefixed ones.
  */
-export type PlatformKind = "web" | "native";
+export type PlatformKind = "web" | "native" | "html";
 
 export interface FrameworkDetection {
 	kind: FrameworkKind;
@@ -33,7 +35,8 @@ export interface FrameworkDetection {
 	label: string;
 }
 
-interface PackageJson {
+/** The dependency fields of a `package.json`. */
+export interface PackageJson {
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
 }
@@ -43,7 +46,7 @@ interface PackageJson {
  * @param cwd - Project root.
  * @returns Parsed package.json or null on any read/parse error.
  */
-function readPackageJson(cwd: string): PackageJson | null {
+export function readPackageJson(cwd: string): PackageJson | null {
 	const file = path.join(cwd, "package.json");
 	if (!fs.existsSync(file)) return null;
 	try {
@@ -59,8 +62,34 @@ function readPackageJson(cwd: string): PackageJson | null {
  * @param name - Exact package name to look up.
  * @returns True when the spec is present in either bucket.
  */
-function hasDep(pkg: PackageJson, name: string): boolean {
+export function hasDep(pkg: PackageJson, name: string): boolean {
 	return Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
+}
+
+/**
+ * UI frameworks whose projects also have a root `index.html`. They render
+ * their own components, so they are not detected as plain HTML; someone who
+ * wants the markup there asks for it with `--platform html`.
+ */
+const OTHER_FRAMEWORKS: Readonly<Record<string, string>> = {
+	vue: "Vue",
+	svelte: "Svelte",
+	"solid-js": "Solid",
+	preact: "Preact",
+	"@angular/core": "Angular",
+	"@builder.io/qwik": "Qwik",
+	"@qwik.dev/core": "Qwik",
+	astro: "Astro",
+};
+
+/**
+ * The non-React UI framework a project declares, if any.
+ * @param pkg - Parsed package.json, or null when there is none
+ * @returns Its display name, or null
+ */
+function otherFramework(pkg: PackageJson | null): string | null {
+	if (pkg === null) return null;
+	return Object.entries(OTHER_FRAMEWORKS).find(([dep]) => hasDep(pkg, dep))?.[1] ?? null;
 }
 
 /**
@@ -193,6 +222,21 @@ export function detectFramework(cwd: string): FrameworkDetection {
 		};
 	}
 
+	// A page with no UI framework: a root index.html, no `react` and none of
+	// OTHER_FRAMEWORKS, with or without a package.json. Vanilla Vite lands here
+	// too; Vite + React or Vue falls through to the Vite branch below.
+	const other = pkg !== null && hasDep(pkg, "react") ? null : otherFramework(pkg);
+	if (exists(cwd, "index.html") && other === null && !(pkg && hasDep(pkg, "react"))) {
+		const vite = pkg !== null && hasDep(pkg, "vite");
+		return {
+			kind: "html",
+			platform: "html",
+			srcDir: false,
+			entryHint: "index.html",
+			label: vite ? "HTML + Vite (no React)" : "HTML (no React)",
+		};
+	}
+
 	if (pkg && hasDep(pkg, "@craco/craco")) {
 		return {
 			platform: "web",
@@ -219,7 +263,7 @@ export function detectFramework(cwd: string): FrameworkDetection {
 			kind: "vite",
 			srcDir: true,
 			entryHint: exists(cwd, "src", "main.tsx") ? "src/main.tsx" : "src/main.jsx",
-			label: "Vite + React",
+			label: other === null ? "Vite + React" : `Vite + ${other} (pass --platform html for markup)`,
 		};
 	}
 

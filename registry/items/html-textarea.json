@@ -1,0 +1,66 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-textarea",
+  "displayName": "Textarea",
+  "description": "A styled multi-line text input with smooth focus transitions and shadow effects.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/textarea.html",
+      "content": "<!-- Example: Basic | Simple textarea -->\n<textarea\n\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"Type your message...\"\n></textarea>\n\n<!-- Example: With label | Textarea paired with a label -->\n<div class=\"grid gap-1.5\">\n\t<label\n\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\tfor=\"message\"\n\t\t>Message</label\n\t><textarea\n\t\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\tid=\"message\"\n\t\tplaceholder=\"Type your message...\"\n\t></textarea>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "ring",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Basic",
+      "description": "Simple textarea",
+      "code": "<textarea\n\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\tplaceholder=\"Type your message...\"\n></textarea>"
+    },
+    {
+      "title": "With label",
+      "description": "Textarea paired with a label",
+      "code": "<div class=\"grid gap-1.5\">\n\t<label\n\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\tfor=\"message\"\n\t\t>Message</label\n\t><textarea\n\t\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\tid=\"message\"\n\t\tplaceholder=\"Type your message...\"\n\t></textarea>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for multi-line text input: comments, descriptions, messages, notes. Always pair with a Label.",
+    "whenNotToUse": "Don't use for single-line input (use Input). Don't use for rich text editing.",
+    "commonMistakes": [
+      "Missing associated Label",
+      "Not setting a reasonable min-height or rows"
+    ],
+    "relatedComponents": [
+      "html-input"
+    ],
+    "accessibilityNotes": "Always pair with a Label using htmlFor/id. Consider aria-describedby for character limits.",
+    "tokenBudget": 374
+  },
+  "tags": [
+    "textarea",
+    "text",
+    "form",
+    "multiline",
+    "input",
+    "html",
+    "tailwind"
+  ]
+}

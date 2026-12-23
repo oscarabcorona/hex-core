@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseMap, type RegistryItem } from "@hex-core/payload";
-import { resolveInternalDepForPlatform, SLUG_REGEX } from "@hex-core/registry";
+import { resolveInternalDepForPlatform, SLUG_REGEX, toPlatformSlug } from "@hex-core/registry";
 import pc from "picocolors";
 import { z } from "zod";
 import {
@@ -37,13 +37,14 @@ function mainComponentPathFor(ctx: Context, slug: string): string | null {
 	const item = readItem(path.join(ctx.registryDir, "items"), slug) as
 		| { files?: { path: string }[] }
 		| null;
-	const file = item?.files?.find((f) => f.path.startsWith("components/ui/"));
+	const file = item?.files?.find((f) => f.path.startsWith("components/ui/") || f.path.startsWith("components/hex/"));
 	if (!file) return null;
 	return path.relative(ctx.cwd, resolveWritePath(ctx.cwd, ctx.aliases, file.path));
 }
 
 /**
- * Slugs already on disk under the consumer's `components/ui/` alias.
+ * Slugs already on disk under the consumer's `components/ui/` alias (or
+ * `components/hex/` in an HTML project).
  * Pure read — used by both the related-primitives nudge and the
  * layout-pack nudge to filter out things the user already has.
  * @param ctx - Shared add context with resolved aliases.
@@ -51,11 +52,11 @@ function mainComponentPathFor(ctx: Context, slug: string): string | null {
  */
 function listInstalledSlugs(ctx: Context): Set<string> {
 	const dir = resolveAlias(ctx.cwd, ctx.aliases.components);
-	const ui = path.join(dir, "ui");
+	const ui = path.join(dir, ctx.platform === "html" ? "hex" : "ui");
 	if (!fs.existsSync(ui)) return new Set();
 	const out = new Set<string>();
 	for (const entry of fs.readdirSync(ui)) {
-		const match = /^([a-z][a-z0-9-]*)\.tsx?$/.exec(entry);
+		const match = (ctx.platform === "html" ? /^([a-z][a-z0-9-]*)\.html$/ : /^([a-z][a-z0-9-]*)\.tsx?$/).exec(entry);
 		const slug = match?.[1];
 		if (slug) out.add(slug);
 	}
@@ -113,6 +114,27 @@ function readItem(itemsDir: string, slug: string): RegistryItem | null {
 	}
 }
 
+/** How each platform is named in the CLI's messages. */
+const PLATFORM_LABEL: Readonly<Record<PlatformKind, string>> = {
+	web: "web (React)",
+	native: "React Native",
+	html: "HTML",
+};
+
+/**
+ * Tell the user how to load the behavior scripts an HTML item installed.
+ * Markup is pasted by hand, so nothing else would reference them.
+ * @param scripts - Cwd-relative paths of the installed `.js` files
+ * @param dryRun - Whether nothing was actually written
+ */
+function printHtmlScriptHint(scripts: readonly string[], dryRun: boolean): void {
+	console.log(`\n${dryRun ? "Would print next steps:" : "Next steps:"}`);
+	console.log("  Copy the markup you want from the .html files, then load each script once per page:");
+	for (const script of scripts) {
+		console.log(`  <script type="module" src="/${script.split(path.sep).join("/")}"></script>`);
+	}
+}
+
 function printRelatedPrimitivesHint(ctx: Context, runSlugs: Iterable<string>): void {
 	const registryDir = ctx.registryDir;
 	const itemsDir = path.join(registryDir, "items");
@@ -148,7 +170,7 @@ function printRelatedPrimitivesHint(ctx: Context, runSlugs: Iterable<string>): v
 	// "you might want next" list.
 	for (const slug of onDisk) {
 		suggestions.delete(slug);
-		if (ctx.platform === "native") suggestions.delete(`native-${slug}`);
+		suggestions.delete(toPlatformSlug(slug, ctx.platform));
 	}
 	if (suggestions.size === 0) return;
 	const ordered = [...suggestions].sort();
@@ -166,8 +188,8 @@ function printRelatedPrimitivesHint(ctx: Context, runSlugs: Iterable<string>): v
  */
 function printLayoutPackNudge(ctx: Context, runSlugs: Iterable<string>): void {
 	// The layout pack is web-only — a React Native app composes with `View`
-	// and gap classes, and none of these six have a native port to suggest.
-	if (ctx.platform === "native") return;
+	// and gap classes, and an HTML page with plain flex and grid classes.
+	if (ctx.platform !== "web") return;
 	const runSet = new Set(runSlugs);
 	const onDisk = listInstalledSlugs(ctx);
 	const haveLayout = LAYOUT_PACK.some((slug) => runSet.has(slug) || onDisk.has(slug));
@@ -231,6 +253,8 @@ interface Context {
 	pendingHeavyPeers: Map<string, PendingHeavyPeer>;
 	/** Files that would be written (in dry-run) or were written. Cwd-relative for stable display. */
 	plannedWrites: string[];
+	/** Cwd-relative paths of the behavior scripts HTML items installed, for the script-tag hint. */
+	htmlScripts: string[];
 	/** Render target for this run; items of the other platform are refused. */
 	platform: PlatformKind;
 }
@@ -349,14 +373,13 @@ function installOne(name: string, ctx: Context): string[] | null {
 	// with an error pointing at the component rather than at this decision.
 	const itemPlatform = item.platform ?? "web";
 	if (itemPlatform !== ctx.platform) {
-		const other = ctx.platform === "native" ? "web" : "React Native";
 		console.error(
-			`Component "${name}" is a ${other} component; this project is ${ctx.platform === "native" ? "React Native" : "web"}.`,
+			`Component "${name}" is a ${PLATFORM_LABEL[itemPlatform]} component; this project is ${PLATFORM_LABEL[ctx.platform]}.`,
 		);
 		console.error(
-			ctx.platform === "native"
-				? `  No native port exists yet. Run \`hex list --platform native\` to see what does.`
-				: `  Pass --platform native if this really is a React Native project.`,
+			ctx.platform === "web"
+				? `  Pass --platform ${itemPlatform} if this really is a ${PLATFORM_LABEL[itemPlatform]} project.`
+				: `  No ${PLATFORM_LABEL[ctx.platform]} version exists yet. Run \`hex list --platform ${ctx.platform}\` to see what does.`,
 		);
 		return null;
 	}
@@ -380,8 +403,10 @@ function installOne(name: string, ctx: Context): string[] | null {
 		// Registry items ship with monorepo-source-style imports
 		// (e.g. `../command/command.js`). Rewrite to the consumer's alias
 		// paths and drop `.js` suffixes before writing to disk.
+		// HTML items are copied as they are: their scripts import nothing.
 		const rewritten =
-			file.type === "registry:component" || file.type === "registry:lib" || /\.(?:tsx?|jsx?)$/.test(file.path)
+			itemPlatform !== "html" &&
+			(file.type === "registry:component" || file.type === "registry:lib" || /\.(?:tsx?|jsx?)$/.test(file.path))
 				? rewriteRegistryImports(file.content, ctx.aliases)
 				: file.content;
 
@@ -426,6 +451,11 @@ function installOne(name: string, ctx: Context): string[] | null {
 		}
 		ctx.plannedWrites.push(display);
 		console.log(`  ${pc.green("Write:")} ${display}`);
+	}
+	if (itemPlatform === "html") {
+		for (const file of item.files) {
+			if (file.path.endsWith(".js")) ctx.htmlScripts.push(displayPath(ctx.cwd, resolveWritePath(ctx.cwd, ctx.aliases, file.path)));
+		}
 	}
 
 	const deps = item.dependencies ?? {};
@@ -483,7 +513,7 @@ function installOne(name: string, ctx: Context): string[] | null {
 		// renderer's component.
 		const depSlug = resolveInternalDepForPlatform(
 			dep,
-			item.platform === "native" ? "native" : "web",
+			itemPlatform,
 			(name) => readItem(itemsDir, name) !== null,
 		);
 		if (!depSlug) {
@@ -549,9 +579,9 @@ export async function addComponents(components: string[], options: AddOptions): 
 		if (resolved.rewritten) rewrites.push({ from: name, to: resolved.slug });
 	}
 	if (rewrites.length > 0) {
-		const detail = source === "flag" ? "--platform native" : source === "config" ? "hex.config.json" : label;
+		const detail = source === "flag" ? `--platform ${platform}` : source === "config" ? "hex.config.json" : label;
 		console.log(
-			pc.dim(`Native project (${detail}) — installing ${rewrites.map((r) => r.to).join(", ")}.`),
+			pc.dim(`${PLATFORM_LABEL[platform]} project (${detail}) — installing ${rewrites.map((r) => r.to).join(", ")}.`),
 		);
 	}
 
@@ -573,6 +603,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 		postInstallHints: new Set(),
 		pendingHeavyPeers: new Map(),
 		plannedWrites: [],
+		htmlScripts: [],
 		platform,
 	};
 
@@ -677,6 +708,8 @@ export async function addComponents(components: string[], options: AddOptions): 
 			}
 		}
 	}
+
+	if (ctx.htmlScripts.length > 0) printHtmlScriptHint(ctx.htmlScripts, options.dryRun === true);
 
 	if (ctx.postInstallHints.size > 0) {
 		const heading = options.dryRun ? `Would print next steps:` : `Next steps:`;

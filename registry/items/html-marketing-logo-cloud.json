@@ -1,0 +1,60 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-logo-cloud",
+  "displayName": "MarketingLogoCloud",
+  "description": "A row of customer or partner logos with an optional caption. Each logo is your own <img>, inline SVG or wordmark. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-logo-cloud.html",
+      "content": "<!-- Example: Logo cloud with caption | Five customer logos under a caption. -->\n<link rel=\"preload\" as=\"image\" href=\"/logos/acme.svg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/logos/globex.svg\"\n/><link rel=\"preload\" as=\"image\" href=\"/logos/initech.svg\" />\n<section class=\"bg-background py-16 sm:py-24\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<p class=\"text-center text-sm font-medium text-muted-foreground\">Trusted by teams everywhere</p>\n\t\t<div class=\"grid grid-cols-2 items-center gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-5 mt-10\">\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/acme.svg\" alt=\"Acme\" />\n\t\t\t</div>\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/globex.svg\" alt=\"Globex\" />\n\t\t\t</div>\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/initech.svg\" alt=\"Initech\" />\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Logo cloud with caption",
+      "description": "Five customer logos under a caption.",
+      "code": "<link rel=\"preload\" as=\"image\" href=\"/logos/acme.svg\" /><link\n\trel=\"preload\"\n\tas=\"image\"\n\thref=\"/logos/globex.svg\"\n/><link rel=\"preload\" as=\"image\" href=\"/logos/initech.svg\" />\n<section class=\"bg-background py-16 sm:py-24\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<p class=\"text-center text-sm font-medium text-muted-foreground\">Trusted by teams everywhere</p>\n\t\t<div class=\"grid grid-cols-2 items-center gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-5 mt-10\">\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/acme.svg\" alt=\"Acme\" />\n\t\t\t</div>\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/globex.svg\" alt=\"Globex\" />\n\t\t\t</div>\n\t\t\t<div\n\t\t\t\tclass=\"flex items-center justify-center text-muted-foreground [&_img]:max-h-10 [&_img]:w-auto [&_img]:object-contain\"\n\t\t\t>\n\t\t\t\t<img src=\"/logos/initech.svg\" alt=\"Initech\" />\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use directly below the hero as social proof. Supply real customer or integration logos as <img> or inline SVG nodes.",
+    "whenNotToUse": "Don't use for navigation or as a feature grid. Don't pad with placeholder logos — fewer real logos beat many fake ones.",
+    "commonMistakes": [
+      "Forgetting alt text on logo <img>s, so the brand names aren't announced.",
+      "Passing huge images — the grid caps height at ~2.5rem; export trimmed logos."
+    ],
+    "relatedComponents": [
+      "html-marketing-hero",
+      "html-marketing-feature-grid"
+    ],
+    "accessibilityNotes": "Logos are images — each <img> needs an alt of the brand name. The caption is a plain <p>, not a heading, so it doesn't disrupt heading order.",
+    "tokenBudget": 373
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "logos",
+    "social-proof",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

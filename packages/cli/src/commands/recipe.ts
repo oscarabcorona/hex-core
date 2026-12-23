@@ -4,7 +4,14 @@ import { SLUG_REGEX } from "@hex-core/registry";
 import { printSkillsHint } from "../lib/post-install.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
 import { resolvePlatform } from "../lib/resolve-platform.js";
+import type { PlatformKind } from "../lib/detect-framework.js";
 import { addComponents } from "./add.js";
+
+/** What a recipe's platform is called in the refusal message. Recipes target React only. */
+const RECIPE_TARGET: Readonly<Record<"web" | "native", string>> = { web: "the web", native: "React Native" };
+
+/** What the project's platform is called in the refusal message. */
+const PROJECT_LABEL: Readonly<Record<PlatformKind, string>> = { web: "web", native: "React Native", html: "HTML" };
 
 type RecipeKind = "component" | "page";
 type PageType = "landing" | "app" | "ecommerce";
@@ -135,10 +142,14 @@ export async function addRecipe(
 	const recipePlatform = recipe.platform ?? "web";
 	if (recipePlatform !== projectPlatform) {
 		console.error(
-			`Recipe "${slug}" targets ${recipePlatform === "native" ? "React Native" : "the web"}; this project is ${projectPlatform === "native" ? "React Native" : "web"}.`,
+			`Recipe "${slug}" targets ${RECIPE_TARGET[recipePlatform]}; this project is ${PROJECT_LABEL[projectPlatform]}.`,
 		);
+		// Recipes exist for web and native only, so an HTML project has no
+		// counterpart to be sent to.
 		const sibling = recipePlatform === "web" ? `${slug}-native` : slug.replace(/-native$/, "");
-		if (fs.existsSync(path.join(registryDir, "recipes", `${sibling}.json`))) {
+		if (projectPlatform === "html") {
+			console.error("  Recipes install React components. Run `hex list --platform html` and add the items you need.");
+		} else if (fs.existsSync(path.join(registryDir, "recipes", `${sibling}.json`))) {
 			console.error(`  Use \`hex recipe add ${sibling}\` instead.`);
 		} else {
 			console.error(`  Run \`hex list --platform ${projectPlatform}\` to see the recipes that apply.`);

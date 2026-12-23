@@ -33,6 +33,7 @@ import {
 	resolveInternalDepForPlatform,
 } from "../packages/registry/src/recipe-schema.js";
 import { NATIVE_SLUG_PREFIX } from "../packages/registry/src/derive-native.js";
+import { findReactIdioms, HTML_SLUG_PREFIX } from "../packages/registry/src/derive-html.js";
 import { schemaWireShape } from "../packages/mcp-server/src/tools/get-component-schema.js";
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -131,26 +132,11 @@ const NATIVE_DOM_LEAKS: LeakRule[] = [
 ];
 
 /**
- * Run the platform-consistency checks for one parsed item.
- *
- * Web items may not carry the native prefix; native items must, and must
- * not leak DOM idioms into the prose or examples an agent will copy.
+ * Every text surface of an item an agent reads or copies, labelled by field.
  * @param item - The parsed registry item
- * @returns Human-readable failure strings (empty when the item passes)
+ * @returns `[field, text]` pairs
  */
-function checkPlatform(item: RegistryItem): string[] {
-	const errors: string[] = [];
-	const prefixed = item.name.startsWith(NATIVE_SLUG_PREFIX);
-
-	if (item.platform === "web" && prefixed) {
-		errors.push(`name carries the "${NATIVE_SLUG_PREFIX}" prefix but platform is "web"`);
-		return errors;
-	}
-	if (item.platform !== "native") return errors;
-	if (!prefixed) {
-		errors.push(`platform is "native" but name does not start with "${NATIVE_SLUG_PREFIX}"`);
-	}
-
+function textSurfaces(item: RegistryItem): Array<[string, string]> {
 	const { ai } = item;
 	// Every prose surface, not just the hand-written ones. `deriveNativeSchema`
 	// inherits props, variants, slots and example descriptions from the web
@@ -182,7 +168,44 @@ function checkPlatform(item: RegistryItem): string[] {
 			[`examples[${i}].description`, e.description],
 		]),
 	];
-	for (const [field, text] of surfaces) {
+	return surfaces;
+}
+
+/**
+ * Run the platform-consistency checks for one parsed item.
+ *
+ * A platform prefix and the `platform` field must agree in both directions:
+ * web items carry no prefix, native items carry `native-` and HTML items
+ * `html-`. Native items must not leak DOM idioms into the prose or examples
+ * an agent will copy, and HTML items must not leak React ones.
+ * @param item - The parsed registry item
+ * @returns Human-readable failure strings (empty when the item passes)
+ */
+function checkPlatform(item: RegistryItem): string[] {
+	const errors: string[] = [];
+	const prefixes = { native: NATIVE_SLUG_PREFIX, html: HTML_SLUG_PREFIX } as const;
+	for (const [platform, prefix] of Object.entries(prefixes)) {
+		const prefixed = item.name.startsWith(prefix);
+		if (prefixed && item.platform !== platform) {
+			errors.push(`name carries the "${prefix}" prefix but platform is "${item.platform}"`);
+		}
+		if (!prefixed && item.platform === platform) {
+			errors.push(`platform is "${platform}" but name does not start with "${prefix}"`);
+		}
+	}
+	if (errors.length > 0) return errors;
+
+	if (item.platform === "html") {
+		for (const [field, text] of textSurfaces(item)) {
+			for (const label of findReactIdioms(text)) {
+				errors.push(`${field} leaks a React idiom (${label}) into an HTML item`);
+			}
+		}
+		return errors;
+	}
+	if (item.platform !== "native") return errors;
+
+	for (const [field, text] of textSurfaces(item)) {
 		for (const { re, label, allowNegated } of NATIVE_DOM_LEAKS) {
 			const leaks = allowNegated ? hasUnnegatedMatch(text, re) : re.test(text);
 			if (leaks) errors.push(`${field} leaks a DOM idiom (${label}) into a native item`);
@@ -395,7 +418,7 @@ if (reports.length > 0) {
 		for (const error of report.errors) console.error(`    ✗ ${error}`);
 	}
 	console.error(
-		"\nFix the schema source (packages/components/src/**/*.schema.ts, packages/native/src/**/*.schema.ts or packages/motion/src/schemas/*.schema.ts), then run: pnpm run build:registry",
+		"\nFix the schema source (packages/components/src/**/*.schema.ts, packages/native/src/**/*.schema.ts, packages/html/src/static-overrides.ts, packages/html/src/*/*.port.ts or packages/motion/src/schemas/*.schema.ts), then run: pnpm run build:registry",
 	);
 	process.exit(1);
 }

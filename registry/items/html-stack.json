@@ -1,0 +1,143 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-stack",
+  "displayName": "Stack",
+  "description": "Vertical flex flow with a gap from the spacing scale: the same classes as `flex flex-col gap-X`, with consistent spacing tokens.",
+  "category": "primitive",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "gap",
+      "description": "Vertical gap between children, bound to `--gap-*` tokens.",
+      "values": [
+        {
+          "value": "xs",
+          "description": "0.25rem — barely-there spacing."
+        },
+        {
+          "value": "sm",
+          "description": "0.5rem — tight grouping."
+        },
+        {
+          "value": "md",
+          "description": "1rem — default; standard rhythm."
+        },
+        {
+          "value": "lg",
+          "description": "1.5rem — section-level spacing."
+        },
+        {
+          "value": "xl",
+          "description": "2rem — major separation."
+        }
+      ],
+      "default": "md"
+    },
+    {
+      "name": "align",
+      "description": "Cross-axis alignment (CSS `align-items`).",
+      "values": [
+        {
+          "value": "start",
+          "description": "Children align to left edge."
+        },
+        {
+          "value": "center",
+          "description": "Children center horizontally."
+        },
+        {
+          "value": "end",
+          "description": "Children align to right edge."
+        },
+        {
+          "value": "stretch",
+          "description": "Default — children fill container width."
+        }
+      ],
+      "default": "stretch"
+    },
+    {
+      "name": "justify",
+      "description": "Main-axis distribution (CSS `justify-content`).",
+      "values": [
+        {
+          "value": "start",
+          "description": "Default — children pack to top."
+        },
+        {
+          "value": "center",
+          "description": "Children center vertically."
+        },
+        {
+          "value": "end",
+          "description": "Children pack to bottom."
+        },
+        {
+          "value": "between",
+          "description": "First child to top, last to bottom, even distribution."
+        }
+      ],
+      "default": "start"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/stack.html",
+      "content": "<!-- Example: Form sections | Lg gap separates labelled groups; nested Stack with sm gap groups label+input. -->\n<div class=\"flex flex-col gap-[var(--gap-lg,1.5rem)] items-stretch justify-start\">\n\t<div class=\"flex flex-col gap-[var(--gap-sm,0.5rem)] items-stretch justify-start\">\n\t\t<label\n\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t>Email</label\n\t\t><input\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t/>\n\t</div>\n\t<div class=\"flex flex-col gap-[var(--gap-sm,0.5rem)] items-stretch justify-start\">\n\t\t<label\n\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t>Password</label\n\t\t><input\n\t\t\ttype=\"password\"\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t/>\n\t</div>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSubmit\n\t</button>\n</div>\n\n<!-- Example: Centered hero | Center children horizontally for a centered call-to-action stack. -->\n<div class=\"flex flex-col gap-[var(--gap-md,1rem)] items-center justify-start\">\n\t<h1>Title</h1>\n\t<p>Subtitle</p>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tGet started\n\t</button>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "--gap-xs",
+    "--gap-sm",
+    "--gap-md",
+    "--gap-lg",
+    "--gap-xl"
+  ],
+  "examples": [
+    {
+      "title": "Form sections",
+      "description": "Lg gap separates labelled groups; nested Stack with sm gap groups label+input.",
+      "code": "<div class=\"flex flex-col gap-[var(--gap-lg,1.5rem)] items-stretch justify-start\">\n\t<div class=\"flex flex-col gap-[var(--gap-sm,0.5rem)] items-stretch justify-start\">\n\t\t<label\n\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t>Email</label\n\t\t><input\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t/>\n\t</div>\n\t<div class=\"flex flex-col gap-[var(--gap-sm,0.5rem)] items-stretch justify-start\">\n\t\t<label\n\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t>Password</label\n\t\t><input\n\t\t\ttype=\"password\"\n\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t/>\n\t</div>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSubmit\n\t</button>\n</div>"
+    },
+    {
+      "title": "Centered hero",
+      "description": "Center children horizontally for a centered call-to-action stack.",
+      "code": "<div class=\"flex flex-col gap-[var(--gap-md,1rem)] items-center justify-start\">\n\t<h1>Title</h1>\n\t<p>Subtitle</p>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tGet started\n\t</button>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use anywhere you'd write `flex flex-col gap-X`. Default for vertical lists of dissimilar items (label + input + helper text), section bodies, sidebar items, button groups stacked vertically.",
+    "whenNotToUse": "Don't use for tabular data — use `<table>` or DataTable. Don't use for grid-like layouts — use `Grid`. Don't reach for `Stack` when a single child needs no spacing — just render the child.",
+    "commonMistakes": [
+      "Setting `gap=\"md\"` then adding `mt-*` / `space-y-*` on individual children — pick one spacing system",
+      "Using `align=\"center\"` and wondering why children expand to full width — that's the `stretch` default for cross-axis",
+      "Nesting Stack inside Stack with the same gap when one Stack with two children would suffice"
+    ],
+    "relatedComponents": [
+      "html-cluster"
+    ],
+    "accessibilityNotes": "Stack is presentational. Wrap stacked navigation links in a `<nav>`, stacked form fields in a `<form>`, etc. — Stack does not contribute landmark semantics.",
+    "tokenBudget": 944
+  },
+  "tags": [
+    "stack",
+    "layout",
+    "flex",
+    "column",
+    "vertical",
+    "primitive",
+    "html",
+    "tailwind"
+  ]
+}

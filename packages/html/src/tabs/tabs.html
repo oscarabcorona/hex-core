@@ -1,0 +1,49 @@
+<!-- Example: Account settings | Arrow keys move between tabs and select them; Home and End jump to the first and last. -->
+<div data-hex-tabs class="w-full max-w-md">
+	<div
+		role="tablist"
+		aria-label="Account settings"
+		class="inline-flex h-[var(--control-height-md,2.5rem)] items-center justify-center rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] text-muted-foreground"
+	>
+		<button
+			type="button"
+			role="tab"
+			id="hex-tab-account"
+			aria-controls="hex-panel-account"
+			aria-selected="true"
+			class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+		>
+			Account
+		</button>
+		<button
+			type="button"
+			role="tab"
+			id="hex-tab-password"
+			aria-controls="hex-panel-password"
+			aria-selected="false"
+			tabindex="-1"
+			class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+		>
+			Password
+		</button>
+	</div>
+	<div
+		role="tabpanel"
+		id="hex-panel-account"
+		aria-labelledby="hex-tab-account"
+		tabindex="0"
+		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+	>
+		<p class="text-sm text-muted-foreground">Change your name and email here.</p>
+	</div>
+	<div
+		role="tabpanel"
+		id="hex-panel-password"
+		aria-labelledby="hex-tab-password"
+		tabindex="0"
+		hidden
+		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+	>
+		<p class="text-sm text-muted-foreground">Change your password here.</p>
+	</div>
+</div>

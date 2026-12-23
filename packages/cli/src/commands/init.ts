@@ -1,10 +1,20 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import pc from "picocolors";
-import { detectFramework, type PlatformKind } from "../lib/detect-framework.js";
+import { detectFramework, hasDep, readPackageJson, type PlatformKind } from "../lib/detect-framework.js";
 import { detectTailwind, type TailwindVersion } from "../lib/detect-tailwind.js";
 import { isErrnoException } from "../lib/fs-errors.js";
 import { emitTailwindV3Config } from "../lib/emit-tailwind-config.js";
+import {
+	BUILD_CSS_SCRIPT,
+	ensureBuildCssScript,
+	ensureViteTailwind,
+	HTML_BASE_CSS,
+	HTML_CLI_OUTPUT,
+	HTML_STYLESHEET,
+	type HtmlBuild,
+	htmlPeerDeps,
+} from "../lib/html-template.js";
 import {
 	emitNativeTailwindConfig,
 	entryImportsGlobalsCss,
@@ -26,7 +36,7 @@ const STUDIO_URL = "https://hex-core.dev/studio";
 
 /** Per-target overwrite set. `--overwrite` (no value) → "all". */
 export type OverwriteTargets = Set<
-	"globals.css" | "tailwind.config.ts" | "global.css" | "tailwind.config.js" | "all"
+	"globals.css" | "tailwind.config.ts" | "global.css" | "tailwind.config.js" | "hex.css" | "all"
 >;
 
 export interface InitOptions {
@@ -90,7 +100,7 @@ export function parseOverwriteFlag(raw: string | boolean | undefined): Overwrite
 	// The native template writes different filenames from the web one
 	// (`global.css`, `tailwind.config.js`), so both spellings are accepted —
 	// otherwise no targeted value could ever name a native file.
-	const known = ["all", "globals.css", "tailwind.config.ts", "global.css", "tailwind.config.js"] as const;
+	const known = ["all", "globals.css", "tailwind.config.ts", "global.css", "tailwind.config.js", "hex.css"] as const;
 	for (const part of String(raw).split(",")) {
 		const trimmed = part.trim();
 		const match = known.find((target) => target === trimmed);
@@ -146,6 +156,10 @@ export async function initProject(options: InitOptions) {
 		await initNativeProject(cwd, options, detection);
 		return;
 	}
+	if (platform === "html") {
+		await initHtmlProject(cwd, options);
+		return;
+	}
 
 	if (tailwind.version === "missing") {
 		console.error("tailwindcss is not installed in this project.");
@@ -191,10 +205,20 @@ export async function initProject(options: InitOptions) {
 type ConfigWrite = "created" | "updated" | "unchanged";
 
 /**
+ * The aliases a new config starts with.
+ * @param html - Whether the project is plain HTML, which has no `@/` path
+ * @returns The `aliases` field
+ */
+function defaultAliases(html: boolean): { components: string; lib: string } {
+	return html ? { components: "components", lib: "lib" } : { components: "@/components", lib: "@/lib" };
+}
+
+/**
  * Add `platform` to an existing `hex.config.json` when it is missing or wrong.
  *
- * Deliberately narrow: it touches that one field and leaves every other
- * setting the user has (aliases, theme) exactly as it was.
+ * Deliberately narrow: it touches that field and the ones that follow from
+ * it, and leaves every other setting the user has (aliases, theme) exactly
+ * as it was.
  * @param configPath - Absolute path to `hex.config.json`
  * @param platform - The platform this init resolved to
  * @returns Whether the file was rewritten
@@ -207,6 +231,15 @@ function mergePlatformIntoConfig(configPath: string, platform: PlatformKind): Co
 		if (config.platform === platform) return "unchanged";
 		config.platform = platform;
 		if (platform === "native") config.styling = "nativewind";
+		// The fields below only mean something on one side of the HTML/React
+		// line, so they change when the project crosses it and not otherwise.
+		// Aliases move only if they are still the other side's defaults.
+		if (platform === "html" || config.framework === "html") {
+			const html = platform === "html";
+			config.framework = html ? "html" : "react";
+			config.typescript = !html;
+			if (JSON.stringify(config.aliases) === JSON.stringify(defaultAliases(!html))) config.aliases = defaultAliases(html);
+		}
 		fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
 		return "updated";
 	} catch {
@@ -216,7 +249,7 @@ function mergePlatformIntoConfig(configPath: string, platform: PlatformKind): Co
 }
 
 /**
- * Whether one native template file may be replaced.
+ * Whether one template file (native or HTML) may be replaced.
  *
  * Mirrors {@link shouldOverwrite} on the web path, but matches on the file's
  * own basename so `--overwrite global.css` names something real.
@@ -224,7 +257,7 @@ function mergePlatformIntoConfig(configPath: string, platform: PlatformKind): Co
  * @param filePath - Cwd-relative path of the file about to be written
  * @returns True when the file may be replaced
  */
-function shouldOverwriteNative(
+function shouldOverwriteByName(
 	value: boolean | OverwriteTargets | undefined,
 	filePath: string,
 ): boolean {
@@ -272,7 +305,7 @@ async function initNativeProject(
 	// that one file rather than silently doing nothing and then telling the
 	// user to pass the flag they just passed.
 	const writes = writeNativeTemplate(cwd, files, (filePath) =>
-		shouldOverwriteNative(options.overwrite, filePath),
+		shouldOverwriteByName(options.overwrite, filePath),
 	);
 
 	const wroteConfig = writeHexConfig(path.join(cwd, "hex.config.json"), options.theme, "native");
@@ -291,6 +324,77 @@ async function initNativeProject(
 
 	// `--mcp` was accepted and then silently ignored on this path, so the flag
 	// did nothing on a native project and said nothing about it.
+	reportMcpWiring(options.mcp === true);
+}
+
+/**
+ * Scaffold a plain HTML + Tailwind v4 project: `hex.css` with the theme
+ * tokens, the build step that compiles it, and `hex.config.json`.
+ *
+ * Like the native path, it never edits the page itself: the summary prints
+ * the stylesheet line to add to `<head>`.
+ * @param cwd - Project root
+ * @param options - The init options, for theme / overwrite / install
+ */
+async function initHtmlProject(cwd: string, options: InitOptions): Promise<void> {
+	const tokens = await import("@hex-core/tokens");
+	const themeData = tokens.getTheme(options.theme);
+	if (!themeData) {
+		console.error(`Unknown theme "${options.theme}". Try one of: default, midnight, ember.`);
+		process.exit(1);
+	}
+
+	const cssPath = path.join(cwd, HTML_STYLESHEET);
+	const overwriteCss = shouldOverwriteByName(options.overwrite, HTML_STYLESHEET);
+	const themeCss = tokens.generateGlobalsCss(themeData, { target: "v4" });
+	let keptCss = false;
+	try {
+		// `wx` fails when the file is there, so it can never be replaced by accident.
+		fs.writeFileSync(cssPath, `${themeCss.trimEnd()}\n${HTML_BASE_CSS}`, { flag: overwriteCss ? "w" : "wx" });
+	} catch (error) {
+		if (!isErrnoException(error) || error.code !== "EEXIST") throw error;
+		keptCss = true;
+	}
+
+	const pkg = readPackageJson(cwd);
+	const usesVite = pkg !== null && hasDep(pkg, "vite");
+	const build: HtmlBuild = usesVite ? "vite" : "cli";
+	const vite = usesVite ? ensureViteTailwind(cwd) : null;
+	const script = usesVite ? null : ensureBuildCssScript(cwd);
+
+	const wroteConfig = writeHexConfig(path.join(cwd, "hex.config.json"), options.theme, "html");
+	const peerDeps = htmlPeerDeps(build);
+	const installed = pkg !== null
+		? await maybeInstall(cwd, peerDeps, options.install ?? true)
+		: { ran: false, skipped: peerDeps, installed: [], manager: "(no package.json)" };
+
+	console.log(`\n${pc.green("✓")} Hex Core initialized for HTML + Tailwind v4.\n`);
+	console.log(`  ${keptCss ? `${HTML_STYLESHEET} already existed — left in place (pass --overwrite hex.css to replace).` : `Wrote ${HTML_STYLESHEET} (Tailwind v4 + theme tokens)`}`);
+	console.log(`  ${CONFIG_WRITE_MESSAGE[wroteConfig]}`);
+	if (vite?.kind === "created") console.log(`  Wrote ${vite.file} with the Tailwind plugin`);
+	if (vite?.kind === "present") console.log(`  ${vite.file} already loads @tailwindcss/vite`);
+	if (script === "unreadable") console.log("  package.json is not valid JSON, so it was left alone; fix it to add a build:css script");
+	if (script === "added") console.log(`  Added a build:css script to package.json`);
+	if (installed.ran) console.log(`  Installed ${installed.installed.join(", ")}`);
+	else if (installed.skipped.length > 0) console.log(`\n  Install: npm install -D ${installed.skipped.join(" ")}`);
+
+	console.log("\nNext steps:");
+	if (vite?.kind === "manual") {
+		console.log(`  Add the Tailwind plugin to ${vite.file}:`);
+		console.log('    import tailwindcss from "@tailwindcss/vite";');
+		console.log("    plugins: [tailwindcss()],");
+	}
+	if (build === "vite") {
+		console.log(`  Link the stylesheet in the <head> of index.html:`);
+		console.log(`    <link rel="stylesheet" href="/${HTML_STYLESHEET}" />`);
+	} else {
+		console.log(script === "no-package-json" || script === "unreadable" ? `  Compile the stylesheet:\n    npx @tailwindcss/cli ${BUILD_CSS_SCRIPT.replace(/^tailwindcss /, "")}` : "  Compile the stylesheet: npm run build:css (add --watch while you work)");
+		console.log(`  Link it in the <head> of every page:`);
+		console.log(`    <link rel="stylesheet" href="/${HTML_CLI_OUTPUT}" />`);
+	}
+	console.log("  Then add components: hex add button dialog tabs");
+	console.log(pc.dim("  Each one installs as components/hex/<name>.html (copy the markup you need) plus a .js file where it needs behavior."));
+
 	reportMcpWiring(options.mcp === true);
 }
 
@@ -419,18 +523,19 @@ async function maybeInstall(cwd: string, peerDeps: string[], install: boolean): 
 }
 
 function writeHexConfig(configPath: string, theme: string, platform: PlatformKind = "web"): ConfigWrite {
+	const html = platform === "html";
 	const config = {
 		$schema: "https://hex-core.dev/schema/config.json",
 		// React Native is still React — `platform` is the axis that changes.
-		framework: "react",
+		// An HTML project has no framework at all.
+		framework: html ? "html" : "react",
 		platform,
 		styling: platform === "native" ? "nativewind" : "tailwind",
-		typescript: true,
+		typescript: !html,
 		theme,
-		aliases: {
-			components: "@/components",
-			lib: "@/lib",
-		},
+		// An HTML page has no `@/` path alias to resolve: items install under
+		// `components/hex/` at the project root.
+		aliases: defaultAliases(html),
 		// Surfaces the live token-tweaking studio in the file an agent
 		// reads first. Pairs with the post-init `Theme tweaking:` line.
 		studio: STUDIO_URL,

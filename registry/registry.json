@@ -3895,6 +3895,1025 @@
       ],
       "internalDeps": [],
       "tokenBudget": 633
+    },
+    {
+      "name": "html-accordion",
+      "displayName": "Accordion",
+      "description": "A vertically stacked set of collapsible sections, on the native <details> and <summary> elements.",
+      "category": "component",
+      "subcategory": "disclosure",
+      "platform": "html",
+      "tags": [
+        "accordion",
+        "collapsible",
+        "faq",
+        "disclosure",
+        "expandable",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1515
+    },
+    {
+      "name": "html-alert",
+      "displayName": "Alert",
+      "description": "An inline notification banner for important messages. Supports default and destructive variants with optional leading icon.",
+      "category": "component",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "alert",
+        "notification",
+        "banner",
+        "info",
+        "warning",
+        "error",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 443
+    },
+    {
+      "name": "html-app-data-table",
+      "displayName": "AppDataTable",
+      "description": "Page-level data-table view: a header row (title + description and a toolbar), a bordered table surface, and an optional footer for pagination. Layout only — supply the actual table as children. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "data-table",
+        "table",
+        "dashboard",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2460
+    },
+    {
+      "name": "html-app-feed",
+      "displayName": "AppFeed",
+      "description": "Chronological activity feed, grouped by day. Each event shows a leading icon on a vertical rail, an actor + message line, optional time, and optional details. Presentational and theme-driven — sort events yourself before passing them in.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "feed",
+        "activity",
+        "timeline",
+        "dashboard",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 682
+    },
+    {
+      "name": "html-app-grid-list",
+      "displayName": "AppGridList",
+      "description": "Grid variant of app-stacked-list — same item shape rendered as cards in a 2- or 3-column grid. Each card: optional leading media + title + meta + description + actions. Cards become a single linked surface when href is set. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "list",
+        "grid-list",
+        "dashboard",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 267
+    },
+    {
+      "name": "html-app-sidebar-nav",
+      "displayName": "AppSidebarNav",
+      "description": "Sidebar navigation for AppShell: a pinned brand, a scrollable list of grouped links with active states and aria-current, and a pinned footer (account / sign-out). Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "navigation",
+        "sidebar",
+        "dashboard",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 687
+    },
+    {
+      "name": "html-app-stacked-list",
+      "displayName": "AppStackedList",
+      "description": "Labeled stacked list of items (members, inbox, threads, notifications). Each row: leading element + title + meta + description + trailing actions. Rows become a single linked surface when href is set. Distinct from app-data-table (no columns / no header). Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "list",
+        "stacked-list",
+        "dashboard",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 497
+    },
+    {
+      "name": "html-app-stats",
+      "displayName": "AppStats",
+      "description": "A row of KPI stat cards: label, value, and an optional colored delta with a directional caret (increase / decrease / neutral). Two, three, or four columns. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "app",
+      "platform": "html",
+      "tags": [
+        "block",
+        "app",
+        "stats",
+        "kpi",
+        "dashboard",
+        "metrics",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 796
+    },
+    {
+      "name": "html-badge",
+      "displayName": "Badge",
+      "description": "A small status indicator with multiple style variants. Used for tags, statuses, and categorization.",
+      "category": "primitive",
+      "subcategory": "display",
+      "platform": "html",
+      "tags": [
+        "badge",
+        "tag",
+        "status",
+        "label",
+        "indicator",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 353
+    },
+    {
+      "name": "html-button",
+      "displayName": "Button",
+      "description": "A native button with the Hex variants and sizes. The same classes on an <a> make a link that looks like a button.",
+      "category": "primitive",
+      "subcategory": "actions",
+      "platform": "html",
+      "tags": [
+        "button",
+        "action",
+        "cta",
+        "form",
+        "interactive",
+        "click",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2488
+    },
+    {
+      "name": "html-card",
+      "displayName": "Card",
+      "description": "A container component with header, content, and footer sections. Includes subtle shadow and hover effects.",
+      "category": "component",
+      "subcategory": "layout",
+      "platform": "html",
+      "tags": [
+        "card",
+        "container",
+        "panel",
+        "layout",
+        "surface",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1517
+    },
+    {
+      "name": "html-checkbox",
+      "displayName": "Checkbox",
+      "description": "A native checkbox with checked, unchecked and indeterminate states, styled with the theme.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "platform": "html",
+      "tags": [
+        "checkbox",
+        "form",
+        "toggle",
+        "boolean",
+        "check",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1559
+    },
+    {
+      "name": "html-cluster",
+      "displayName": "Cluster",
+      "description": "Horizontal flex flow with wrap and token-bound gap. Use for tag lists, button rows, breadcrumbs, and any group of equally-weighted inline items.",
+      "category": "primitive",
+      "subcategory": "layout",
+      "platform": "html",
+      "tags": [
+        "cluster",
+        "layout",
+        "flex",
+        "wrap",
+        "horizontal",
+        "primitive",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 391
+    },
+    {
+      "name": "html-code-block",
+      "displayName": "CodeBlock",
+      "description": "Syntax-highlighted code block with a language label and a copy button. The highlighting is already in the markup, with light and dark colors on every token.",
+      "category": "ai",
+      "subcategory": "content",
+      "platform": "html",
+      "tags": [
+        "ai",
+        "code",
+        "shiki",
+        "highlight",
+        "copy",
+        "rsc",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1692
+    },
+    {
+      "name": "html-commerce-cart",
+      "displayName": "CommerceCart",
+      "description": "Shopping cart layout: a list of line items on the left and a sticky order summary on the right (stacked on mobile). Presentational and theme-driven — pass quantity steppers / remove buttons as per-item controls and the totals as summary.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "cart",
+        "checkout",
+        "storefront",
+        "store",
+        "shop",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 895
+    },
+    {
+      "name": "html-commerce-category",
+      "displayName": "CommerceCategory",
+      "description": "Category preview cards ('shop by category'): a responsive grid of category cards (image + name + optional product count). Cards link to the category page when href is set. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "category",
+        "storefront",
+        "navigation",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 549
+    },
+    {
+      "name": "html-commerce-checkout",
+      "displayName": "CommerceCheckout",
+      "description": "Checkout layout: the form on the left and a sticky order summary on the right (stacked on mobile). Layout only — supply the form (contact, shipping, payment) as children and the order review as summary. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "checkout",
+        "form",
+        "storefront",
+        "store",
+        "shop",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 712
+    },
+    {
+      "name": "html-commerce-incentives",
+      "displayName": "CommerceIncentives",
+      "description": "Value proposition band: a row of incentives (free shipping, returns, support, secure checkout), each with an optional icon, title and short body. Three or four columns. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "incentives",
+        "trust",
+        "storefront",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 269
+    },
+    {
+      "name": "html-commerce-order-history",
+      "displayName": "CommerceOrderHistory",
+      "description": "Customer order history table: each row is an order with id, date, total, status, and an optional link to the order detail page. Renders an empty-state when orders is []. Distinct from commerce-order-summary (a single order's detail card). Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "order-history",
+        "account",
+        "storefront",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 866
+    },
+    {
+      "name": "html-commerce-order-summary",
+      "displayName": "CommerceOrderSummary",
+      "description": "Read-only order detail card: header (order id + status) + line items + totals breakdown + optional meta panel + optional actions. Distinct from commerce-cart (which is editable). Use on order confirmation / order-detail pages. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "order-summary",
+        "confirmation",
+        "storefront",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 947
+    },
+    {
+      "name": "html-commerce-product-features",
+      "displayName": "CommerceProductFeatures",
+      "description": "Product features spotlight on a PDP — either an alternating row layout (image + copy, sides flip each row) or a compact icon-grid for spec lists. Presentational and theme-driven. Sits between commerce-product-detail and commerce-reviews on a product page.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "product-features",
+        "pdp",
+        "storefront",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 554
+    },
+    {
+      "name": "html-commerce-product-grid",
+      "displayName": "CommerceProductGrid",
+      "description": "A responsive product grid: an optional heading above a grid of product cards (image, name, optional meta, price). Cards link to a detail page when href is set. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "product-grid",
+        "catalog",
+        "storefront",
+        "store",
+        "shop",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 608
+    },
+    {
+      "name": "html-commerce-promo",
+      "displayName": "CommercePromo",
+      "description": "Featured-deal promo banner: heading + subcopy + CTA + media, with image-left, image-right, or overlay layouts. Drop it between catalog sections to surface a sale, new collection, or seasonal campaign. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "promo",
+        "campaign",
+        "storefront",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 465
+    },
+    {
+      "name": "html-commerce-reviews",
+      "displayName": "CommerceReviews",
+      "description": "A product reviews section: a summary header (average rating + count) above a list of individual reviews, each with a star rating, author, optional date, and body. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "commerce",
+      "platform": "html",
+      "tags": [
+        "block",
+        "commerce",
+        "reviews",
+        "ratings",
+        "pdp",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2161
+    },
+    {
+      "name": "html-dialog",
+      "displayName": "Dialog",
+      "description": "A modal dialog that interrupts the user with important content: a native <dialog> with the focus kept inside, Escape to close, and the page behind it inert and not scrollable.",
+      "category": "component",
+      "subcategory": "overlay",
+      "platform": "html",
+      "tags": [
+        "dialog",
+        "modal",
+        "overlay",
+        "popup",
+        "form",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1799
+    },
+    {
+      "name": "html-dropdown-menu",
+      "displayName": "Dropdown Menu",
+      "description": "A menu of actions displayed to the user when a trigger is activated. Supports items, checkboxes, radio groups, sub-menus, and keyboard shortcuts.",
+      "category": "component",
+      "subcategory": "overlay",
+      "platform": "html",
+      "tags": [
+        "dropdown",
+        "menu",
+        "actions",
+        "overflow",
+        "contextual",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 2288
+    },
+    {
+      "name": "html-input",
+      "displayName": "Input",
+      "description": "A styled text input with smooth focus transitions, shadow effects, and full HTML input compatibility.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "platform": "html",
+      "tags": [
+        "input",
+        "text",
+        "form",
+        "field",
+        "text-field",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 794
+    },
+    {
+      "name": "html-loading",
+      "displayName": "Loading",
+      "description": "A composed loading-placeholder pattern for lists, cards, and stacks. Skeleton is the atom; Loading is the canonical molecule most surfaces want.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "loading",
+        "skeleton",
+        "placeholder",
+        "feedback",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1290
+    },
+    {
+      "name": "html-marketing-bento",
+      "displayName": "MarketingBento",
+      "description": "Asymmetric bento feature grid: one or two 'lg' hero tiles plus several 'md' tiles. Distinct from marketing-feature-grid (symmetric, icon-led) — bento is designed for landing pages wanting a richer, gallery-feel feature showcase. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "bento",
+        "features",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 748
+    },
+    {
+      "name": "html-marketing-contact",
+      "displayName": "MarketingContact",
+      "description": "Contact section: heading + supporting copy + optional details column + caller-supplied form. 'split' (default) renders details left and form right on ≥lg; 'stacked' is single-column. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "contact",
+        "form",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 949
+    },
+    {
+      "name": "html-marketing-content",
+      "displayName": "MarketingContent",
+      "description": "A blog / content grid: an optional heading block above a responsive grid of content cards (preview image, meta, title, excerpt). Cards become a single linked surface when href is set. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "content",
+        "blog",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 677
+    },
+    {
+      "name": "html-marketing-cta",
+      "displayName": "MarketingCta",
+      "description": "A closing call-to-action band. 'simple' reads as centered copy on the page background; 'panel' lifts it into a primary-filled rounded card. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "cta",
+        "landing",
+        "conversion",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 396
+    },
+    {
+      "name": "html-marketing-feature-grid",
+      "displayName": "MarketingFeatureGrid",
+      "description": "A marketing feature grid: an optional heading block above a responsive grid of icon + title + description cells. Two- or three-column on desktop. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "features",
+        "landing",
+        "grid",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 419
+    },
+    {
+      "name": "html-marketing-footer",
+      "displayName": "MarketingFooter",
+      "description": "A marketing site footer: a brand block, several columns of links, and a bottom bar with social links and a copyright line. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "footer",
+        "navigation",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 648
+    },
+    {
+      "name": "html-marketing-hero",
+      "displayName": "MarketingHero",
+      "description": "Top-of-page marketing hero. Eyebrow, headline, subcopy, CTA buttons, and an optional media slot. Centered single-column or split copy + media layout. Presentational and fully theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "hero",
+        "landing",
+        "header",
+        "cta",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1072
+    },
+    {
+      "name": "html-marketing-logo-cloud",
+      "displayName": "MarketingLogoCloud",
+      "description": "A row of customer or partner logos with an optional caption. Each logo is your own <img>, inline SVG or wordmark. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "logos",
+        "social-proof",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 373
+    },
+    {
+      "name": "html-marketing-newsletter",
+      "displayName": "MarketingNewsletter",
+      "description": "Newsletter signup band: heading, subcopy, an email form and an optional disclaimer line. Centered single column, or copy left and form right from the lg breakpoint. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "newsletter",
+        "signup",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 578
+    },
+    {
+      "name": "html-marketing-pricing",
+      "displayName": "MarketingPricing",
+      "description": "A pricing section: an optional heading block above a row of plan cards, with one tier highlightable as recommended. Each tier has a name, price, feature list, and a caller-supplied CTA. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "pricing",
+        "saas",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 3117
+    },
+    {
+      "name": "html-marketing-stats",
+      "displayName": "MarketingStats",
+      "description": "A marketing stats band: an optional heading above a grid of big-number tiles (value, label, optional context). Distinct from app-stats — no change deltas, larger typography, designed for landing-page 'by the numbers' sections. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "stats",
+        "metrics",
+        "social-proof",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 458
+    },
+    {
+      "name": "html-marketing-team",
+      "displayName": "MarketingTeam",
+      "description": "A team section: an optional heading block above a grid of member cards (avatar, name, role, optional bio and social links). Supply your own avatars and icons. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "team",
+        "about",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 369
+    },
+    {
+      "name": "html-marketing-testimonial",
+      "displayName": "MarketingTestimonial",
+      "description": "A testimonials section. 'single' features one large centered quote; 'grid' lays out several quote cards with author + avatar. Presentational and theme-driven.",
+      "category": "block",
+      "subcategory": "marketing",
+      "platform": "html",
+      "tags": [
+        "block",
+        "marketing",
+        "testimonial",
+        "social-proof",
+        "landing",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 288
+    },
+    {
+      "name": "html-message",
+      "displayName": "Message",
+      "description": "Single chat-message row scoped to one speaker (user / assistant / system / tool). Headless content slot — pair with Markdown, CodeBlock, or ToolCall children.",
+      "category": "ai",
+      "subcategory": "chat",
+      "platform": "html",
+      "tags": [
+        "ai",
+        "chat",
+        "message",
+        "turn",
+        "conversation",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 127
+    },
+    {
+      "name": "html-pagination",
+      "displayName": "Pagination",
+      "description": "Composable pagination controls (Pagination / PaginationContent / PaginationItem / PaginationLink / PaginationPrevious / PaginationNext / PaginationEllipsis). Link-based by default — pair with client-side navigation or server params.",
+      "category": "component",
+      "subcategory": "navigation",
+      "platform": "html",
+      "tags": [
+        "pagination",
+        "pages",
+        "navigation",
+        "list",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1427
+    },
+    {
+      "name": "html-popover",
+      "displayName": "Popover",
+      "description": "Floating content anchored to a trigger element. Non-modal by default — clicks outside dismiss it. Use for inline forms, info, or quick actions.",
+      "category": "component",
+      "subcategory": "overlay",
+      "platform": "html",
+      "tags": [
+        "popover",
+        "overlay",
+        "floating",
+        "inline",
+        "anchored",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 581
+    },
+    {
+      "name": "html-select",
+      "displayName": "Select",
+      "description": "A native select for choosing one option from a list, styled with the theme. The browser supplies the option list, keyboard support and type-ahead.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "platform": "html",
+      "tags": [
+        "select",
+        "dropdown",
+        "form",
+        "field",
+        "options",
+        "choose",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 939
+    },
+    {
+      "name": "html-skeleton",
+      "displayName": "Skeleton",
+      "description": "A pulsing placeholder shown while content is loading. Pair with explicit dimensions.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "skeleton",
+        "loading",
+        "placeholder",
+        "shimmer",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 141
+    },
+    {
+      "name": "html-stack",
+      "displayName": "Stack",
+      "description": "Vertical flex flow with a gap from the spacing scale: the same classes as `flex flex-col gap-X`, with consistent spacing tokens.",
+      "category": "primitive",
+      "subcategory": "layout",
+      "platform": "html",
+      "tags": [
+        "stack",
+        "layout",
+        "flex",
+        "column",
+        "vertical",
+        "primitive",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 944
+    },
+    {
+      "name": "html-switch",
+      "displayName": "Switch",
+      "description": "A toggle switch for instant on/off settings: a native checkbox with role=\"switch\".",
+      "category": "primitive",
+      "subcategory": "forms",
+      "platform": "html",
+      "tags": [
+        "switch",
+        "toggle",
+        "form",
+        "boolean",
+        "setting",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 992
+    },
+    {
+      "name": "html-table",
+      "displayName": "Table",
+      "description": "Styled HTML table primitives (Table / TableHeader / TableBody / TableRow / TableHead / TableCell / TableCaption / TableFooter). Low-level building blocks — use DataTable for sorting/filtering/pagination.",
+      "category": "component",
+      "subcategory": "data",
+      "platform": "html",
+      "tags": [
+        "table",
+        "data",
+        "rows",
+        "tabular",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 557
+    },
+    {
+      "name": "html-tabs",
+      "displayName": "Tabs",
+      "description": "A tabbed interface with keyboard navigation: arrow keys, Home and End move between tabs.",
+      "category": "component",
+      "subcategory": "navigation",
+      "platform": "html",
+      "tags": [
+        "tabs",
+        "navigation",
+        "panel",
+        "tabbed",
+        "sections",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1354
+    },
+    {
+      "name": "html-textarea",
+      "displayName": "Textarea",
+      "description": "A styled multi-line text input with smooth focus transitions and shadow effects.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "platform": "html",
+      "tags": [
+        "textarea",
+        "text",
+        "form",
+        "multiline",
+        "input",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 374
+    },
+    {
+      "name": "html-timeline",
+      "displayName": "Timeline",
+      "description": "Vertical chronological event feed for activity logs, audit trails, release notes, and notification streams. Pure semantic <ol>/<li> with a status-colored indicator and an optional icon override.",
+      "category": "component",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "timeline",
+        "feed",
+        "activity",
+        "audit-log",
+        "history",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1384
+    },
+    {
+      "name": "html-tooltip",
+      "displayName": "Tooltip",
+      "description": "A small floating label that reveals on hover or focus. Wrap your app in TooltipProvider, then use Tooltip/TooltipTrigger/TooltipContent per tooltip.",
+      "category": "component",
+      "subcategory": "overlay",
+      "platform": "html",
+      "tags": [
+        "tooltip",
+        "hint",
+        "label",
+        "hover",
+        "overlay",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1277
     }
   ]
 }
