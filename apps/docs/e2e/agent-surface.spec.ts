@@ -35,6 +35,14 @@ test.describe("agent surface", () => {
 		expect(index.items.length).toBeGreaterThanOrEqual(180);
 	});
 
+	test("HTML items stay out: they install with hex add only", async ({ request }) => {
+		const index = await (await request.get("/registry.json")).json();
+		const names: string[] = index.items.map((item: { name: string }) => item.name);
+		expect(names.filter((name) => name.startsWith("html-"))).toEqual([]);
+		expect(await (await request.get("/llms-full.txt")).text()).not.toContain("**html-");
+		expect((await request.get("/r/html-button.json")).status()).toBe(404);
+	});
+
 	test("recipes.json and graph.json serve committed registry data", async ({ request }) => {
 		const recipes = await (await request.get("/recipes.json")).json();
 		expect(recipes.items.length).toBeGreaterThanOrEqual(20);
