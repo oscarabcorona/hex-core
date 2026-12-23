@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import type { PlatformKind } from "../lib/detect-framework.js";
 import { findRegistryDir, findRegistryIndex } from "../lib/registry-dir.js";
 
 interface RecipeSummary {
@@ -7,7 +8,7 @@ interface RecipeSummary {
 	title: string;
 	summary: string;
 	/** Render target; absent for web recipes. Derived by the registry build. */
-	platform?: "web" | "native";
+	platform?: PlatformKind;
 }
 
 /** One row of the registry index, as far as this command reads it. */
@@ -16,13 +17,20 @@ interface IndexRow {
 	description: string;
 	category: string;
 	/** Absent for web items — the emitted default. */
-	platform?: "web" | "native";
+	platform?: PlatformKind;
 }
+
+/** What the heading adds for each `--platform` value. */
+const HEADING_SUFFIX: Readonly<Record<PlatformKind, string>> = {
+	web: "",
+	native: " (React Native)",
+	html: " (HTML + Tailwind)",
+};
 
 /** Options for {@link listComponents}. */
 export interface ListOptions {
 	/** Restrict the listing to one render target. Omit to list everything. */
-	platform?: "web" | "native";
+	platform?: PlatformKind;
 }
 
 /**
@@ -30,9 +38,9 @@ export interface ListOptions {
  * section so users discover spec-driven blueprints (auth-form,
  * settings-page, ...) without hunting for a separate `hex recipe list`.
  *
- * The catalog holds two render targets, so `--platform` narrows it. Native
- * items are named `native-<slug>`; a web project cannot use them and a
- * React Native project cannot use the web ones.
+ * The catalog holds three render targets, so `--platform` narrows it.
+ * Native items are named `native-<slug>` and HTML items `html-<slug>`; each
+ * project can use only its own platform's items.
  * @param options - {@link ListOptions}
  */
 export async function listComponents(options: ListOptions = {}) {
@@ -48,7 +56,7 @@ export async function listComponents(options: ListOptions = {}) {
 		? allItems.filter((item) => (item.platform ?? "web") === options.platform)
 		: allItems;
 
-	const heading = options.platform === "native" ? "Hex Core Components (React Native)" : "Hex Core Components";
+	const heading = `Hex Core Components${options.platform === undefined ? "" : HEADING_SUFFIX[options.platform]}`;
 	console.log(`\n${heading}\n`);
 
 	const grouped: Record<string, Array<{ name: string; description: string }>> = {};

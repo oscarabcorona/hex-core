@@ -1,0 +1,81 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-team",
+  "displayName": "MarketingTeam",
+  "description": "A team section: an optional heading block above a grid of member cards (avatar, name, role, optional bio and social links). Supply your own avatars and icons. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "columns",
+      "description": "Cards per row on desktop.",
+      "values": [
+        {
+          "value": "three",
+          "description": "Three across.",
+          "useWhen": "Standard team grid, room for bios."
+        },
+        {
+          "value": "four",
+          "description": "Four across.",
+          "useWhen": "Larger team where each card is just name + role."
+        }
+      ],
+      "default": "three"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-team.html",
+      "content": "<!-- Example: Three team members with avatars | Heading block above three cards with avatar, name, role, and bio. -->\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-4 text-center\">\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tMeet the team\n\t\t\t</h2>\n\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">The people building Hex.</p>\n\t\t</div>\n\t\t<ul class=\"grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 mt-16\">\n\t\t\t<li class=\"flex flex-col items-start gap-3\">\n\t\t\t\t<div class=\"flex-none\">\n\t\t\t\t\t<span class=\"relative flex shrink-0 overflow-hidden rounded-full size-16\"\n\t\t\t\t\t\t><span\n\t\t\t\t\t\t\tclass=\"flex h-full w-full items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground\"\n\t\t\t\t\t\t\t>JL</span\n\t\t\t\t\t\t></span\n\t\t\t\t\t>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex flex-col gap-1\">\n\t\t\t\t\t<h3 class=\"text-base font-semibold text-foreground\">Jordan Lee</h3>\n\t\t\t\t\t<p class=\"text-sm font-medium text-primary\">Head of Design</p>\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Design systems + AI-native UX.</p>\n\t\t\t</li>\n\t\t</ul>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Three team members with avatars",
+      "description": "Heading block above three cards with avatar, name, role, and bio.",
+      "code": "<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div class=\"mx-auto flex max-w-2xl flex-col items-center gap-4 text-center\">\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\tMeet the team\n\t\t\t</h2>\n\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">The people building Hex.</p>\n\t\t</div>\n\t\t<ul class=\"grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 mt-16\">\n\t\t\t<li class=\"flex flex-col items-start gap-3\">\n\t\t\t\t<div class=\"flex-none\">\n\t\t\t\t\t<span class=\"relative flex shrink-0 overflow-hidden rounded-full size-16\"\n\t\t\t\t\t\t><span\n\t\t\t\t\t\t\tclass=\"flex h-full w-full items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground\"\n\t\t\t\t\t\t\t>JL</span\n\t\t\t\t\t\t></span\n\t\t\t\t\t>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex flex-col gap-1\">\n\t\t\t\t\t<h3 class=\"text-base font-semibold text-foreground\">Jordan Lee</h3>\n\t\t\t\t\t<p class=\"text-sm font-medium text-primary\">Head of Design</p>\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Design systems + AI-native UX.</p>\n\t\t\t</li>\n\t\t</ul>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use on About / Team pages or below the hero on a landing page to add credibility. Three columns reads as 'small team / founders'; four reads as 'scaled team'.",
+    "whenNotToUse": "Don't use for customer logos (use marketing-logo-cloud) or testimonials (use marketing-testimonial). Don't pad with placeholder members.",
+    "commonMistakes": [
+      "Mixing avatar sizes — pick one size class (size-16, size-20) and apply consistently.",
+      "Putting links to every social network — pick 1–2 most relevant (LinkedIn / GitHub for tech, Twitter / IG for consumer).",
+      "Long bios — keep to 1–2 lines per member or the grid gets ragged."
+    ],
+    "relatedComponents": [
+      "html-marketing-testimonial",
+      "html-marketing-logo-cloud"
+    ],
+    "accessibilityNotes": "Each card title renders as <h3> under the section <h2>. Decorative avatars use alt=\"\" since the name is in adjacent text. Social-link icons must carry an accessible name (aria-label or sr-only text).",
+    "tokenBudget": 369
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "team",
+    "about",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

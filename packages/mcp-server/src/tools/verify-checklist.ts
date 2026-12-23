@@ -4,12 +4,12 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
 	loadRecipe,
-	loadRegistryItem,
 	type RegistryItem,
 	resolveInternalDepForPlatform,
 	SLUG_REGEX,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
+import { loadItem } from "./_shared.js";
 
 /**
  * The `components/ui/*` file a registry item installs.
@@ -20,7 +20,7 @@ import { TOOL } from "../tool-names.js";
  * @returns The project-relative path, or null when the item has no component file
  */
 function mainComponentPath(slug: string): string | null {
-	const item = loadRegistryItem(slug);
+	const item = loadItem(slug);
 	if (!item) return null;
 	const file = item.files.find((f) => f.path.startsWith("components/ui/"));
 	return file?.path ?? null;
@@ -69,7 +69,7 @@ export function register(server: McpServer): void {
 					unknownComponents.push(slug);
 					continue;
 				}
-				const item = loadRegistryItem(slug);
+				const item = loadItem(slug);
 				if (!item) {
 					unknownComponents.push(slug);
 					continue;
@@ -88,7 +88,7 @@ export function register(server: McpServer): void {
 					const depSlug = resolveInternalDepForPlatform(
 						dep,
 						item.platform ?? "web",
-						(name) => loadRegistryItem(name) !== null,
+						(name) => loadItem(name) !== null,
 					);
 					if (!depSlug) continue;
 					if (!installed.has(depSlug)) missingSlugs.push(depSlug);

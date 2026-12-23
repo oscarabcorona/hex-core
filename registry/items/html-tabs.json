@@ -1,0 +1,69 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-tabs",
+  "displayName": "Tabs",
+  "description": "A tabbed interface with keyboard navigation: arrow keys, Home and End move between tabs.",
+  "category": "component",
+  "subcategory": "navigation",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/tabs.html",
+      "content": "<!-- Example: Account settings | Arrow keys move between tabs and select them; Home and End jump to the first and last. -->\n<div data-hex-tabs class=\"w-full max-w-md\">\n\t<div\n\t\trole=\"tablist\"\n\t\taria-label=\"Account settings\"\n\t\tclass=\"inline-flex h-[var(--control-height-md,2.5rem)] items-center justify-center rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] text-muted-foreground\"\n\t>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\trole=\"tab\"\n\t\t\tid=\"hex-tab-account\"\n\t\t\taria-controls=\"hex-panel-account\"\n\t\t\taria-selected=\"true\"\n\t\t\tclass=\"inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm\"\n\t\t>\n\t\t\tAccount\n\t\t</button>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\trole=\"tab\"\n\t\t\tid=\"hex-tab-password\"\n\t\t\taria-controls=\"hex-panel-password\"\n\t\t\taria-selected=\"false\"\n\t\t\ttabindex=\"-1\"\n\t\t\tclass=\"inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm\"\n\t\t>\n\t\t\tPassword\n\t\t</button>\n\t</div>\n\t<div\n\t\trole=\"tabpanel\"\n\t\tid=\"hex-panel-account\"\n\t\taria-labelledby=\"hex-tab-account\"\n\t\ttabindex=\"0\"\n\t\tclass=\"mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>\n\t\t<p class=\"text-sm text-muted-foreground\">Change your name and email here.</p>\n\t</div>\n\t<div\n\t\trole=\"tabpanel\"\n\t\tid=\"hex-panel-password\"\n\t\taria-labelledby=\"hex-tab-password\"\n\t\ttabindex=\"0\"\n\t\thidden\n\t\tclass=\"mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>\n\t\t<p class=\"text-sm text-muted-foreground\">Change your password here.</p>\n\t</div>\n</div>\n",
+      "type": "component"
+    },
+    {
+      "path": "components/hex/tabs.js",
+      "content": "/**\n * Hex tabs behavior for markup with data-hex-tabs: role=\"tablist\" buttons\n * with role=\"tab\" and aria-controls pointing at role=\"tabpanel\" elements.\n *\n * Click or arrow keys select a tab (automatic activation): Left and Right\n * move between tabs, Home and End jump to the first and last, and only the\n * selected tab is in the tab order. The selected panel is shown and the\n * others get the hidden attribute.\n *\n * Load it once per page with <script type=\"module\" src=\"components/hex/tabs.js\">.\n * Call init(root) again after inserting new markup; it skips what it has\n * already bound.\n */\n\nconst bound = new WeakSet();\n\n/**\n * Select one tab and show its panel.\n * @param {HTMLElement[]} tabs - Every tab in the list, in order\n * @param {HTMLElement} selected - The tab to select\n * @param {boolean} focus - Whether to move focus to it\n */\nfunction select(tabs, selected, focus) {\n\tfor (const tab of tabs) {\n\t\tconst isSelected = tab === selected;\n\t\ttab.setAttribute(\"aria-selected\", String(isSelected));\n\t\ttab.tabIndex = isSelected ? 0 : -1;\n\t\tconst panel = document.getElementById(tab.getAttribute(\"aria-controls\") ?? \"\");\n\t\tif (panel) panel.hidden = !isSelected;\n\t}\n\tif (focus) selected.focus();\n}\n\n/**\n * Bind every tab set under root.\n * @param {ParentNode} [root] - Where to look for new markup (defaults to the whole document)\n */\nexport function init(root = document) {\n\tfor (const container of root.querySelectorAll(\"[data-hex-tabs]\")) {\n\t\tif (bound.has(container)) continue;\n\t\tbound.add(container);\n\t\tconst list = container.querySelector('[role=\"tablist\"]');\n\t\tif (!list) continue;\n\t\tconst tabs = [...list.querySelectorAll('[role=\"tab\"]')];\n\t\tconst enabled = () => tabs.filter((tab) => !tab.hasAttribute(\"disabled\"));\n\n\t\t// The markup may say which tab is selected and nothing else; bring\n\t\t// tabindex and the panels in line with it.\n\t\tconst initial = tabs.find((tab) => tab.getAttribute(\"aria-selected\") === \"true\") ?? enabled()[0];\n\t\tif (initial) select(tabs, initial, false);\n\n\t\tlist.addEventListener(\"click\", (event) => {\n\t\t\tconst tab = event.target instanceof Element ? event.target.closest('[role=\"tab\"]') : null;\n\t\t\tif (tab && tabs.includes(tab) && !tab.hasAttribute(\"disabled\")) select(tabs, tab, false);\n\t\t});\n\t\tlist.addEventListener(\"keydown\", (event) => {\n\t\t\tconst usable = enabled();\n\t\t\tconst current = usable.indexOf(document.activeElement);\n\t\t\tif (current === -1) return;\n\t\t\tconst vertical = list.getAttribute(\"aria-orientation\") === \"vertical\";\n\t\t\tconst next = { [vertical ? \"ArrowDown\" : \"ArrowRight\"]: current + 1, [vertical ? \"ArrowUp\" : \"ArrowLeft\"]: current - 1, Home: 0, End: usable.length - 1 }[event.key];\n\t\t\tif (next === undefined) return;\n\t\t\tevent.preventDefault();\n\t\t\tselect(tabs, usable[(next + usable.length) % usable.length], true);\n\t\t});\n\t}\n}\n\nif (typeof document !== \"undefined\") {\n\tif (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", () => init());\n\telse init();\n}\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground",
+    "background",
+    "foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Account settings",
+      "description": "Arrow keys move between tabs and select them; Home and End jump to the first and last.",
+      "code": "<div data-hex-tabs class=\"w-full max-w-md\">\n\t<div\n\t\trole=\"tablist\"\n\t\taria-label=\"Account settings\"\n\t\tclass=\"inline-flex h-[var(--control-height-md,2.5rem)] items-center justify-center rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] text-muted-foreground\"\n\t>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\trole=\"tab\"\n\t\t\tid=\"hex-tab-account\"\n\t\t\taria-controls=\"hex-panel-account\"\n\t\t\taria-selected=\"true\"\n\t\t\tclass=\"inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm\"\n\t\t>\n\t\t\tAccount\n\t\t</button>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\trole=\"tab\"\n\t\t\tid=\"hex-tab-password\"\n\t\t\taria-controls=\"hex-panel-password\"\n\t\t\taria-selected=\"false\"\n\t\t\ttabindex=\"-1\"\n\t\t\tclass=\"inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm\"\n\t\t>\n\t\t\tPassword\n\t\t</button>\n\t</div>\n\t<div\n\t\trole=\"tabpanel\"\n\t\tid=\"hex-panel-account\"\n\t\taria-labelledby=\"hex-tab-account\"\n\t\ttabindex=\"0\"\n\t\tclass=\"mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>\n\t\t<p class=\"text-sm text-muted-foreground\">Change your name and email here.</p>\n\t</div>\n\t<div\n\t\trole=\"tabpanel\"\n\t\tid=\"hex-panel-password\"\n\t\taria-labelledby=\"hex-tab-password\"\n\t\ttabindex=\"0\"\n\t\thidden\n\t\tclass=\"mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>\n\t\t<p class=\"text-sm text-muted-foreground\">Change your password here.</p>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to organize content into switchable panels: settings pages, dashboards, product details with multiple sections.",
+    "whenNotToUse": "Don't use for navigation between pages (use router/links). Don't use for steppers/wizards (use a stepper component).",
+    "commonMistakes": [
+      "Leaving tabindex=\"-1\" off the tabs that are not selected, so Tab stops on every tab",
+      "aria-controls and the panel id not matching, so the panel never shows",
+      "Forgetting the hidden attribute on the panels that start unselected",
+      "Using tabs for steps that must be completed in order; use a stepper"
+    ],
+    "relatedComponents": [
+      "html-card"
+    ],
+    "accessibilityNotes": "Follows the ARIA tabs pattern: tablist, tab and tabpanel roles, aria-selected on the selected tab, and aria-controls and aria-labelledby tying each tab to its panel. tabs.js moves focus and selection with the arrow keys, Home and End, and keeps only the selected tab in the tab order.",
+    "tokenBudget": 1354
+  },
+  "tags": [
+    "tabs",
+    "navigation",
+    "panel",
+    "tabbed",
+    "sections",
+    "html",
+    "tailwind"
+  ]
+}

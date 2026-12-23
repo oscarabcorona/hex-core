@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { toPlatformSlug } from "./platform.js";
+import type { Platform } from "./schema.js";
 
 /**
  * Shared slug format for every registry identifier (component names,
@@ -46,14 +48,17 @@ export function internalDepToSlug(dep: string): string | null {
  */
 export function resolveInternalDepForPlatform(
 	dep: string,
-	ownerPlatform: "web" | "native",
+	ownerPlatform: Platform,
 	exists: (name: string) => boolean,
 ): string | null {
 	const slug = internalDepToSlug(dep);
 	if (slug === null) return null;
-	if (ownerPlatform === "native") {
-		const native = `native-${slug}`;
-		if (exists(native)) return native;
+	if (ownerPlatform !== "web") {
+		const own = toPlatformSlug(slug, ownerPlatform);
+		if (exists(own)) return own;
+		// Markup cannot import a React component, so an HTML item never falls
+		// back to one.
+		if (ownerPlatform === "html") return null;
 		// Fall through to the bare slug only when it really is in the
 		// catalog — a native item depending on a web-only component is a
 		// packaging error, and returning null lets the caller report it.

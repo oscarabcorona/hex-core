@@ -1,0 +1,90 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-badge",
+  "displayName": "Badge",
+  "description": "A small status indicator with multiple style variants. Used for tags, statuses, and categorization.",
+  "category": "primitive",
+  "subcategory": "display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Visual style variants",
+      "values": [
+        {
+          "value": "default",
+          "description": "Primary colored badge"
+        },
+        {
+          "value": "secondary",
+          "description": "Muted background badge"
+        },
+        {
+          "value": "destructive",
+          "description": "Red/danger badge"
+        },
+        {
+          "value": "outline",
+          "description": "Bordered badge, no fill"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/badge.html",
+      "content": "<!-- Example: Variants | All badge styles -->\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-transparent bg-primary text-primary-foreground hover:bg-primary/80\"\n>\n\tDefault\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/15 bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:border-foreground/20\"\n>\n\tSecondary\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80\"\n>\n\tError\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/20 text-foreground hover:border-foreground/30\"\n>\n\tOutline\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "primary",
+    "primary-foreground",
+    "secondary",
+    "secondary-foreground",
+    "destructive",
+    "destructive-foreground",
+    "foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Variants",
+      "description": "All badge styles",
+      "code": "<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-transparent bg-primary text-primary-foreground hover:bg-primary/80\"\n>\n\tDefault\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/15 bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:border-foreground/20\"\n>\n\tSecondary\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80\"\n>\n\tError\n</div>\n<div\n\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/20 text-foreground hover:border-foreground/30\"\n>\n\tOutline\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for status indicators, tags, counts, categories. Place next to headings, in lists, or in table cells.",
+    "whenNotToUse": "Don't use for interactive actions (use Button). Don't use for long text content.",
+    "commonMistakes": [
+      "Using destructive variant for non-error states",
+      "Badge text too long"
+    ],
+    "relatedComponents": [
+      "html-button",
+      "html-card"
+    ],
+    "accessibilityNotes": "Purely decorative by default. Add role='status' for dynamic status badges.",
+    "tokenBudget": 353
+  },
+  "tags": [
+    "badge",
+    "tag",
+    "status",
+    "label",
+    "indicator",
+    "html",
+    "tailwind"
+  ]
+}

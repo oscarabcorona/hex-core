@@ -1,3 +1,4 @@
+import { isComponentItem } from "@hex-core/registry";
 import registryIndex from "../../../../../registry/registry.json";
 
 /**
@@ -11,8 +12,15 @@ export const dynamic = "force-static";
  * category, tags, and token budget. This is the entry point for agents that
  * reach Hex over HTTP instead of the MCP server; per-item payloads live at
  * `/r/{name}.json`.
- * @returns The committed `registry/registry.json`, verbatim
+ *
+ * HTML + Tailwind items are left out: `/r/{name}.json` serves shadcn's
+ * React wire format, which has nothing to say about a markup file, and
+ * those items are installed with `hex add` only.
+ * @returns The committed `registry/registry.json` without its `html-*` items
  */
 export function GET(): Response {
-	return Response.json(registryIndex);
+	return Response.json({
+		...registryIndex,
+		items: registryIndex.items.filter(isComponentItem),
+	});
 }

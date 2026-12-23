@@ -133,6 +133,52 @@ Finally:
 2. `pnpm --filter docs dev` and check `/docs/components/<slug>`.
 3. `pnpm changeset` — pick the affected packages and bump type.
 
+## HTML + Tailwind items
+
+The `html-*` items serve projects with no React. They are built from the
+React catalog, so most of them need no work at all:
+
+- **Generated (most items).** Every server-safe component (the set
+  `pnpm --filter @hex-core/components audit:use-client` reports) becomes an
+  HTML item rendered from its schema `examples`. An example that only works
+  with data the reader supplies (`{items.map(...)}`, `{response}`), or that
+  uses a control only React can drive (Switch, Slider), is skipped; an item
+  with no example left is left out. Skips are pinned in
+  `packages/html/src/expected-skips.ts`, so a new one, or any other render
+  failure, fails `build:registry`. If the web prose names React API
+  (`className`, `asChild`, a component tag) or Radix, the schema-quality gate fails
+  the HTML item: add HTML wording to `packages/html/src/static-overrides.ts`. An item with one
+  control that needs a script (the code block's copy button) puts it in
+  `packages/html/src/<slug>/<slug>.js`.
+- **Hand-ported (interactive items).** A folder
+  `packages/html/src/<web slug>/` with:
+
+```
+<slug>.html       the markup, one section per "<!-- Example: Title | Description -->" header
+<slug>.port.ts    HtmlPort: the HTML-specific commonMistakes and accessibilityNotes
+<slug>.js         optional behavior, a dependency-free ES module
+<slug>.test.ts    behavior test (happy-dom), when there is a .js
+```
+
+Rules for a port:
+
+- Use the platform first: `<dialog>`, `<details name>`, the `popover`
+  attribute, native inputs. Write JavaScript only for what the browser
+  cannot do.
+- A script exports `init(root = document)`, is safe to call twice, runs
+  itself on load, and binds only to `data-hex-*` attributes and ARIA. It
+  never adds or reads classes, so restyling stays a markup change.
+- Keep the React classes. `packages/html/test/parity.test.tsx` mounts the
+  React component and fails when the port is missing a class it renders.
+  Radix state selectors (`data-[state=open]:…`) are translated to their
+  native equivalent (`open:`, `checked:`, `aria-selected:`) and checked too;
+  anything else written differently goes in the check's `replaced` map, with
+  the reason.
+
+Then `pnpm run build:registry`, `pnpm --filter @hex-core/html test`, and
+`./scripts/smoke-html.sh` before a release (it installs from npm and opens
+Chromium, so it is a local gate, not CI).
+
 ## Changing a colour
 
 Edit one line in [`packages/tokens/src/themes/default.ts`](packages/tokens/src/themes/default.ts), then `pnpm run build:tokens`.

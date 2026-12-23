@@ -1,0 +1,65 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-commerce-reviews",
+  "displayName": "CommerceReviews",
+  "description": "A product reviews section: a summary header (average rating + count) above a list of individual reviews, each with a star rating, author, optional date, and body. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "commerce",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/commerce-reviews.html",
+      "content": "<!-- Example: Reviews with an average summary | Average rating header above two reviews. -->\n<section class=\"bg-background py-16 sm:py-20\">\n\t<div class=\"mx-auto max-w-3xl px-6 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t<h2 class=\"text-2xl font-semibold tracking-tight text-foreground\">Customer reviews</h2>\n\t\t\t<div class=\"flex items-center gap-3\">\n\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg></span\n\t\t\t\t><span class=\"text-sm text-muted-foreground\">4.5 out of 5 · 128 reviews</span>\n\t\t\t</div>\n\t\t</div>\n\t\t<ul class=\"mt-10 flex flex-col divide-y divide-border\">\n\t\t\t<li class=\"flex flex-col gap-2 py-8 first:pt-0\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg></span\n\t\t\t\t\t><span class=\"text-sm text-muted-foreground\">Mar 2026</span>\n\t\t\t\t</div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Perfect</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Exactly as described.</p>\n\t\t\t\t<p class=\"text-sm font-medium text-foreground\">Jordan</p>\n\t\t\t</li>\n\t\t\t<li class=\"flex flex-col gap-2 py-8 first:pt-0\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-muted\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg></span\n\t\t\t\t\t><span class=\"text-sm text-muted-foreground\">Feb 2026</span>\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Great quality, runs slightly large.</p>\n\t\t\t\t<p class=\"text-sm font-medium text-foreground\">Sam</p>\n\t\t\t</li>\n\t\t</ul>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "border",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Reviews with an average summary",
+      "description": "Average rating header above two reviews.",
+      "code": "<section class=\"bg-background py-16 sm:py-20\">\n\t<div class=\"mx-auto max-w-3xl px-6 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t<h2 class=\"text-2xl font-semibold tracking-tight text-foreground\">Customer reviews</h2>\n\t\t\t<div class=\"flex items-center gap-3\">\n\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg\n\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t<path\n\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t></path></svg></span\n\t\t\t\t><span class=\"text-sm text-muted-foreground\">4.5 out of 5 · 128 reviews</span>\n\t\t\t</div>\n\t\t</div>\n\t\t<ul class=\"mt-10 flex flex-col divide-y divide-border\">\n\t\t\t<li class=\"flex flex-col gap-2 py-8 first:pt-0\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg></span\n\t\t\t\t\t><span class=\"text-sm text-muted-foreground\">Mar 2026</span>\n\t\t\t\t</div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Perfect</h3>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Exactly as described.</p>\n\t\t\t\t<p class=\"text-sm font-medium text-foreground\">Jordan</p>\n\t\t\t</li>\n\t\t\t<li class=\"flex flex-col gap-2 py-8 first:pt-0\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-3\">\n\t\t\t\t\t<span class=\"inline-flex\" aria-hidden=\"true\"\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-primary\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg\n\t\t\t\t\t\t><svg viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"size-4 text-muted\">\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\td=\"M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z\"\n\t\t\t\t\t\t\t></path></svg></span\n\t\t\t\t\t><span class=\"text-sm text-muted-foreground\">Feb 2026</span>\n\t\t\t\t</div>\n\t\t\t\t<p class=\"text-pretty text-sm text-muted-foreground\">Great quality, runs slightly large.</p>\n\t\t\t\t<p class=\"text-sm font-medium text-foreground\">Sam</p>\n\t\t\t</li>\n\t\t</ul>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use below the product detail to show social proof. Provide averageRating and totalCount for the summary header, and the individual reviews list.",
+    "whenNotToUse": "Don't use for testimonials on a marketing page (use marketing-testimonial). Don't fabricate ratings — derive them from real review data.",
+    "commonMistakes": [
+      "Passing a rating outside 0–5 — it's clamped, but supply real values so the stars are accurate.",
+      "Relying on star color alone to convey the rating — pair it with the numeric '4.5 out of 5' text (the summary does this).",
+      "Omitting the author, leaving reviews unattributed."
+    ],
+    "relatedComponents": [
+      "html-commerce-product-grid",
+      "html-marketing-testimonial"
+    ],
+    "accessibilityNotes": "Star rows are decorative (aria-hidden); the numeric 'X out of 5' text carries the rating for assistive tech. The section title is an <h2> and review titles are <h3>, preserving heading order.",
+    "tokenBudget": 2161
+  },
+  "tags": [
+    "block",
+    "commerce",
+    "reviews",
+    "ratings",
+    "pdp",
+    "html",
+    "tailwind"
+  ]
+}

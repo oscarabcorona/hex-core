@@ -90,7 +90,7 @@ This is what the docs site serves at `/r/{name}.json`. Declare it once in `compo
 
 ## Render targets (0.10.0+)
 
-Every item carries a `platform` of `"web"` or `"native"`. It is optional on the authoring type and omitted from emitted JSON when it is `"web"`, so the existing catalog stays byte-identical — absence means web.
+Every item carries a `platform` of `"web"`, `"native"` or `"html"`. It is optional on the authoring type and omitted from emitted JSON when it is `"web"`, so the existing catalog stays byte-identical — absence means web.
 
 `deriveNativeSchema(webSchema, overrides)` builds a React Native schema from a web one plus an explicit diff, and is how `@hex-core/native` authors its 26 items:
 
@@ -107,6 +107,8 @@ export const nativeButtonSchema = deriveNativeSchema(buttonSchema, {
 ```
 
 `accessibilityNotes`, `commonMistakes`, `examples` and `dependencies` are **required** overrides rather than inherited — that is where DOM assumptions hide (`aria-label` on a `<button>`, a `hover:` example, a Radix dependency). `tokensUsed` and `tokenBudget` cannot be declared at all; the registry build measures both from the native source.
+
+`deriveHtmlSchema(webSchema, overrides, exists)` does the same for the `html-*` items: no props, slots or dependencies, markup examples, and prose with no React in it (`findReactIdioms` reports any that is left).
 
 `resolveInternalDepForPlatform(dep, ownerPlatform, exists)` resolves a dependency against the platform of the item that declared it. Internal deps name a *source path* (`primitives/text/text`), which is identical in a native item and a web one, so resolving with `internalDepToSlug` alone points every native consumer at the React DOM component of the same name. Every reader of `dependencies.internal` must go through it.
 

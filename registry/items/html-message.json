@@ -1,0 +1,93 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-message",
+  "displayName": "Message",
+  "description": "Single chat-message row scoped to one speaker (user / assistant / system / tool). Headless content slot — pair with Markdown, CodeBlock, or ToolCall children.",
+  "category": "ai",
+  "subcategory": "chat",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "role",
+      "description": "Visual treatment per speaker.",
+      "values": [
+        {
+          "value": "user",
+          "description": "Tinted secondary background — user turns.",
+          "useWhen": "The author is the human."
+        },
+        {
+          "value": "assistant",
+          "description": "Card background — model output.",
+          "useWhen": "The author is the LLM/agent."
+        },
+        {
+          "value": "system",
+          "description": "Muted, italic — system instructions.",
+          "useWhen": "Rendering a visible system prompt or framing message."
+        },
+        {
+          "value": "tool",
+          "description": "Accent left-border — tool messages distinct from assistant text.",
+          "useWhen": "Showing raw tool/function output as its own turn."
+        }
+      ],
+      "default": "assistant"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/message.html",
+      "content": "<!-- Example: User and assistant turns | Two messages alternating roles. -->\n<div\n\tdata-role=\"user\"\n\tclass=\"flex w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-secondary/40 text-foreground\"\n>\n\tWhat&#x27;s the capital of France?\n</div>\n<div\n\tdata-role=\"assistant\"\n\tclass=\"flex w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground\"\n>\n\tParis.\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "secondary",
+    "foreground",
+    "card",
+    "card-foreground",
+    "muted",
+    "muted-foreground",
+    "accent",
+    "accent-foreground"
+  ],
+  "examples": [
+    {
+      "title": "User and assistant turns",
+      "description": "Two messages alternating roles.",
+      "code": "<div\n\tdata-role=\"user\"\n\tclass=\"flex w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-secondary/40 text-foreground\"\n>\n\tWhat&#x27;s the capital of France?\n</div>\n<div\n\tdata-role=\"assistant\"\n\tclass=\"flex w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground\"\n>\n\tParis.\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Wrap every conversation turn — user, assistant, system, or tool. Pair with MessageList for the scrolling viewport. Compose Markdown, CodeBlock, and ToolCall as children for rich assistant turns.",
+    "whenNotToUse": "Don't use for non-conversational text (use Card or plain elements). Don't put streaming logic here — the consumer drives state, Message just renders.",
+    "commonMistakes": [
+      "Adding streaming/fetch logic inside Message — keep it pure",
+      "Using `role=\"tool\"` for assistant text that mentions a tool — `tool` is for the actual tool turn"
+    ],
+    "relatedComponents": [
+      "html-code-block"
+    ],
+    "accessibilityNotes": "Renders as a div with `data-role`. For screen-reader chat semantics, wrap MessageList in `role=\"log\"` and consider `aria-live=\"polite\"` on the streaming container.",
+    "tokenBudget": 127
+  },
+  "tags": [
+    "ai",
+    "chat",
+    "message",
+    "turn",
+    "conversation",
+    "html",
+    "tailwind"
+  ]
+}

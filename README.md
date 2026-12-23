@@ -19,7 +19,7 @@ shadcn/ui is built for humans browsing docs. Hex Core is built for **AI agents**
 - **Recipes** — spec-driven blueprints (auth flows, settings page, pricing table, data table, confirm-destructive, command palette, and the `layout-starter` layout-primitives bundle) with ordered install steps and post-install checklists
 - **MCP server** — 19 tools for component discovery, installation, theming, scaffolding, spec resolution, and emitting paste-into-LLM app context. `list_themes` renders an interactive theme browser in MCP Apps hosts (Claude, ChatGPT, VS Code)
 - **Agent surface over HTTP** — [`llms.txt`](https://hex-core.dev/llms.txt) (+ `llms-full.txt` with per-item `whenToUse`), `/registry.json`, `/recipes.json`, `/graph.json`, and `/r/{name}.json` in shadcn registry-item format, so `npx shadcn@latest add @hex/<slug>` works from the `@hex` namespace
-- **Two render targets, one catalog** — the same schemas, tokens and AI hints serve React DOM and React Native. An agent building an Expo app gets the same guidance it gets on the web, and the CLI installs the right renderer's component without being told
+- **Three render targets, one catalog** — the same schemas, tokens and AI hints serve React DOM, React Native, and plain HTML + Tailwind v4 (53 items, installed with `hex add`). An agent building an Expo app gets the same guidance it gets on the web, and the CLI installs the right renderer's component without being told
 - **Token budgets** — each component declares its token cost for efficient LLM context usage
 
 > [!WARNING]
@@ -63,6 +63,7 @@ Items arrive in shadcn registry-item format with the machine-readable `ai` block
 ```bash
 npx @hex-core/cli init                    # detects Tailwind v3 vs v4, scaffolds globals.css, auto-installs peer deps
 npx @hex-core/cli add button input label  # writes components, auto-installs Radix peers, rewrites imports to your @/ alias
+npx @hex-core/cli init --platform html    # no React? plain HTML + Tailwind v4: markup plus tiny scripts
 npx @hex-core/cli doctor                  # diagnose what's missing if anything breaks
 npx @hex-core/cli map "a SaaS site with landing + pricing"   # brief → screens/install/warnings map
 npx @hex-core/cli poc --from hex.map.json --dir demo --yes   # scaffold a runnable Next.js demo app

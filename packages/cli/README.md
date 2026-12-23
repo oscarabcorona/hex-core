@@ -45,11 +45,14 @@ hex init --overwrite      # replace existing globals.css / tailwind.config.ts
 hex init --theme midnight # alternate preset (default, midnight, ember)
 hex init --mcp            # also wire @hex-core/mcp into your AI tool
 hex init --platform native # scaffold an Expo / React Native project instead
+hex init --platform html   # scaffold a plain HTML + Tailwind v4 project, no React
 ```
 
 If `tailwindcss` isn't installed yet the command prints the right install line and exits — install Tailwind first, then re-run.
 
-**`--platform` (web | native):** normally detected. Expo, Expo Router and bare React Native projects are recognised on their own, and the resolved platform is recorded in `hex.config.json` so later commands agree. On native, `init` writes `global.css` (tokens resolved to literal HSL triplets — React Native has no cascade for a `var()` chain), `tailwind.config.js` with the NativeWind preset, plus the Metro and Babel configs. NativeWind 4 needs Tailwind **3.4.x**; if the project already declares v4 the conflict is printed rather than silently majoring you down.
+**`--platform` (web | native | html):** normally detected. Expo, Expo Router and bare React Native projects are recognised on their own, and the resolved platform is recorded in `hex.config.json` so later commands agree. On native, `init` writes `global.css` (tokens resolved to literal HSL triplets — React Native has no cascade for a `var()` chain), `tailwind.config.js` with the NativeWind preset, plus the Metro and Babel configs. NativeWind 4 needs Tailwind **3.4.x**; if the project already declares v4 the conflict is printed rather than silently majoring you down.
+
+A folder with an `index.html` and no UI framework is detected as HTML. There, `init` writes `hex.css` (Tailwind v4 plus the theme tokens) and sets up `@tailwindcss/vite` in a Vite project, or a `build:css` script that runs the Tailwind CLI in any other. In a Vue, Svelte or Preact project, ask for the markup with `--platform html`.
 
 **`--mcp` (opt-in):** wires the `@hex-core/mcp` server into your AI tool so it can call `list_themes` / `get_theme` / `customize_component` directly. Creates `.mcp.json` at the repo root (Claude Code's project-scope convention) or merges into an existing `.cursor/mcp.json` / `.continue/config.json`. Read–merge–write — never clobbers your other MCP servers. Off by default because `.mcp.json` is commit-tracked and auto-loaded.
 
@@ -65,7 +68,9 @@ hex add --pack layout           # install the layout primitives in one shot
 hex add --from hex.map.json     # install everything a `hex map` run planned
 ```
 
-On a React Native project the platform comes from the project rather than the slug: `hex add button` installs `native-button`, writing it to `components/ui/button.tsx` unprefixed. Installing a component built for the other renderer is refused with a non-zero exit rather than silently copied.
+On a React Native project the platform comes from the project rather than the slug: `hex add button` installs `native-button`, writing it to `components/ui/button.tsx` unprefixed. On an HTML project the same command installs `html-button` as `components/hex/button.html`: open it and copy the example you need. Items with behavior (dialog, tabs, dropdown-menu, tooltip, code-block) also install a small `.js` file, and the command prints the `<script>` tag to add.
+
+Installing a component built for another renderer is refused with a non-zero exit rather than silently copied.
 
 `--from` accepts either a `hex.components.json` manifest (`{ "components": ["button", …] }`) or a `hex.map.json` application map written by `hex map --out` — the map's full `requires`-closure install list seeds the queue.
 
@@ -91,6 +96,7 @@ Prints every component in the registry grouped by category.
 ```bash
 hex list                    # the web catalog
 hex list --platform native  # the React Native catalog, and only its recipes
+hex list --platform html    # the HTML + Tailwind catalog (no recipes)
 ```
 
 ### `hex recipe list`
@@ -101,7 +107,7 @@ Lists every available spec-driven recipe (auth flows, settings page, pricing tab
 
 Runs `hex add` for every component in the recipe in order, then prints the post-install checklist as plain markdown — paste it into a PR body or feed it to an agent.
 
-A recipe targets one renderer. Running a web recipe inside an Expo project is refused, and where a counterpart exists the command names it (`chatbot` → `chatbot-native`) rather than half-installing the components that happen to have native ports.
+A recipe targets one renderer. Recipes exist for web and React Native. Running a web recipe inside an Expo or HTML project is refused, and where a counterpart exists the command names it (`chatbot` → `chatbot-native`) rather than half-installing the components that happen to have native ports.
 
 ```bash
 hex recipe add settings-page

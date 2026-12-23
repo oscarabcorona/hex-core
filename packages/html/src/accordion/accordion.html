@@ -1,0 +1,132 @@
+<!-- Example: One open at a time | details elements that share a name close each other, so only one answer shows. -->
+<div class="w-full">
+	<details name="hex-accordion-faq" class="border-b border-b-foreground/[0.08] group" open>
+		<summary
+			class="flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out hover:underline cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+		>
+			<h3>Is it accessible?</h3>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] group-open:rotate-180"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</summary>
+		<div class="overflow-hidden text-sm transition-all pb-[var(--space-4,1rem)] pt-0">
+			Yes. details and summary are announced as a disclosure and work with the keyboard.
+		</div>
+	</details>
+	<details name="hex-accordion-faq" class="border-b border-b-foreground/[0.08] group">
+		<summary
+			class="flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out hover:underline cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+		>
+			<h3>Does it need JavaScript?</h3>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] group-open:rotate-180"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</summary>
+		<div class="overflow-hidden text-sm transition-all pb-[var(--space-4,1rem)] pt-0">
+			No. The browser opens and closes each item.
+		</div>
+	</details>
+	<details name="hex-accordion-faq" class="border-b border-b-foreground/[0.08] group">
+		<summary
+			class="flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out hover:underline cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+		>
+			<h3>Can several stay open?</h3>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] group-open:rotate-180"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</summary>
+		<div class="overflow-hidden text-sm transition-all pb-[var(--space-4,1rem)] pt-0">
+			Remove the shared name attribute and each item opens on its own.
+		</div>
+	</details>
+</div>
+
+<!-- Example: Independent items | Without a shared name, every item opens and closes on its own. -->
+<div class="w-full">
+	<details class="border-b border-b-foreground/[0.08] group">
+		<summary
+			class="flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out hover:underline cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+		>
+			<h3>Shipping</h3>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] group-open:rotate-180"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</summary>
+		<div class="overflow-hidden text-sm transition-all pb-[var(--space-4,1rem)] pt-0">
+			Orders ship within two business days.
+		</div>
+	</details>
+	<details class="border-b border-b-foreground/[0.08] group">
+		<summary
+			class="flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out hover:underline cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+		>
+			<h3>Returns</h3>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] group-open:rotate-180"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</summary>
+		<div class="overflow-hidden text-sm transition-all pb-[var(--space-4,1rem)] pt-0">
+			Return anything within 30 days.
+		</div>
+	</details>
+</div>

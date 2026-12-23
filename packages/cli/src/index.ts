@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
+import type { PlatformKind } from "./lib/detect-framework.js";
 
 // Read at runtime — a build-time JSON import would inline the version
 // into the bundle and drift on every publish. Fallback so a malformed
@@ -23,10 +24,10 @@ try {
  * @param raw - The flag value, when the user passed one
  * @returns The platform, or undefined to let detection decide
  */
-function parsePlatformFlag(raw: string | undefined): "web" | "native" | undefined {
+function parsePlatformFlag(raw: string | undefined): PlatformKind | undefined {
 	if (raw === undefined) return undefined;
-	if (raw === "web" || raw === "native") return raw;
-	console.error(`Unknown --platform value: "${raw}". Use one of: web, native.`);
+	if (raw === "web" || raw === "native" || raw === "html") return raw;
+	console.error(`Unknown --platform value: "${raw}". Use one of: web, native, html.`);
 	process.exit(1);
 }
 
@@ -39,7 +40,7 @@ program
 	.description("List all available Hex Core components")
 	.option(
 		"--platform <target>",
-		"Only list one render target: `web` (React DOM) or `native` (React Native).",
+		"Only list one render target: `web` (React DOM), `native` (React Native) or `html` (HTML + Tailwind).",
 	)
 	.action(async (options: { platform?: string }) => {
 		const { listComponents } = await import("./commands/list.js");
@@ -65,7 +66,7 @@ program
 	)
 	.option(
 		"--platform <target>",
-		"Render target: `web` (React DOM) or `native` (React Native). Defaults to hex.config.json, then framework detection — so `hex add button` on an Expo app installs native-button.",
+		"Render target: `web` (React DOM), `native` (React Native) or `html` (HTML + Tailwind). Defaults to hex.config.json, then framework detection — so `hex add button` on an Expo app installs native-button, and on a page with no React html-button.",
 	)
 	.action(
 		async (
@@ -105,7 +106,7 @@ program
 	.option("--theme <theme>", "Theme to use", "default")
 	.option(
 		"--platform <target>",
-		"Render target: `web` (React DOM, Tailwind) or `native` (React Native, NativeWind). Defaults to framework detection — an Expo or React Native project gets the native scaffold.",
+		"Render target: `web` (React DOM, Tailwind), `native` (React Native, NativeWind) or `html` (HTML + Tailwind v4, no React). Defaults to framework detection — an Expo or React Native project gets the native scaffold, a root index.html with no React the HTML one.",
 	)
 	.option(
 		"--overwrite [targets]",

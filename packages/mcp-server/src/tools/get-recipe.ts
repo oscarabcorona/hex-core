@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { loadRecipe, loadRegistryItem, resolveInternalDepForPlatform } from "@hex-core/payload";
+import { loadRecipe, resolveInternalDepForPlatform } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
+import { loadItem } from "./_shared.js";
 
 /**
  * Register the `get-recipe` tool.
@@ -52,7 +53,7 @@ export function register(server: McpServer): void {
 			const recipeSlugs = new Set(recipeSlugList);
 
 			for (const slug of recipeSlugList) {
-				const item = loadRegistryItem(slug);
+				const item = loadItem(slug);
 				if (!item) {
 					missingComponents.push(slug);
 					continue;
@@ -68,7 +69,7 @@ export function register(server: McpServer): void {
 					const depSlug = resolveInternalDepForPlatform(
 						dep,
 						item.platform ?? "web",
-						(name) => loadRegistryItem(name) !== null,
+						(name) => loadItem(name) !== null,
 					);
 					if (depSlug && !recipeSlugs.has(depSlug)) internalDeps.add(depSlug);
 				}

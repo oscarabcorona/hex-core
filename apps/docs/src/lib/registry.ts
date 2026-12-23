@@ -1,4 +1,6 @@
 import {
+	fromPlatformSlug,
+	type Platform,
 	registryIndexSchema,
 	type RegistryIndex,
 	type RegistryIndexItem,
@@ -29,7 +31,7 @@ export type { RegistryIndexItem };
  * @param item - A registry index entry
  * @returns Its platform
  */
-function platformOf(item: RegistryIndexItem): "web" | "native" {
+function platformOf(item: RegistryIndexItem): Platform {
 	return item.platform ?? "web";
 }
 
@@ -60,7 +62,7 @@ export function listNativeComponents(): RegistryIndexItem[] {
  * @returns The bare slug, `button`
  */
 export function nativeDisplaySlug(name: string): string {
-	return name.startsWith("native-") ? name.slice("native-".length) : name;
+	return fromPlatformSlug(name, "native");
 }
 
 /** Subset of registry items whose `category` is `"block"` — page-level compositions. */

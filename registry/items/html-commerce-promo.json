@@ -1,0 +1,90 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-commerce-promo",
+  "displayName": "CommercePromo",
+  "description": "Featured-deal promo banner: heading + subcopy + CTA + media, with image-left, image-right, or overlay layouts. Drop it between catalog sections to surface a sale, new collection, or seasonal campaign. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "commerce",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Layout.",
+      "values": [
+        {
+          "value": "image-right",
+          "description": "Copy left, image right on ≥lg.",
+          "useWhen": "Standard promo, image reads as the visual punch on the right."
+        },
+        {
+          "value": "image-left",
+          "description": "Image left, copy right on ≥lg.",
+          "useWhen": "Alternating with an image-right promo on the same page."
+        },
+        {
+          "value": "overlay",
+          "description": "Copy layered over full-bleed media.",
+          "useWhen": "Strong lifestyle photography that should fill the band."
+        }
+      ],
+      "default": "image-right"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/commerce-promo.html",
+      "content": "<!-- Example: Image-right seasonal promo | Headline, subcopy, CTA, and lifestyle image. -->\n<link rel=\"preload\" as=\"image\" href=\"/promos/summer.jpg\" />\n<section class=\"bg-background py-16 sm:py-20\">\n\t<div class=\"mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-sm font-semibold uppercase tracking-wide text-primary\">Limited time</p>\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight sm:text-4xl text-foreground\">\n\t\t\t\tSummer collection — 20% off\n\t\t\t</h2>\n\t\t\t<p class=\"max-w-xl text-pretty text-base text-muted-foreground\">\n\t\t\t\tNew canvas totes, in five new colors. While they last.\n\t\t\t</p>\n\t\t\t<div class=\"flex flex-wrap items-center gap-3\">\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t\t\t\t>\n\t\t\t\t\tShop the collection\n\t\t\t\t</button>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover\">\n\t\t\t<img src=\"/promos/summer.jpg\" alt=\"Summer canvas totes in lifestyle setting\" />\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "primary",
+    "primary-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Image-right seasonal promo",
+      "description": "Headline, subcopy, CTA, and lifestyle image.",
+      "code": "<link rel=\"preload\" as=\"image\" href=\"/promos/summer.jpg\" />\n<section class=\"bg-background py-16 sm:py-20\">\n\t<div class=\"mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-sm font-semibold uppercase tracking-wide text-primary\">Limited time</p>\n\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight sm:text-4xl text-foreground\">\n\t\t\t\tSummer collection — 20% off\n\t\t\t</h2>\n\t\t\t<p class=\"max-w-xl text-pretty text-base text-muted-foreground\">\n\t\t\t\tNew canvas totes, in five new colors. While they last.\n\t\t\t</p>\n\t\t\t<div class=\"flex flex-wrap items-center gap-3\">\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t\t\t\t>\n\t\t\t\t\tShop the collection\n\t\t\t\t</button>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class=\"overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover\">\n\t\t\t<img src=\"/promos/summer.jpg\" alt=\"Summer canvas totes in lifestyle setting\" />\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to feature a sale, new collection, or campaign on the storefront. 'image-right' / 'image-left' for product-led promos; 'overlay' when the image alone tells the story.",
+    "whenNotToUse": "Don't use as the only thing on a page (use commerce-product-grid for catalog). Don't stack multiple promos in a row — competing CTAs dilute conversion.",
+    "commonMistakes": [
+      "Using variant='overlay' with low-contrast media — the copy renders on top in primary-foreground; check the foreground contrast against your photo.",
+      "Forgetting alt text on the promo image, especially for variant='overlay' where the image is decorative-ish but still informative.",
+      "Lifestyle imagery cropped wrong for the aspect — supply imagery sized for a wide hero band."
+    ],
+    "relatedComponents": [
+      "html-marketing-cta",
+      "html-marketing-hero",
+      "html-commerce-product-grid",
+      "html-button"
+    ],
+    "accessibilityNotes": "Section title is <h2>. Media images need alt text describing the promo, even in overlay variant. Overlay copy uses primary-foreground; check contrast against your photo via a manual audit.",
+    "tokenBudget": 465
+  },
+  "tags": [
+    "block",
+    "commerce",
+    "promo",
+    "campaign",
+    "storefront",
+    "html",
+    "tailwind"
+  ]
+}

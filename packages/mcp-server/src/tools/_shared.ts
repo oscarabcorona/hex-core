@@ -1,4 +1,5 @@
-import { loadRegistry } from "@hex-core/payload";
+import { loadRegistry, loadRegistryItem, type RegistryItem } from "@hex-core/payload";
+import { isComponentItem } from "@hex-core/registry";
 
 /**
  * The catalog every tool reads from, loaded once at module scope.
@@ -6,8 +7,25 @@ import { loadRegistry } from "@hex-core/payload";
  * Shared rather than per-tool: `loadRegistry()` walks and parses the whole
  * committed `registry/`, and nineteen tools each doing that at startup
  * would be nineteen times the work for one identical result.
+ *
+ * HTML + Tailwind items (`html-*`) are left out: they are installed with
+ * `hex add` only, and every tool here describes React components an agent
+ * imports.
  */
-export const registry = loadRegistry();
+const fullRegistry = loadRegistry();
+export const registry = { ...fullRegistry, items: fullRegistry.items.filter(isComponentItem) };
+
+/**
+ * Load one item by name, under the same rule as {@link registry}: an HTML
+ * item is reported as not found, so no tool can describe one as a component.
+ * Tools must use this rather than `loadRegistryItem`.
+ * @param name - The registry item name
+ * @returns The item, or null when there is none of that name
+ */
+export function loadItem(name: string): RegistryItem | null {
+	const item = loadRegistryItem(name);
+	return item !== null && isComponentItem(item) ? item : null;
+}
 
 /**
  * Normalize a thrown value into tool-response text.

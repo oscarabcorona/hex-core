@@ -1,0 +1,81 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-contact",
+  "displayName": "MarketingContact",
+  "description": "Contact section: heading + supporting copy + optional details column + caller-supplied form. 'split' (default) renders details left and form right on ≥lg; 'stacked' is single-column. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "layout",
+      "description": "Composition.",
+      "values": [
+        {
+          "value": "split",
+          "description": "Details left, form right on ≥lg.",
+          "useWhen": "You have address / hours / channels to show beside the form."
+        },
+        {
+          "value": "stacked",
+          "description": "Single column, stacked.",
+          "useWhen": "Form-only contact page or narrow content column."
+        }
+      ],
+      "default": "split"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-contact.html",
+      "content": "<!-- Example: Split contact section | Contact details on the left, form on the right. -->\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-6\">\n\t\t\t<div class=\"flex flex-col gap-3\">\n\t\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\t\tGet in touch\n\t\t\t\t</h2>\n\t\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">\n\t\t\t\t\tWe&#x27;ll get back to you within one business day.\n\t\t\t\t</p>\n\t\t\t</div>\n\t\t\t<div class=\"text-sm text-muted-foreground\">\n\t\t\t\t<dl class=\"flex flex-col gap-2\">\n\t\t\t\t\t<div>\n\t\t\t\t\t\t<dt class=\"text-foreground font-medium\">Email</dt>\n\t\t\t\t\t\t<dd>hello@acme.com</dd>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div>\n\t\t\t\t\t\t<dt class=\"text-foreground font-medium\">Phone</dt>\n\t\t\t\t\t\t<dd>+1 555 0100</dd>\n\t\t\t\t\t</div>\n\t\t\t\t</dl>\n\t\t\t</div>\n\t\t</div>\n\t\t<div>\n\t\t\t<form class=\"flex flex-col gap-4\">\n\t\t\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t\t\t<label\n\t\t\t\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t\t\t\tfor=\"name\"\n\t\t\t\t\t\t>Name</label\n\t\t\t\t\t><input\n\t\t\t\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t\t\t\t\tid=\"name\"\n\t\t\t\t\t/>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t\t\t<label\n\t\t\t\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t\t\t\tfor=\"message\"\n\t\t\t\t\t\t>Message</label\n\t\t\t\t\t><textarea\n\t\t\t\t\t\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t\t\t\t\tid=\"message\"\n\t\t\t\t\t></textarea>\n\t\t\t\t</div>\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] self-start\"\n\t\t\t\t\ttype=\"submit\"\n\t\t\t\t>\n\t\t\t\t\tSend\n\t\t\t\t</button>\n\t\t\t</form>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Split contact section",
+      "description": "Contact details on the left, form on the right.",
+      "code": "<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8\">\n\t\t<div class=\"flex flex-col gap-6\">\n\t\t\t<div class=\"flex flex-col gap-3\">\n\t\t\t\t<h2 class=\"text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl\">\n\t\t\t\t\tGet in touch\n\t\t\t\t</h2>\n\t\t\t\t<p class=\"text-pretty text-lg text-muted-foreground\">\n\t\t\t\t\tWe&#x27;ll get back to you within one business day.\n\t\t\t\t</p>\n\t\t\t</div>\n\t\t\t<div class=\"text-sm text-muted-foreground\">\n\t\t\t\t<dl class=\"flex flex-col gap-2\">\n\t\t\t\t\t<div>\n\t\t\t\t\t\t<dt class=\"text-foreground font-medium\">Email</dt>\n\t\t\t\t\t\t<dd>hello@acme.com</dd>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div>\n\t\t\t\t\t\t<dt class=\"text-foreground font-medium\">Phone</dt>\n\t\t\t\t\t\t<dd>+1 555 0100</dd>\n\t\t\t\t\t</div>\n\t\t\t\t</dl>\n\t\t\t</div>\n\t\t</div>\n\t\t<div>\n\t\t\t<form class=\"flex flex-col gap-4\">\n\t\t\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t\t\t<label\n\t\t\t\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t\t\t\tfor=\"name\"\n\t\t\t\t\t\t>Name</label\n\t\t\t\t\t><input\n\t\t\t\t\t\tclass=\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t\t\t\t\tid=\"name\"\n\t\t\t\t\t/>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t\t\t<label\n\t\t\t\t\t\tclass=\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\"\n\t\t\t\t\t\tfor=\"message\"\n\t\t\t\t\t\t>Message</label\n\t\t\t\t\t><textarea\n\t\t\t\t\t\tclass=\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md focus-visible:border-ring/50 hover:border-ring/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50\"\n\t\t\t\t\t\tid=\"message\"\n\t\t\t\t\t></textarea>\n\t\t\t\t</div>\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] self-start\"\n\t\t\t\t\ttype=\"submit\"\n\t\t\t\t>\n\t\t\t\t\tSend\n\t\t\t\t</button>\n\t\t\t</form>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use on Contact / Support pages. 'split' when you have real contact details to show beside the form; 'stacked' for form-only pages.",
+    "whenNotToUse": "Don't use for newsletter signup (use marketing-newsletter) or sign-in (use auth-sign-in-split). Don't dump every channel — pick 2–4 most-useful.",
+    "commonMistakes": [
+      "Hard-coding mailto:/tel: in details copy without making them links — visitors expect to click."
+    ],
+    "relatedComponents": [
+      "html-input",
+      "html-textarea",
+      "html-button",
+      "html-marketing-cta"
+    ],
+    "accessibilityNotes": "Section title is <h2>. Details and form columns are siblings, so screen readers reach details first in source order — put the most important channel first. Form labels and submit handling are your responsibility.",
+    "tokenBudget": 949
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "contact",
+    "form",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

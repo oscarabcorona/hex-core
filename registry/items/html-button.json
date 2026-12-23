@@ -1,0 +1,152 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-button",
+  "displayName": "Button",
+  "description": "A native button with the Hex variants and sizes. The same classes on an <a> make a link that looks like a button.",
+  "category": "primitive",
+  "subcategory": "actions",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Visual style variants",
+      "values": [
+        {
+          "value": "default",
+          "description": "Primary filled button with subtle shadow for main actions",
+          "useWhen": "the single most important action on the screen — exactly one per view (Save, Submit, Continue)"
+        },
+        {
+          "value": "destructive",
+          "description": "Red button with shadow for dangerous/irreversible actions",
+          "useWhen": "the action cannot be undone without recreating data: Delete, Archive, Deactivate, Leave team, Force-quit"
+        },
+        {
+          "value": "outline",
+          "description": "Bordered button with hover fill for secondary actions",
+          "useWhen": "tertiary actions on a flat (non-elevated) surface; signals 'optional' next to a primary"
+        },
+        {
+          "value": "secondary",
+          "description": "Muted filled button for less prominent actions",
+          "useWhen": "the second-most-important action next to a primary CTA: Cancel, Save Draft, Skip"
+        },
+        {
+          "value": "ghost",
+          "description": "Transparent button, background appears on hover",
+          "useWhen": "low-emphasis action inside a list, toolbar, or row where chrome should disappear at rest"
+        },
+        {
+          "value": "link",
+          "description": "Styled as a hyperlink with underline on hover, no padding",
+          "useWhen": "an inline action inside flowing text, or a 'Learn more' affordance in an empty state"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "name": "size",
+      "description": "Size variants",
+      "values": [
+        {
+          "value": "default",
+          "description": "Standard size (h-10, px-4)",
+          "useWhen": "default everywhere; the only size you need on most surfaces"
+        },
+        {
+          "value": "sm",
+          "description": "Compact size (h-9, px-3)",
+          "useWhen": "buttons living inside a row, toolbar, or table cell where vertical density matters"
+        },
+        {
+          "value": "lg",
+          "description": "Large size (h-11, px-8, text-base)",
+          "useWhen": "the single hero CTA on a marketing page, pricing card, or empty-state action"
+        },
+        {
+          "value": "icon",
+          "description": "Square icon-only size (h-10, w-10)",
+          "useWhen": "icon-only actions (close, settings, more). Always pair with aria-label"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/button.html",
+      "content": "<!-- Example: Variants | One button per visual weight: default for the primary action, destructive for irreversible ones, outline and secondary for alternatives, ghost and link for the quietest. -->\n<div class=\"flex flex-wrap items-center gap-2\">\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSave\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-destructive text-destructive-foreground shadow-sm shadow-destructive/20 hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDelete\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tCancel\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-secondary text-secondary-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.08] hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDuplicate\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSkip\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 text-primary underline-offset-4 hover:underline h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tLearn more\n\t</button>\n</div>\n\n<!-- Example: Sizes | Small, default and large, plus a square icon button that carries its name in aria-label. -->\n<div class=\"flex flex-wrap items-center gap-2\">\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\"\n\t>\n\t\tSmall\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDefault\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t>\n\t\tLarge\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\taria-label=\"Add item\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\"\n\t>\n\t\t<svg\n\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstroke-width=\"2\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-linejoin=\"round\"\n\t\t\taria-hidden=\"true\"\n\t\t>\n\t\t\t<path d=\"M5 12h14\" />\n\t\t\t<path d=\"M12 5v14\" />\n\t\t</svg>\n\t</button>\n</div>\n\n<!-- Example: Link styled as a button | Navigation stays an <a>; only the classes change. -->\n<a\n\thref=\"/pricing\"\n\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>See pricing</a\n>\n\n<!-- Example: Disabled | The native disabled attribute removes it from the tab order and dims it. -->\n<button\n\ttype=\"button\"\n\tdisabled\n\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n>\n\tSaving…\n</button>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "primary",
+    "primary-foreground",
+    "destructive",
+    "destructive-foreground",
+    "secondary",
+    "secondary-foreground",
+    "accent",
+    "accent-foreground",
+    "background",
+    "input",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Variants",
+      "description": "One button per visual weight: default for the primary action, destructive for irreversible ones, outline and secondary for alternatives, ghost and link for the quietest.",
+      "code": "<div class=\"flex flex-wrap items-center gap-2\">\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSave\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-destructive text-destructive-foreground shadow-sm shadow-destructive/20 hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDelete\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tCancel\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-secondary text-secondary-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.08] hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDuplicate\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSkip\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 text-primary underline-offset-4 hover:underline h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tLearn more\n\t</button>\n</div>"
+    },
+    {
+      "title": "Sizes",
+      "description": "Small, default and large, plus a square icon button that carries its name in aria-label.",
+      "code": "<div class=\"flex flex-wrap items-center gap-2\">\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\"\n\t>\n\t\tSmall\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDefault\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t>\n\t\tLarge\n\t</button>\n\t<button\n\t\ttype=\"button\"\n\t\taria-label=\"Add item\"\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\"\n\t>\n\t\t<svg\n\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstroke-width=\"2\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-linejoin=\"round\"\n\t\t\taria-hidden=\"true\"\n\t\t>\n\t\t\t<path d=\"M5 12h14\" />\n\t\t\t<path d=\"M12 5v14\" />\n\t\t</svg>\n\t</button>\n</div>"
+    },
+    {
+      "title": "Link styled as a button",
+      "description": "Navigation stays an <a>; only the classes change.",
+      "code": "<a\n\thref=\"/pricing\"\n\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>See pricing</a\n>"
+    },
+    {
+      "title": "Disabled",
+      "description": "The native disabled attribute removes it from the tab order and dims it.",
+      "code": "<button\n\ttype=\"button\"\n\tdisabled\n\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n>\n\tSaving…\n</button>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for clickable actions: form submissions, confirmations, triggering operations. Use 'default' variant for primary CTAs, 'outline' or 'secondary' for less important actions, 'ghost' for toolbar-style actions.",
+    "whenNotToUse": "Don't use a <button> for navigation between pages: put the classes on an <a href>. Don't use 'destructive' for non-dangerous actions. Don't use for toggling state (use a switch).",
+    "commonMistakes": [
+      "Leaving out type=\"button\" inside a form, so the button submits it",
+      "Using a <div> or <span> with the button classes: it is not focusable and Enter and Space do nothing",
+      "Using <button> for navigation instead of an <a href> with the same classes",
+      "An icon-only button without aria-label"
+    ],
+    "relatedComponents": [
+      "html-dropdown-menu",
+      "html-badge"
+    ],
+    "accessibilityNotes": "A native <button> is focusable and fires on Enter and Space with no script. Icon-only buttons need aria-label. Use the disabled attribute rather than only the disabled classes, so the button also leaves the tab order.",
+    "tokenBudget": 2488
+  },
+  "tags": [
+    "button",
+    "action",
+    "cta",
+    "form",
+    "interactive",
+    "click",
+    "html",
+    "tailwind"
+  ]
+}

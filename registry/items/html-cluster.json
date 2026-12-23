@@ -1,0 +1,142 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-cluster",
+  "displayName": "Cluster",
+  "description": "Horizontal flex flow with wrap and token-bound gap. Use for tag lists, button rows, breadcrumbs, and any group of equally-weighted inline items.",
+  "category": "primitive",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "gap",
+      "description": "Gap between items, bound to `--gap-*` tokens (applies to row + column gaps when wrapping).",
+      "values": [
+        {
+          "value": "xs",
+          "description": "0.25rem — barely-there spacing."
+        },
+        {
+          "value": "sm",
+          "description": "0.5rem — tight chip group."
+        },
+        {
+          "value": "md",
+          "description": "1rem — default; standard rhythm."
+        },
+        {
+          "value": "lg",
+          "description": "1.5rem — generous separation."
+        },
+        {
+          "value": "xl",
+          "description": "2rem — section-scale spacing."
+        }
+      ],
+      "default": "md"
+    },
+    {
+      "name": "align",
+      "description": "Cross-axis alignment (CSS `align-items`).",
+      "values": [
+        {
+          "value": "start",
+          "description": "Items align to top of row."
+        },
+        {
+          "value": "center",
+          "description": "Default — items center vertically in the row."
+        },
+        {
+          "value": "end",
+          "description": "Items align to bottom of row."
+        },
+        {
+          "value": "stretch",
+          "description": "Items fill row height — use for wrap layouts of equal-height cards."
+        },
+        {
+          "value": "baseline",
+          "description": "Text-baselines align across mixed-size siblings."
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "name": "justify",
+      "description": "Main-axis distribution (CSS `justify-content`).",
+      "values": [
+        {
+          "value": "start",
+          "description": "Default — items pack to start of row."
+        },
+        {
+          "value": "center",
+          "description": "Items center horizontally."
+        },
+        {
+          "value": "end",
+          "description": "Items pack to end of row."
+        },
+        {
+          "value": "between",
+          "description": "First item flush left, last flush right, even distribution."
+        }
+      ],
+      "default": "start"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/cluster.html",
+      "content": "<!-- Example: Action bar | Right-aligned buttons inside a panel footer. -->\n<div class=\"flex flex-wrap gap-[var(--gap-sm,0.5rem)] items-center justify-end\">\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tCancel</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSave\n\t</button>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "--gap-xs",
+    "--gap-sm",
+    "--gap-md",
+    "--gap-lg",
+    "--gap-xl"
+  ],
+  "examples": [
+    {
+      "title": "Action bar",
+      "description": "Right-aligned buttons inside a panel footer.",
+      "code": "<div class=\"flex flex-wrap gap-[var(--gap-sm,0.5rem)] items-center justify-end\">\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tCancel</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tSave\n\t</button>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for any horizontal row of items that should wrap when space runs out: tag clouds, breadcrumbs, button rows, social-link icon strips, inline metadata badges. Pick `Cluster` over `flex` when you want predictable wrap + gap behavior.",
+    "whenNotToUse": "Don't use for two-element rows where you need precise positional control (left/right) — use `Stack` rotated or a flex with `justify-between` directly. Don't use for grid-aligned layouts where columns must line up across rows — use `Grid`.",
+    "commonMistakes": [
+      "Forgetting that `Cluster` wraps — adding `flex-nowrap` defeats the purpose; if you don't want wrap, use a flex row or `Stack` rotated",
+      "Setting `align=\"baseline\"` for icon+text rows where the icon's bbox doesn't have a baseline — use `center` instead",
+      "Reaching for `Cluster` for tabular alignment — use `Grid` or a real `<table>` when columns must line up"
+    ],
+    "relatedComponents": [
+      "html-stack"
+    ],
+    "accessibilityNotes": "Cluster is presentational. Lists of navigational items should be wrapped in `<nav>` (and ideally `<ul>` / `<li>`). Lists of tags can use a list element for screen-reader semantics; the visual wrap is independent.",
+    "tokenBudget": 391
+  },
+  "tags": [
+    "cluster",
+    "layout",
+    "flex",
+    "wrap",
+    "horizontal",
+    "primitive",
+    "html",
+    "tailwind"
+  ]
+}

@@ -191,21 +191,23 @@ export type Category = z.infer<typeof categoryEnum>;
 /**
  * Render target of a registry item.
  *
- * `framework` answers "which UI framework" (React, and one day maybe
- * others); `platform` answers "which renderer" — React DOM or React Native.
- * A native item is still React, so `framework` stays `"react"` and only
- * this axis changes.
+ * `framework` answers "which UI framework" (React, or none for plain HTML);
+ * `platform` answers "which renderer" — React DOM, React Native, or the
+ * browser itself for HTML + Tailwind. A native item is still React, so
+ * `framework` stays `"react"`; an HTML item has no framework, so it carries
+ * `framework: "html"`.
  *
  * Defaults to `"web"`, and the registry build **omits** the field from the
  * emitted JSON when it is the default, so the existing web catalog is
  * byte-identical. Parse through the Zod schema to get the default filled;
  * consumers reading raw JSON must treat a missing field as `"web"`.
  *
- * Native items are named `native-<slug>` — the name is the key every
- * consumer already uses, and the prefix keeps `native-button` from
- * colliding with `button` without teaching any of them a compound key.
+ * Native items are named `native-<slug>` and HTML items `html-<slug>` — the
+ * name is the key every consumer already uses, and the prefix keeps
+ * `native-button` and `html-button` from colliding with `button` without
+ * teaching any of them a compound key. See `PLATFORM_SLUG_PREFIX`.
  */
-export const platformEnum = z.enum(["web", "native"]);
+export const platformEnum = z.enum(["web", "native", "html"]);
 
 export type Platform = z.infer<typeof platformEnum>;
 
@@ -219,7 +221,7 @@ export const registryItemSchema = z.object({
 	category: categoryEnum,
 	subcategory: z.string().optional(),
 	version: z.string().default("0.1.0"),
-	framework: z.enum(["react", "vue", "svelte"]).default("react"),
+	framework: z.enum(["react", "vue", "svelte", "html"]).default("react"),
 	platform: platformEnum.default("web"),
 
 	// Machine-readable component spec

@@ -14,6 +14,7 @@
  * is where DOM assumptions hide (`aria-label` on a `<button>`, a `hover:`
  * example, a Radix dependency). Everything else inherits unless overridden.
  */
+import { PLATFORM_SLUG_PREFIX, toPlatformSlug } from "./platform.js";
 import {
 	componentSchemaDefinition,
 	type ComponentSchemaDefinition,
@@ -21,7 +22,7 @@ import {
 } from "./schema.js";
 
 /** The prefix every native registry item's `name` carries. */
-export const NATIVE_SLUG_PREFIX = "native-";
+export const NATIVE_SLUG_PREFIX = PLATFORM_SLUG_PREFIX.native;
 
 type PropInput = NonNullable<ComponentSchemaInput["props"]>[number];
 type VariantInput = NonNullable<ComponentSchemaInput["variants"]>[number];
@@ -84,7 +85,7 @@ export interface NativeSchemaOverrides {
  * @returns The native slug, `native-button`; already-prefixed slugs pass through
  */
 export function toNativeSlug(slug: string): string {
-	return slug.startsWith(NATIVE_SLUG_PREFIX) ? slug : `${NATIVE_SLUG_PREFIX}${slug}`;
+	return toPlatformSlug(slug, "native");
 }
 
 /**

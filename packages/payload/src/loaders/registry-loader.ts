@@ -85,10 +85,11 @@ export interface RegistryIndex {
 		subcategory?: string;
 		/**
 		 * Render target. Omitted from the emitted JSON for web items (the
-		 * default), present as `"native"` for `@hex-core/native` items —
-		 * so read it as `item.platform ?? "web"`.
+		 * default), present as `"native"` for `@hex-core/native` items and
+		 * `"html"` for HTML + Tailwind items — so read it as
+		 * `item.platform ?? "web"`.
 		 */
-		platform?: "web" | "native";
+		platform?: "web" | "native" | "html";
 		tags: string[];
 		internalDeps: string[];
 		tokenBudget?: number;
@@ -104,7 +105,7 @@ export interface RegistryItem {
 	version: string;
 	framework: string;
 	/** Render target; absent means `"web"`. See `RegistryIndex.items[].platform`. */
-	platform?: "web" | "native";
+	platform?: "web" | "native" | "html";
 	props: unknown[];
 	variants: unknown[];
 	slots: unknown[];

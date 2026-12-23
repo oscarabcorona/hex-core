@@ -1,0 +1,82 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-cta",
+  "displayName": "MarketingCta",
+  "description": "A closing call-to-action band. 'simple' reads as centered copy on the page background; 'panel' lifts it into a primary-filled rounded card. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Visual emphasis.",
+      "values": [
+        {
+          "value": "simple",
+          "description": "Centered copy on the page background.",
+          "useWhen": "A low-key CTA between content sections."
+        },
+        {
+          "value": "panel",
+          "description": "Primary-filled rounded card.",
+          "useWhen": "The final, high-emphasis push at the end of a landing page."
+        }
+      ],
+      "default": "simple"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-cta.html",
+      "content": "<!-- Example: Panel CTA | High-emphasis closing band. -->\n<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div\n\t\t\tclass=\"flex flex-col items-center gap-6 text-center rounded-3xl bg-primary px-6 py-16 sm:px-16 sm:py-20\"\n\t\t>\n\t\t\t<h2\n\t\t\t\tclass=\"text-balance text-3xl font-semibold tracking-tight sm:text-4xl text-primary-foreground\"\n\t\t\t>\n\t\t\t\tStart building today\n\t\t\t</h2>\n\t\t\t<p class=\"max-w-2xl text-pretty text-lg text-primary-foreground/80\">\n\t\t\t\tInstall the MCP server and scaffold your first page in one prompt.\n\t\t\t</p>\n\t\t\t<div class=\"flex flex-wrap items-center justify-center gap-4\">\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-secondary text-secondary-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.08] hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t\t\t\t>\n\t\t\t\t\tGet started\n\t\t\t\t</button>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "primary",
+    "primary-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Panel CTA",
+      "description": "High-emphasis closing band.",
+      "code": "<section class=\"bg-background py-24 sm:py-32\">\n\t<div class=\"mx-auto max-w-7xl px-6 lg:px-8\">\n\t\t<div\n\t\t\tclass=\"flex flex-col items-center gap-6 text-center rounded-3xl bg-primary px-6 py-16 sm:px-16 sm:py-20\"\n\t\t>\n\t\t\t<h2\n\t\t\t\tclass=\"text-balance text-3xl font-semibold tracking-tight sm:text-4xl text-primary-foreground\"\n\t\t\t>\n\t\t\t\tStart building today\n\t\t\t</h2>\n\t\t\t<p class=\"max-w-2xl text-pretty text-lg text-primary-foreground/80\">\n\t\t\t\tInstall the MCP server and scaffold your first page in one prompt.\n\t\t\t</p>\n\t\t\t<div class=\"flex flex-wrap items-center justify-center gap-4\">\n\t\t\t\t<button\n\t\t\t\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-secondary text-secondary-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.08] hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15 h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\"\n\t\t\t\t>\n\t\t\t\t\tGet started\n\t\t\t\t</button>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use as the final section before the footer to drive conversion. Use variant='panel' for the strongest emphasis; 'simple' between content sections.",
+    "whenNotToUse": "Don't use more than one panel CTA per page — competing emphasis dilutes both. Don't use as a hero (use marketing-hero, which renders the page <h1>).",
+    "commonMistakes": [
+      "Omitting actions entirely — a CTA with no button is just a heading.",
+      "Stacking multiple panel CTAs, creating competing focal points."
+    ],
+    "relatedComponents": [
+      "html-button",
+      "html-marketing-hero",
+      "html-marketing-footer"
+    ],
+    "accessibilityNotes": "Renders an <h2>, keeping it below the hero's <h1>. On variant='panel', button contrast must clear WCAG against the primary fill — prefer secondary/outline buttons.",
+    "tokenBudget": 396
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "cta",
+    "landing",
+    "conversion",
+    "html",
+    "tailwind"
+  ]
+}

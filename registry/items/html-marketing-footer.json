@@ -1,0 +1,62 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marketing-footer",
+  "displayName": "MarketingFooter",
+  "description": "A marketing site footer: a brand block, several columns of links, and a bottom bar with social links and a copyright line. Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "marketing",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marketing-footer.html",
+      "content": "<!-- Example: Footer with columns and a bottom bar | Brand block, two link columns, copyright, and social links. -->\n<footer class=\"border-t border-border bg-background\">\n\t<div class=\"mx-auto max-w-7xl px-6 py-16 lg:px-8\">\n\t\t<div class=\"grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5\">\n\t\t\t<div class=\"col-span-2 lg:col-span-2\">\n\t\t\t\t<div>\n\t\t\t\t\t<div class=\"text-lg font-semibold\">Acme</div>\n\t\t\t\t\t<p class=\"mt-3 text-sm text-muted-foreground\">Spec-driven UI for AI agents.</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Product</h3>\n\t\t\t\t<ul class=\"mt-4 space-y-3\">\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"#features\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Features</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"#pricing\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Pricing</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Company</h3>\n\t\t\t\t<ul class=\"mt-4 space-y-3\">\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"/about\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>About</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"/careers\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Careers</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t</div>\n\t\t<div\n\t\t\tclass=\"mt-16 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row\"\n\t\t>\n\t\t\t<p class=\"text-sm text-muted-foreground\">© 2026 Acme, Inc.</p>\n\t\t</div>\n\t</div>\n</footer>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "Footer with columns and a bottom bar",
+      "description": "Brand block, two link columns, copyright, and social links.",
+      "code": "<footer class=\"border-t border-border bg-background\">\n\t<div class=\"mx-auto max-w-7xl px-6 py-16 lg:px-8\">\n\t\t<div class=\"grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5\">\n\t\t\t<div class=\"col-span-2 lg:col-span-2\">\n\t\t\t\t<div>\n\t\t\t\t\t<div class=\"text-lg font-semibold\">Acme</div>\n\t\t\t\t\t<p class=\"mt-3 text-sm text-muted-foreground\">Spec-driven UI for AI agents.</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Product</h3>\n\t\t\t\t<ul class=\"mt-4 space-y-3\">\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"#features\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Features</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"#pricing\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Pricing</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<h3 class=\"text-sm font-semibold text-foreground\">Company</h3>\n\t\t\t\t<ul class=\"mt-4 space-y-3\">\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"/about\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>About</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t\t<li>\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\thref=\"/careers\"\n\t\t\t\t\t\t\tclass=\"rounded-sm text-sm text-muted-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t\t\t\t>Careers</a\n\t\t\t\t\t\t>\n\t\t\t\t\t</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t</div>\n\t\t<div\n\t\t\tclass=\"mt-16 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row\"\n\t\t>\n\t\t\t<p class=\"text-sm text-muted-foreground\">© 2026 Acme, Inc.</p>\n\t\t</div>\n\t</div>\n</footer>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use as the last section of a marketing / landing page, below the closing CTA. Group links into 2–4 labelled columns.",
+    "whenNotToUse": "Don't use as in-app footer chrome. Don't dump every route here — curate the most useful links per column.",
+    "commonMistakes": [
+      "One column with 20 links instead of a few grouped columns — group by topic.",
+      "Omitting the copyright line, which most footers are expected to carry.",
+      "Putting social icons with no accessible label — wrap each in a link with an aria-label or sr-only text."
+    ],
+    "relatedComponents": [
+      "html-marketing-cta"
+    ],
+    "accessibilityNotes": "Each column title renders as an <h3>. Links are real anchors with visible hover/focus states. Social icon links need an accessible name (aria-label or sr-only text) since the icon alone isn't announced.",
+    "tokenBudget": 648
+  },
+  "tags": [
+    "block",
+    "marketing",
+    "footer",
+    "navigation",
+    "landing",
+    "html",
+    "tailwind"
+  ]
+}

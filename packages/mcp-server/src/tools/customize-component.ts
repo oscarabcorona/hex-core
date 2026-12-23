@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { loadRegistryItem } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
+import { loadItem } from "./_shared.js";
 
 /**
  * Register the `customize-component` tool.
@@ -39,7 +39,7 @@ export function register(server: McpServer): void {
 				.strict(),
 		},
 		async ({ name, cssOverrides, additionalClasses }) => {
-			const item = loadRegistryItem(name);
+			const item = loadItem(name);
 			if (!item) {
 				return {
 					content: [

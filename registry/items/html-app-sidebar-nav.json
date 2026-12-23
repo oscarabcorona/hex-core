@@ -1,0 +1,60 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-app-sidebar-nav",
+  "displayName": "AppSidebarNav",
+  "description": "Sidebar navigation for AppShell: a pinned brand, a scrollable list of grouped links with active states and aria-current, and a pinned footer (account / sign-out). Presentational and theme-driven.",
+  "category": "block",
+  "subcategory": "app",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/app-sidebar-nav.html",
+      "content": "<!-- Example: Grouped sidebar nav | Brand, two groups, and a footer. -->\n<div class=\"flex h-full flex-col\">\n\t<div class=\"flex h-16 flex-none items-center border-b border-border px-4\">\n\t\t<span class=\"font-semibold\">Acme</span>\n\t</div>\n\t<nav class=\"flex-1 overflow-y-auto px-3 py-4\">\n\t\t<div class=\"\">\n\t\t\t<ul class=\"flex flex-col gap-1\">\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app\"\n\t\t\t\t\t\taria-current=\"page\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none bg-muted text-foreground\"\n\t\t\t\t\t\t><span>Dashboard</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/reports\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Reports</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t</ul>\n\t\t</div>\n\t\t<div class=\"mt-6\">\n\t\t\t<p class=\"px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground\">\n\t\t\t\tSettings\n\t\t\t</p>\n\t\t\t<ul class=\"flex flex-col gap-1\">\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/team\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Team</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/billing\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Billing</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t</ul>\n\t\t</div>\n\t</nav>\n\t<div class=\"flex-none border-t border-border p-3\">\n\t\t<a href=\"/logout\" class=\"text-sm text-muted-foreground\">Sign out</a>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted",
+    "muted-foreground",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "Grouped sidebar nav",
+      "description": "Brand, two groups, and a footer.",
+      "code": "<div class=\"flex h-full flex-col\">\n\t<div class=\"flex h-16 flex-none items-center border-b border-border px-4\">\n\t\t<span class=\"font-semibold\">Acme</span>\n\t</div>\n\t<nav class=\"flex-1 overflow-y-auto px-3 py-4\">\n\t\t<div class=\"\">\n\t\t\t<ul class=\"flex flex-col gap-1\">\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app\"\n\t\t\t\t\t\taria-current=\"page\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none bg-muted text-foreground\"\n\t\t\t\t\t\t><span>Dashboard</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/reports\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Reports</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t</ul>\n\t\t</div>\n\t\t<div class=\"mt-6\">\n\t\t\t<p class=\"px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground\">\n\t\t\t\tSettings\n\t\t\t</p>\n\t\t\t<ul class=\"flex flex-col gap-1\">\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/team\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Team</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"/app/billing\"\n\t\t\t\t\t\tclass=\"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:flex-none text-muted-foreground hover:bg-muted hover:text-foreground\"\n\t\t\t\t\t\t><span>Billing</span></a\n\t\t\t\t\t>\n\t\t\t\t</li>\n\t\t\t</ul>\n\t\t</div>\n\t</nav>\n\t<div class=\"flex-none border-t border-border p-3\">\n\t\t<a href=\"/logout\" class=\"text-sm text-muted-foreground\">Sign out</a>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use inside the AppShell sidebar slot as the primary app navigation. Group links by area; mark exactly one item active per page.",
+    "whenNotToUse": "Don't use as marketing site nav (use marketing-header). Don't nest sub-menus deeply — keep two levels (group + item) max.",
+    "commonMistakes": [
+      "Marking multiple items active — only the current page should have active=true (it sets aria-current='page').",
+      "Passing an <img> as an item icon — the icon slot is sized for a glyph (size-4); use an SVG.",
+      "Putting more than ~3 groups with long lists without scannable titles — title each group."
+    ],
+    "relatedComponents": [],
+    "accessibilityNotes": "Links are real anchors; the active link carries aria-current='page'. Icons are aria-hidden since the adjacent label conveys meaning. The nav region scrolls independently so the brand and footer stay visible.",
+    "tokenBudget": 687
+  },
+  "tags": [
+    "block",
+    "app",
+    "navigation",
+    "sidebar",
+    "dashboard",
+    "html",
+    "tailwind"
+  ]
+}

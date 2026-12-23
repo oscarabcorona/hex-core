@@ -1,0 +1,65 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-app-feed",
+  "displayName": "AppFeed",
+  "description": "Chronological activity feed, grouped by day. Each event shows a leading icon on a vertical rail, an actor + message line, optional time, and optional details. Presentational and theme-driven — sort events yourself before passing them in.",
+  "category": "block",
+  "subcategory": "app",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/app-feed.html",
+      "content": "<!-- Example: Activity feed grouped by day | Two days of events with actor, message, and time. -->\n<section class=\"flex flex-col gap-6\">\n\t<div class=\"flex flex-col gap-1\">\n\t\t<h2 class=\"text-lg font-semibold text-foreground\">Activity</h2>\n\t</div>\n\t<div class=\"flex flex-col gap-8\">\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">Today</p>\n\t\t\t<ol class=\"relative ml-2 flex flex-col gap-5 border-l border-border pl-6\">\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Ada Lovelace</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">merged pull request #42</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">9:42 AM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Alan Turing</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">commented on issue #18</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">8:11 AM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</div>\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">May 21</p>\n\t\t\t<ol class=\"relative ml-2 flex flex-col gap-5 border-l border-border pl-6\">\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Grace Hopper</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">deployed to production</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">4:55 PM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</div>\n\t</div>\n</section>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "card",
+    "card-foreground",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "Activity feed grouped by day",
+      "description": "Two days of events with actor, message, and time.",
+      "code": "<section class=\"flex flex-col gap-6\">\n\t<div class=\"flex flex-col gap-1\">\n\t\t<h2 class=\"text-lg font-semibold text-foreground\">Activity</h2>\n\t</div>\n\t<div class=\"flex flex-col gap-8\">\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">Today</p>\n\t\t\t<ol class=\"relative ml-2 flex flex-col gap-5 border-l border-border pl-6\">\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Ada Lovelace</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">merged pull request #42</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">9:42 AM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Alan Turing</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">commented on issue #18</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">8:11 AM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</div>\n\t\t<div class=\"flex flex-col gap-4\">\n\t\t\t<p class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">May 21</p>\n\t\t\t<ol class=\"relative ml-2 flex flex-col gap-5 border-l border-border pl-6\">\n\t\t\t\t<li class=\"relative flex flex-col gap-1\">\n\t\t\t\t\t<span\n\t\t\t\t\t\tclass=\"absolute -left-[27px] top-1 flex size-4 items-center justify-center rounded-full border border-border bg-card text-card-foreground [&_svg]:size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t></span>\n\t\t\t\t\t<div class=\"flex flex-wrap items-baseline gap-2 text-sm text-foreground\">\n\t\t\t\t\t\t<span class=\"font-medium\">Grace Hopper</span\n\t\t\t\t\t\t><span class=\"text-muted-foreground\">deployed to production</span\n\t\t\t\t\t\t><span class=\"ml-auto text-xs text-muted-foreground\">4:55 PM</span>\n\t\t\t\t\t</div>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</div>\n\t</div>\n</section>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to show recent events: commits, deploys, mentions, audit log entries. Group by day so the rail reads as a timeline. Sort events within a group newest-first; sort groups newest-first too.",
+    "whenNotToUse": "Don't use for tabular audit logs that need filtering / column sort (use app-data-table). Don't use for navigation lists (use app-stacked-list).",
+    "commonMistakes": [
+      "Mixing chronological order — events out of order break the day-grouped affordance.",
+      "Long detail blocks that dominate the timeline — keep details to ~3 lines or move to a dedicated event detail page."
+    ],
+    "relatedComponents": [
+      "html-app-stacked-list",
+      "html-app-grid-list",
+      "html-timeline"
+    ],
+    "accessibilityNotes": "Each group renders an <ol> for the chronological list. Leading icons are aria-hidden — the actor + message text carries the meaning. The vertical rail is purely decorative (border-l) and not announced.",
+    "tokenBudget": 682
+  },
+  "tags": [
+    "block",
+    "app",
+    "feed",
+    "activity",
+    "timeline",
+    "dashboard",
+    "html",
+    "tailwind"
+  ]
+}

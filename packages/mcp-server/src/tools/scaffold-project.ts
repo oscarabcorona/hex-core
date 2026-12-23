@@ -3,10 +3,10 @@ import { z } from "zod";
 import {
 	generateGlobalsCss,
 	getTheme,
-	loadRegistryItem,
 	themeToTailwindConfig,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
+import { loadItem } from "./_shared.js";
 
 /**
  * Register the `scaffold-project` tool.
@@ -64,12 +64,12 @@ export function register(server: McpServer): void {
 
 			// 4 + 5. Each requested component: its files and its npm deps, in one
 			// pass. These were two loops over the same slug list, each calling
-			// `loadRegistryItem` — the memo made it cheap but it read as two
+			// `loadItem` — the memo made it cheap but it read as two
 			// independent walks, and a reader adding a third would have followed
 			// the pattern.
 			const allNpmDeps = new Set<string>(["clsx", "tailwind-merge"]);
 			for (const compName of components) {
-				const item = loadRegistryItem(compName);
+				const item = loadItem(compName);
 				if (!item) continue;
 
 				for (const file of item.files) {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { resolveInternalDepForPlatform } from "./recipe-schema.js";
-import { toNativeSlug } from "./derive-native.js";
-import { aiHintSchema, type RegistryItem } from "./schema.js";
+import { toPlatformSlug } from "./platform.js";
+import { aiHintSchema, type Platform, type RegistryItem } from "./schema.js";
 
 /**
  * Interop with the shadcn CLI's namespaced-registry protocol.
@@ -198,12 +198,13 @@ export interface ShadcnProjectionOptions {
  */
 function bareSlugForPlatform(
 	dep: string,
-	ownerPlatform: "web" | "native",
+	ownerPlatform: Platform,
 	exists: (name: string) => boolean,
 ): string | null {
-	if (ownerPlatform === "native") {
-		const native = toNativeSlug(dep);
-		if (exists(native)) return native;
+	if (ownerPlatform !== "web") {
+		const own = toPlatformSlug(dep, ownerPlatform);
+		if (exists(own)) return own;
+		if (ownerPlatform === "html") return null;
 		return exists(dep) ? dep : null;
 	}
 	return exists(dep) ? dep : null;
@@ -234,7 +235,7 @@ function collectNpmDependencies(
 		// silently shipped without its transitive npm deps. `native-card`
 		// bundles `text.tsx`, whose first line imports
 		// class-variance-authority, and declared only clsx + tailwind-merge.
-		const ownerPlatform = item.platform === "native" ? "native" : "web";
+		const ownerPlatform = item.platform;
 		const exists = (name: string): boolean => resolve(name) !== null;
 		const queue = [...item.dependencies.internal];
 		const visited = new Set<string>();

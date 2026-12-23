@@ -7,7 +7,7 @@
 		"build": "turbo build",
 		"build:barrels": "tsx scripts/build-barrels.ts",
 		"build:tokens": "tsx scripts/build-tokens.ts",
-		"build:registry": "tsx scripts/build-registry.ts && tsx scripts/build-graph.ts",
+		"build:registry": "tsx --tsconfig tsconfig.base.json scripts/build-registry.ts && tsx scripts/build-graph.ts",
 		"a11y-audit": "tsx scripts/a11y-audit.ts",
 		"audit:tokens": "tsx scripts/audit-tokens.ts",
 		"verify:schema-quality": "tsx scripts/verify-schema-quality.ts",

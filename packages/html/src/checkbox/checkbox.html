@@ -1,0 +1,128 @@
+<!-- Example: With label | A native checkbox with its label; clicking the text toggles it. -->
+<div class="group/field flex items-center gap-2">
+	<span class="relative inline-flex items-center justify-center">
+		<input
+			type="checkbox"
+			id="hex-checkbox-terms"
+			class="group h-4 w-4 shrink-0 rounded-sm border border-input transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:border-ring/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 peer appearance-none bg-background checked:bg-primary checked:border-primary checked:text-primary-foreground indeterminate:bg-primary indeterminate:border-primary indeterminate:text-primary-foreground"
+		/>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="3"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
+		>
+			<polyline points="20 6 9 17 4 12" />
+		</svg>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="3"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-indeterminate:block"
+		>
+			<line x1="5" y1="12" x2="19" y2="12" />
+		</svg>
+	</span>
+	<label
+		for="hex-checkbox-terms"
+		class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+		>Accept terms and conditions</label
+	>
+</div>
+
+<!-- Example: Checked and disabled | The checked attribute sets the initial state; disabled dims it and blocks input. -->
+<div class="flex flex-col gap-3">
+	<div class="group/field flex items-center gap-2">
+		<span class="relative inline-flex items-center justify-center">
+			<input
+				type="checkbox"
+				id="hex-checkbox-newsletter"
+				checked
+				class="group h-4 w-4 shrink-0 rounded-sm border border-input transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:border-ring/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 peer appearance-none bg-background checked:bg-primary checked:border-primary checked:text-primary-foreground indeterminate:bg-primary indeterminate:border-primary indeterminate:text-primary-foreground"
+			/>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
+			>
+				<polyline points="20 6 9 17 4 12" />
+			</svg>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-indeterminate:block"
+			>
+				<line x1="5" y1="12" x2="19" y2="12" />
+			</svg>
+		</span>
+		<label
+			for="hex-checkbox-newsletter"
+			class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+			>Email me the newsletter</label
+		>
+	</div>
+	<div class="group/field flex items-center gap-2">
+		<span class="relative inline-flex items-center justify-center">
+			<input
+				type="checkbox"
+				id="hex-checkbox-locked"
+				checked
+				disabled
+				class="group h-4 w-4 shrink-0 rounded-sm border border-input transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:border-ring/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 peer appearance-none bg-background checked:bg-primary checked:border-primary checked:text-primary-foreground indeterminate:bg-primary indeterminate:border-primary indeterminate:text-primary-foreground"
+			/>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
+			>
+				<polyline points="20 6 9 17 4 12" />
+			</svg>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				class="pointer-events-none absolute hidden h-3.5 w-3.5 text-primary-foreground peer-indeterminate:block"
+			>
+				<line x1="5" y1="12" x2="19" y2="12" />
+			</svg>
+		</span>
+		<label
+			for="hex-checkbox-locked"
+			class="text-sm font-medium leading-none group-has-[:disabled]/field:cursor-not-allowed group-has-[:disabled]/field:opacity-70"
+			>Required by your organization</label
+		>
+	</div>
+</div>
