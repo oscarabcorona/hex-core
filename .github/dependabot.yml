@@ -1,21 +1,13 @@
 # Dependabot config.
 #
-# `pnpm-workspace.yaml` `catalog:` is this repo's single source of truth for
-# every version shared by two or more packages. Dependabot has no `catalog:`
-# awareness: it reads each `directory:` independently, sees the resolved
-# version behind `catalog:`, and opens one PR per directory for the same
-# dependency. That is how a single `typescript` bump produced five identical
-# PRs (#204, #205, #208, #209, #210) — each of which would have hardcoded a
-# literal range back into a package manifest, undoing the catalog.
+# One npm entry, at the root. This is a pnpm workspace with one lockfile, and
+# the root job already covers every workspace package plus the `catalog:` in
+# pnpm-workspace.yaml. Do not add per-package `directory:` entries: Dependabot
+# cannot update the root lockfile from a workspace subdirectory, so those PRs
+# arrive without it, fail `--frozen-lockfile`, and duplicate the root PRs.
 #
-# Fix: the per-package entries below `ignore` every catalogged dependency, so
-# a shared dep is proposed once, against the root, where the catalog lives.
-# Their remaining job is real: each still watches deps genuinely local to that
-# package (radix + @tanstack in components, @inquirer/commander in cli,
-# @modelcontextprotocol in mcp-server, culori/postcss in tokens).
-#
-# Keep the `ignore` list below in sync with the `catalog:` block in
-# pnpm-workspace.yaml when adding a shared dependency.
+# Minor and patch updates share one PR. Majors get a PR each, because they
+# need their own migration and review.
 version: 2
 
 updates:
@@ -41,153 +33,23 @@ updates:
       # typescript-eslint ships a release whose peer range admits TS 7.
       - dependency-name: "typescript"
         versions: [">=7.0.0"]
+      # Expo packages and React Native move together, one Expo SDK at a time.
+      # Upgrade the SDK by hand (`npx expo install --fix`), never one package.
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
     groups:
-      types:
+      minor-and-patch:
         patterns:
-          - "@types/*"
-      radix:
-        patterns:
-          - "@radix-ui/*"
-      eslint:
-        patterns:
-          - "eslint*"
-          - "@eslint/*"
-          - "typescript-eslint"
-
-  - package-ecosystem: npm
-    directory: /apps/docs
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: chore(docs)
-      include: scope
-    ignore:
-      # Shared via `catalog:` — bumped at the root, not per package.
-      - dependency-name: "@hookform/resolvers"
-      - dependency-name: "@testing-library/jest-dom"
-      - dependency-name: "@testing-library/react"
-      - dependency-name: "@types/node"
-      - dependency-name: "@types/react"
-      - dependency-name: "@types/react-dom"
-      - dependency-name: "eslint"
-      - dependency-name: "gpt-tokenizer"
-      - dependency-name: "jsdom"
-      - dependency-name: "react-resizable-panels"
-      - dependency-name: "tsup"
-      - dependency-name: "tsx"
-      - dependency-name: "typescript"
-      - dependency-name: "vitest"
-      - dependency-name: "zod"
-
-  - package-ecosystem: npm
-    directory: /packages/components
-    schedule:
-      interval: weekly
-      day: monday
-    commit-message:
-      prefix: chore(components)
-      include: scope
-    ignore:
-      # Shared via `catalog:` — bumped at the root, not per package.
-      - dependency-name: "@hookform/resolvers"
-      - dependency-name: "@testing-library/jest-dom"
-      - dependency-name: "@testing-library/react"
-      - dependency-name: "@types/node"
-      - dependency-name: "@types/react"
-      - dependency-name: "@types/react-dom"
-      - dependency-name: "eslint"
-      - dependency-name: "gpt-tokenizer"
-      - dependency-name: "jsdom"
-      - dependency-name: "react-resizable-panels"
-      - dependency-name: "tsup"
-      - dependency-name: "tsx"
-      - dependency-name: "typescript"
-      - dependency-name: "vitest"
-      - dependency-name: "zod"
-
-  - package-ecosystem: npm
-    directory: /packages/cli
-    schedule:
-      interval: weekly
-      day: monday
-    commit-message:
-      prefix: chore(cli)
-      include: scope
-    ignore:
-      # Shared via `catalog:` — bumped at the root, not per package.
-      - dependency-name: "@hookform/resolvers"
-      - dependency-name: "@testing-library/jest-dom"
-      - dependency-name: "@testing-library/react"
-      - dependency-name: "@types/node"
-      - dependency-name: "@types/react"
-      - dependency-name: "@types/react-dom"
-      - dependency-name: "eslint"
-      - dependency-name: "gpt-tokenizer"
-      - dependency-name: "jsdom"
-      - dependency-name: "react-resizable-panels"
-      - dependency-name: "tsup"
-      - dependency-name: "tsx"
-      - dependency-name: "typescript"
-      - dependency-name: "vitest"
-      - dependency-name: "zod"
-
-  - package-ecosystem: npm
-    directory: /packages/mcp-server
-    schedule:
-      interval: weekly
-      day: monday
-    commit-message:
-      prefix: chore(mcp)
-      include: scope
-    ignore:
-      # Shared via `catalog:` — bumped at the root, not per package.
-      - dependency-name: "@hookform/resolvers"
-      - dependency-name: "@testing-library/jest-dom"
-      - dependency-name: "@testing-library/react"
-      - dependency-name: "@types/node"
-      - dependency-name: "@types/react"
-      - dependency-name: "@types/react-dom"
-      - dependency-name: "eslint"
-      - dependency-name: "gpt-tokenizer"
-      - dependency-name: "jsdom"
-      - dependency-name: "react-resizable-panels"
-      - dependency-name: "tsup"
-      - dependency-name: "tsx"
-      - dependency-name: "typescript"
-      - dependency-name: "vitest"
-      - dependency-name: "zod"
-
-  # packages/registry declares only `catalog:` and `workspace:` deps, so this
-  # entry can produce nothing but catalog-duplicating noise. Restore it if the
-  # package ever takes on a dependency of its own.
-
-  - package-ecosystem: npm
-    directory: /packages/tokens
-    schedule:
-      interval: weekly
-      day: monday
-    commit-message:
-      prefix: chore(tokens)
-      include: scope
-    ignore:
-      # Shared via `catalog:` — bumped at the root, not per package.
-      - dependency-name: "@hookform/resolvers"
-      - dependency-name: "@testing-library/jest-dom"
-      - dependency-name: "@testing-library/react"
-      - dependency-name: "@types/node"
-      - dependency-name: "@types/react"
-      - dependency-name: "@types/react-dom"
-      - dependency-name: "eslint"
-      - dependency-name: "gpt-tokenizer"
-      - dependency-name: "jsdom"
-      - dependency-name: "react-resizable-panels"
-      - dependency-name: "tsup"
-      - dependency-name: "tsx"
-      - dependency-name: "typescript"
-      - dependency-name: "vitest"
-      - dependency-name: "zod"
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: github-actions
     directory: /
