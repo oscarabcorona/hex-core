@@ -121,19 +121,20 @@ interface ScanTarget {
 }
 
 /**
- * Read every component from the registry index, tagged with its platform.
- * The index is the same source the docs app builds its routes from, so every
- * target listed here has a page — unlike a bare directory listing of
- * `registry/items/`, which also yields the native items that the web
- * catalogue deliberately excludes from `/docs/components/*`.
+ * Read every component that has a docs page from the registry index, tagged
+ * with its platform. Plain HTML items are left out: they install with
+ * `hex add` only and have no docs page, so scanning one would wait on a 404
+ * until it timed out. `scripts/smoke-html.sh` runs axe on the core ones.
  * @returns Scan targets sorted by slug.
  */
 function listScanTargets(): ScanTarget[] {
 	const index = JSON.parse(readFileSync(REGISTRY_INDEX, "utf8")) as {
-		items: Array<{ name: string; platform?: Platform }>;
+		items: Array<{ name: string; platform?: Platform | "html" }>;
 	};
 	return index.items
-		.map((item) => ({ slug: item.name, platform: item.platform ?? "web" }))
+		.flatMap(({ name, platform = "web" }): ScanTarget[] =>
+			platform === "html" ? [] : [{ slug: name, platform }],
+		)
 		.sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
@@ -141,7 +142,7 @@ function listScanTargets(): ScanTarget[] {
  * Resolve `--slug` arguments against the registry index.
  * @param slugs - Slugs requested on the command line.
  * @returns The matching scan targets, in the order requested.
- * @throws {Error} If a slug names no registry item — a typo would otherwise be
+ * @throws {Error} If a slug has no docs page — a typo would otherwise be
  * scanned as a 404 page.
  */
 function resolveTargets(slugs: string[]): ScanTarget[] {
@@ -149,7 +150,7 @@ function resolveTargets(slugs: string[]): ScanTarget[] {
 	return slugs.map((slug) => {
 		const target = bySlug.get(slug);
 		if (!target) {
-			throw new Error(`Unknown --slug '${slug}': no registry item by that name.`);
+			throw new Error(`Unknown --slug '${slug}': no registry item with a docs page by that name.`);
 		}
 		return target;
 	});
