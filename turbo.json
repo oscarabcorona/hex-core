@@ -91,7 +91,9 @@
 				"../../skills/**"
 			],
 			"outputs": [
-				"dist/**"
+				"dist/**",
+				"registry/**",
+				"skills/**"
 			]
 		},
 		"@hex-core/payload#build": {
@@ -110,7 +112,8 @@
 				"../../skills/**"
 			],
 			"outputs": [
-				"dist/**"
+				"dist/**",
+				"registry/**"
 			]
 		},
 		"build:registry": {
