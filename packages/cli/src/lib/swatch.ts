@@ -1,4 +1,4 @@
-import { type Hsl, hsl } from "culori";
+import { type Hsl, rgb } from "culori";
 import pc from "picocolors";
 
 /**
@@ -45,13 +45,10 @@ function chan8(n: number): number {
  * terminals that overlay foreground on dim backgrounds.
  */
 function ansiCell(color: Hsl, glyph = "  "): string {
-	const rgb = hsl({ ...color, mode: "hsl" });
-	if (!rgb) return glyph;
-	const r = chan8(rgb.r ?? 0);
-	const g = chan8(rgb.g ?? 0);
-	const b = chan8(rgb.b ?? 0);
+	// The 24-bit escape takes RGB channels, so convert from HSL first.
+	const { r, g, b } = rgb(color);
 	const ESC = "\x1b[";
-	return `${ESC}48;2;${r};${g};${b}m${glyph}${ESC}0m`;
+	return `${ESC}48;2;${chan8(r)};${chan8(g)};${chan8(b)}m${glyph}${ESC}0m`;
 }
 
 /**
