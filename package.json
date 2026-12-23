@@ -27,14 +27,14 @@
 		"native:screens": "tsx scripts/native-screens.ts"
 	},
 	"devDependencies": {
-		"@axe-core/playwright": "^4.11.3",
+		"@axe-core/playwright": "^4.14.1",
 		"@changesets/cli": "^2.31.0",
 		"@eslint/js": "^10.0.1",
 		"@hex-core/registry": "workspace:^",
 		"@hex-core/tokens": "workspace:^",
 		"@testing-library/jest-dom": "catalog:",
 		"@testing-library/react": "catalog:",
-		"@testing-library/user-event": "^14.6.1",
+		"@testing-library/user-event": "^14.6.15",
 		"@types/node": "catalog:",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "^10.1.9",
@@ -43,11 +43,11 @@
 		"gpt-tokenizer": "catalog:",
 		"jsdom": "catalog:",
 		"playwright": "^1.66.1",
-		"prettier": "^3.8.3",
-		"react": "19.2.5",
-		"react-dom": "19.2.5",
+		"prettier": "^3.10.3",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
 		"tsx": "catalog:",
-		"turbo": "^2.3.0",
+		"turbo": "^2.11.17",
 		"typescript": "catalog:",
 		"typescript-eslint": "^8.74.0",
 		"vitest": "catalog:"
@@ -58,8 +58,8 @@
 	},
 	"pnpm": {
 		"overrides": {
-			"react": "19.2.5",
-			"react-dom": "19.2.5",
+			"react": "19.3.1",
+			"react-dom": "19.3.1",
 			"react-hook-form": "^7.87.0",
 			"@radix-ui/react-dialog": "^1.1.23"
 		}

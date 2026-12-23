@@ -16,22 +16,22 @@ catalog:
   # Toolchain
   eslint: ^10.16.0
   tsup: ^8.5.1
-  tsx: ^4.21.0
+  tsx: ^4.23.16
   typescript: ^6.0.3
   vitest: ^5.0.0
 
   # Test environment
   "@testing-library/jest-dom": ^8.0.0
-  "@testing-library/react": ^16.3.2
+  "@testing-library/react": ^16.3.3
   jsdom: ^30.0.1
 
   # Types
   "@types/node": ^26.6.6
-  "@types/react": ^19.2.14
-  "@types/react-dom": ^19.2.3
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
 
   # Shared runtime
   "@hookform/resolvers": ^5.9.1
-  gpt-tokenizer: ^4.0.0
-  react-resizable-panels: ^4.11.2
-  zod: ^4.4.3
+  gpt-tokenizer: ^4.1.2
+  react-resizable-panels: ^4.27.5
+  zod: ^4.6.7
