@@ -16,10 +16,10 @@ permissions:
 
 # Three independent parallel jobs. Lint surfaces in <30s; build runs
 # its own readme-sync check; test re-builds packages locally and runs
-# the suite. Wall-clock is set by the slowest job (test). Build is run
-# twice (once in `build`, once in `test`) — accepted as the cost of
-# parallel scheduling; remote turbo cache could remove the duplication
-# later. The slow regression suite (a11y + visual) lives in its own
+# the suite. Wall-clock is set by the slowest job (test). Both jobs
+# build, so both restore Turbo's local cache from the last run (see the
+# `Restore Turbo cache` step): packages whose inputs did not change
+# replay instead of rebuilding. The slow regression suite (a11y + visual) lives in its own
 # workflow at regression.yml — workflow_dispatch only; the canonical
 # pre-release gate is `pnpm regression` run locally.
 jobs:
@@ -60,9 +60,21 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # Turbo's local cache, carried between runs. Keyed per job and commit;
+      # the prefix fallback restores the newest earlier entry, so unchanged
+      # packages replay from cache. Turbo hashes every task's inputs, so a
+      # stale entry is never used for changed code.
+      - name: Restore Turbo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ github.job }}-
+            turbo-${{ runner.os }}-
       - name: Build packages
         run: pnpm build
-      # tsup's DTS step typechecks the libraries, but an app with no `build`
+      # tsdown's declaration step typechecks the libraries, but an app with no `build`
       # task is invisible to it — `apps/native-playground` was in no gate at
       # all, since eslint also ignores `apps/**`. This runs `typecheck` for
       # every package that defines one.
@@ -113,6 +125,13 @@ jobs:
             echo "$untracked"
             exit 1
           fi
+      # Each run restores the previous cache and adds to it, so without a
+      # prune it grows with every commit. Entries written more than a week
+      # ago go (a cache hit does not refresh a file's mtime); a still-used
+      # one is simply rebuilt and re-cached on the next run.
+      - name: Prune Turbo cache
+        if: always()
+        run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
 
   test:
     name: Test
@@ -131,10 +150,21 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # Re-run build here because vitest + the docs e2e need package
-      # dist/ output. Turbo's local cache is cold across jobs without a
-      # remote cache, so this is a real ~30s rebuild — accepted in
-      # exchange for early lint feedback in the parallel `lint` job.
+      # Turbo's local cache, carried between runs. Keyed per job and commit;
+      # the prefix fallback restores the newest earlier entry, so unchanged
+      # packages replay from cache. Turbo hashes every task's inputs, so a
+      # stale entry is never used for changed code.
+      - name: Restore Turbo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ github.job }}-
+            turbo-${{ runner.os }}-
+      # Build here too because vitest + the docs e2e need package dist/
+      # output. With the restored Turbo cache, unchanged packages replay
+      # instead of rebuilding.
       - name: Build packages
         run: pnpm build
       - name: Cache Playwright browsers
@@ -155,6 +185,13 @@ jobs:
         run: pnpm test
         env:
           CI: "1"
+      # Each run restores the previous cache and adds to it, so without a
+      # prune it grows with every commit. Entries written more than a week
+      # ago go (a cache hit does not refresh a file's mtime); a still-used
+      # one is simply rebuilt and re-cached on the next run.
+      - name: Prune Turbo cache
+        if: always()
+        run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
 
   audit:
     name: Audit
