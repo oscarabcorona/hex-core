@@ -62,8 +62,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       # Turbo's local cache, carried between runs. Keyed per job and commit;
       # the prefix fallback restores the newest earlier entry, so unchanged
-      # packages replay from cache. Turbo hashes every task's inputs, so a
-      # stale entry is never used for changed code.
+      # packages replay from cache, tests included. A replay is only as
+      # truthful as the task's inputs: `test` hashes every file in its
+      # package, and root files that change results (tsconfig.base.json,
+      # vitest.base.ts, tsdown.base.ts, scripts/tsgo.mjs, this workflow) are
+      # turbo.json `globalDependencies`. A new shared root file belongs there.
       - name: Restore Turbo cache
         uses: actions/cache@v6
         with:
@@ -74,10 +77,11 @@ jobs:
             turbo-${{ runner.os }}-
       - name: Build packages
         run: pnpm build
-      # tsdown's declaration step typechecks the libraries, but an app with no `build`
-      # task is invisible to it — `apps/native-playground` was in no gate at
-      # all, since eslint also ignores `apps/**`. This runs `typecheck` for
-      # every package that defines one.
+      # tsdown's declaration step typechecks the libraries (`typecheck: true`
+      # in tsdown.base.ts), but an app with no `build` task is invisible to
+      # it — `apps/native-playground` was in no gate at all, since eslint
+      # also ignores `apps/**`. This runs `typecheck` for every package that
+      # defines one.
       - name: Typecheck
         run: pnpm turbo typecheck
       - name: Build registry
@@ -152,8 +156,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       # Turbo's local cache, carried between runs. Keyed per job and commit;
       # the prefix fallback restores the newest earlier entry, so unchanged
-      # packages replay from cache. Turbo hashes every task's inputs, so a
-      # stale entry is never used for changed code.
+      # packages replay from cache, tests included. A replay is only as
+      # truthful as the task's inputs: `test` hashes every file in its
+      # package, and root files that change results (tsconfig.base.json,
+      # vitest.base.ts, tsdown.base.ts, scripts/tsgo.mjs, this workflow) are
+      # turbo.json `globalDependencies`. A new shared root file belongs there.
       - name: Restore Turbo cache
         uses: actions/cache@v6
         with:

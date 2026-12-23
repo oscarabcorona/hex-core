@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Left behind by tsup builds before the move to tsdown; kept ignored so old
+# checkouts stay clean.
 .tsup/
 .turbo/
 *.tsbuildinfo

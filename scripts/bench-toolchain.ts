@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 /**
  * Measure the build and test lanes so a toolchain change is judged by numbers.
@@ -46,11 +47,53 @@ interface BenchResult {
 	warmBuildMs?: number;
 }
 
-type LaneName = "build" | "test" | "typecheck";
+const LANE_NAMES = ["build", "test", "typecheck"] as const;
+
+type LaneName = (typeof LANE_NAMES)[number];
 
 /** Turbo's `--summarize` JSON, narrowed to the fields read here. */
 interface TurboSummary {
 	tasks: { taskId: string; execution?: { startTime: number; endTime: number; exitCode: number } }[];
+}
+
+/**
+ * Narrow an unknown value to a plain object.
+ * @param v - Any value
+ * @returns Whether `v` is a non-null object
+ */
+function isRecord(v: unknown): v is Record<string, unknown> {
+	return typeof v === "object" && v !== null;
+}
+
+/**
+ * Check the one field read from a Turbo summary, so a schema change fails
+ * with a clear message instead of "not iterable".
+ * @param v - Parsed JSON
+ * @returns Whether `v` has a `tasks` array
+ */
+function isTurboSummary(v: unknown): v is TurboSummary {
+	return isRecord(v) && Array.isArray(v.tasks);
+}
+
+/**
+ * Check a recorded result's required fields.
+ * @param v - Parsed JSON
+ * @returns Whether `v` looks like a {@link BenchResult}
+ */
+function isBenchResult(v: unknown): v is BenchResult {
+	return isRecord(v) && typeof v.label === "string" && typeof v.recordedAt === "string" && isRecord(v.lanes);
+}
+
+/**
+ * Parse a JSON file and check its shape.
+ * @param file - Path to read
+ * @param guard - Shape check
+ * @returns The parsed, checked value
+ */
+function readJson<T>(file: string, guard: (v: unknown) => v is T): T {
+	const value: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+	if (!guard(value)) throw new Error(`${file}: unexpected shape`);
+	return value;
 }
 
 const LANES: Record<LaneName, string[]> = {
@@ -95,7 +138,7 @@ function readTurboTasks(since: number): Record<string, number> {
 		.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
 	const newest = files[0];
 	if (!newest) throw new Error("No Turbo run summary found; was --summarize passed?");
-	const summary = JSON.parse(fs.readFileSync(newest, "utf8")) as TurboSummary;
+	const summary = readJson(newest, isTurboSummary);
 	const out: Record<string, number> = {};
 	for (const t of summary.tasks) {
 		if (t.execution) out[t.taskId] = t.execution.endTime - t.execution.startTime;
@@ -150,13 +193,13 @@ function report(): string {
 	const results = fs
 		.readdirSync(OUT_DIR)
 		.filter((f) => f.endsWith(".json"))
-		.map((f) => JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), "utf8")) as BenchResult)
+		.map((f) => readJson(path.join(OUT_DIR, f), isBenchResult))
 		.sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
 	const s = (ms: number | undefined): string => (ms === undefined ? "—" : `${(ms / 1000).toFixed(1)}s`);
 	const head = `| Metric | ${results.map((r) => `${r.label} (${r.commit})`).join(" | ")} |`;
 	const sep = `| --- | ${results.map(() => "---").join(" | ")} |`;
 	const rows: string[] = [];
-	for (const lane of Object.keys(LANES) as LaneName[]) {
+	for (const lane of LANE_NAMES) {
 		rows.push(`| **${lane}** (median wall) | ${results.map((r) => s(r.lanes[lane]?.wallMs)).join(" | ")} |`);
 	}
 	rows.push(`| warm build (cache hit) | ${results.map((r) => s(r.warmBuildMs)).join(" | ")} |`);
@@ -185,7 +228,7 @@ function report(): string {
  */
 function readPrevious(file: string): BenchResult | undefined {
 	try {
-		return JSON.parse(fs.readFileSync(file, "utf8")) as BenchResult;
+		return readJson(file, isBenchResult);
 	} catch (err) {
 		if (err instanceof Error && "code" in err && err.code === "ENOENT") return undefined;
 		throw err;
@@ -194,20 +237,24 @@ function readPrevious(file: string): BenchResult | undefined {
 
 /** Entry point. */
 function main(): void {
-	const args = process.argv.slice(2);
+	const { values, positionals } = parseArgs({
+		allowPositionals: true,
+		options: { runs: { type: "string" }, only: { type: "string" }, report: { type: "boolean" } },
+	});
 	fs.mkdirSync(OUT_DIR, { recursive: true });
-	if (args.includes("--report")) {
+	if (values.report) {
 		const md = report();
 		fs.writeFileSync(path.join(OUT_DIR, "REPORT.md"), md);
 		process.stdout.write(md);
 		return;
 	}
-	const label = args.find((a) => !a.startsWith("--") && !/^\d+$/.test(a) && !a.includes(","));
-	if (!label) throw new Error("Usage: bench-toolchain <label> [--runs N] [--only build,test,typecheck,rss]");
-	const runsIdx = args.indexOf("--runs");
-	const runs = runsIdx >= 0 ? Number(args[runsIdx + 1]) : 3;
-	const onlyIdx = args.indexOf("--only");
-	const only = new Set(onlyIdx >= 0 ? (args[onlyIdx + 1] ?? "").split(",") : ["build", "test", "typecheck", "rss"]);
+	const usage = "Usage: bench-toolchain <label> [--runs N] [--only build,test,typecheck,rss]";
+	const label = positionals[0];
+	// The label names a file under OUT_DIR, so keep it to one plain segment.
+	if (!label || !/^[\w.-]+$/.test(label)) throw new Error(usage);
+	const runs = values.runs === undefined ? 3 : Number(values.runs);
+	if (!Number.isInteger(runs) || runs < 1) throw new Error(`--runs must be a positive integer. ${usage}`);
+	const only = new Set((values.only ?? "build,test,typecheck,rss").split(","));
 
 	const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
 	const file = path.join(OUT_DIR, `${label}.json`);

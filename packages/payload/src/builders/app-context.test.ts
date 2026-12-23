@@ -82,6 +82,7 @@ const fakeNativeCard: RegistryItem = {
 
 const fakeRecipe: Recipe = {
 	slug: "settings-page",
+	kind: "component",
 	title: "Settings page",
 	summary: "Tabbed settings with section headers and a save button.",
 	tags: ["form"],
@@ -98,6 +99,7 @@ const fakeRecipe: Recipe = {
 			source: "derived-a11y",
 		},
 	],
+	sections: [],
 };
 
 const fakeTheme = {

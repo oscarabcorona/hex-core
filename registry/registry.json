@@ -893,7 +893,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1453
+      "tokenBudget": 1450
     },
     {
       "name": "multi-combobox",

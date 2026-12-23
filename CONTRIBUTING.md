@@ -17,6 +17,13 @@ pnpm run build:registry       # Regenerate registry/*.json from schemas
 pnpm --filter docs test       # Playwright e2e (8 tests across 3 specs)
 ```
 
+Two TypeScript versions are installed. TypeScript 7 (`@typescript/native`)
+type-checks and emits declarations during `pnpm build`; TypeScript 6 stays
+the `typescript` package because typescript-eslint and Next.js need it. Both
+ship a `tsc` bin, so a bare `pnpm exec tsc` at the repo root runs TS 7, while
+inside a package it runs TS 6. To pick one explicitly, use
+`node scripts/tsgo.mjs` for 7 or `pnpm --filter <pkg> exec tsc` for 6.
+
 ## Conventions (non-negotiable)
 
 - **SOLID + DRY** — single source of truth. If you write the same list twice, extract it.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Audit which `src/**\/*.tsx` files need a `"use client"` directive.
+ * Audit which entry sources (`src/**\/*.tsx` and the hooks) need a
+ * `"use client"` directive.
  *
  * Heuristic + walker live in `_client-patterns.mjs` so this script and
  * `inject-use-client.mjs` stay in lockstep — see that module's comment for
@@ -18,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import {
 	classifySources,
 	hasUseClientDirective,
-	walkTsx,
+	walkEntrySources,
 } from "./_client-patterns.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,7 @@ const srcDir = path.resolve(here, "../src");
 const result = classifySources(srcDir);
 const summary = { client: [], server: [], alreadyMarked: [] };
 
-for (const file of walkTsx(srcDir)) {
+for (const file of walkEntrySources(srcDir)) {
 	const rel = path.relative(srcDir, file);
 	const content = fs.readFileSync(file, "utf8");
 	if (hasUseClientDirective(content)) summary.alreadyMarked.push(rel);

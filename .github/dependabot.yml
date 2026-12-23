@@ -25,8 +25,8 @@ updates:
       # `typescript: ">=4.8.4 <6.1.0"`, and `pnpm lint` runs the whole repo
       # through it; `ignoreDeprecations: "6.0"` in tsconfig.base.json sits
       # behind that too. TypeScript 7 is already in use beside it, under the
-      # `@typescript/native` alias, for declaration emit (tsdown) and
-      # typechecking (scripts/tsgo.mjs).
+      # `@typescript/native` alias: tsdown type-checks and emits declarations
+      # with it, and the `typecheck` scripts run it through scripts/tsgo.mjs.
       #
       # Upstream is in progress but unlanded (typescript-eslint#12803 native
       # parser backend, #10940 tsgo type information). Drop this entry once

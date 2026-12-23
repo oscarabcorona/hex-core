@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import {
 	hasUseClientDirective,
 	isClientSource,
-	walkTsx,
+	walkEntrySources,
 } from "./_client-patterns.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -48,7 +48,7 @@ let alreadyMarked = 0;
 let serverSafe = 0;
 let missingDist = 0;
 
-for (const sourceFile of walkTsx(srcDir)) {
+for (const sourceFile of walkEntrySources(srcDir)) {
 	const content = fs.readFileSync(sourceFile, "utf8");
 	if (!isClientSource(content)) {
 		serverSafe++;
@@ -65,7 +65,8 @@ for (const sourceFile of walkTsx(srcDir)) {
 }
 
 // Barrel `dist/index.js` re-exports both server-safe and client-only modules.
-// Since `splitting: false` inlines all of them into one file, the barrel must
+// Since its entry builds self-contained (`codeSplitting: false`, see
+// `selfContainedEntries`), all of them are inlined into one file, so it must
 // be marked client — a server import would crash at first Radix call. Deep
 // imports (`@hex-core/components/<name>`) remain the RSC-safe path.
 const barrelResult = injectDirective(path.join(distDir, "index.js"));

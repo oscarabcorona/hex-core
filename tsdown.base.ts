@@ -9,11 +9,16 @@ import type { UserConfig } from "tsdown";
  * shape as `vitest.base.ts`.
  */
 
-/** Declaration emit through TypeScript 7's API. Maps stay off, as under tsup. */
+/**
+ * Declaration emit through TypeScript 7's API. Maps stay off, as under tsup.
+ * `typecheck` makes a type error fail the build, as tsup's declaration step
+ * did: without it the generator emits with `noCheck` and exits 0.
+ */
 export const tsgoDts = {
 	generator: "tsgo",
 	tsgo: { moduleUrl: import.meta.resolve("@typescript/native") },
 	sourcemap: false,
+	typecheck: true,
 } as const satisfies NonNullable<Exclude<UserConfig["dts"], boolean>>;
 
 /**
@@ -25,8 +30,10 @@ const comments = { legal: true, annotation: true, jsdoc: false } as const;
 
 /**
  * Defaults every package build shares: ESM with `.js` files (tsdown would
- * pick `.mjs` on the node platform), source maps, esbuild's comment policy,
- * and declarations unless a package turns them off.
+ * pick `.mjs` on the node platform), ES2022 syntax (tsup read it from
+ * tsconfig.base.json; tsdown only reads `engines`, which most packages lack),
+ * source maps, esbuild's comment policy, and declarations unless a package
+ * turns them off.
  * @param config - The package's own options; they override the defaults
  * @returns A tsdown config
  * @example
@@ -36,6 +43,7 @@ export function library(config: UserConfig): UserConfig {
 	return {
 		format: ["esm"],
 		fixedExtension: false,
+		target: "es2022",
 		sourcemap: true,
 		dts: tsgoDts,
 		logLevel: "warn",

@@ -19,5 +19,15 @@ import process from "node:process";
 
 const require = createRequire(import.meta.url);
 const tsc = path.join(path.dirname(require.resolve("@typescript/native/package.json")), "bin/tsc");
-const res = spawnSync(process.execPath, [tsc, ...process.argv.slice(2)], { stdio: "inherit" });
+const args = [tsc, ...process.argv.slice(2)];
+
+// Become the compiler rather than wrap it, as TypeScript 7's own launcher
+// does, so a signal (vitest stopping its watch-mode checker) reaches it
+// instead of leaving it running. Node versions without execve fall back to
+// a child process.
+if (process.platform !== "win32" && typeof process.execve === "function") {
+	process.execve(process.execPath, [process.execPath, ...args], process.env);
+}
+const res = spawnSync(process.execPath, args, { stdio: "inherit" });
+if (res.error) process.stderr.write(`tsgo: ${res.error.message}\n`);
 process.exit(res.status ?? 1);

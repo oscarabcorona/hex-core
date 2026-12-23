@@ -70,31 +70,37 @@ export const CLIENT_PATTERNS = [
 ];
 
 /**
- * Walk a directory recursively, returning every `.tsx` that tsdown turns
- * into a dist entry.
+ * Walk a directory recursively, returning every source file that tsdown
+ * turns into a dist entry: each `.tsx`, plus the plain-`.ts` hooks under
+ * `hooks/<name>/`, which are entries too and just as client-only.
  *
- * Must stay in sync with the `ignore` list in `tsdown.config.ts`: tests and
- * demos are colocated with their component but excluded from the build,
- * so a source file here without a `dist/` counterpart is a real entry-name
- * regression rather than an expected omission.
+ * Must stay in sync with the entry globs and `ignore` list in
+ * `tsdown.config.ts`: tests, demos and schemas are colocated with their
+ * component but excluded from the build, so a source file here without a
+ * `dist/` counterpart is a real entry-name regression rather than an
+ * expected omission.
  * @param {string} dir
  * @returns {string[]}
  */
-export function walkTsx(dir) {
+export function walkEntrySources(dir) {
 	const out = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) out.push(...walkTsx(full));
-		else if (
-			entry.isFile() &&
-			entry.name.endsWith(".tsx") &&
-			!entry.name.endsWith(".test.tsx") &&
-			!entry.name.endsWith(".demo.tsx")
-		) {
-			out.push(full);
-		}
+		if (entry.isDirectory()) out.push(...walkEntrySources(full));
+		else if (entry.isFile() && isEntrySource(full)) out.push(full);
 	}
 	return out;
+}
+
+/**
+ * @param {string} file - Absolute or relative source path
+ * @returns {boolean} true if tsdown builds this file as an entry
+ */
+function isEntrySource(file) {
+	const name = path.basename(file);
+	if (/\.(test|demo|schema)\.tsx?$/.test(name)) return false;
+	if (name.endsWith(".tsx")) return true;
+	return name.endsWith(".ts") && path.basename(path.dirname(path.dirname(file))) === "hooks";
 }
 
 /**
@@ -116,7 +122,7 @@ export function hasUseClientDirective(fileContent) {
 }
 
 /**
- * Classify every `.tsx` source under `srcDir`. Returned shape mirrors what
+ * Classify every entry source under `srcDir`. Returned shape mirrors what
  * `audit-use-client.mjs` emits for downstream consumers (CI report, the
  * inject script, the bundle test).
  * @param {string} srcDir
@@ -124,7 +130,7 @@ export function hasUseClientDirective(fileContent) {
  */
 export function classifySources(srcDir) {
 	const result = {};
-	for (const file of walkTsx(srcDir)) {
+	for (const file of walkEntrySources(srcDir)) {
 		const rel = path.relative(srcDir, file);
 		const content = fs.readFileSync(file, "utf8");
 		result[rel] = isClientSource(content) ? "client" : "server";

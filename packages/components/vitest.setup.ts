@@ -9,8 +9,8 @@ import { afterEach } from "vitest";
  *
  * ResizeObserver: Radix primitives that read element size (Slider,
  * ScrollArea, Tabs) crash on mount without it. A no-op shim is sufficient,
- * since tests assert ARIA wiring, not layout. Patched on both `globalThis`
- * and `window`, which happy-dom keeps separate.
+ * since tests assert ARIA wiring, not layout. Vitest makes `window` the
+ * global object, so setting it on `globalThis` covers `window` too.
  */
 if (typeof globalThis.ResizeObserver === "undefined") {
 	const Stub = class {
@@ -19,9 +19,6 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 		disconnect(): void {}
 	};
 	globalThis.ResizeObserver = Stub;
-	if (typeof window !== "undefined" && typeof window.ResizeObserver === "undefined") {
-		window.ResizeObserver = Stub;
-	}
 }
 
 /*

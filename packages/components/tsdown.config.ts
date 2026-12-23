@@ -127,7 +127,9 @@ const neverBundle: (string | RegExp)[] = [
 const codeBlockCopyIsland: Rolldown.Plugin = {
 	name: "hex:code-block-copy-island",
 	resolveId(source) {
-		return /^\.\/(ai\/code-block\/)?code-block-copy(\.js)?$/.test(source)
+		// Any relative path ending in the island, so a future importer from
+		// another folder can't inline it into a server entry unnoticed.
+		return /^\.{1,2}\/(.*\/)?code-block-copy(\.js)?$/.test(source)
 			? { id: "./code-block-copy.js", external: true }
 			: null;
 	},
