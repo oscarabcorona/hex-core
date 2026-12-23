@@ -110,7 +110,7 @@
     {
       "name": "container",
       "displayName": "Container",
-      "description": "Centered max-width wrapper that constrains content to readable widths. Sizes map to `--container-*` prose-width tokens; padding maps to `--space-*`.",
+      "description": "Centered max-width wrapper that constrains content to readable widths. Sizes map to `--container-prose-*` prose-width tokens; padding maps to `--space-*`.",
       "category": "primitive",
       "subcategory": "layout",
       "tags": [
@@ -123,7 +123,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 607
+      "tokenBudget": 618
     },
     {
       "name": "empty",

@@ -51,6 +51,7 @@
 	"devDependencies": {
 		"@types/culori": "^4.0.1",
 		"postcss": "^8.5.35",
+		"tailwindcss": "^4.3.5",
 		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}

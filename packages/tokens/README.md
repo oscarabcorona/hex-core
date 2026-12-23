@@ -20,7 +20,7 @@ Or, more commonly, copy the CSS block from the [Theming guide](https://hex-core.
 - Typography scale (`--text-2xs` → `--text-5xl`)
 - Radii (`--radius-sm/md/lg`)
 - Shadows (`--shadow-glow`)
-- Container widths
+- Prose container widths (`--container-prose-sm/md/lg/xl`)
 - React Native output: `generateGlobalsCssNative(theme)` and `themeToNativeTheme(theme)`
 
 ## React Native
@@ -34,6 +34,12 @@ NativeWind 4 is built on Tailwind **3.4.x**, so the emitted config is the v3 sha
 ## CSS variable namespaces
 
 Tokens live in **two namespaces** depending on which layer is reading them. Knowing the contract avoids surprises when you author `globals.css`, override at runtime, or wire Tailwind v4.
+
+### Sharing keys with Tailwind v4
+
+Tailwind v4 also reads bare `--container-*`, `--text-*`, `--radius-*`, `--spacing`, … from `@theme`. Because the raw layer below is an **unlayered** `:root`, a hex key that reuses one of Tailwind's keys overrides that utility for every consumer — `max-w-md` would follow `--container-md`. Hex therefore only shares a Tailwind key when the value is identical (the `--text-xs…3xl` scale) and otherwise namespaces its own: the prose widths are `--container-prose-*`, never `--container-sm`. `test/tailwind-namespace.test.ts` diffs every emitted variable against Tailwind's shipped `theme.css` to keep it that way.
+
+One caveat remains on the shared `--text-*` keys: because the raw layer is unlayered, it also shadows a consumer's *own* `@theme { --text-sm: … }` override in a `hex init` project (the docs site sidesteps this with `@theme inline`).
 
 ### `--<key>` — raw values, key-only namespace (source of truth)
 

@@ -13,7 +13,7 @@ describe("Container", () => {
 	it("applies the default lg size + md padding variants", () => {
 		render(<Container data-testid="root">x</Container>);
 		const root = screen.getByTestId("root");
-		expect(root.className).toMatch(/max-w-\[var\(--container-lg/);
+		expect(root.className).toMatch(/max-w-\[var\(--container-prose-lg/);
 		expect(root.className).toMatch(/px-\[var\(--space-4/);
 	});
 
@@ -23,7 +23,7 @@ describe("Container", () => {
 				x
 			</Container>,
 		);
-		expect(screen.getByTestId("root").className).toMatch(/max-w-\[var\(--container-sm/);
+		expect(screen.getByTestId("root").className).toMatch(/max-w-\[var\(--container-prose-sm/);
 	});
 
 	it("applies size='full' as max-w-full", () => {

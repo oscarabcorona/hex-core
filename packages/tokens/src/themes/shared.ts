@@ -23,11 +23,18 @@ export const sharedTokens: Record<string, TokenValue> = {
 	"gap-lg": { value: "1.5rem", type: "spacing" },
 	"gap-xl": { value: "2rem", type: "spacing" },
 
-	// ─── Container max-widths (for prose / layout primitives) ───
-	"container-sm": { value: "33rem", type: "dimension" },
-	"container-md": { value: "40rem", type: "dimension" },
-	"container-lg": { value: "50rem", type: "dimension" },
-	"container-xl": { value: "66rem", type: "dimension" },
+	// ─── Prose max-widths (for the Container layout primitive) ───
+	// Namespaced `container-prose-*`, never `container-sm/md/lg/xl`: Tailwind
+	// v4 owns those keys for its `max-w-*` / `w-*` scale, and because
+	// `generateThemeCssV4` emits raw tokens into an unlayered `:root` — which
+	// beats Tailwind's `@layer theme` — reusing a Tailwind key silently
+	// rewrites the utility for every consumer. Adding keys to the namespace
+	// is the Tailwind-idiomatic extension; test/tailwind-namespace.test.ts
+	// enforces it.
+	"container-prose-sm": { value: "33rem", type: "dimension" },
+	"container-prose-md": { value: "40rem", type: "dimension" },
+	"container-prose-lg": { value: "50rem", type: "dimension" },
+	"container-prose-xl": { value: "66rem", type: "dimension" },
 
 	// ─── Control heights (interactive elements) ───
 	"control-height-sm": { value: "2.25rem", type: "dimension" },

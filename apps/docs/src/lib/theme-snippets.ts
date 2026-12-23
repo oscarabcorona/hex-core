@@ -52,7 +52,7 @@ const isRampEntry = (name: string): boolean =>
 
 /** True for the layout / motion tokens that come from `sharedTokens`. */
 const isLayoutToken = (name: string): boolean =>
-	/^(space|gap|control-height|text|duration)-/.test(name);
+	/^(space|gap|container-prose|control-height|text|duration)-/.test(name);
 
 /** The raw colour ramp every semantic token is drawn from. */
 export const RAMP_SNIPPET = only(block(":root"), isRampEntry);
