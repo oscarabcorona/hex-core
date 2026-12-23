@@ -46,7 +46,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown --config-loader tsx",
 		"clean": "rm -rf dist",
 		"test": "vitest run"
 	},
@@ -54,7 +54,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}
 }

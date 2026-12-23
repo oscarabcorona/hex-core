@@ -39,7 +39,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown --config-loader tsx",
 		"clean": "rm -rf dist",
 		"test": "vitest run"
 	},
@@ -51,7 +51,7 @@
 	"devDependencies": {
 		"@types/culori": "^4.0.1",
 		"postcss": "^8.5.15",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}
 }

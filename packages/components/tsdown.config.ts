@@ -1,11 +1,12 @@
 import * as path from "node:path";
 import fg from "fast-glob";
-import { defineConfig } from "tsup";
+import { defineConfig, type Rolldown } from "tsdown";
+import { selfContainedEntries } from "../../tsdown.base.js";
 
 /**
  * Per-component file split (1.4.0+).
  *
- * Before: a single `dist/index.js` with a tsup `banner: { js: '"use client";' }`
+ * Before: a single `dist/index.js` with a `banner: { js: '"use client";' }`
  * forcing the whole 365K bundle to be a Client Component. Importing any single
  * component poisoned the consumer's RSC tree.
  *
@@ -54,7 +55,7 @@ const entryFiles = fg.sync(
 			"**/*.demo.tsx",
 			"**/_shared/**",
 		],
-		cwd: path.resolve(__dirname),
+		cwd: import.meta.dirname,
 		absolute: false,
 	},
 );
@@ -69,35 +70,11 @@ const entry = Object.fromEntries(
 	}),
 );
 
-export default defineConfig({
-	entry,
-	format: ["esm"],
-	// `experimentalDts` (tsup 8.x) drives type-decl generation through
-	// the TS compiler API + a lightweight rollup pass instead of the
-	// classic `rollup-plugin-dts` worker. The legacy path forced each
-	// of the 70+ entries to walk the FULL upstream type graph
-	// (streamdown → @ai-sdk → react-markdown → shiki's 600-literal
-	// `BundledLanguage`) inside a single worker, exhausting >4GB of
-	// heap. The experimental pipeline reuses TS's incremental program
-	// across entries and emits per-file `.d.ts` first, so the worker
-	// peaks at <1GB on this workspace.
-	experimentalDts: true,
-	clean: true,
-	sourcemap: true,
-	// `splitting: false` is critical for "use client" preservation. With
-	// splitting on, rollup hoists shared logic into chunks and strips
-	// directives — the per-component entry shims end up empty re-exports
-	// without their `"use client"` marker. With splitting off, each entry
-	// becomes a self-contained module that preserves its source directive
-	// at the top of the emitted file. Cost: some helper duplication
-	// (cn(), cva variants), but each emitted file stays under ~6KB and
-	// gzips dedupe well at the consumer's bundler level.
-	splitting: false,
-	treeshake: true,
-	// No global "use client" banner — each source file declares its own
-	// directive. Pure-visual components stay RSC-safe; tsup preserves the
-	// directive at the top of each emitted dist/<name>.js.
-	external: [
+/**
+ * Packages and sibling islands that stay imports instead of being bundled.
+ * Shared by the JS and the types builds so both resolve the same graph.
+ */
+const neverBundle: (string | RegExp)[] = [
 		"react",
 		"react-dom",
 		"react-hook-form",
@@ -129,17 +106,52 @@ export default defineConfig({
 		"class-variance-authority",
 		"clsx",
 		"tailwind-merge",
-		// Cross-entry boundary: keep the sibling import in `code-block.tsx`
-		// (async Server Component) pointing at the separate `"use client"`
-		// `code-block-copy.tsx` island at runtime. Without this, `splitting:
-		// false` inlines the client hooks (`useState`, `navigator.clipboard`)
-		// into the server bundle and the RSC boundary collapses.
-		//
-		// The regex MUST be anchored to the sibling-relative form so the
-		// flat-dist barrel re-export `from "./ai/code-block/code-block-copy.js"`
-		// in `src/index.ts` is NOT treated as external (it has no
-		// corresponding nested file in the flat `dist/`; it must be inlined
-		// + rewritten to the sibling `./code-block-copy.js`).
-		/^\.\/code-block-copy(\.js)?$/,
-	],
-});
+	];
+
+
+/**
+ * Cross-entry boundary: keep the sibling import in `code-block.tsx` (async
+ * Server Component) pointing at the separate `"use client"`
+ * `code-block-copy.tsx` island at runtime. Bundled instead, the client hooks
+ * (`useState`, `navigator.clipboard`) land in the server file and the RSC
+ * boundary collapses.
+ *
+ * A plugin rather than a `neverBundle` pattern: Rolldown re-renders a
+ * relative external against the entry's source folder, so from the barrel
+ * (`src/index.ts`) it would emit `./ai/code-block/code-block-copy.js`, a
+ * path the flat `dist/` does not have. Returning a fixed id keeps the
+ * specifier as written, `./code-block-copy.js`, from every entry. The
+ * barrel's own re-export (`./ai/code-block/code-block-copy.js`) maps to the
+ * same flat file, as it did under tsup, so the island ships once.
+ */
+const codeBlockCopyIsland: Rolldown.Plugin = {
+	name: "hex:code-block-copy-island",
+	resolveId(source) {
+		return /^\.\/(ai\/code-block\/)?code-block-copy(\.js)?$/.test(source)
+			? { id: "./code-block-copy.js", external: true }
+			: null;
+	},
+};
+
+/*
+ * Each entry builds self-contained (see `selfContainedEntries`), which is
+ * load-bearing for React Server Components: with shared chunks a server-safe
+ * entry (Pagination, which only needs `buttonVariants`) would import a chunk
+ * that also carries client-only Radix code, and crash at import on the
+ * server. Cost: some helper duplication (cn(), cva variants), but each file
+ * stays small and gzips dedupe at the consumer's bundler.
+ *
+ * With one input per build, Rolldown keeps a source file's own `"use client"`
+ * at the top of its output, so the directive warning is silenced.
+ * `scripts/inject-use-client.mjs` still runs after the build to mark files
+ * whose client-ness comes from what they use (the shared heuristic in
+ * `_client-patterns.mjs`), as `audit:use-client` expects.
+ */
+export default defineConfig(
+	selfContainedEntries(entry, {
+		platform: "neutral",
+		checks: { moduleLevelDirective: false },
+		plugins: [codeBlockCopyIsland],
+		deps: { neverBundle },
+	}),
+);

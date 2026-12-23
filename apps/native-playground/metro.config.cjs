@@ -18,7 +18,7 @@ config.resolver.nodeModulesPaths = [
 ];
 
 // The workspace writes ESM-correct relative imports (`../text/text.js`) that
-// point at `.ts(x)` files on disk. tsup and tsc both understand that; Metro
+// point at `.ts(x)` files on disk. tsdown and tsc both understand that; Metro
 // does not, and the playground consumes `@hex-core/native` as *source* rather
 // than as built output. So retry a relative `.js` specifier against the
 // TypeScript file it names before failing. A consumer installing the

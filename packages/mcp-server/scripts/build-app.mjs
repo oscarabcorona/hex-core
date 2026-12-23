@@ -1,6 +1,6 @@
 /**
  * Bundle the theme-browser MCP App into a single self-contained HTML file at
- * `dist/apps/theme-browser.html`. Runs after tsup in the package build.
+ * `dist/apps/theme-browser.html`. Runs after tsdown in the package build.
  *
  * The template carries an `<!-- @generated:app-bundle -->` marker where the
  * esbuild-bundled script is spliced in — same marker-splice convention as

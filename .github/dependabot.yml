@@ -21,12 +21,12 @@ updates:
       prefix: chore
       include: scope
     ignore:
-      # TypeScript 7 is blocked on typescript-eslint, which peers
-      # `typescript: ">=4.8.4 <6.1.0"` — TS 7 is out of range and `pnpm lint`
-      # runs the whole repo through it. Two further blockers sit behind that:
-      # `ignoreDeprecations: "6.0"` in tsconfig.base.json, and
-      # `experimentalDts` in packages/components/tsup.config.ts, which drives
-      # type-decl emit through the TS compiler API.
+      # The `typescript` package stays on 6 because typescript-eslint peers
+      # `typescript: ">=4.8.4 <6.1.0"`, and `pnpm lint` runs the whole repo
+      # through it; `ignoreDeprecations: "6.0"` in tsconfig.base.json sits
+      # behind that too. TypeScript 7 is already in use beside it, under the
+      # `@typescript/native` alias, for declaration emit (tsdown) and
+      # typechecking (scripts/tsgo.mjs).
       #
       # Upstream is in progress but unlanded (typescript-eslint#12803 native
       # parser backend, #10940 tsgo type information). Drop this entry once

@@ -5,7 +5,7 @@
  * splicing the per-client wiring sections into the template at the
  * marker comment "@generated:client-wiring".
  *
- * Order matters: the package's `build` script runs `tsup` first (which
+ * Order matters: the package's `build` script runs `tsdown` first (which
  * emits `dist/clients.js`) and then this script. A direct import beats
  * regex-parsing the TypeScript source — quirks strings can contain `{`,
  * `}`, or other tokens that a depth-counting parser would mis-split.
@@ -25,7 +25,7 @@ const { MCP_CLIENTS } = await import(pathToFileURL(distClients).href);
 
 if (!Array.isArray(MCP_CLIENTS) || MCP_CLIENTS.length === 0) {
 	throw new Error(
-		`MCP_CLIENTS in ${distClients} is empty or not an array — did tsup run?`,
+		`MCP_CLIENTS in ${distClients} is empty or not an array — did tsdown run?`,
 	);
 }
 

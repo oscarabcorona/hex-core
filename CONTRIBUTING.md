@@ -61,7 +61,7 @@ One consumer → colocate it. Two or more → promote it.
 | Scope | Location |
 |---|---|
 | Everything about one component | `packages/components/src/{primitives\|components\|ai\|artifacts\|blocks}/<slug>/` |
-| Shared by 2+ components | `packages/components/src/lib/` (own tsup entry — stays RSC-safe) |
+| Shared by 2+ components | `packages/components/src/lib/` (own build entry — stays RSC-safe) |
 | Shared by 2+ packages | its own `packages/<name>` |
 | Used by one docs route | that route's folder |
 | Used by 2+ docs routes | `apps/docs/src/components/` or `apps/docs/src/lib/` |

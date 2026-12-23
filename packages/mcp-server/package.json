@@ -45,7 +45,7 @@
 	},
 	"scripts": {
 		"prebuild": "rm -rf dist",
-		"build": "tsup && node scripts/build-app.mjs && pnpm build:readme",
+		"build": "tsdown --config-loader tsx && node scripts/build-app.mjs && pnpm build:readme",
 		"build:readme": "node scripts/build-readme.mjs",
 		"start": "node dist/index.js",
 		"dev": "tsx src/index.ts",
@@ -65,7 +65,7 @@
 		"@types/node": "catalog:",
 		"esbuild": "^0.28.2",
 		"gpt-tokenizer": "catalog:",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:"
 	}

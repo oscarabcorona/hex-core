@@ -70,10 +70,10 @@ export const CLIENT_PATTERNS = [
 ];
 
 /**
- * Walk a directory recursively, returning every `.tsx` that tsup turns
+ * Walk a directory recursively, returning every `.tsx` that tsdown turns
  * into a dist entry.
  *
- * Must stay in sync with the `ignore` list in `tsup.config.ts`: tests and
+ * Must stay in sync with the `ignore` list in `tsdown.config.ts`: tests and
  * demos are colocated with their component but excluded from the build,
  * so a source file here without a `dist/` counterpart is a real entry-name
  * regression rather than an expected omission.

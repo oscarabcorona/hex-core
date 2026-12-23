@@ -95,7 +95,7 @@ interface ComponentModule {
 	 * Every runtime `.tsx` in the component's folder, `<slug>.tsx` first.
 	 *
 	 * A folder may hold more than one — `ai/code-block/` ships both
-	 * `code-block.tsx` and `code-block-copy.tsx`, and tsup already makes
+	 * `code-block.tsx` and `code-block-copy.tsx`, and the build already makes
 	 * each its own deep-import entry, so both belong in the barrel.
 	 */
 	componentPaths: string[];
@@ -319,7 +319,7 @@ function renderSchemaBarrel(components: ComponentModule[]): string {
  * pulls in only the demo that route renders.
  *
  * Imports target workspace *source* rather than built `dist`, because
- * demos are excluded from the package's tsup entries — they exist to
+ * demos are excluded from the package's build entries — they exist to
  * document the library, not to ship inside it.
  * @param components - Components from one barrel root
  * @param externalDemos - Demos that live outside a component folder

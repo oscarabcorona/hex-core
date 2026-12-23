@@ -28,7 +28,7 @@ export function readIfExists(filePath: string): string | null {
 /**
  * Write a generated file only when its contents actually change.
  *
- * Keeps mtimes stable so Turbopack and `tsup --watch` don't rebuild on a
+ * Keeps mtimes stable so Turbopack and `tsdown --watch` don't rebuild on a
  * no-op regeneration, and keeps `git status` quiet when a generator is
  * re-run with no input changes.
  * @param filePath - Absolute destination path

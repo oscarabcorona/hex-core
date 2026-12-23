@@ -52,7 +52,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsup && node scripts/inject-use-client.mjs",
+		"build": "tsdown --config-loader tsx && node scripts/inject-use-client.mjs",
 		"clean": "rm -rf dist",
 		"audit:use-client": "node scripts/audit-use-client.mjs",
 		"prepack": "pnpm run build",
@@ -121,6 +121,7 @@
 		"d3-shape": "^3.2.0",
 		"date-fns": "^4.4.0",
 		"fast-glob": "^3.3.3",
+		"happy-dom": "catalog:",
 		"input-otp": "^1.4.2",
 		"mermaid": "^13.0.0",
 		"react-day-picker": "^10.0.1",
@@ -128,7 +129,7 @@
 		"react-resizable-panels": "catalog:",
 		"reactflow": "^11.11.0",
 		"sonner": "^2.0.8",
-		"tsup": "catalog:",
+		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vaul": "^1.1.2",
 		"wavesurfer.js": "^8.1.1",

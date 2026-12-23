@@ -40,7 +40,8 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
+				"../../tsdown.base.ts",
 				"tsconfig.json"
 			],
 			"outputs": [
@@ -57,7 +58,8 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
+				"../../tsdown.base.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"next.config.ts",
@@ -78,7 +80,8 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
+				"../../tsdown.base.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"../../skills/**"
@@ -97,7 +100,8 @@
 				"src/**",
 				"scripts/**",
 				"package.json",
-				"tsup.config.ts",
+				"tsdown.config.ts",
+				"../../tsdown.base.ts",
 				"tsconfig.json",
 				"../../registry/**",
 				"../../skills/**"
