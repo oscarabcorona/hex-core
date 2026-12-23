@@ -2126,7 +2126,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 995
+      "tokenBudget": 1883
     },
     {
       "name": "inline-citation",

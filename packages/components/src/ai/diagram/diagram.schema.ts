@@ -35,6 +35,13 @@ export const diagramSchema: ComponentSchemaDefinition = {
 			description: "Called with the engine's error message on parse/render failure.",
 		},
 		{
+			name: "label",
+			type: "string",
+			required: false,
+			description:
+				"Accessible name for the diagram, used when the source has no `accTitle`. Defaults to the diagram type, e.g. \"flowchart diagram\".",
+		},
+		{
 			name: "className",
 			type: "string",
 			required: false,
@@ -50,7 +57,7 @@ export const diagramSchema: ComponentSchemaDefinition = {
 		heavyPeer: [
 			{
 				name: "mermaid",
-				version: "^12.0.0",
+				version: "^13.0.0",
 				bundleKbGzip: 700,
 				reason: "Renders diagrams from Mermaid syntax (the largest engine in this set)",
 			},
@@ -84,7 +91,7 @@ export const diagramSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["canvas", "code-block", "markdown"],
 		accessibilityNotes:
-			"Mermaid SVG output includes basic role='graphics-document' semantics, but lacks rich navigation. For agent diagram outputs, also expose a parallel text description (the original Mermaid source itself, in a <details> or aria-describedby) so screen-reader users get the structure.",
+			"The SVG is an image with an accessible name: the source's `accTitle` if it has one, else the `label` prop, else the diagram type (\"flowchart diagram\"). Pass `label` for a meaningful name. The SVG has no navigable structure, so for agent output also expose a text description (the Mermaid source itself, in a <details> or via aria-describedby) so screen-reader users get the content.",
 		tokenBudget: 845,
 	},
 	tags: ["ai", "diagram", "mermaid", "flowchart", "sequence", "documentation"],

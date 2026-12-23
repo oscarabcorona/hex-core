@@ -3,6 +3,79 @@
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
+/** Theme names this component accepts — Mermaid's v11/v12 built-ins. */
+type DiagramTheme = "default" | "dark" | "forest" | "neutral";
+
+/**
+ * Mermaid 13 gave the names `default` and `dark` to new themes and moved
+ * the v12 palettes to `classic` and `classic-dark`. Map onto those so a
+ * diagram keeps the colours it had on v12.
+ */
+const MERMAID_13_THEME: Record<DiagramTheme, "classic" | "classic-dark" | "forest" | "neutral"> = {
+	default: "classic",
+	dark: "classic-dark",
+	forest: "forest",
+	neutral: "neutral",
+};
+
+/**
+ * Whether the loaded Mermaid is v13 or later. v13 exports no version
+ * string, so test for `renderSync`, which v13 added.
+ * @param mermaid - The module's default export
+ * @returns True for Mermaid 13+
+ */
+function isMermaid13(mermaid: object): boolean {
+	return "renderSync" in mermaid;
+}
+
+/**
+ * The `initialize()` settings this component sets. Typed here, not from
+ * `mermaid`'s own types, because those differ by major: v12's theme union
+ * has no `classic`, v13's config has no `look`. Each branch below only
+ * runs on the major that accepts it.
+ */
+interface DiagramMermaidConfig {
+	startOnLoad: false;
+	theme: string;
+	securityLevel: "strict";
+	layout?: "dagre";
+	look?: "classic";
+	fontFamily?: string;
+	flowchart: { wrappingWidth: number; minNodeWidth: number; curve?: "basis" };
+}
+
+/**
+ * Build the `initialize()` config for the installed Mermaid major.
+ * @param theme - The component's theme prop
+ * @param v13 - Whether Mermaid 13+ is loaded
+ * @returns Config that renders the same diagram on v11, v12 and v13
+ */
+function mermaidConfig(theme: DiagramTheme, v13: boolean): DiagramMermaidConfig {
+	if (v13) {
+		// v13 removed `look` (themes carry geometry now) and changed two more
+		// defaults: the Arimo font and stepped edges. Restore v12's font
+		// stack and S-curves.
+		return {
+			startOnLoad: false,
+			theme: MERMAID_13_THEME[theme],
+			securityLevel: "strict",
+			fontFamily: '"trebuchet ms", verdana, arial, sans-serif',
+			flowchart: { wrappingWidth: 200, minNodeWidth: 0, curve: "basis" },
+		};
+	}
+	// Mermaid 12 changed these defaults (ELK layout, "neo" look, narrower
+	// label wrapping, a minimum node width). Pin the v11 values so a
+	// diagram renders the same on every major.
+	return {
+		startOnLoad: false,
+		theme,
+		securityLevel: "strict",
+		layout: "dagre",
+		look: "classic",
+		flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
+	};
+}
+
 /**
  * Render a Mermaid diagram from a source string. Useful for AI agent
  * outputs that emit flowcharts / sequence diagrams / class diagrams in
@@ -21,11 +94,32 @@ export interface DiagramProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 	/** Mermaid source string. */
 	children: string;
 	/** Light or dark mermaid theme. Default "default" (light). */
-	theme?: "default" | "dark" | "forest" | "neutral";
+	theme?: DiagramTheme;
 	/** Stable ID for the rendered SVG. Required when multiple diagrams share a page; auto-generated when omitted. */
 	id?: string;
 	/** Called on parse/render failure with the engine's message. */
 	onError?: (message: string) => void;
+	/**
+	 * Accessible name for the diagram. Used when the source has no
+	 * `accTitle`; without either, the name falls back to the diagram type
+	 * ("flowchart diagram").
+	 */
+	label?: string;
+}
+
+/**
+ * Give the rendered SVG an accessible name when Mermaid left it without
+ * one. Mermaid 13 marks every diagram `role="img"` but names it only
+ * from an `accTitle` in the source, which agent output rarely has.
+ * @param svg - The rendered root `<svg>`
+ * @param label - The consumer's name for the diagram, if any
+ */
+function nameSvg(svg: SVGSVGElement, label: string | undefined): void {
+	// Mermaid names a diagram only through `aria-labelledby` (from
+	// `accTitle`), so any `aria-label` here is ours and is refreshed.
+	if (svg.hasAttribute("aria-labelledby")) return;
+	const kind = svg.getAttribute("aria-roledescription");
+	svg.setAttribute("aria-label", label ?? (kind ? `${kind} diagram` : "Diagram"));
 }
 
 /**
@@ -33,8 +127,9 @@ export interface DiagramProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
  * @param props - Source string + theme + lifecycle callbacks
  * @returns A div containing the rendered SVG
  */
-function Diagram({ children: source, theme = "default", id, onError, className, ...rest }: DiagramProps) {
+function Diagram({ children: source, theme = "default", id, onError, label, className, ...rest }: DiagramProps) {
 	const [svg, setSvg] = React.useState<string>("");
+	const containerRef = React.useRef<HTMLDivElement>(null);
 	const [error, setError] = React.useState<string | null>(null);
 	const onErrorRef = React.useRef(onError);
 	onErrorRef.current = onError;
@@ -53,17 +148,9 @@ function Diagram({ children: source, theme = "default", id, onError, className, 
 			try {
 				const { default: mermaid } = await import("mermaid");
 				if (cancelled) return;
-				// Mermaid 12 changed these defaults (ELK layout, "neo" look, narrower
-				// label wrapping, a minimum node width). Pin the v11 values so a
-				// diagram renders the same on both majors.
-				mermaid.initialize({
-					startOnLoad: false,
-					theme,
-					securityLevel: "strict",
-					layout: "dagre",
-					look: "classic",
-					flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
-				});
+				// Typed as a plain object: see DiagramMermaidConfig.
+				const initialize: (config: object) => void = mermaid.initialize;
+				initialize(mermaidConfig(theme, isMermaid13(mermaid)));
 				const { svg: rendered } = await mermaid.render(stableId, source);
 				if (!cancelled) setSvg(rendered);
 			} catch (err) {
@@ -77,6 +164,11 @@ function Diagram({ children: source, theme = "default", id, onError, className, 
 			cancelled = true;
 		};
 	}, [source, theme, stableId]);
+
+	React.useEffect(() => {
+		const root = containerRef.current?.querySelector("svg");
+		if (root) nameSvg(root, label);
+	}, [svg, label]);
 
 	if (error) {
 		return (
@@ -98,6 +190,7 @@ function Diagram({ children: source, theme = "default", id, onError, className, 
 	return (
 		<div
 			{...rest}
+			ref={containerRef}
 			data-hex-diagram
 			data-theme={theme}
 			className={cn("overflow-auto rounded-md border bg-background p-3", className)}
