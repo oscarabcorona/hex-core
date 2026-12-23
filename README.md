@@ -8,7 +8,7 @@
 
 **The component layer for spec-driven UI development.**
 
-Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 213 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo.
+Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 213 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo. Another 53 items ship as plain HTML + Tailwind through the CLI.
 
 ## Why Hex Core?
 
@@ -140,11 +140,13 @@ This copies the skills into `.claude/skills/` so any agent working in your repo 
 
 ## Components
 
-**213 registry items** across two render targets.
+**266 registry items** across three render targets.
 
 **187 for React DOM**: 27 primitives (Button, Input, Checkbox, Switch, Slider, …), 40 compounds (Combobox, DataTable, Command, Calendar, Date Picker, Kanban, DnD primitives, …), 43 section blocks (auth, pricing, settings, dashboard, …), 26 AI-native (Composer, Message, Reasoning, ToolCall, Terminal, Canvas, Diagram, AudioPlayer, AudioWaveform, SpeechRecognition, …), 23 artifact diagrams (sankey, mindmap, gantt, …), 26 motion primitives (Motion factory, Presence, Timeline composer, useAnimate, useScroll, …), and 2 hooks. DataTable rows and Tree top-level nodes also opt into drag-to-reorder via the shared DnD primitive set.
 
 **26 for React Native** (see below).
+
+**53 for plain HTML + Tailwind v4**, with no React: 43 rendered from the React components' own examples, and 10 hand-ported to native HTML (button, checkbox, switch, select, accordion, popover, dialog, tabs, dropdown-menu, tooltip). Install them with `npx @hex-core/cli init --platform html`, then `hex add button`.
 
 Every item ships with a machine-readable `.schema.ts` containing props, variants, AI hints (`whenToUse`, `whenNotToUse`, `commonMistakes`, `accessibilityNotes`), and a token budget. `pnpm verify:schema-quality` gates the `ai` block on every push — placeholder prose, unresolvable slugs, and missing examples fail CI, and on a native item it also fails DOM idioms that would not run on a device.
 
