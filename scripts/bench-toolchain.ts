@@ -176,6 +176,22 @@ function report(): string {
 	return [head, sep, ...rows].join("\n") + env + "\n";
 }
 
+/**
+ * Read an earlier result for the same label, so a partial `--only` run adds
+ * to it instead of replacing it. Reads directly rather than checking first,
+ * so the file can't change between the check and the read.
+ * @param file - Path of the label's JSON result.
+ * @returns The earlier result, or undefined when there is none.
+ */
+function readPrevious(file: string): BenchResult | undefined {
+	try {
+		return JSON.parse(fs.readFileSync(file, "utf8")) as BenchResult;
+	} catch (err) {
+		if (err instanceof Error && "code" in err && err.code === "ENOENT") return undefined;
+		throw err;
+	}
+}
+
 /** Entry point. */
 function main(): void {
 	const args = process.argv.slice(2);
@@ -195,7 +211,7 @@ function main(): void {
 
 	const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
 	const file = path.join(OUT_DIR, `${label}.json`);
-	const prev: BenchResult | undefined = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as BenchResult) : undefined;
+	const prev = readPrevious(file);
 	const result: BenchResult = prev ?? {
 		label,
 		recordedAt: new Date().toISOString(),
