@@ -102,7 +102,7 @@ export function MessageList<TMessage>({
 			keyExtractor={(item, index) => keyExtractor(item, messages.length - 1 - index)}
 			// In an inverted list the header renders at the bottom, which is
 			// where a typing indicator belongs.
-			ListHeaderComponent={footer ? <View className="pb-2">{footer}</View> : null}
+			ListHeaderComponent={footer ? <View className="pb-2">{footer}</View> : undefined}
 			className={cn("flex-1", className)}
 		/>
 	);

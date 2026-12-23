@@ -48,8 +48,8 @@
 		"@hex-core/registry": "workspace:^",
 		"@hex-core/themes": "workspace:^",
 		"@hex-core/tokens": "workspace:^",
-		"@inquirer/prompts": "^10.0.1",
-		"commander": "^15.0.0",
+		"@inquirer/prompts": "^10.0.2",
+		"commander": "^15.1.0",
 		"culori": "^4.0.2",
 		"picocolors": "^1.1.1",
 		"zod": "catalog:"

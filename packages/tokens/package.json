@@ -50,7 +50,7 @@
 	},
 	"devDependencies": {
 		"@types/culori": "^4.0.1",
-		"postcss": "^8.5.15",
+		"postcss": "^8.5.35",
 		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}

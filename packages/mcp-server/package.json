@@ -56,8 +56,8 @@
 	"dependencies": {
 		"@hex-core/payload": "workspace:^",
 		"@hex-core/registry": "workspace:^",
-		"@modelcontextprotocol/ext-apps": "^2.0.4",
 		"@modelcontextprotocol/client": "^2.6.0",
+		"@modelcontextprotocol/ext-apps": "^2.2.0",
 		"@modelcontextprotocol/server": "^2.6.0",
 		"zod": "catalog:"
 	},
