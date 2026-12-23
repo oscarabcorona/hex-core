@@ -1,5 +1,34 @@
 # @hex-core/cli
 
+## 0.13.0
+
+### Minor Changes
+
+- f2a62eb: Add an HTML + Tailwind target: 53 `html-*` registry items for projects with no React.
+
+  - **Registry:** `platform` gains `"html"` and `framework` gains `"html"`. 43 items are rendered from the examples of the server-safe React components, and 10 are hand-ported (button, checkbox, switch, select, accordion, popover, dialog, tabs, dropdown-menu, tooltip) on native HTML: `<dialog>`, `<details name>`, the `popover` attribute and native inputs. Dialog, tabs, dropdown-menu, tooltip and code-block ship a small dependency-free ES module for the behavior the browser lacks. New helpers: `deriveHtmlSchema`, `toHtmlSlug`, `isHtmlSlug`, `findReactIdioms`, `isComponentItem`, `toPlatformSlug`, `fromPlatformSlug` and `PLATFORM_SLUG_PREFIX`.
+  - **CLI:** a root `index.html` with no UI framework (React, Vue, Svelte, Solid, Preact, Angular, Qwik, Astro) is detected as HTML; pass `--platform html` to use the markup in one of those. `hex init --platform html` writes `hex.css` (Tailwind v4 with the theme tokens) and sets up `@tailwindcss/vite` or a `build:css` script for the Tailwind CLI. `hex add button` installs `components/hex/button.html` (plus a `.js` where needed) unchanged and prints the script tag. React-only items are refused with a pointer to `hex list --platform html`.
+  - **MCP:** HTML items are left out of every tool for now, by name as well as in search; they are installed with `hex add` only.
+  - **Payload:** `loadRegistry()` and `loadRegistryItem()` now also return the 53 HTML items, with `platform: "html"`. Filter on `platform` if you only want React components (`isComponentItem` from `@hex-core/registry`), and upgrade `@hex-core/registry` with it if you parse the data with its schemas.
+
+### Patch Changes
+
+- b10c70a: Show each token's real color in the `hex theme init -i` and `hex theme edit -i` swatches. Every swatch used to render black, because the color was never converted to RGB for the terminal.
+- c9fb95c: Update dependencies: Radix UI primitives to their latest minor versions, and the CLI's `@inquirer/prompts` to 10, which supports Node 22.22.2+, 24.15+ and 26+.
+- d085349: Update dependencies to their latest releases. Native moves to React Native 0.88 and React 19.3 (Expo SDK 58), and its `AnimatedView` now has an explicit type, so its declaration no longer depends on React Native's private DOM types.
+- 54308e6: Support Mermaid 13 in `Diagram`. The peer range adds `^13.0.0`, and `hex add diagram` now installs Mermaid 13. On v13 the component keeps the v12 look: `default` and `dark` map to Mermaid's `classic` and `classic-dark` themes, with v12's font and curved edges. Mermaid 11 and 12 render as before.
+
+  `Diagram` takes a new `label` prop, and its SVG always has an accessible name: the source's `accTitle`, else `label`, else the diagram type.
+
+- e30c2f6: Build with tsdown (Rolldown + Oxc) and emit type declarations with TypeScript 7 instead of tsup. Every entry point and export is unchanged, and so is every `"use client"` boundary except two hooks that now correctly carry one. The published JavaScript is 0.5–20% smaller because JSDoc comments are no longer copied into `dist`. Two fixes come with it: `DrawerPortal` from `@hex-core/components` is now typed as vaul's `Portal` rather than `any`, and the `use-ai-chat` and `use-streaming-message` entries now ship the `"use client"` directive their sources declare (before, a Server Component could import them without an error until a hook ran).
+- Updated dependencies [f2a62eb]
+- Updated dependencies [e30c2f6]
+- Updated dependencies [178d573]
+  - @hex-core/registry@0.11.0
+  - @hex-core/payload@0.8.0
+  - @hex-core/themes@0.2.8
+  - @hex-core/tokens@1.6.0
+
 ## 0.12.1
 
 ### Patch Changes

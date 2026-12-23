@@ -1,5 +1,15 @@
 # @hex-core/native
 
+## 0.1.1
+
+### Patch Changes
+
+- d085349: Update dependencies to their latest releases. Native moves to React Native 0.88 and React 19.3 (Expo SDK 58), and its `AnimatedView` now has an explicit type, so its declaration no longer depends on React Native's private DOM types.
+- e30c2f6: Build with tsdown (Rolldown + Oxc) and emit type declarations with TypeScript 7 instead of tsup. Every entry point and export is unchanged, and so is every `"use client"` boundary except two hooks that now correctly carry one. The published JavaScript is 0.5–20% smaller because JSDoc comments are no longer copied into `dist`. Two fixes come with it: `DrawerPortal` from `@hex-core/components` is now typed as vaul's `Portal` rather than `any`, and the `use-ai-chat` and `use-streaming-message` entries now ship the `"use client"` directive their sources declare (before, a Server Component could import them without an error until a hook ran).
+- Updated dependencies [f2a62eb]
+- Updated dependencies [e30c2f6]
+  - @hex-core/registry@0.11.0
+
 ## 0.1.0
 
 ### Minor Changes

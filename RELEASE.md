@@ -31,13 +31,15 @@ When you're ready to publish accumulated changesets:
 # 1. Consume changesets → bump versions + generate CHANGELOG.md files
 pnpm run version
 
-# 2. Review + commit the version bumps
+# 2. Check the bumps and open a release PR (main is protected)
+git switch -c chore/release-YYYY-MM-DD
 git diff            # inspect version bumps and CHANGELOGs
+pnpm regression     # local a11y + visual gate, not part of CI
 git add -A
 git commit -m "chore(release): version packages"
-git push origin main
+git push -u origin HEAD
 
-# 3. Publish to npm
+# 3. After the PR merges, publish to npm from an up-to-date main
 export NPM_TOKEN=npm_xxx   # granular token, R/W to @hex-core scope
 ./scripts/publish-local.sh
 ```
@@ -46,8 +48,8 @@ The script:
 - Validates `NPM_TOKEN`, working-tree state, and current branch
 - Creates a temporary `.npmrc` (auto-cleaned on exit; git-ignored)
 - Verifies auth via `npm whoami`
-- Builds all 8 `@hex-core/*` packages
-- Publishes in dependency order (`registry → tokens → themes → components → motion → payload → cli → mcp-server`)
+- Builds all 9 `@hex-core/*` packages
+- Publishes in dependency order (`registry → tokens → themes → components → motion → native → payload → cli → mcp-server`)
 - **Skips versions already on npm** (idempotent — safe to re-run if one package fails mid-way)
 - Prints a summary with npm URLs
 
