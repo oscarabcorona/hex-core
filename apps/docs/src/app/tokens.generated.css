@@ -196,11 +196,13 @@
   --color-chart-6: hsl(var(--chart-6));
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-}
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
 
-* {
-  border-color: var(--color-border);
+  * {
+    border-color: var(--color-border);
+  }
 }

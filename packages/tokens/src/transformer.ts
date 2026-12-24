@@ -477,13 +477,18 @@ export function generateThemeCssV4(theme: Theme): string {
 	}
 	lines.push("}");
 	lines.push("");
-	lines.push("body {");
-	lines.push("  background: var(--color-background);");
-	lines.push("  color: var(--color-foreground);");
-	lines.push("}");
+	// Unlayered rules beat every layered one whatever the specificity, so
+	// outside `@layer base` these would override `border-destructive` and any
+	// other colour utility.
+	lines.push("@layer base {");
+	lines.push("  body {");
+	lines.push("    background: var(--color-background);");
+	lines.push("    color: var(--color-foreground);");
+	lines.push("  }");
 	lines.push("");
-	lines.push("* {");
-	lines.push("  border-color: var(--color-border);");
+	lines.push("  * {");
+	lines.push("    border-color: var(--color-border);");
+	lines.push("  }");
 	lines.push("}");
 
 	return lines.join("\n");
