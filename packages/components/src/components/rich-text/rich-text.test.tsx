@@ -270,6 +270,18 @@ describe("RichText links", () => {
 		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
+	it("checks a hostile pasted address without hanging", async () => {
+		const { editor } = await open({ defaultValue: "<p>abc</p>" });
+		await selectAll(editor);
+		await userEvent.click(tool("Add link"));
+		const address = screen.getByRole("textbox", { name: "Link address" });
+		await userEvent.click(address);
+		// Took exponential time, so a few dozen repetitions froze the page.
+		await userEvent.paste(`${"!.".repeat(5000)}@ x`);
+		await userEvent.keyboard("{Enter}");
+		expect(address).toBeInTheDocument();
+	});
+
 	it("drops unsafe links from the value", async () => {
 		const { editor } = await open({
 			defaultValue: '<p><a href="javascript:alert(1)">bad</a> <a href="java&#10;script:alert(1)">worse</a> <a href="/ok">ok</a></p>',

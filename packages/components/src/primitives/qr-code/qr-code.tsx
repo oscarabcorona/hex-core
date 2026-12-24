@@ -60,7 +60,8 @@ function modulesToPath(rows: readonly (readonly boolean[])[], offset: number, cl
 		let start = -1;
 		for (let x = 0; x <= row.length; x++) {
 			const cleared = x >= from && x < to && y >= from && y < to;
-			const dark = row[x] === true && !cleared;
+			// One step past the end closes a run that reaches the edge.
+			const dark = x < row.length && row[x] === true && !cleared;
 			if (dark && start === -1) start = x;
 			if (!dark && start !== -1) {
 				path += `M${start + offset} ${y + offset}h${x - start}v1h${start - x}z`;

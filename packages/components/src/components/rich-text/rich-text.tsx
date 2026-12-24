@@ -280,8 +280,9 @@ function takeSnapshot(editor: Editor, previous: Snapshot | null): Snapshot {
  */
 function toLinkUrl(input: string): string | undefined {
 	const text = input.trim();
-	if (/^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/.test(text)) return `mailto:${text}`;
-	if (/^[^\s@/:?#]+(\.[^\s@/:?#]+)+(:\d+)?([/?#]\S*)?$/.test(text) && !text.startsWith(".")) return `https://${text}`;
+	if (/^[^\s@/:]+@[^\s@/:.]+(\.[^\s@/:.]+)+$/.test(text)) return `mailto:${text}`;
+	// No dot inside the repeated part: a pasted "!.!.!.…" would take exponential time.
+	if (/^[^\s@/:?#.]+(\.[^\s@/:?#.]+)+(:\d+)?([/?#]\S*)?$/.test(text)) return `https://${text}`;
 	return /\s/.test(text) ? undefined : safeUrl(text);
 }
 

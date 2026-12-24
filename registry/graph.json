@@ -7701,7 +7701,7 @@
         "onboarding",
         "share"
       ],
-      "tokenBudget": 1455,
+      "tokenBudget": 1476,
       "degree": 6,
       "exports": [
         "QrCode"
@@ -8013,7 +8013,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 11327,
+      "tokenBudget": 11348,
       "degree": 14,
       "exports": [
         "Button",
