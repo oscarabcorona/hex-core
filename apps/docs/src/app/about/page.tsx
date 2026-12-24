@@ -241,7 +241,7 @@ export default function AboutShowcasePage() {
 									<textarea
 										id="message"
 										rows={5}
-										className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+										className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-sm md:text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 										placeholder="Tell us what you're building…"
 									/>
 								</div>

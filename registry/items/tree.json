@@ -68,6 +68,12 @@
       "type": "function",
       "required": false,
       "description": "Called with the next top-level array `(next: TreeNode[]) => void` after a drop. Required when `reorderable` is true."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root list. Needs React 19."
     }
   ],
   "variants": [],

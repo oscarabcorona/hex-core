@@ -42,7 +42,7 @@ export default function InstallationPage() {
 				<ul className="list-disc space-y-1 pl-6 text-sm text-muted-foreground">
 					<li>Node.js 20.9 or newer</li>
 					<li>React 19, or React 18 without <code>ref</code> on the newer components</li>
-					<li>Tailwind CSS v4</li>
+					<li>Tailwind CSS v4, or v3 when you install with the CLI</li>
 					<li>pnpm / npm / bun — any package manager works</li>
 				</ul>
 			</DocSection>

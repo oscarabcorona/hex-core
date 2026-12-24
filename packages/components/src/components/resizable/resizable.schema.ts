@@ -45,7 +45,7 @@ export const resizableSchema: ComponentSchemaDefinition = {
 		},
 	],
 	dependencies: {
-		npm: ["react-resizable-panels", "clsx", "tailwind-merge"],
+		npm: ["react-resizable-panels@^4.0.0", "clsx", "tailwind-merge"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},

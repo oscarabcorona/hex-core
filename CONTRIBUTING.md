@@ -219,6 +219,7 @@ byte-stable across machines and drift shows up as an ordinary `git diff`.
 Hex Core uses **[Vitest](https://vitest.dev/)** for unit tests + **[Playwright](https://playwright.dev/)** for docs e2e + **[axe-core](https://github.com/dequelabs/axe-core)** for accessibility.
 
 - `pnpm test` — run everything (vitest across packages + playwright in apps/docs) via turbo
+- `pnpm test:scripts` — tests of the build scripts, and that every registry item installs what it imports. Run it after `pnpm build`
 - `pnpm --filter @hex-core/components test` — component unit tests only
 - `pnpm --filter @hex-core/registry test` — schema-drift guard (parses every `registry/**/*.json` through Zod)
 - `pnpm --filter docs test` — e2e browser tests only
@@ -268,7 +269,7 @@ This composes `build` + `build:registry` + `a11y-audit` + `test:visual` — the 
 - Branch name: `feat/<scope>`, `fix/<scope>`, `chore/<scope>`, `docs/<scope>`, `test/<scope>`.
 - Target `main`.
 - One logical change per commit. Imperative mood, ≤ 65 chars subject, explain why not what.
-- `pnpm run lint`, `pnpm build`, `pnpm test` must pass.
+- `pnpm run lint`, `pnpm build`, `pnpm test`, `pnpm test:scripts` must pass.
 - PR description follows the template.
 
 ## Code of conduct

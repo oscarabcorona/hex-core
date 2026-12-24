@@ -77,6 +77,12 @@ export const basicSelectSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes for the outer wrapper, for example a width.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the select element. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

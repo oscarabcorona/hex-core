@@ -154,6 +154,22 @@ describe("migrate", () => {
 		expect(fs.existsSync(path.join(tmpDir, "src/components/ui/carousel.tsx.shadcn.bak"))).toBe(false);
 	});
 
+	it("leaves a file alone when its backup fails", async () => {
+		buildShadcnFixture({ slugs: ["button"] });
+		// The file can still be written, but no new file fits beside it.
+		const dir = path.join(tmpDir, "src/components/ui");
+		fs.chmodSync(dir, 0o555);
+		try {
+			await migrateProject(DEFAULT_OPTIONS);
+			expect(fs.readFileSync(path.join(tmpDir, "src/components/ui/button.tsx"), "utf-8")).toBe(SHADCN_BUTTON);
+			expect(logSpy.mock.calls.flat().join("\n")).toContain("its backup failed");
+			expect(process.exitCode).toBe(1);
+		} finally {
+			fs.chmodSync(dir, 0o755);
+			process.exitCode = undefined;
+		}
+	});
+
 	it("--no-backup suppresses the .shadcn.bak", async () => {
 		buildShadcnFixture({ slugs: ["button"] });
 		await migrateProject({ ...DEFAULT_OPTIONS, backup: false });

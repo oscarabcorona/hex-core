@@ -22,10 +22,10 @@ it("no component removes the focus outline in forced colors", () => {
 
 // `hex init` supports Tailwind 3, which drops these without a warning.
 it.each([
-	["a data variant without brackets", /[\s"'`:](?:group-|has-|peer-)?data-(?!\[)[a-z-]+:(?=[a-z[!*-])/g],
+	["a data variant without brackets", /[\s"'`:](?:group-|has-|peer-)?data-(?!\[)[a-z-]+(?:\/[\w-]+)?:(?=[a-z[!*-])/g],
 	["aria-invalid without brackets", /\baria-invalid:(?=[a-z[!-])/g],
 	["a not-* or ** variant", /[\s"'`:](?:(?:group-|peer-)?not-(?:\[[^\]\s]+\]|[a-z-]+(?:\[[^\]\s]+\])?)|\*\*):(?=[a-z[!-])/g],
-	["a trailing important mark", /[\s"'`:][a-z][a-z-]*-(?:[\w./%-]+|\[[^\]\s"'`]+\])!(?=[\s"'`])/g],
+	["a trailing important mark", /[\s"'`:](?:[a-z][a-z-]*-(?:[\w./%-]+|\[[^\]\s"'`]+\])|flex|grid|block|inline|hidden|absolute|relative|fixed|sticky|static|border|rounded|shadow|ring|truncate|underline|italic|uppercase)!(?=[\s"'`])/g],
 	["a variable in delay-* or ease-*", /[\s"'`:](?:delay|ease)-\[var\(/g],
 	["outline-solid", /[\s"'`:]outline-solid\b/g],
 ])("no class uses %s", (_, pattern) => {

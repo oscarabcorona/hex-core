@@ -24,7 +24,7 @@ const QUESTIONS: readonly FaqEntry[] = [
 		id: "tailwind-version",
 		label: "Tailwind version",
 		q: "Which Tailwind version is required?",
-		a: "Tailwind CSS v4. The token system uses @theme and @custom-variant, both v4-only features.",
+		a: "Tailwind CSS v4 is the main target. v3 works when you install with the CLI: hex init writes a v3 stylesheet and config, and hex add writes class names v3 knows. Some controls lose a faint inner edge there. The plain HTML items need v4.",
 	},
 	{
 		id: "react-version",

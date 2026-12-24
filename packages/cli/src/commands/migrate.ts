@@ -241,19 +241,37 @@ function findImporters(ctx: MigrateContext, target: string): string[] {
 
 /**
  * Copy a file to its `.shadcn.bak` before it is replaced. A failure is
- * reported and does not stop the run.
+ * reported, and the caller must then leave the file alone.
  * @param abs - Absolute path of the file
  * @param ctx - Migration context
+ * @returns Whether the backup was written
  */
-function backUp(abs: string, ctx: MigrateContext): void {
+function backUp(abs: string, ctx: MigrateContext): boolean {
 	const target = backupPath(abs);
 	try {
 		fs.copyFileSync(abs, target, fs.constants.COPYFILE_EXCL);
 		ctx.plannedBackups.push(displayPath(ctx.cwd, target));
+		return true;
 	} catch (err) {
 		const reason = err instanceof Error ? err.message : String(err);
 		console.warn(`  ${pc.yellow("Warning:")} backup failed for ${displayPath(ctx.cwd, abs)}: ${reason}`);
+		return false;
 	}
+}
+
+/**
+ * Record a file that stays as it is because its backup failed.
+ * @param file - The shadcn file that was not converted
+ * @param ctx - Migration context
+ */
+function skipWithoutBackup(file: ShadcnFile, ctx: MigrateContext): void {
+	ctx.skipped.push({
+		abs: file.abs,
+		shadcnSlug: file.shadcnSlug,
+		display: displayPath(ctx.cwd, file.abs),
+		reason: "its backup failed, so it was left as it is",
+	});
+	process.exitCode = 1;
 }
 
 /**
@@ -324,7 +342,10 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 	// A toast.tsx that stays is backed up once, so that a later run knows
 	// sonner.tsx is converted and leaves the user's edits in it alone.
 	if (isRename && canBackUp && (importers.length === 0 || !fs.existsSync(`${file.abs}.shadcn.bak`))) {
-		backUp(file.abs, ctx);
+		if (!backUp(file.abs, ctx)) {
+			skipWithoutBackup(file, ctx);
+			return;
+		}
 	}
 
 	const cwdPrefix = ctx.cwd.endsWith(path.sep) ? ctx.cwd : ctx.cwd + path.sep;
@@ -367,7 +388,10 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 		fs.mkdirSync(path.dirname(writeAbs), { recursive: true });
 		if (isPrimaryComponent && canBackUp) {
 			const current = readText(writeAbs);
-			if (current !== null && current !== rewritten) backUp(writeAbs, ctx);
+			if (current !== null && current !== rewritten && !backUp(writeAbs, ctx)) {
+				skipWithoutBackup(file, ctx);
+				return;
+			}
 		}
 		try {
 			// Primary component file: always overwrite (it's the whole point).

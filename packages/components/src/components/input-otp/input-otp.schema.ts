@@ -69,7 +69,7 @@ export const inputOTPSchema: ComponentSchemaDefinition = {
 		},
 	],
 	dependencies: {
-		npm: ["input-otp", "clsx", "tailwind-merge"],
+		npm: ["input-otp@^1.3.0", "clsx", "tailwind-merge"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},

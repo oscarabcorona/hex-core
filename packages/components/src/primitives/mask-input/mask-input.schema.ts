@@ -88,6 +88,12 @@ export const maskInputSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes for the input.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the visible input. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

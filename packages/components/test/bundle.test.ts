@@ -138,6 +138,11 @@ describe("dist bundle shape", () => {
 		// `Group` and `Separator` arrived in 4, `OTPInputContext` in 1.2.
 		expect(peerDependencies["react-resizable-panels"]).not.toMatch(/\^[0-3]\./);
 		expect(peerDependencies["input-otp"]).not.toMatch(/\^1\.[01]\./);
+		// `hex add` warns about an older version only when the item names a range.
+		for (const [slug, peer] of [["resizable", "react-resizable-panels"], ["input-otp", "input-otp"]]) {
+			const schema = fs.readFileSync(path.join(srcDir, `components/${slug}/${slug}.schema.ts`), "utf8");
+			expect(schema).toContain(`"${peer}@${peerDependencies[peer]}"`);
+		}
 	});
 
 	it("the README lists the optional peers of every component that needs one", () => {

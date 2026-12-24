@@ -115,6 +115,12 @@ export const phoneInputSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes for the outer wrapper, for example a width.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the number input. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

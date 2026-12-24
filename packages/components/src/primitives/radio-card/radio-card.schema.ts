@@ -90,6 +90,12 @@ export const radioCardSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Every part. Ref to its element. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [

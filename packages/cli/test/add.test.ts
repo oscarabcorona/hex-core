@@ -72,9 +72,25 @@ describe("addComponents — shared lib file behavior", () => {
 		logSpy.mockClear();
 		await add(true);
 		expect(read("lib/utils.ts")).toBe("// mine\n");
+		expect(logSpy.mock.calls.flat().join("\n")).toMatch(/Kept .*lib\/utils\.ts.*delete it/);
 		expect(read("components/ui/popover.tsx")).toBe("// mine\n");
 		expect(read("components/ui/date-picker.tsx")).toContain("DatePicker");
 		expect(logSpy.mock.calls.flat().join("\n")).toContain("popover.tsx (kept, add popover by name to overwrite it)");
+	});
+
+	it.each([
+		["kanban", "dnd"],
+		["reasoning", "collapsible"],
+	])("--overwrite of %s keeps %s, which it ships without declaring", async (slug, dep) => {
+		await addComponents([slug], { yes: false, overwrite: false, deps: true, install: false });
+		const file = path.join(tmpDir, `components/ui/${dep}.tsx`);
+		fs.writeFileSync(file, "// mine\n");
+		logSpy.mockClear();
+		await addComponents([slug], { yes: false, overwrite: true, deps: true, install: false });
+		expect(fs.readFileSync(file, "utf-8")).toBe("// mine\n");
+		const output = logSpy.mock.calls.flat().join("\n");
+		expect(output).toContain(`Write: components/ui/${slug}.tsx`);
+		expect(output).toContain(`add ${dep} by name to overwrite it`);
 	});
 
 	it("--overwrite replaces a dependency that is named too", async () => {

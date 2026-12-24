@@ -118,10 +118,11 @@ describe("DatePicker clearing", () => {
 
 	it("keeps the date when the chosen day is picked again", async () => {
 		const onChange = vi.fn();
-		render(<DatePicker aria-label="Date" value={value} onChange={onChange} />);
+		// A time of day would be lost if the calendar's midnight came back.
+		render(<DatePicker aria-label="Date" value={new Date(2025, 5, 15, 14, 30)} onChange={onChange} />);
 		await userEvent.click(screen.getByRole("button", { name: /^Date/ }));
 		await userEvent.keyboard("{Enter}");
-		expect(onChange).not.toHaveBeenCalledWith(undefined);
+		expect(onChange).not.toHaveBeenCalled();
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 

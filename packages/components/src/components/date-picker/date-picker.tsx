@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import * as React from "react";
 import { Button } from "../../primitives/button/button.js";
 import { Calendar } from "../calendar/calendar.js";
@@ -18,7 +18,7 @@ interface DatePickerProps {
 	dateFormat?: string;
 	/** Text of the button that empties the picker. */
 	clearLabel?: string;
-	/** Hide the clear button, for a date that must stay filled in. */
+	/** Hide the clear button, for a date that must stay filled in. Does not validate a form: the picker has no form field. */
 	required?: boolean;
 	/** Disable the trigger. */
 	disabled?: boolean;
@@ -122,7 +122,8 @@ function DatePicker({
 					// Picking the chosen day again keeps it. Only the clear button empties the picker.
 					required
 					onSelect={(date) => {
-						onChange?.(date);
+						// The calendar only knows days, so calling back would reset the time.
+						if (!value || !isSameDay(date, value)) onChange?.(date);
 						setOpen(false);
 					}}
 					captionLayout={captionLayout}

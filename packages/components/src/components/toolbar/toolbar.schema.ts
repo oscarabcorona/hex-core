@@ -22,6 +22,12 @@ export const toolbarSchema: ComponentSchemaDefinition = {
 			required: true,
 			description: "Accessible name for the toolbar landmark. Toolbar mounts as a role='toolbar' region — without a name, AT users hear an unlabelled landmark. If a visible heading sits adjacent, you may pair via aria-labelledby instead (which still satisfies this requirement).",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Every part. Ref to its element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -100,7 +106,7 @@ export const toolbarSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["toggle", "toggle-group", "menubar", "navigation-menu", "separator"],
 		accessibilityNotes:
 			"Radix wires role='toolbar', roving tabindex (Tab enters at the first focusable item, arrows move within), Home/End jump to first/last. Always pass aria-label when there's no visible heading next to the toolbar.",
-		tokenBudget: 1262,
+		tokenBudget: 1304,
 	},
 	tags: ["toolbar", "editor", "controls", "command-group"],
 };

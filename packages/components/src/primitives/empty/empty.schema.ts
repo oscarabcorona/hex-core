@@ -48,6 +48,12 @@ export const emptySchema: ComponentSchemaDefinition = {
 			description: "Visual scale.",
 			enumValues: ["sm", "default", "lg"],
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -143,7 +149,7 @@ export const emptySchema: ComponentSchemaDefinition = {
 		relatedComponents: ["loading", "error-state", "alert", "card", "skeleton"],
 		accessibilityNotes:
 			"Wrapped in a region landmark labeled by the title (aria-labelledby + auto-generated id). Icon is decorative (aria-hidden). Pair the action with a Button that has a visible label.",
-		tokenBudget: 1506,
+		tokenBudget: 1546,
 	},
 	tags: ["empty", "zero-state", "feedback", "list", "dashboard"],
 };

@@ -89,6 +89,12 @@
       "type": "string",
       "required": false,
       "description": "Additional class names"
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root element. Needs React 19."
     }
   ],
   "variants": [],
@@ -136,7 +142,7 @@
     },
     {
       "path": "components/_shared/field-text-size.tsx",
-      "content": "import { cn } from \"../lib/utils.js\";\n\n/** A size set below the `md:` breakpoint, but not a color such as `sm:text-[#333]`. */\nconst SMALL_SCREEN_SIZE = /(?:^|\\s)(?:sm|min-\\[[^\\]]+\\]):text-(?:xs|sm|base|lg|\\d?xl|\\[(?:length:|[\\d.]|calc|clamp|min|max))/;\n\n/**\n * Text size of a text field. iOS zooms the page in on text under 16px, so\n * phones get 16px and wider windows 14px. A size in the caller's own classes\n * wins, which a plain merge would not do for the `md:` one. So does a line\n * height, which `md:text-sm` would reset in Tailwind 3.\n * @param className - The caller's classes\n * @returns The classes to put before the caller's\n */\nexport function fieldTextSize(className: string | undefined): string {\n\tconst classes = className ?? \"\";\n\tif (!cn(\"text-[0px]\", classes).startsWith(\"text-[0px]\")) return \"\";\n\tif (SMALL_SCREEN_SIZE.test(classes)) return \"text-base\";\n\treturn /(?:^|\\s)leading-/.test(classes) ? \"text-base md:text-[0.875rem]\" : \"text-base md:text-sm\";\n}\n",
+      "content": "import { cn } from \"../lib/utils.js\";\n\n/** A size set below the `md:` breakpoint, but not a color such as `sm:text-[#333]`. */\nconst SMALL_SCREEN_SIZE = /^(?:sm|min-\\[[^\\]]+\\]):text-(?:xs|sm|base|lg|\\d?xl|\\[(?:length:|[\\d.]|calc|clamp|min|max))/;\n\n/**\n * Text size of a text field. iOS zooms the page in on text under 16px, so\n * phones get 16px and wider windows 14px. A size in the caller's own classes\n * wins, which a plain merge would not do for the `md:` one. So does a line\n * height, which `md:text-sm` would reset in Tailwind 3.\n * @param className - The caller's classes\n * @returns The classes to put before the caller's\n */\nexport function fieldTextSize(className: string | undefined): string {\n\tconst classes = className ?? \"\";\n\tif (!cn(\"text-[0px]\", classes).startsWith(\"text-[0px]\")) return \"\";\n\tif (classes.split(/\\s+/).some((name) => SMALL_SCREEN_SIZE.test(name))) return \"text-base\";\n\treturn /(?:^|\\s)leading-/.test(classes) ? \"text-base md:text-[0.875rem]\" : \"text-base md:text-sm\";\n}\n",
       "type": "component"
     },
     {
@@ -247,7 +253,7 @@
       "data-table"
     ],
     "accessibilityNotes": "The root is a role=\"group\"; name it with aria-label or aria-labelledby. Each side is a multi-select listbox named by its title, with a select-all checkbox that can be mixed. The move buttons are named \"Move selected to Visible\" and stay focusable with aria-disabled when they have nothing to move, so focus is not lost after a move. Moves are announced politely, such as \"2 items moved to Visible\".",
-    "tokenBudget": 9292
+    "tokenBudget": 9297
   },
   "tags": [
     "transfer",

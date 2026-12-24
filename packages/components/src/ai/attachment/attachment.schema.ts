@@ -34,6 +34,12 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 			enumValues: ["file", "image"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -111,7 +117,7 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["composer", "dropzone", "message", "message-list"],
 		accessibilityNotes:
 			"Image variant uses <img alt> from the file name. Remove button gets aria-label='Remove ${name}'. Progress overlay is role='progressbar' with aria-valuemin=0 / aria-valuemax=100 / aria-valuenow=Math.round(progress * 100) and a generic 'Uploading ${name}' aria-label — AT announces 'NN percent.'",
-		tokenBudget: 1616,
+		tokenBudget: 1656,
 	},
 	tags: ["attachment", "ai", "composer", "file", "image", "upload", "multimodal"],
 };

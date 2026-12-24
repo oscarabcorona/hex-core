@@ -24,6 +24,12 @@
       "type": "string",
       "required": true,
       "description": "Accessible name for the toolbar landmark. Toolbar mounts as a role='toolbar' region — without a name, AT users hear an unlabelled landmark. If a visible heading sits adjacent, you may pair via aria-labelledby instead (which still satisfies this requirement)."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Every part. Ref to its element. Needs React 19."
     }
   ],
   "variants": [

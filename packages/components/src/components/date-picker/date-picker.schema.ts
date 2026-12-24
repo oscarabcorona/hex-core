@@ -46,7 +46,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			type: "boolean",
 			required: false,
 			default: false,
-			description: "Hide the clear button, for a date that must stay filled in",
+			description: "Hide the clear button, for a date that must stay filled in. Does not validate a form: the picker has no form field",
 		},
 		{
 			name: "disabled",
@@ -119,7 +119,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["calendar", "popover", "input", "date-field", "date-range-picker", "date-time-picker", "month-picker"],
 		accessibilityNotes:
 			"Trigger is a real <button> with focus ring. When rendered without a visible label, pass aria-label. The popover portals and traps keyboard focus inside Calendar until the user selects or presses Escape. Picking the chosen day again keeps it.",
-		tokenBudget: 1169,
+		tokenBudget: 1293,
 	},
 	tags: ["date-picker", "date", "input", "popover", "calendar"],
 };

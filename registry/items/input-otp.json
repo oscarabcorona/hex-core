@@ -108,7 +108,7 @@
   ],
   "dependencies": {
     "npm": [
-      "input-otp",
+      "input-otp@^1.3.0",
       "clsx",
       "tailwind-merge"
     ],

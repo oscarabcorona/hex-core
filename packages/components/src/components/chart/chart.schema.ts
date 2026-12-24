@@ -161,6 +161,12 @@ export const chartSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra classes",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the figure element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -231,13 +237,13 @@ export const chartSchema: ComponentSchemaDefinition = {
 		{
 			title: "Grouped bars",
 			description: "Two series by month",
-			code: '<BarChart\n  label="Visitors by month"\n  description="Visitors by month and device"\n  categoryKey="month"\n  data={[\n    { month: "Jan", desktop: 1860, mobile: 800 },\n    { month: "Feb", desktop: 3050, mobile: 2000 },\n    { month: "Mar", desktop: 2370, mobile: 1200 },\n  ]}\n  series={[\n    { key: "desktop", label: "Desktop" },\n    { key: "mobile", label: "Mobile" },\n  ]}\n/>',
+			code: '<BarChart\n  label="Visitors by month"\n  description="Visitors by month and device"\n  categoryKey="month"\n  data={[\n    { month: "Jan", desktop: 1860, mobile: 800 },\n    { month: "Feb", desktop: 3050, mobile: 2000 },\n  ]}\n  series={[\n    { key: "desktop", label: "Desktop" },\n    { key: "mobile", label: "Mobile" },\n  ]}\n/>',
 			composition: ["dashboard", "analytics"],
 		},
 		{
 			title: "Line with a close-up axis",
 			description: "Small changes in a large value",
-			code: '<LineChart\n  label="Uptime by week"\n  includeZero={false}\n  valueFormat={{ style: "percent", minimumFractionDigits: 2 }}\n  categoryKey="week"\n  data={[\n    { week: "W1", uptime: 0.9991 },\n    { week: "W2", uptime: 0.9987 },\n    { week: "W3", uptime: 0.9996 },\n  ]}\n  series={[{ key: "uptime", label: "Uptime" }]}\n/>',
+			code: '<LineChart\n  label="Uptime by week"\n  includeZero={false}\n  valueFormat={{ style: "percent", minimumFractionDigits: 2 }}\n  categoryKey="week"\n  data={[\n    { week: "W1", uptime: 0.9991 },\n    { week: "W2", uptime: 0.9987 },\n  ]}\n  series={[{ key: "uptime", label: "Uptime" }]}\n/>',
 			composition: ["dashboard", "analytics"],
 		},
 		{

@@ -419,7 +419,7 @@
         "text-field"
       ],
       "internalDeps": [],
-      "tokenBudget": 640
+      "tokenBudget": 645
     },
     {
       "name": "kbd",
@@ -509,7 +509,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 3902
+      "tokenBudget": 3907
     },
     {
       "name": "meter",
@@ -549,7 +549,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 3455
+      "tokenBudget": 3460
     },
     {
       "name": "number-formatter",
@@ -590,7 +590,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 2617
+      "tokenBudget": 2622
     },
     {
       "name": "portal",
@@ -772,7 +772,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 2654
+      "tokenBudget": 2659
     },
     {
       "name": "segmented-control",
@@ -980,7 +980,7 @@
         "input"
       ],
       "internalDeps": [],
-      "tokenBudget": 604
+      "tokenBudget": 609
     },
     {
       "name": "toggle",
@@ -1143,7 +1143,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 3559
+      "tokenBudget": 3564
     },
     {
       "name": "avatar-group",
@@ -1355,7 +1355,7 @@
         "lib/color",
         "lib/utils"
       ],
-      "tokenBudget": 4450
+      "tokenBudget": 4455
     },
     {
       "name": "combobox",
@@ -1510,7 +1510,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 5172
+      "tokenBudget": 5218
     },
     {
       "name": "date-range-picker",
@@ -1682,7 +1682,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 3894
+      "tokenBudget": 3899
     },
     {
       "name": "field",
@@ -1702,7 +1702,7 @@
         "primitives/input/input",
         "lib/utils"
       ],
-      "tokenBudget": 3837
+      "tokenBudget": 3842
     },
     {
       "name": "fieldset",
@@ -1835,7 +1835,7 @@
         "primitives/textarea/textarea",
         "lib/utils"
       ],
-      "tokenBudget": 3964
+      "tokenBudget": 3969
     },
     {
       "name": "input-otp",
@@ -1994,7 +1994,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 5891
+      "tokenBudget": 5896
     },
     {
       "name": "menubar",
@@ -2132,7 +2132,7 @@
         "components/input-group/input-group",
         "lib/utils"
       ],
-      "tokenBudget": 8389
+      "tokenBudget": 8394
     },
     {
       "name": "popconfirm",
@@ -2212,7 +2212,7 @@
         "components/popover/popover",
         "components/toolbar/toolbar"
       ],
-      "tokenBudget": 12353
+      "tokenBudget": 12358
     },
     {
       "name": "schedule",
@@ -2531,7 +2531,7 @@
         "components/listbox/listbox",
         "lib/utils"
       ],
-      "tokenBudget": 9292
+      "tokenBudget": 9297
     },
     {
       "name": "tree",
@@ -2745,7 +2745,7 @@
         "primitives/input/input",
         "primitives/label/label"
       ],
-      "tokenBudget": 6797
+      "tokenBudget": 6802
     },
     {
       "name": "auth-reset-password",
@@ -2766,7 +2766,7 @@
         "primitives/input/input",
         "primitives/label/label"
       ],
-      "tokenBudget": 5492
+      "tokenBudget": 5497
     },
     {
       "name": "auth-sign-in-split",
@@ -2790,7 +2790,7 @@
         "primitives/label/label",
         "primitives/separator/separator"
       ],
-      "tokenBudget": 7669
+      "tokenBudget": 7674
     },
     {
       "name": "auth-sign-up-card",
@@ -2815,7 +2815,7 @@
         "primitives/label/label",
         "primitives/separator/separator"
       ],
-      "tokenBudget": 8531
+      "tokenBudget": 8536
     },
     {
       "name": "auth-verify-email",
@@ -3530,7 +3530,7 @@
         "primitives/label/label",
         "primitives/textarea/textarea"
       ],
-      "tokenBudget": 7645
+      "tokenBudget": 7650
     },
     {
       "name": "context",
@@ -3797,7 +3797,7 @@
         "primitives/radio-group/radio-group",
         "primitives/textarea/textarea"
       ],
-      "tokenBudget": 12256
+      "tokenBudget": 12261
     },
     {
       "name": "reasoning",

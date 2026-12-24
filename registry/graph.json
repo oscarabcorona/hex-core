@@ -655,7 +655,7 @@
         "form",
         "transactional"
       ],
-      "tokenBudget": 6797,
+      "tokenBudget": 6802,
       "degree": 14,
       "exports": [
         "Alert",
@@ -716,7 +716,7 @@
         "next-app-router",
         "reset-password"
       ],
-      "tokenBudget": 5492,
+      "tokenBudget": 5497,
       "degree": 12,
       "exports": [
         "Alert",
@@ -775,7 +775,7 @@
         "sign-in",
         "split-screen"
       ],
-      "tokenBudget": 7669,
+      "tokenBudget": 7674,
       "degree": 18,
       "exports": [
         "Alert",
@@ -839,7 +839,7 @@
         "form",
         "sign-up"
       ],
-      "tokenBudget": 8531,
+      "tokenBudget": 8536,
       "degree": 18,
       "exports": [
         "Alert",
@@ -1032,7 +1032,7 @@
         "form",
         "search"
       ],
-      "tokenBudget": 3559,
+      "tokenBudget": 3564,
       "degree": 11,
       "exports": [
         "Autocomplete",
@@ -2082,7 +2082,7 @@
         "theme-editor"
       ],
       "compositionTags": [],
-      "tokenBudget": 4450,
+      "tokenBudget": 4455,
       "degree": 11,
       "exports": [
         "ColorPicker",
@@ -2861,7 +2861,7 @@
         "history",
         "preview"
       ],
-      "tokenBudget": 7645,
+      "tokenBudget": 7650,
       "degree": 15,
       "exports": [
         "Button",
@@ -3263,7 +3263,7 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 5172,
+      "tokenBudget": 5218,
       "degree": 21,
       "exports": [
         "Button",
@@ -3792,7 +3792,7 @@
         "edit-in-place",
         "settings"
       ],
-      "tokenBudget": 3894,
+      "tokenBudget": 3899,
       "degree": 7,
       "exports": [
         "Editable",
@@ -3923,7 +3923,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 3837,
+      "tokenBudget": 3842,
       "degree": 19,
       "exports": [
         "Field",
@@ -4589,7 +4589,7 @@
         "text-field"
       ],
       "compositionTags": [],
-      "tokenBudget": 640,
+      "tokenBudget": 645,
       "degree": 68,
       "exports": [
         "Input",
@@ -4622,7 +4622,7 @@
         "form",
         "with-action"
       ],
-      "tokenBudget": 3964,
+      "tokenBudget": 3969,
       "degree": 14,
       "exports": [
         "Button",
@@ -5706,7 +5706,7 @@
         "checkout",
         "form"
       ],
-      "tokenBudget": 3902,
+      "tokenBudget": 3907,
       "degree": 12,
       "exports": [
         "Input",
@@ -5812,7 +5812,7 @@
         "form",
         "people"
       ],
-      "tokenBudget": 5891,
+      "tokenBudget": 5896,
       "degree": 11,
       "exports": [
         "Mentions",
@@ -7290,7 +7290,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 3455,
+      "tokenBudget": 3460,
       "degree": 11,
       "exports": [
         "Input",
@@ -7525,7 +7525,7 @@
         "sign-in",
         "sign-up"
       ],
-      "tokenBudget": 2617,
+      "tokenBudget": 2622,
       "degree": 8,
       "exports": [
         "Input",
@@ -7561,7 +7561,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 8389,
+      "tokenBudget": 8394,
       "degree": 10,
       "exports": [
         "Button",
@@ -7934,7 +7934,7 @@
         "settings",
         "tool-use"
       ],
-      "tokenBudget": 12256,
+      "tokenBudget": 12261,
       "degree": 16,
       "exports": [
         "Button",
@@ -8220,7 +8220,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 12353,
+      "tokenBudget": 12358,
       "degree": 14,
       "exports": [
         "Button",
@@ -8489,7 +8489,7 @@
         "form",
         "search"
       ],
-      "tokenBudget": 2654,
+      "tokenBudget": 2659,
       "degree": 11,
       "exports": [
         "Input",
@@ -9635,7 +9635,7 @@
         "textarea"
       ],
       "compositionTags": [],
-      "tokenBudget": 604,
+      "tokenBudget": 609,
       "degree": 20,
       "exports": [
         "Textarea",
@@ -10024,7 +10024,7 @@
         "people",
         "settings"
       ],
-      "tokenBudget": 9292,
+      "tokenBudget": 9297,
       "degree": 13,
       "exports": [
         "Button",

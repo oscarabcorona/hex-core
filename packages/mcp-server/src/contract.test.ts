@@ -841,6 +841,17 @@ async function main(): Promise<void> {
 		}
 		pass("query_graph explains a node with its composes edges");
 
+		const project = (await client.callTool({
+			name: TOOL.SCAFFOLD_PROJECT,
+			arguments: { components: ["button"] },
+		})) as { content?: Array<{ type: string; text?: string }> };
+		const projectText = project.content?.[0]?.text ?? "";
+		// Its stylesheet is for Tailwind 3, which drops these classes silently.
+		if (!projectText.includes("@tailwind base") || /outline-hidden|duration-\[var\(/.test(projectText)) {
+			fail("scaffold_project mixes a Tailwind 3 stylesheet with Tailwind 4 class names");
+		}
+		pass("scaffold_project returns class names its Tailwind 3 stylesheet knows");
+
 		const pocResult = (await client.callTool({
 			name: TOOL.SCAFFOLD_POC,
 			arguments: { recipe: "landing-page", name: "contract-poc" },

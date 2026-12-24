@@ -122,6 +122,12 @@ export const autocompleteSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes for the outer wrapper, for example a width.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the input. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

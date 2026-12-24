@@ -43,6 +43,12 @@
         "default",
         "destructive"
       ]
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the alert region. Needs React 19."
     }
   ],
   "variants": [

@@ -31,6 +31,12 @@ export const loadingSchema: ComponentSchemaDefinition = {
 			description: "sr-only label announced by screen readers via aria-live polite.",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the status region. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -113,7 +119,7 @@ export const loadingSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["skeleton", "progress", "empty", "error-state"],
 		accessibilityNotes:
 			"role='status' + aria-live='polite' + sr-only label, so screen readers announce on first render. Caller doesn't need to wire any of this.",
-		tokenBudget: 1159,
+		tokenBudget: 1199,
 	},
 	tags: ["loading", "skeleton", "placeholder", "feedback"],
 };

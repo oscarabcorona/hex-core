@@ -90,6 +90,12 @@ export const lightboxSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra classes on the trigger button",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "LightboxTrigger only. Ref to the button. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [

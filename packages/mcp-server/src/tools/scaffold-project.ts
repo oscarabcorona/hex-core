@@ -1,11 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
+	DEFAULT_ALIASES,
 	generateGlobalsCss,
 	getTheme,
 	loadGraph,
 	requiresClosure,
-	rewriteRegistryImports,
+	renderRegistrySource,
 	themeToTailwindConfig,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
@@ -97,7 +98,8 @@ export function register(server: McpServer): void {
 				const item = loadItem(slug);
 				if (!item) continue;
 				for (const file of item.files) {
-					if (!sources.has(file.path)) sources.set(file.path, rewriteRegistryImports(file.content));
+					// The stylesheet and config returned here are for Tailwind 3.
+					if (!sources.has(file.path)) sources.set(file.path, renderRegistrySource(file.content, DEFAULT_ALIASES, "v3"));
 				}
 				const peers = item.dependencies.heavyPeer ?? [];
 				for (const spec of [...(item.dependencies.npm ?? []), ...peers.map((p) => `${p.name}@${p.version}`)]) {

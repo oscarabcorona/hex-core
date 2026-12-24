@@ -291,6 +291,8 @@ interface Context {
 	postInstallHints: Set<string>;
 	/** Heavy peer deps (xterm, mermaid, etc.) keyed by package name. `requiredBy` accumulates the slugs that asked for each. */
 	pendingHeavyPeers: Map<string, PendingHeavyPeer>;
+	/** Shared lib files that `--overwrite` left alone, for one note at the end. */
+	keptLibFiles: Set<string>;
 	/** Files that would be written (in dry-run) or were written. Cwd-relative for stable display. */
 	plannedWrites: string[];
 	/** Cwd-relative paths of the behavior scripts HTML items installed, for the script-tag hint. */
@@ -452,9 +454,14 @@ function installOne(name: string, ctx: Context): string[] | null {
 		return null;
 	}
 
-	const owners = dependencyFileOwners(path.join(ctx.registryDir, "items"), item);
+	const itemsDir = path.join(ctx.registryDir, "items");
+	const owners = dependencyFileOwners(itemsDir, item);
 	for (const { file, targetPath } of targets) {
-		const owner = owners.get(file.path) ?? name;
+		// Some items ship a component without declaring it, so the item that is
+		// named after the file comes first.
+		const namesake = toPlatformSlug(path.posix.parse(file.path).name, itemPlatform);
+		const isMainFile = readItem(itemsDir, namesake)?.files[0]?.path === file.path;
+		const owner = isMainFile ? namesake : (owners.get(file.path) ?? name);
 		const overwrite = ctx.options.overwrite && ctx.named.has(owner) && !isSharedLibFile(file);
 		const skipHint =
 			ctx.options.overwrite && !ctx.named.has(owner)
@@ -481,7 +488,10 @@ function installOne(name: string, ctx: Context): string[] | null {
 			// check and any real future invocation, but that's outside dry-run's
 			// contract — we're just reporting on intent.
 			if (fs.existsSync(targetPath) && !overwrite) {
-				if (isSharedLibFile(file)) continue;
+				if (isSharedLibFile(file)) {
+					if (ctx.options.overwrite) ctx.keptLibFiles.add(display);
+					continue;
+				}
 				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim(`(${skipHint})`)}`);
 				continue;
 			}
@@ -508,7 +518,10 @@ function installOne(name: string, ctx: Context): string[] | null {
 				// just to add another component. Silently no-op for these.
 				// Component files keep the loud hint since "I want to refresh my
 				// Button source" is the common case.
-				if (isSharedLibFile(file)) continue;
+				if (isSharedLibFile(file)) {
+					if (ctx.options.overwrite) ctx.keptLibFiles.add(display);
+					continue;
+				}
 				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim(`(${skipHint})`)}`);
 				continue;
 			}
@@ -570,7 +583,6 @@ function installOne(name: string, ctx: Context): string[] | null {
 	// state means `--no-deps` warnings stay accurate across re-runs and also
 	// matches what `verify_checklist` reports.
 	const internalSlugs: string[] = [];
-	const itemsDir = path.join(ctx.registryDir, "items");
 	for (const dep of (deps.internal ?? []) as string[]) {
 		// Resolve against the DECLARING item's platform, not the project's.
 		// Internal deps name a source path, which is identical inside a native
@@ -673,6 +685,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 		pendingNpmDeps: new Set(),
 		postInstallHints: new Set(),
 		pendingHeavyPeers: new Map(),
+		keptLibFiles: new Set(),
 		plannedWrites: [],
 		htmlScripts: [],
 		platform,
@@ -704,6 +717,10 @@ export async function addComponents(components: string[], options: AddOptions): 
 		} else {
 			pendingDeps.push(...internalDeps);
 		}
+	}
+
+	if (ctx.keptLibFiles.size > 0) {
+		console.log(pc.dim(`\nKept ${[...ctx.keptLibFiles].join(", ")}. To refresh one, delete it and run the command again.`));
 	}
 
 	if (!options.deps && pendingDeps.length > 0) {

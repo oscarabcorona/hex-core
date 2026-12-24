@@ -75,7 +75,7 @@
   ],
   "dependencies": {
     "npm": [
-      "react-resizable-panels",
+      "react-resizable-panels@^4.0.0",
       "clsx",
       "tailwind-merge"
     ],

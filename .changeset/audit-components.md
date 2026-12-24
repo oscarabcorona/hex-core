@@ -42,4 +42,4 @@ On React 18, `ref` stays empty on the newer components that take it as a plain p
 - `useSortableItem` returns `onMouseDown` and `onTouchStart` listeners instead of `onPointerDown`.
 - Some state classes are spelled so that Tailwind 3 knows them too. To override one, use the same spelling: `aria-[invalid=true]:` instead of `aria-invalid:`, `data-[disabled]:` instead of `data-disabled:`, and `[&>*:not(:first-child)]:` for the overlap of `AvatarGroup`.
 
-New: `titleAs` on `Empty` (now with `h1`), `CommerceProductDetail`, `CommerceCheckout` and `AuthSignInSplit`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DndProvider touchActivation`.
+New: `titleAs` on `Empty` (now with `h1`), `CommerceProductDetail`, `CommerceCheckout` and `AuthSignInSplit`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DndProvider touchActivation`, `inputGroupInputClasses`.
