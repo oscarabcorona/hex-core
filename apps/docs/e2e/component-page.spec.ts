@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 test.describe("component page", () => {
 	test("Preview/Code tabs + copy button", async ({ page }) => {
@@ -98,7 +99,7 @@ test.describe("date components on a page built weeks ago", () => {
 			page.on("pageerror", (error) => errors.push(error.message));
 			await page.clock.setFixedTime(new Date(Date.now() + 40 * 24 * 60 * 60 * 1000));
 			await page.goto(`/docs/components/${slug}`);
-			// Answers only once the page is hydrated.
+			await waitForHydration(page.getByRole("tab", { name: "Code" }));
 			await page.getByRole("tab", { name: "Code" }).click();
 			await expect(page.getByRole("tab", { name: "Code" })).toHaveAttribute("data-state", "active");
 			expect(errors).toEqual([]);
@@ -127,6 +128,7 @@ test.describe("popups with reduced motion", () => {
 				.locator('[role="tabpanel"][data-state="active"]')
 				.locator('[aria-haspopup], [aria-expanded="false"], [role="combobox"]')
 				.first();
+			await waitForHydration(trigger);
 			await trigger.click();
 			await expect(page.locator('[data-state="open"]').first()).toBeVisible();
 			await page.waitForTimeout(100);

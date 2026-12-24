@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 /**
  * Real-browser checks for behavior that jsdom can't prove: native focus,
@@ -15,6 +16,7 @@ async function openPreview(page: Page, slug: string) {
 	await page.goto(`/docs/components/${slug}`);
 	const preview = page.getByRole("tabpanel", { name: "Preview" }).first();
 	await expect(preview).toBeVisible();
+	await waitForHydration(preview.locator("*").last());
 	return preview;
 }
 
