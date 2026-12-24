@@ -73,6 +73,8 @@ export async function ComponentPage({
 
 					<OnThisPageCompact sections={sections} className="mb-6" />
 
+					{/* Gives the headings inside a demo a section to belong to. */}
+					{Demo ? <h2 className="sr-only">Live example</h2> : null}
 					{hasInlinePreview && Demo ? (
 						<ComponentPreview code={previewCode} codeHtml={previewHtml}>
 							<Demo />

@@ -177,6 +177,7 @@
       "Missing aria-label when the picker has no adjacent visible <label>",
       "Overriding className in a way that hurts focus ring visibility",
       "Forgetting that the popover auto-closes on select — provide onChange to capture the value",
+      "Starting with new Date() on a server-rendered page — the server and the browser can be on different days, which breaks hydration; set it in an effect or pass a fixed date",
       "Setting captionLayout='dropdown' without startMonth/endMonth — react-day-picker defaults to ±100 years, producing a 200-option dropdown"
     ],
     "relatedComponents": [

@@ -9,7 +9,8 @@ import { DatePicker } from "@hex-core/components";
  */
 export function DatePickerDemo() {
 	const [date, setDate] = useState<Date | undefined>();
-	const [preset, setPreset] = useState<Date | undefined>(new Date());
+	// A fixed day: "today" on the server can be yesterday in the browser.
+	const [preset, setPreset] = useState<Date | undefined>(new Date(2026, 5, 10));
 	const [dob, setDob] = useState<Date | undefined>();
 
 	return (

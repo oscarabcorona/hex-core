@@ -76,3 +76,32 @@ test.describe("component page (phone viewport)", () => {
 		await expect(region).toBeFocused();
 	});
 });
+
+/*
+ * Pages are built once and read for weeks. A demo that renders "today" during
+ * the build no longer matches in the browser, and React throws the page's
+ * server markup away.
+ */
+test.describe("date components on a page built weeks ago", () => {
+	const slugs = [
+		"calendar",
+		"date-field",
+		"date-picker",
+		"date-range-picker",
+		"date-time-picker",
+		"month-picker",
+		"schedule",
+	];
+	for (const slug of slugs) {
+		test(`${slug} hydrates without errors`, async ({ page }) => {
+			const errors: string[] = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			await page.clock.setFixedTime(new Date(Date.now() + 40 * 24 * 60 * 60 * 1000));
+			await page.goto(`/docs/components/${slug}`);
+			// Answers only once the page is hydrated.
+			await page.getByRole("tab", { name: "Code" }).click();
+			await expect(page.getByRole("tab", { name: "Code" })).toHaveAttribute("data-state", "active");
+			expect(errors).toEqual([]);
+		});
+	}
+});
