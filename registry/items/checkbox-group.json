@@ -1,0 +1,226 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "checkbox-group",
+  "displayName": "CheckboxGroup",
+  "description": "A set of related checkboxes with one shared list of values, and an optional select-all parent that shows a mixed state when only some are ticked.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "object",
+      "required": false,
+      "description": "Controlled list of ticked values (string[])"
+    },
+    {
+      "name": "defaultValue",
+      "type": "object",
+      "required": false,
+      "description": "Ticked values on first render when uncontrolled (string[])"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new list: (value: string[]) => void"
+    },
+    {
+      "name": "allValues",
+      "type": "object",
+      "required": false,
+      "description": "Every value in the group (string[]). Needed only with CheckboxGroupParent"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Each ticked value is submitted under it"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable every checkbox"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require at least one ticked checkbox before the form can be submitted"
+    },
+    {
+      "name": "CheckboxGroupItem.value",
+      "type": "string",
+      "required": true,
+      "description": "Value added to the list when ticked"
+    },
+    {
+      "name": "CheckboxGroupItem.description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Secondary text, read as the description of the checkbox"
+    },
+    {
+      "name": "CheckboxGroupItem.disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable one checkbox. Select-all leaves it as it is"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of the visible element that labels the control"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "CheckboxGroupParent",
+      "description": "Select-all checkbox. Needs allValues on the group",
+      "required": false,
+      "acceptedTypes": [
+        "CheckboxGroupParent"
+      ]
+    },
+    {
+      "name": "CheckboxGroupItem",
+      "description": "One labelled checkbox",
+      "required": true,
+      "acceptedTypes": [
+        "CheckboxGroupItem"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/checkbox-group.tsx",
+      "content": "\"use client\";\n\nimport { Checkbox as CheckboxPrimitive } from \"@base-ui/react/checkbox\";\nimport { CheckboxGroup as CheckboxGroupPrimitive } from \"@base-ui/react/checkbox-group\";\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\n\ninterface CheckboxGroupContextValue {\n\tname: string | undefined;\n\t/** True while the group is required and nothing is ticked. */\n\tmissing: boolean;\n}\n\nconst CheckboxGroupContext = React.createContext<CheckboxGroupContextValue | null>(null);\n\n/**\n * Read the group context, or fail with a message that names the part.\n * @returns The nearest group's context\n */\nfunction useCheckboxGroup(part: string): CheckboxGroupContextValue {\n\tconst context = React.useContext(CheckboxGroupContext);\n\tif (!context) throw new Error(`${part} must be used inside CheckboxGroup`);\n\treturn context;\n}\n\n/** Props for {@link CheckboxGroup}. */\nexport interface CheckboxGroupProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\"> {\n\t/** Forwarded ref onto the root `role=\"group\"` element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Controlled list of ticked values. */\n\tvalue?: string[];\n\t/** Ticked values on first render when uncontrolled. */\n\tdefaultValue?: string[];\n\t/** Called with the new list of ticked values. */\n\tonValueChange?: (value: string[]) => void;\n\t/** Every value in the group. Needed only with a {@link CheckboxGroupParent}. */\n\tallValues?: string[];\n\t/** Form field name. Each ticked value is submitted under it. */\n\tname?: string;\n\t/** Disable every checkbox. */\n\tdisabled?: boolean;\n\t/** Require at least one ticked checkbox before the form can be submitted. */\n\trequired?: boolean;\n}\n\n/**\n * Shared state for a set of checkboxes, with an optional select-all parent\n * that shows a mixed state when only some are ticked.\n * @example\n * ```tsx\n * <CheckboxGroup aria-label=\"Toppings\" allValues={[\"olives\", \"basil\"]}>\n *   <CheckboxGroupParent>All toppings</CheckboxGroupParent>\n *   <CheckboxGroupItem value=\"olives\">Olives</CheckboxGroupItem>\n *   <CheckboxGroupItem value=\"basil\">Basil</CheckboxGroupItem>\n * </CheckboxGroup>\n * ```\n * @returns A labelled group of checkboxes.\n */\nexport function CheckboxGroup({\n\tref,\n\tvalue: valueProp,\n\tdefaultValue,\n\tonValueChange,\n\tallValues,\n\tname,\n\tdisabled = false,\n\trequired = false,\n\tclassName,\n\tchildren,\n\t...props\n}: CheckboxGroupProps) {\n\tconst [innerValue, setInnerValue] = React.useState<string[]>(defaultValue ?? []);\n\tconst value = valueProp ?? innerValue;\n\tconst rootRef = React.useRef<HTMLDivElement | null>(null);\n\tconst setRoot = React.useCallback(\n\t\t(node: HTMLDivElement | null) => {\n\t\t\trootRef.current = node;\n\t\t\tconst cleanup = typeof ref === \"function\" ? ref(node) : undefined;\n\t\t\tif (ref && typeof ref !== \"function\") ref.current = node;\n\t\t\treturn () => {\n\t\t\t\trootRef.current = null;\n\t\t\t\tif (typeof cleanup === \"function\") cleanup();\n\t\t\t\telse if (typeof ref === \"function\") ref(null);\n\t\t\t\telse if (ref) ref.current = null;\n\t\t\t};\n\t\t},\n\t\t[ref],\n\t);\n\n\t// A form reset ticks whichever inputs the browser holds as the default, so\n\t// point that at the value to show, and bring React state back with it.\n\tuseFormReset(rootRef, () => {\n\t\tconst target = valueProp ?? defaultValue ?? [];\n\t\tfor (const row of rootRef.current?.querySelectorAll<HTMLElement>(\"[data-checkbox-row]\") ?? []) {\n\t\t\tconst input = row.querySelector(\"input\");\n\t\t\tif (!input) continue;\n\t\t\tconst own = row.dataset.checkboxRow;\n\t\t\t// The parent row carries no value: it is ticked when every option is.\n\t\t\tinput.defaultChecked = own ? target.includes(own) : target.length === allValues?.length;\n\t\t}\n\t\tsetInnerValue(defaultValue ?? []);\n\t});\n\n\tconst missing = required && value.length === 0;\n\tconst context = React.useMemo(() => ({ name, missing }), [name, missing]);\n\treturn (\n\t\t<CheckboxGroupPrimitive\n\t\t\tref={setRoot}\n\t\t\tvalue={value}\n\t\t\tonValueChange={(next) => {\n\t\t\t\tsetInnerValue(next);\n\t\t\t\tonValueChange?.(next);\n\t\t\t}}\n\t\t\tallValues={allValues}\n\t\t\tdisabled={disabled}\n\t\t\tclassName={cn(\"grid gap-[var(--gap-sm,0.5rem)]\", className)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<CheckboxGroupContext.Provider value={context}>{children}</CheckboxGroupContext.Provider>\n\t\t</CheckboxGroupPrimitive>\n\t);\n}\n\n/**\n * The checkbox box itself, drawn like `Checkbox`.\n * @returns The checkbox element\n */\nfunction CheckboxGroupBox({\n\tmissing = false,\n\t...props\n}: {\n\tmissing?: boolean;\n\tname?: string;\n\tvalue?: string;\n\tparent?: boolean;\n\tdisabled?: boolean;\n\t\"aria-labelledby\": string;\n\t\"aria-describedby\"?: string;\n}) {\n\tconst inputRef = React.useRef<HTMLInputElement>(null);\n\t// \"At least one\" has no native equivalent for checkboxes: every box carries\n\t// the constraint while none is ticked, and none does after that. Set on the\n\t// input only, so a screen reader does not call each option required.\n\tReact.useEffect(() => {\n\t\tif (inputRef.current) inputRef.current.required = missing;\n\t}, [missing]);\n\treturn (\n\t\t<CheckboxPrimitive.Root\n\t\t\tinputRef={inputRef}\n\t\t\tclassName={cn(\n\t\t\t\t\"group relative inline-flex size-4 shrink-0 items-center justify-center rounded-sm border border-input bg-background\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\"hover:border-ring/50 hover:shadow-md\",\n\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\"data-[disabled]:cursor-not-allowed\",\n\t\t\t\t\"data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground\",\n\t\t\t\t\"data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[indeterminate]:text-primary-foreground\",\n\t\t\t)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<CheckboxPrimitive.Indicator className=\"flex items-center justify-center text-current\">\n\t\t\t\t<svg\n\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\tfill=\"none\"\n\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\tclassName=\"size-3.5\"\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t>\n\t\t\t\t\t<polyline points=\"20 6 9 17 4 12\" className=\"group-data-[indeterminate]:hidden\" />\n\t\t\t\t\t<line\n\t\t\t\t\t\tx1=\"5\"\n\t\t\t\t\t\ty1=\"12\"\n\t\t\t\t\t\tx2=\"19\"\n\t\t\t\t\t\ty2=\"12\"\n\t\t\t\t\t\tclassName=\"hidden group-data-[indeterminate]:block\"\n\t\t\t\t\t/>\n\t\t\t\t</svg>\n\t\t\t</CheckboxPrimitive.Indicator>\n\t\t</CheckboxPrimitive.Root>\n\t);\n}\n\nconst rowClassName =\n\t\"flex min-h-6 w-fit cursor-pointer items-start gap-[var(--gap-sm,0.5rem)] text-sm text-foreground has-[[data-disabled]]:cursor-not-allowed has-[[data-disabled]]:opacity-50\";\n\n/** Props for {@link CheckboxGroupItem}. */\nexport interface CheckboxGroupItemProps\n\textends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, \"htmlFor\"> {\n\t/** Forwarded ref onto the row's `<label>`. */\n\tref?: React.Ref<HTMLLabelElement>;\n\t/** Value added to the group when ticked. */\n\tvalue: string;\n\t/** Disable this checkbox only. Select-all leaves it as it is. */\n\tdisabled?: boolean;\n\t/** Secondary text under the label, read as the checkbox's description. */\n\tdescription?: React.ReactNode;\n}\n\n/**\n * One labelled checkbox in a {@link CheckboxGroup}.\n * @returns A label row whose whole area toggles the checkbox.\n */\nexport function CheckboxGroupItem({\n\tref,\n\tvalue,\n\tdisabled,\n\tdescription,\n\tclassName,\n\tchildren,\n\t...props\n}: CheckboxGroupItemProps) {\n\tconst { name, missing } = useCheckboxGroup(\"CheckboxGroupItem\");\n\tconst labelId = React.useId();\n\tconst descriptionId = React.useId();\n\treturn (\n\t\t<label ref={ref} data-checkbox-row={value} className={cn(rowClassName, className)} {...props}>\n\t\t\t<span className=\"flex h-5 items-center\">\n\t\t\t\t<CheckboxGroupBox\n\t\t\t\t\tvalue={value}\n\t\t\t\t\tname={name}\n\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\tmissing={missing}\n\t\t\t\t\taria-labelledby={labelId}\n\t\t\t\t\taria-describedby={description ? descriptionId : undefined}\n\t\t\t\t/>\n\t\t\t</span>\n\t\t\t<span className=\"grid gap-0.5\">\n\t\t\t\t<span id={labelId} className=\"font-medium leading-5\">\n\t\t\t\t\t{children}\n\t\t\t\t</span>\n\t\t\t\t{description ? (\n\t\t\t\t\t<span id={descriptionId} className=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t{description}\n\t\t\t\t\t</span>\n\t\t\t\t) : null}\n\t\t\t</span>\n\t\t</label>\n\t);\n}\n\n/** Props for {@link CheckboxGroupParent}. */\nexport interface CheckboxGroupParentProps\n\textends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, \"htmlFor\"> {\n\t/** Forwarded ref onto the row's `<label>`. */\n\tref?: React.Ref<HTMLLabelElement>;\n\t/** Disable select-all without disabling the group. */\n\tdisabled?: boolean;\n}\n\n/**\n * The select-all checkbox of a {@link CheckboxGroup}. Ticked when every value\n * in `allValues` is, mixed when only some are. Pressing it cycles through\n * all, none and the last mixed selection.\n * @returns A label row with a tri-state checkbox. It is never submitted.\n */\nexport function CheckboxGroupParent({\n\tref,\n\tdisabled,\n\tclassName,\n\tchildren,\n\t...props\n}: CheckboxGroupParentProps) {\n\tuseCheckboxGroup(\"CheckboxGroupParent\");\n\tconst labelId = React.useId();\n\treturn (\n\t\t<label ref={ref} data-checkbox-row=\"\" className={cn(rowClassName, className)} {...props}>\n\t\t\t<span className=\"flex h-5 items-center\">\n\t\t\t\t<CheckboxGroupBox parent disabled={disabled} aria-labelledby={labelId} />\n\t\t\t</span>\n\t\t\t<span id={labelId} className=\"font-medium leading-5\">\n\t\t\t\t{children}\n\t\t\t</span>\n\t\t</label>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@base-ui/react@~1.10.0",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "primary",
+    "primary-foreground",
+    "input",
+    "background",
+    "foreground",
+    "muted-foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Select all",
+      "description": "A parent checkbox that controls three options",
+      "code": "<CheckboxGroup aria-label=\"Toppings\" allValues={[\"olives\", \"basil\", \"corn\"]} defaultValue={[\"basil\"]}>\n  <CheckboxGroupParent>All toppings</CheckboxGroupParent>\n  <div className=\"grid gap-2 ps-6\">\n    <CheckboxGroupItem value=\"olives\">Olives</CheckboxGroupItem>\n    <CheckboxGroupItem value=\"basil\">Basil</CheckboxGroupItem>\n    <CheckboxGroupItem value=\"corn\">Corn</CheckboxGroupItem>\n  </div>\n</CheckboxGroup>",
+      "composition": [
+        "form",
+        "multi-select"
+      ]
+    },
+    {
+      "title": "Required in a form",
+      "description": "At least one channel, with descriptions",
+      "code": "<CheckboxGroup name=\"channels\" required aria-label=\"Notification channels\">\n  <CheckboxGroupItem value=\"email\" description=\"A digest every morning.\">Email</CheckboxGroupItem>\n  <CheckboxGroupItem value=\"push\" description=\"As things happen.\">Push</CheckboxGroupItem>\n</CheckboxGroup>",
+      "composition": [
+        "form",
+        "settings"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when the user picks any number of options from a short visible list and you want one array of values, a select-all checkbox, or an \"at least one\" rule. Good for notification channels, permissions and filters.",
+    "whenNotToUse": "Don't use for a single yes or no (use Checkbox). Don't use when only one option may be picked (use RadioGroup). Don't use for more than about ten options (use MultiCombobox, which can search).",
+    "commonMistakes": [
+      "Adding CheckboxGroupParent without allValues: it has nothing to select",
+      "Leaving a value out of allValues, so the parent shows as fully ticked too early",
+      "Putting Checkbox inside the group: it does not join the shared state. Use CheckboxGroupItem",
+      "Leaving out aria-label or aria-labelledby on the group"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using CheckboxGroup where exactly one option is valid",
+        "insteadUse": "radio-group",
+        "why": "Checkboxes promise that several can be ticked. RadioGroup announces one choice out of a set."
+      },
+      {
+        "mistake": "Listing dozens of options",
+        "insteadUse": "multi-combobox",
+        "why": "A long list takes many Tab stops, one per checkbox. MultiCombobox filters as the user types."
+      }
+    ],
+    "relatedComponents": [
+      "checkbox",
+      "radio-group",
+      "multi-combobox",
+      "checkbox-card",
+      "listbox"
+    ],
+    "accessibilityNotes": "The root has role=\"group\" and needs aria-label or aria-labelledby. Each checkbox is its own Tab stop and toggles with Space. The parent reports aria-checked=\"mixed\" when some options are ticked, and points at the options with aria-controls. Descriptions are linked with aria-describedby. The whole row is the pointer target.",
+    "tokenBudget": 2708
+  },
+  "tags": [
+    "checkbox",
+    "group",
+    "select-all",
+    "indeterminate",
+    "multi-select",
+    "form"
+  ]
+}

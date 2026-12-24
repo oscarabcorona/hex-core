@@ -1,0 +1,76 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-skip-nav",
+  "displayName": "Skip Nav",
+  "description": "Skip link that appears on focus, plus the target it jumps to, so keyboard users can pass repeated navigation. Server-safe.",
+  "category": "primitive",
+  "subcategory": "navigation",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/skip-nav.html",
+      "content": "<!-- Example: Page layout | The link comes first and the target wraps the main content. -->\n<a\n\thref=\"#skip-nav-target\"\n\tclass=\"fixed start-4 top-4 z-50 inline-flex min-h-[var(--control-height-md,2.5rem)] -translate-y-[200%] items-center rounded-md border border-input bg-background px-[var(--space-4,1rem)] text-sm font-medium text-foreground shadow-md transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-lg active:scale-[0.98] focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>Skip to main content</a\n>\n<header>\n\t<nav aria-label=\"Main\"><a href=\"/products\">Products</a></nav>\n</header>\n<div tabindex=\"-1\" id=\"skip-nav-target\" class=\"outline-none\"><main>Order history</main></div>\n\n<!-- Example: Skip to results | A custom id and text for a page with long filters. -->\n<a\n\thref=\"#results\"\n\tclass=\"fixed start-4 top-4 z-50 inline-flex min-h-[var(--control-height-md,2.5rem)] -translate-y-[200%] items-center rounded-md border border-input bg-background px-[var(--space-4,1rem)] text-sm font-medium text-foreground shadow-md transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-lg active:scale-[0.98] focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>Skip to results</a\n>\n<div tabindex=\"-1\" id=\"results\" class=\"outline-none\">24 results</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "input",
+    "accent",
+    "accent-foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Page layout",
+      "description": "The link comes first and the target wraps the main content.",
+      "code": "<a\n\thref=\"#skip-nav-target\"\n\tclass=\"fixed start-4 top-4 z-50 inline-flex min-h-[var(--control-height-md,2.5rem)] -translate-y-[200%] items-center rounded-md border border-input bg-background px-[var(--space-4,1rem)] text-sm font-medium text-foreground shadow-md transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-lg active:scale-[0.98] focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>Skip to main content</a\n>\n<header>\n\t<nav aria-label=\"Main\"><a href=\"/products\">Products</a></nav>\n</header>\n<div tabindex=\"-1\" id=\"skip-nav-target\" class=\"outline-none\"><main>Order history</main></div>"
+    },
+    {
+      "title": "Skip to results",
+      "description": "A custom id and text for a page with long filters.",
+      "code": "<a\n\thref=\"#results\"\n\tclass=\"fixed start-4 top-4 z-50 inline-flex min-h-[var(--control-height-md,2.5rem)] -translate-y-[200%] items-center rounded-md border border-input bg-background px-[var(--space-4,1rem)] text-sm font-medium text-foreground shadow-md transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-lg active:scale-[0.98] focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t>Skip to results</a\n>\n<div tabindex=\"-1\" id=\"results\" class=\"outline-none\">24 results</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use once per page layout when navigation or filters come before the main content. Put SkipNavLink first in the body and SkipNavTarget at the start of the content.",
+    "whenNotToUse": "Do not use for links between sections that everyone should see (use table-of-contents), or to hide text that is not a link (use visually-hidden).",
+    "commonMistakes": [
+      "Rendering the link after the navigation it should skip",
+      "Changing targetId without giving SkipNavTarget the same id, so the link goes nowhere",
+      "Placing the link inside an element with overflow hidden or a transform, which can clip or misplace it"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Hiding the link with plain sr-only text",
+        "insteadUse": "html-visually-hidden",
+        "why": "Hidden text stays hidden when focused unless focusable is set, so sighted keyboard users would lose track of focus."
+      }
+    ],
+    "relatedComponents": [
+      "html-visually-hidden"
+    ],
+    "accessibilityNotes": "The link is always in the tab order and slides in on focus. The target has tabindex -1: it accepts focus from the link without being a tab stop, so the next Tab goes to the first control in the content.",
+    "tokenBudget": 413
+  },
+  "tags": [
+    "skip-link",
+    "accessibility",
+    "keyboard",
+    "navigation",
+    "landmark",
+    "html",
+    "tailwind"
+  ]
+}

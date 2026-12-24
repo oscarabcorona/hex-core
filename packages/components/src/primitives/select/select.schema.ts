@@ -84,14 +84,14 @@ export const selectSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for choosing one option from a known, finite list (<= ~20 items): timezones, categories, roles, country codes. Pair with Label.",
 		whenNotToUse:
-			"Don't use for large searchable lists (use Combobox). Don't use for boolean choices (use Switch/Checkbox). Don't use for action menus (use DropdownMenu). Don't use for multi-select (needs a different component).",
+			"Don't use for large searchable lists (use Combobox). Don't use for boolean choices (use Switch/Checkbox). Don't use for action menus (use DropdownMenu). Don't use for multi-select (use MultiCombobox or Listbox). Don't use for nested options (use Cascader or TreeSelect). On phones, or in a form that must work without JavaScript, use BasicSelect.",
 		commonMistakes: [
 			"Missing Label pairing",
 			"Forgetting SelectValue inside SelectTrigger",
 			"Using Select when the list is large (use Combobox)",
 			"Putting non-SelectItem children inside SelectContent",
 		],
-		relatedComponents: ["combobox", "dropdown-menu", "radio-group"],
+		relatedComponents: ["combobox", "dropdown-menu", "radio-group", "basic-select", "listbox", "cascader", "tree-select"],
 		accessibilityNotes:
 			"Full keyboard nav: arrow keys, Home, End, typeahead, Escape to close. Radix handles role='combobox' on trigger, role='listbox' on content, aria-selected on items.",
 		tokenBudget: 758,

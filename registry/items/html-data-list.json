@@ -1,0 +1,100 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-data-list",
+  "displayName": "Data List",
+  "description": "Label and value pairs in a real description list, side by side, stacked or in columns. Values wrap instead of being cut, so they copy whole.",
+  "category": "component",
+  "subcategory": "data-display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "layout",
+      "description": "Where the label sits and how pairs flow.",
+      "values": [
+        {
+          "value": "horizontal",
+          "description": "Label beside the value, aligned across pairs.",
+          "useWhen": "a detail page or panel with room for two columns"
+        },
+        {
+          "value": "vertical",
+          "description": "Label above the value.",
+          "useWhen": "narrow panels, or long values such as addresses"
+        },
+        {
+          "value": "grid",
+          "description": "Stacked pairs in as many columns as fit.",
+          "useWhen": "many short values, such as a record summary"
+        }
+      ],
+      "default": "horizontal"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/data-list.html",
+      "content": "<!-- Example: Order details | Labels beside values, with an id that selects in one click -->\n<dl\n\tdata-layout=\"horizontal\"\n\tclass=\"group/data-list m-0 w-full text-sm flex flex-col gap-0 divide-y divide-border *:py-[var(--space-3,0.75rem)] *:first:pt-0 *:last:pb-0\"\n>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Order</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2 select-all\"\n\t\t>\n\t\t\tord_8f2k1c90\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Status</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t<div\n\t\t\t\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/15 bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:border-foreground/20\"\n\t\t\t>\n\t\t\t\tPaid\n\t\t\t</div>\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Ship to</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t14 Rue Oberkampf, 75011 Paris\n\t\t</dd>\n\t</div>\n</dl>\n\n<!-- Example: Summary grid | Short values in as many columns as fit -->\n<dl\n\tdata-layout=\"grid\"\n\tclass=\"group/data-list m-0 w-full text-sm grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-[var(--space-4,1rem)]\"\n>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Region</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\tFrankfurt\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Plan</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\tTeam\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Seats</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t12\n\t\t</dd>\n\t</div>\n</dl>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "border"
+  ],
+  "examples": [
+    {
+      "title": "Order details",
+      "description": "Labels beside values, with an id that selects in one click",
+      "code": "<dl\n\tdata-layout=\"horizontal\"\n\tclass=\"group/data-list m-0 w-full text-sm flex flex-col gap-0 divide-y divide-border *:py-[var(--space-3,0.75rem)] *:first:pt-0 *:last:pb-0\"\n>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Order</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2 select-all\"\n\t\t>\n\t\t\tord_8f2k1c90\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Status</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t<div\n\t\t\t\tclass=\"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border-foreground/15 bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:border-foreground/20\"\n\t\t\t>\n\t\t\t\tPaid\n\t\t\t</div>\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Ship to</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t14 Rue Oberkampf, 75011 Paris\n\t\t</dd>\n\t</div>\n</dl>"
+    },
+    {
+      "title": "Summary grid",
+      "description": "Short values in as many columns as fit",
+      "code": "<dl\n\tdata-layout=\"grid\"\n\tclass=\"group/data-list m-0 w-full text-sm grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-[var(--space-4,1rem)]\"\n>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Region</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\tFrankfurt\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Plan</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\tTeam\n\t\t</dd>\n\t</div>\n\t<div\n\t\tclass=\"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] group-data-[layout=horizontal]/data-list:grid group-data-[layout=horizontal]/data-list:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] group-data-[layout=horizontal]/data-list:items-baseline group-data-[layout=horizontal]/data-list:gap-x-[var(--space-4,1rem)]\"\n\t>\n\t\t<dt class=\"break-words leading-6 text-muted-foreground\">Seats</dt>\n\t\t<dd\n\t\t\tclass=\"m-0 min-w-0 font-medium leading-6 text-foreground [overflow-wrap:anywhere] group-data-[layout=horizontal]/data-list:col-start-2\"\n\t\t>\n\t\t\t12\n\t\t</dd>\n\t</div>\n</dl>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for the fields of one record that people read: order details, account information, metadata, a review step before submitting.",
+    "whenNotToUse": "Don't use to compare several records (use table). Don't use for editable fields (use form). Don't use for headline figures with a trend (use stat). Don't use for rows with actions (use item).",
+    "commonMistakes": [
+      "Putting a label and value straight in the list without the pair wrapper, which breaks the alignment",
+      "Cutting long ids with an ellipsis: people copy them, so let them wrap",
+      "Leaving a value empty: say None or Not set, so it does not look like an error"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Repeating one list per record to compare records",
+        "insteadUse": "html-table",
+        "why": "A table lets people scan one field across records and announces its headers."
+      }
+    ],
+    "relatedComponents": [
+      "html-table",
+      "html-item",
+      "html-stat",
+      "html-card"
+    ],
+    "accessibilityNotes": "Renders dl, dt and dd, with a div around each pair as HTML allows, so screen readers tie each value to its label. Several values can follow one label. Selecting a value in one click is a convenience for pointer users; add a copy button when copying is the main task.",
+    "tokenBudget": 1375
+  },
+  "tags": [
+    "data-list",
+    "description-list",
+    "key-value",
+    "details",
+    "metadata",
+    "definition",
+    "html",
+    "tailwind"
+  ]
+}

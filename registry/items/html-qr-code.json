@@ -1,0 +1,97 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-qr-code",
+  "displayName": "QR Code",
+  "description": "QR code drawn as SVG on the server, with error-correction levels, a quiet zone and an optional center logo. Stays dark on light in dark mode, so it always scans.",
+  "category": "primitive",
+  "subcategory": "data-display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "level",
+      "description": "Share of the code that can be damaged and still scan",
+      "values": [
+        {
+          "value": "L",
+          "description": "Restores 7% damage",
+          "useWhen": "the code is shown on a screen and the value is long"
+        },
+        {
+          "value": "M",
+          "description": "Restores 15% damage",
+          "useWhen": "most codes, on screen or printed"
+        },
+        {
+          "value": "Q",
+          "description": "Restores 25% damage",
+          "useWhen": "the code is printed on something that gets handled"
+        },
+        {
+          "value": "H",
+          "description": "Restores 30% damage",
+          "useWhen": "the surface may get dirty or torn; a logo selects it by itself"
+        }
+      ],
+      "default": "M"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/qr-code.html",
+      "content": "<!-- Example: Invite link | A code that opens a page -->\n<div\n\trole=\"img\"\n\taria-label=\"QR code to join the design team\"\n\tdata-level=\"M\"\n\tclass=\"relative aspect-square max-w-full overflow-hidden rounded-md bg-white [forced-color-adjust:none] [print-color-adjust:exact]\"\n\tstyle=\"width: 160px\"\n>\n\t<svg\n\t\tviewBox=\"0 0 37 37\"\n\t\tshape-rendering=\"crispEdges\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"size-full fill-black\"\n\t>\n\t\t<path\n\t\t\td=\"M4 4h7v1h-7zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM21 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM20 5h1v1h-1zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM21 6h4v1h-4zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h7v1h-7zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h3v1h-3zM17 9h2v1h-2zM20 9h2v1h-2zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM18 11h4v1h-4zM23 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h1v1h-1zM17 12h2v1h-2zM21 12h2v1h-2zM24 12h6v1h-6zM32 12h1v1h-1zM6 13h1v1h-1zM8 13h2v1h-2zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM19 13h4v1h-4zM25 13h8v1h-8zM4 14h1v1h-1zM6 14h3v1h-3zM10 14h5v1h-5zM16 14h4v1h-4zM22 14h1v1h-1zM24 14h3v1h-3zM32 14h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM11 15h3v1h-3zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h6v1h-6zM28 15h2v1h-2zM31 15h2v1h-2zM4 16h2v1h-2zM7 16h1v1h-1zM10 16h3v1h-3zM14 16h4v1h-4zM21 16h1v1h-1zM24 16h2v1h-2zM31 16h1v1h-1zM4 17h2v1h-2zM9 17h1v1h-1zM12 17h3v1h-3zM16 17h5v1h-5zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h7v1h-7zM7 18h5v1h-5zM13 18h1v1h-1zM15 18h1v1h-1zM19 18h4v1h-4zM24 18h1v1h-1zM29 18h2v1h-2zM32 18h1v1h-1zM4 19h4v1h-4zM9 19h1v1h-1zM11 19h3v1h-3zM15 19h2v1h-2zM18 19h2v1h-2zM21 19h1v1h-1zM24 19h4v1h-4zM31 19h2v1h-2zM4 20h1v1h-1zM7 20h4v1h-4zM12 20h1v1h-1zM16 20h3v1h-3zM20 20h2v1h-2zM24 20h2v1h-2zM31 20h1v1h-1zM4 21h2v1h-2zM7 21h2v1h-2zM13 21h1v1h-1zM15 21h2v1h-2zM19 21h2v1h-2zM22 21h1v1h-1zM26 21h4v1h-4zM31 21h2v1h-2zM6 22h7v1h-7zM15 22h1v1h-1zM17 22h3v1h-3zM21 22h2v1h-2zM24 22h1v1h-1zM26 22h2v1h-2zM30 22h1v1h-1zM32 22h1v1h-1zM7 23h1v1h-1zM11 23h2v1h-2zM14 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM21 23h4v1h-4zM26 23h3v1h-3zM31 23h2v1h-2zM4 24h3v1h-3zM8 24h4v1h-4zM16 24h2v1h-2zM19 24h1v1h-1zM21 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM12 25h2v1h-2zM15 25h1v1h-1zM17 25h3v1h-3zM23 25h2v1h-2zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h7v1h-7zM12 26h1v1h-1zM14 26h1v1h-1zM19 26h2v1h-2zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h3v1h-3zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h4v1h-4zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h1v1h-1zM17 28h3v1h-3zM21 28h1v1h-1zM23 28h7v1h-7zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM13 29h5v1h-5zM19 29h4v1h-4zM27 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM14 30h2v1h-2zM18 30h2v1h-2zM21 30h1v1h-1zM25 30h1v1h-1zM29 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM29 31h1v1h-1zM31 31h2v1h-2zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h2v1h-2zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h4v1h-4zM31 32h1v1h-1z\"\n\t\t></path>\n\t</svg>\n</div>\n\n<!-- Example: With a logo | The logo raises the level to H -->\n<div\n\trole=\"img\"\n\taria-label=\"QR code for ticket 4021\"\n\tdata-level=\"H\"\n\tclass=\"relative aspect-square max-w-full overflow-hidden rounded-md bg-white [forced-color-adjust:none] [print-color-adjust:exact]\"\n\tstyle=\"width: 192px\"\n>\n\t<svg\n\t\tviewBox=\"0 0 41 41\"\n\t\tshape-rendering=\"crispEdges\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"size-full fill-black\"\n\t>\n\t\t<path\n\t\t\td=\"M4 4h7v1h-7zM12 4h2v1h-2zM15 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM25 4h2v1h-2zM28 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM18 5h3v1h-3zM23 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h2v1h-2zM20 6h2v1h-2zM25 6h4v1h-4zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h2v1h-2zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM25 7h4v1h-4zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM16 8h4v1h-4zM22 8h2v1h-2zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h7v1h-7zM21 9h1v1h-1zM23 9h3v1h-3zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h3v1h-3zM16 11h1v1h-1zM19 11h1v1h-1zM22 11h2v1h-2zM26 11h1v1h-1zM28 11h1v1h-1zM9 12h2v1h-2zM14 12h1v1h-1zM17 12h5v1h-5zM23 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM4 13h1v1h-1zM6 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM24 13h4v1h-4zM29 13h1v1h-1zM31 13h3v1h-3zM35 13h1v1h-1zM4 14h2v1h-2zM7 14h1v1h-1zM10 14h4v1h-4zM16 14h6v1h-6zM23 14h1v1h-1zM26 14h1v1h-1zM29 14h3v1h-3zM33 14h1v1h-1zM35 14h1v1h-1zM4 15h3v1h-3zM8 15h2v1h-2zM13 15h2v1h-2zM17 15h2v1h-2zM20 15h6v1h-6zM27 15h3v1h-3zM31 15h1v1h-1zM33 15h3v1h-3zM4 16h4v1h-4zM9 16h3v1h-3zM13 16h1v1h-1zM25 16h1v1h-1zM27 16h2v1h-2zM30 16h1v1h-1zM33 16h1v1h-1zM36 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM13 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h2v1h-2zM34 17h1v1h-1zM36 17h1v1h-1zM9 18h4v1h-4zM26 18h1v1h-1zM28 18h2v1h-2zM31 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h3v1h-3zM8 19h2v1h-2zM11 19h1v1h-1zM13 19h1v1h-1zM30 19h3v1h-3zM34 19h1v1h-1zM36 19h1v1h-1zM5 20h1v1h-1zM7 20h1v1h-1zM9 20h2v1h-2zM12 20h1v1h-1zM15 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM6 21h3v1h-3zM12 21h4v1h-4zM25 21h1v1h-1zM27 21h2v1h-2zM30 21h2v1h-2zM35 21h2v1h-2zM5 22h2v1h-2zM10 22h6v1h-6zM27 22h1v1h-1zM29 22h2v1h-2zM33 22h2v1h-2zM36 22h1v1h-1zM7 23h1v1h-1zM12 23h2v1h-2zM27 23h2v1h-2zM31 23h4v1h-4zM8 24h1v1h-1zM10 24h4v1h-4zM26 24h1v1h-1zM31 24h3v1h-3zM35 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM14 25h3v1h-3zM18 25h3v1h-3zM24 25h1v1h-1zM26 25h4v1h-4zM31 25h2v1h-2zM4 26h1v1h-1zM7 26h7v1h-7zM17 26h1v1h-1zM21 26h1v1h-1zM25 26h2v1h-2zM28 26h1v1h-1zM34 26h2v1h-2zM4 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h3v1h-3zM16 27h5v1h-5zM22 27h2v1h-2zM26 27h3v1h-3zM33 27h4v1h-4zM4 28h2v1h-2zM7 28h2v1h-2zM10 28h3v1h-3zM14 28h3v1h-3zM18 28h1v1h-1zM20 28h5v1h-5zM27 28h7v1h-7zM35 28h2v1h-2zM12 29h2v1h-2zM15 29h2v1h-2zM19 29h4v1h-4zM26 29h1v1h-1zM28 29h1v1h-1zM32 29h2v1h-2zM36 29h1v1h-1zM4 30h7v1h-7zM14 30h1v1h-1zM16 30h6v1h-6zM25 30h1v1h-1zM27 30h2v1h-2zM30 30h1v1h-1zM32 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h4v1h-4zM18 31h1v1h-1zM21 31h3v1h-3zM27 31h2v1h-2zM32 31h1v1h-1zM34 31h2v1h-2zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM17 32h2v1h-2zM20 32h4v1h-4zM25 32h1v1h-1zM28 32h5v1h-5zM35 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM18 33h2v1h-2zM21 33h4v1h-4zM26 33h4v1h-4zM31 33h3v1h-3zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM27 34h1v1h-1zM32 34h1v1h-1zM35 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM16 35h1v1h-1zM19 35h1v1h-1zM21 35h1v1h-1zM23 35h1v1h-1zM26 35h1v1h-1zM34 35h1v1h-1zM4 36h7v1h-7zM13 36h3v1h-3zM17 36h1v1h-1zM19 36h3v1h-3zM23 36h1v1h-1zM25 36h1v1h-1zM27 36h2v1h-2zM33 36h1v1h-1zM35 36h1v1h-1z\"\n\t\t></path></svg\n\t><span\n\t\tclass=\"absolute inset-0 m-auto flex items-center justify-center overflow-hidden text-black [&>*]:max-h-full [&>*]:max-w-full\"\n\t\tstyle=\"width: 19.51219512195122%; height: 19.51219512195122%\"\n\t\t><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n\t\t\t<path d=\"M12 1.5 21.1 6.75v10.5L12 22.5l-9.1-5.25V6.75z\"></path></svg\n\t></span>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "input",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Invite link",
+      "description": "A code that opens a page",
+      "code": "<div\n\trole=\"img\"\n\taria-label=\"QR code to join the design team\"\n\tdata-level=\"M\"\n\tclass=\"relative aspect-square max-w-full overflow-hidden rounded-md bg-white [forced-color-adjust:none] [print-color-adjust:exact]\"\n\tstyle=\"width: 160px\"\n>\n\t<svg\n\t\tviewBox=\"0 0 37 37\"\n\t\tshape-rendering=\"crispEdges\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"size-full fill-black\"\n\t>\n\t\t<path\n\t\t\td=\"M4 4h7v1h-7zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM21 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM20 5h1v1h-1zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM21 6h4v1h-4zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h7v1h-7zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h3v1h-3zM17 9h2v1h-2zM20 9h2v1h-2zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM18 11h4v1h-4zM23 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h1v1h-1zM17 12h2v1h-2zM21 12h2v1h-2zM24 12h6v1h-6zM32 12h1v1h-1zM6 13h1v1h-1zM8 13h2v1h-2zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM19 13h4v1h-4zM25 13h8v1h-8zM4 14h1v1h-1zM6 14h3v1h-3zM10 14h5v1h-5zM16 14h4v1h-4zM22 14h1v1h-1zM24 14h3v1h-3zM32 14h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM11 15h3v1h-3zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h6v1h-6zM28 15h2v1h-2zM31 15h2v1h-2zM4 16h2v1h-2zM7 16h1v1h-1zM10 16h3v1h-3zM14 16h4v1h-4zM21 16h1v1h-1zM24 16h2v1h-2zM31 16h1v1h-1zM4 17h2v1h-2zM9 17h1v1h-1zM12 17h3v1h-3zM16 17h5v1h-5zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h7v1h-7zM7 18h5v1h-5zM13 18h1v1h-1zM15 18h1v1h-1zM19 18h4v1h-4zM24 18h1v1h-1zM29 18h2v1h-2zM32 18h1v1h-1zM4 19h4v1h-4zM9 19h1v1h-1zM11 19h3v1h-3zM15 19h2v1h-2zM18 19h2v1h-2zM21 19h1v1h-1zM24 19h4v1h-4zM31 19h2v1h-2zM4 20h1v1h-1zM7 20h4v1h-4zM12 20h1v1h-1zM16 20h3v1h-3zM20 20h2v1h-2zM24 20h2v1h-2zM31 20h1v1h-1zM4 21h2v1h-2zM7 21h2v1h-2zM13 21h1v1h-1zM15 21h2v1h-2zM19 21h2v1h-2zM22 21h1v1h-1zM26 21h4v1h-4zM31 21h2v1h-2zM6 22h7v1h-7zM15 22h1v1h-1zM17 22h3v1h-3zM21 22h2v1h-2zM24 22h1v1h-1zM26 22h2v1h-2zM30 22h1v1h-1zM32 22h1v1h-1zM7 23h1v1h-1zM11 23h2v1h-2zM14 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM21 23h4v1h-4zM26 23h3v1h-3zM31 23h2v1h-2zM4 24h3v1h-3zM8 24h4v1h-4zM16 24h2v1h-2zM19 24h1v1h-1zM21 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM12 25h2v1h-2zM15 25h1v1h-1zM17 25h3v1h-3zM23 25h2v1h-2zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h7v1h-7zM12 26h1v1h-1zM14 26h1v1h-1zM19 26h2v1h-2zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h3v1h-3zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h4v1h-4zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h1v1h-1zM17 28h3v1h-3zM21 28h1v1h-1zM23 28h7v1h-7zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM13 29h5v1h-5zM19 29h4v1h-4zM27 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM14 30h2v1h-2zM18 30h2v1h-2zM21 30h1v1h-1zM25 30h1v1h-1zM29 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM29 31h1v1h-1zM31 31h2v1h-2zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h2v1h-2zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h4v1h-4zM31 32h1v1h-1z\"\n\t\t></path>\n\t</svg>\n</div>"
+    },
+    {
+      "title": "With a logo",
+      "description": "The logo raises the level to H",
+      "code": "<div\n\trole=\"img\"\n\taria-label=\"QR code for ticket 4021\"\n\tdata-level=\"H\"\n\tclass=\"relative aspect-square max-w-full overflow-hidden rounded-md bg-white [forced-color-adjust:none] [print-color-adjust:exact]\"\n\tstyle=\"width: 192px\"\n>\n\t<svg\n\t\tviewBox=\"0 0 41 41\"\n\t\tshape-rendering=\"crispEdges\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"size-full fill-black\"\n\t>\n\t\t<path\n\t\t\td=\"M4 4h7v1h-7zM12 4h2v1h-2zM15 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM25 4h2v1h-2zM28 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM18 5h3v1h-3zM23 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h2v1h-2zM20 6h2v1h-2zM25 6h4v1h-4zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h2v1h-2zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM25 7h4v1h-4zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM16 8h4v1h-4zM22 8h2v1h-2zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h7v1h-7zM21 9h1v1h-1zM23 9h3v1h-3zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h3v1h-3zM16 11h1v1h-1zM19 11h1v1h-1zM22 11h2v1h-2zM26 11h1v1h-1zM28 11h1v1h-1zM9 12h2v1h-2zM14 12h1v1h-1zM17 12h5v1h-5zM23 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM4 13h1v1h-1zM6 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM24 13h4v1h-4zM29 13h1v1h-1zM31 13h3v1h-3zM35 13h1v1h-1zM4 14h2v1h-2zM7 14h1v1h-1zM10 14h4v1h-4zM16 14h6v1h-6zM23 14h1v1h-1zM26 14h1v1h-1zM29 14h3v1h-3zM33 14h1v1h-1zM35 14h1v1h-1zM4 15h3v1h-3zM8 15h2v1h-2zM13 15h2v1h-2zM17 15h2v1h-2zM20 15h6v1h-6zM27 15h3v1h-3zM31 15h1v1h-1zM33 15h3v1h-3zM4 16h4v1h-4zM9 16h3v1h-3zM13 16h1v1h-1zM25 16h1v1h-1zM27 16h2v1h-2zM30 16h1v1h-1zM33 16h1v1h-1zM36 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM13 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h2v1h-2zM34 17h1v1h-1zM36 17h1v1h-1zM9 18h4v1h-4zM26 18h1v1h-1zM28 18h2v1h-2zM31 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h3v1h-3zM8 19h2v1h-2zM11 19h1v1h-1zM13 19h1v1h-1zM30 19h3v1h-3zM34 19h1v1h-1zM36 19h1v1h-1zM5 20h1v1h-1zM7 20h1v1h-1zM9 20h2v1h-2zM12 20h1v1h-1zM15 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM6 21h3v1h-3zM12 21h4v1h-4zM25 21h1v1h-1zM27 21h2v1h-2zM30 21h2v1h-2zM35 21h2v1h-2zM5 22h2v1h-2zM10 22h6v1h-6zM27 22h1v1h-1zM29 22h2v1h-2zM33 22h2v1h-2zM36 22h1v1h-1zM7 23h1v1h-1zM12 23h2v1h-2zM27 23h2v1h-2zM31 23h4v1h-4zM8 24h1v1h-1zM10 24h4v1h-4zM26 24h1v1h-1zM31 24h3v1h-3zM35 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM14 25h3v1h-3zM18 25h3v1h-3zM24 25h1v1h-1zM26 25h4v1h-4zM31 25h2v1h-2zM4 26h1v1h-1zM7 26h7v1h-7zM17 26h1v1h-1zM21 26h1v1h-1zM25 26h2v1h-2zM28 26h1v1h-1zM34 26h2v1h-2zM4 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h3v1h-3zM16 27h5v1h-5zM22 27h2v1h-2zM26 27h3v1h-3zM33 27h4v1h-4zM4 28h2v1h-2zM7 28h2v1h-2zM10 28h3v1h-3zM14 28h3v1h-3zM18 28h1v1h-1zM20 28h5v1h-5zM27 28h7v1h-7zM35 28h2v1h-2zM12 29h2v1h-2zM15 29h2v1h-2zM19 29h4v1h-4zM26 29h1v1h-1zM28 29h1v1h-1zM32 29h2v1h-2zM36 29h1v1h-1zM4 30h7v1h-7zM14 30h1v1h-1zM16 30h6v1h-6zM25 30h1v1h-1zM27 30h2v1h-2zM30 30h1v1h-1zM32 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h4v1h-4zM18 31h1v1h-1zM21 31h3v1h-3zM27 31h2v1h-2zM32 31h1v1h-1zM34 31h2v1h-2zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM17 32h2v1h-2zM20 32h4v1h-4zM25 32h1v1h-1zM28 32h5v1h-5zM35 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM18 33h2v1h-2zM21 33h4v1h-4zM26 33h4v1h-4zM31 33h3v1h-3zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM27 34h1v1h-1zM32 34h1v1h-1zM35 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM16 35h1v1h-1zM19 35h1v1h-1zM21 35h1v1h-1zM23 35h1v1h-1zM26 35h1v1h-1zM34 35h1v1h-1zM4 36h7v1h-7zM13 36h3v1h-3zM17 36h1v1h-1zM19 36h3v1h-3zM23 36h1v1h-1zM25 36h1v1h-1zM27 36h2v1h-2zM33 36h1v1h-1zM35 36h1v1h-1z\"\n\t\t></path></svg\n\t><span\n\t\tclass=\"absolute inset-0 m-auto flex items-center justify-center overflow-hidden text-black [&>*]:max-h-full [&>*]:max-w-full\"\n\t\tstyle=\"width: 19.51219512195122%; height: 19.51219512195122%\"\n\t\t><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n\t\t\t<path d=\"M12 1.5 21.1 6.75v10.5L12 22.5l-9.1-5.25V6.75z\"></path></svg\n\t></span>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to move a link or a short text from a screen or paper to a phone: joining a workspace, pairing a device, opening a ticket, setting up two-factor sign-in.",
+    "whenNotToUse": "Don't use as the only way to reach the target; people already on their phone cannot scan it. Show the link or the setup key as text as well.",
+    "commonMistakes": [
+      "Recoloring the code to match a dark theme; many scanners reject light modules on a dark ground",
+      "Setting quietZone to 0; scanners need the empty border to find the code",
+      "Encoding a long URL with tracking parameters; the modules get small, so shorten it first",
+      "Keeping the label as 'QR code'; say what it opens",
+      "Putting a secret in a code on a shared screen; anyone in view can scan it"
+    ],
+    "relatedComponents": [
+      "html-card",
+      "html-dialog"
+    ],
+    "accessibilityNotes": "Exposed as one image with a name that says what scanning does. The logo is decorative and is not announced. Always show the target as text or a link too, because a code cannot be used without a camera. Colors do not follow the theme or forced-colors mode, since an inverted code may not scan.",
+    "tokenBudget": 5821
+  },
+  "tags": [
+    "qr",
+    "barcode",
+    "scan",
+    "share",
+    "link",
+    "two-factor",
+    "html",
+    "tailwind"
+  ]
+}

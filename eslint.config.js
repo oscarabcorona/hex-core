@@ -253,9 +253,9 @@ export default tseslint.config(
 				{
 					patterns: [
 						{
-							group: ["@radix-ui/*"],
+							group: ["@radix-ui/*", "@base-ui/*"],
 							message:
-								"Import the Hex primitive instead (e.g. `Dialog` from ../../primitives/dialog/dialog.js). Radix belongs to the primitive + component layers only — see CONTRIBUTING.md § Layer boundaries.",
+								"Import the Hex primitive instead (e.g. `Dialog` from ../../primitives/dialog/dialog.js). Radix and Base UI belong to the primitive + component layers only — see CONTRIBUTING.md § Layer boundaries.",
 						},
 					],
 				},

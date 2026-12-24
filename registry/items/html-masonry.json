@@ -1,0 +1,87 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-masonry",
+  "displayName": "Masonry",
+  "description": "Packs items of different heights into responsive columns with CSS alone. Items run down each column, so what is seen, read aloud and reached with Tab agrees.",
+  "category": "component",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "gap",
+      "description": "Space between items, both ways",
+      "values": [
+        {
+          "value": "sm",
+          "description": "0.5rem",
+          "useWhen": "items are images that read as one set"
+        },
+        {
+          "value": "md",
+          "description": "1rem",
+          "useWhen": "items are cards of text"
+        },
+        {
+          "value": "lg",
+          "description": "1.5rem",
+          "useWhen": "the page is spacious and the items are large"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/masonry.html",
+      "content": "<!-- Example: Notes | Cards of different lengths -->\n<ul\n\trole=\"list\"\n\tclass=\"m-0 list-none p-0 [column-gap:var(--masonry-gap)] [--masonry-gap:var(--gap-md,1rem)] columns-1 sm:columns-2 lg:columns-3\"\n\taria-label=\"Notes\"\n>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">Agree on the scope.</p>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">\n\t\t\tTalk to five customers who left. Ask what they tried next, and what would bring them back.\n\t\t</p>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">Shorten the signup page.</p>\n\t</li>\n</ul>\n\n<!-- Example: Fixed columns with a small gap | Two columns on every screen -->\n<ul\n\trole=\"list\"\n\tclass=\"m-0 list-none p-0 [column-gap:var(--masonry-gap)] [--masonry-gap:var(--gap-sm,0.5rem)] columns-2\"\n>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-32 rounded-md bg-muted\"></div>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-20 rounded-md bg-muted\"></div>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-24 rounded-md bg-muted\"></div>\n\t</li>\n</ul>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [],
+  "examples": [
+    {
+      "title": "Notes",
+      "description": "Cards of different lengths",
+      "code": "<ul\n\trole=\"list\"\n\tclass=\"m-0 list-none p-0 [column-gap:var(--masonry-gap)] [--masonry-gap:var(--gap-md,1rem)] columns-1 sm:columns-2 lg:columns-3\"\n\taria-label=\"Notes\"\n>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">Agree on the scope.</p>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">\n\t\t\tTalk to five customers who left. Ask what they tried next, and what would bring them back.\n\t\t</p>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<p class=\"rounded-md border p-4 text-sm\">Shorten the signup page.</p>\n\t</li>\n</ul>"
+    },
+    {
+      "title": "Fixed columns with a small gap",
+      "description": "Two columns on every screen",
+      "code": "<ul\n\trole=\"list\"\n\tclass=\"m-0 list-none p-0 [column-gap:var(--masonry-gap)] [--masonry-gap:var(--gap-sm,0.5rem)] columns-2\"\n>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-32 rounded-md bg-muted\"></div>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-20 rounded-md bg-muted\"></div>\n\t</li>\n\t<li class=\"break-inside-avoid pb-[var(--masonry-gap)]\">\n\t\t<div class=\"h-24 rounded-md bg-muted\"></div>\n\t</li>\n</ul>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a set of items with different heights and no strict order: notes, quotes, photos in their own proportions.",
+    "whenNotToUse": "Don't use when the order matters from left to right, such as search results or newest first; use Grid. Don't use for items of equal height; Grid is simpler. Don't use with loading on scroll, because new items move the old ones between columns.",
+    "commonMistakes": [
+      "Expecting the second item to sit beside the first; items run down a column before the next one starts",
+      "Adding a margin to the items; the gap already covers it and the columns become uneven",
+      "Leaving images without a width and height; the columns move as they load",
+      "Asking for more columns than there are items, which leaves empty space at the end"
+    ],
+    "relatedComponents": [
+      "html-card",
+      "html-stack"
+    ],
+    "accessibilityNotes": "A list, so screen readers announce how many items there are. The visual order down each column is the document order, so reading and focus never jump between columns. It keeps the list role in Safari, which drops it from lists without bullets.",
+    "tokenBudget": 402
+  },
+  "tags": [
+    "masonry",
+    "layout",
+    "columns",
+    "gallery",
+    "grid",
+    "html",
+    "tailwind"
+  ]
+}

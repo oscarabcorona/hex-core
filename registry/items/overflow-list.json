@@ -1,0 +1,194 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "overflow-list",
+  "displayName": "Overflow List",
+  "description": "One row that shows as many children as fit and puts the rest behind a +N button that opens them in a popover.",
+  "category": "component",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The items, one per child. Give each a stable `key` when the list changes."
+    },
+    {
+      "name": "overflowLabel",
+      "type": "function",
+      "required": false,
+      "description": "Accessible name of the \"+N\" button. Start it with the visible \"+N\". Signature: (count: number) => string."
+    },
+    {
+      "name": "closeOnSelect",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Close the \"+N\" panel after a click on a button or link inside it."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra class names on the row. Set the spacing here with a `gap-*` class."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the row."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of a visible label that names the list."
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "children",
+      "description": "The items in order of importance, one element per item",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/overflow-list.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Popover, PopoverContent, PopoverTrigger } from \"../popover/popover.js\";\nimport { fitCount } from \"./overflow-list-fit.js\";\n\n/** Props for the OverflowList component. */\nexport interface OverflowListProps {\n\t/** The items, one per child. Give each a stable `key` when the list changes. */\n\tchildren: React.ReactNode;\n\t/** Accessible name of the \"+N\" button. Start it with the visible \"+N\". */\n\toverflowLabel?: (count: number) => string;\n\t/** Close the \"+N\" panel after a click on a button or link inside it. */\n\tcloseOnSelect?: boolean;\n\t/** Extra class names on the row. Set the spacing here with a `gap-*` class. */\n\tclassName?: string;\n\t/** Ref to the row. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Accessible name of the list. */\n\t\"aria-label\"?: string;\n\t/** Id of a visible label that names the list. */\n\t\"aria-labelledby\"?: string;\n}\n\nconst INDICATOR_CLASS =\n\t\"inline-flex h-7 shrink-0 items-center rounded-md border border-foreground/20 bg-background px-[var(--space-2,0.5rem)] text-xs font-medium tabular-nums\";\n\n/**\n * The key React.Children.toArray gives a child, or its position.\n * @returns A key that is unique among siblings\n */\nfunction childKey(child: React.ReactNode, index: number): React.Key {\n\treturn React.isValidElement(child) ? (child.key ?? index) : index;\n}\n\n/**\n * One row that shows as many children as fit and puts the rest behind a \"+N\"\n * button.\n *\n * Items that do not fit stay in the row, invisible and out of the tab order, so\n * their width is always known. The first render, on the server too, shows every\n * item clipped to the row.\n * @returns A list and, when needed, a button that opens the hidden items.\n * @example\n * ```tsx\n * <OverflowList aria-label=\"Reviewers\" className=\"gap-2\">\n *   <Tag>Ana</Tag>\n *   <Tag>Ben</Tag>\n *   <Tag>Chloe</Tag>\n * </OverflowList>\n * ```\n */\nfunction OverflowList({\n\tchildren,\n\toverflowLabel = (count) => `+${count} more`,\n\tcloseOnSelect = true,\n\tclassName,\n\tref,\n\t\"aria-label\": ariaLabel,\n\t\"aria-labelledby\": ariaLabelledby,\n}: OverflowListProps) {\n\tconst items = React.Children.toArray(children);\n\tconst keys = items.map(childKey).join(\"|\");\n\tconst listRef = React.useRef<HTMLUListElement>(null);\n\tconst sizerRef = React.useRef<HTMLSpanElement>(null);\n\tconst [open, setOpen] = React.useState(false);\n\t// Null until measured: everything renders.\n\tconst [fit, setFit] = React.useState<number | null>(null);\n\n\tReact.useLayoutEffect(() => {\n\t\tconst list = listRef.current;\n\t\tconst sizer = sizerRef.current;\n\t\tconst row = list?.parentElement;\n\t\tif (!list || !sizer || !row) return;\n\n\t\tconst measure = () => {\n\t\t\tconst outer = row.getBoundingClientRect().width;\n\t\t\t// Zero means hidden, for example inside a closed tab. Keep the last result.\n\t\t\tif (outer === 0) return;\n\t\t\tconst style = getComputedStyle(row);\n\t\t\tconst pixels = (length: string) => Number.parseFloat(length) || 0;\n\t\t\tconst available =\n\t\t\t\touter -\n\t\t\t\tpixels(style.paddingLeft) -\n\t\t\t\tpixels(style.paddingRight) -\n\t\t\t\tpixels(style.borderLeftWidth) -\n\t\t\t\tpixels(style.borderRightWidth);\n\t\t\tconst widths = [...list.children].map((item) => item.getBoundingClientRect().width);\n\t\t\tsetFit(fitCount(widths, available, pixels(style.columnGap), sizer.getBoundingClientRect().width));\n\t\t};\n\n\t\tmeasure();\n\t\tconst observer = new ResizeObserver(measure);\n\t\tobserver.observe(row);\n\t\tobserver.observe(sizer);\n\t\tfor (const item of list.children) observer.observe(item);\n\t\treturn () => observer.disconnect();\n\t}, [keys]);\n\n\tconst visible = Math.min(fit ?? items.length, items.length);\n\tconst hidden = items.slice(visible);\n\t// Without this the panel would open by itself once items stop fitting again.\n\tif (open && hidden.length === 0) setOpen(false);\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\tclassName={cn(\n\t\t\t\t\"relative flex w-full min-w-0 items-center gap-[var(--gap-sm,0.5rem)]\",\n\t\t\t\t// Clips the invisible items but leaves room for focus rings.\n\t\t\t\t\"overflow-clip [overflow-clip-margin:0.375rem]\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t>\n\t\t\t<ul aria-label={ariaLabel} aria-labelledby={ariaLabelledby} ref={listRef} className=\"contents\">\n\t\t\t\t{items.map((child, index) => (\n\t\t\t\t\t<li\n\t\t\t\t\t\tkey={childKey(child, index)}\n\t\t\t\t\t\tdata-overflowing={index >= visible || undefined}\n\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\"w-max shrink-0\",\n\t\t\t\t\t\t\t// Opacity too: a child with a transition would delay the visibility change.\n\t\t\t\t\t\t\tindex >= visible && \"pointer-events-none invisible absolute start-0 opacity-0\",\n\t\t\t\t\t\t)}\n\t\t\t\t\t>\n\t\t\t\t\t\t{child}\n\t\t\t\t\t</li>\n\t\t\t\t))}\n\t\t\t</ul>\n\t\t\t{/* As wide as the button can get, so the button never changes the result. */}\n\t\t\t<span ref={sizerRef} aria-hidden=\"true\" className={cn(INDICATOR_CLASS, \"invisible absolute start-0\")}>\n\t\t\t\t+{items.length}\n\t\t\t</span>\n\t\t\t{hidden.length > 0 ? (\n\t\t\t\t<Popover open={open} onOpenChange={setOpen}>\n\t\t\t\t\t<PopoverTrigger asChild>\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\taria-label={overflowLabel(hidden.length)}\n\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\tINDICATOR_CLASS,\n\t\t\t\t\t\t\t\t\"shadow-sm transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md active:scale-[0.98]\",\n\t\t\t\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{/* Isolated, or it reads \"3+\" in right-to-left pages. */}\n\t\t\t\t\t\t\t<bdi dir=\"ltr\">+{hidden.length}</bdi>\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</PopoverTrigger>\n\t\t\t\t\t<PopoverContent\n\t\t\t\t\t\talign=\"end\"\n\t\t\t\t\t\tcollisionPadding={8}\n\t\t\t\t\t\taria-label={overflowLabel(hidden.length)}\n\t\t\t\t\t\tclassName=\"max-h-80 w-auto min-w-32 max-w-[calc(100vw-1rem)] overflow-y-auto p-[var(--space-2,0.5rem)]\"\n\t\t\t\t\t\tonClick={(event) => {\n\t\t\t\t\t\t\tconst target = event.target;\n\t\t\t\t\t\t\tif (closeOnSelect && target instanceof Element && target.closest(\"a, button\")) {\n\t\t\t\t\t\t\t\tsetOpen(false);\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}}\n\t\t\t\t\t>\n\t\t\t\t\t\t<ul className=\"flex flex-col items-start gap-[var(--gap-sm,0.5rem)]\">\n\t\t\t\t\t\t\t{hidden.map((child, index) => (\n\t\t\t\t\t\t\t\t<li key={childKey(child, index)}>{child}</li>\n\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t</PopoverContent>\n\t\t\t\t</Popover>\n\t\t\t) : null}\n\t\t</div>\n\t);\n}\n\nexport { OverflowList };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/popover.tsx",
+      "content": "\"use client\";\n\nimport * as PopoverPrimitive from \"@radix-ui/react-popover\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Root container for a popover. */\nconst Popover = PopoverPrimitive.Root;\n\n/** The element that anchors and opens the popover. */\nconst PopoverTrigger = PopoverPrimitive.Trigger;\n\n/** Helper to explicitly anchor the popover to a different element. */\nconst PopoverAnchor = PopoverPrimitive.Anchor;\n\n/** The floating popover content panel. */\nconst PopoverContent = React.forwardRef<\n\tReact.ComponentRef<typeof PopoverPrimitive.Content>,\n\tReact.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>\n>(({ className, align = \"center\", sideOffset = 4, ...props }, ref) => (\n\t<PopoverPrimitive.Portal>\n\t\t<PopoverPrimitive.Content\n\t\t\tref={ref}\n\t\t\talign={align}\n\t\t\tsideOffset={sideOffset}\n\t\t\tclassName={cn(\n\t\t\t\t\"z-50 w-72 rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-md outline-none\",\n\t\t\t\t\"data-[state=open]:animate-in data-[state=closed]:animate-out\",\n\t\t\t\t\"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\",\n\t\t\t\t\"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95\",\n\t\t\t\t\"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t</PopoverPrimitive.Portal>\n));\nPopoverContent.displayName = \"PopoverContent\";\n\nexport { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/overflow-list-fit.ts",
+      "content": "/**\n * How many leading items fit in one row, leaving room for the overflow button\n * whenever some do not.\n *\n * Depends only on measured sizes and never on the current count, so measuring\n * and rendering cannot chase each other.\n * @param itemWidths - Width of every item, in order\n * @param available - Width of the row\n * @param gap - Space between two items\n * @param indicatorWidth - Widest the overflow button can get\n * @returns Number of items to show, from 0 to all of them\n * @example\n * fitCount([50, 50, 50], 120, 0, 20)\n * // → 2\n */\nexport function fitCount(\n\titemWidths: readonly number[],\n\tavailable: number,\n\tgap: number,\n\tindicatorWidth: number,\n): number {\n\tlet used = 0;\n\tlet withIndicator = 0;\n\tfor (const [index, width] of itemWidths.entries()) {\n\t\tused += width + (index > 0 ? gap : 0);\n\t\tif (used + gap + indicatorWidth <= available) withIndicator = index + 1;\n\t}\n\treturn used <= available ? itemWidths.length : withIndicator;\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@radix-ui/react-popover",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "components/popover/popover",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "accent",
+    "accent-foreground",
+    "popover",
+    "popover-foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Tags in a narrow column",
+      "description": "Most important first; the rest opens from the button",
+      "code": "<div className=\"w-56\">\n  <OverflowList aria-label=\"Labels\" className=\"gap-2\">\n    <Tag variant=\"secondary\">Design</Tag>\n    <Tag variant=\"secondary\">Research</Tag>\n    <Tag variant=\"secondary\">Accessibility</Tag>\n    <Tag variant=\"secondary\">Mobile</Tag>\n    <Tag variant=\"secondary\">Billing</Tag>\n  </OverflowList>\n</div>",
+      "composition": [
+        "table",
+        "tags"
+      ]
+    },
+    {
+      "title": "Actions that adapt",
+      "description": "Buttons keep working inside the panel, which closes after a click",
+      "code": "<OverflowList aria-label=\"Message actions\" overflowLabel={(count) => `+${count} actions`}>\n  <Button variant=\"outline\" size=\"sm\" onClick={reply}>Reply</Button>\n  <Button variant=\"outline\" size=\"sm\" onClick={forward}>Forward</Button>\n  <Button variant=\"outline\" size=\"sm\" onClick={archive}>Archive</Button>\n</OverflowList>",
+      "composition": [
+        "toolbar",
+        "actions"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a single row of similar items whose space varies: tags in a table cell, assignees, filter chips, secondary actions.",
+    "whenNotToUse": "Don't use when every item must stay visible (let a Cluster wrap). Don't use for a fixed set of commands (use Toolbar with DropdownMenu). Don't use for long lists (use ScrollArea or Table).",
+    "commonMistakes": [
+      "Placing it in a parent that sizes to its content. The row takes the full width, so give the parent a width or min-w-0 in a flex row",
+      "Putting the most important item last. Items are hidden from the end",
+      "Ids or uncontrolled inputs inside items. An item in the panel is a second copy while the panel is open",
+      "An overflowLabel that does not start with +N. Voice control users say what they see"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "OverflowList for text that is a bit too long",
+        "insteadUse": "tooltip",
+        "why": "It hides whole items; for one long text truncate it and show the rest in a tooltip."
+      },
+      {
+        "mistake": "Items that all have to be compared",
+        "insteadUse": "cluster",
+        "why": "Hidden items cannot be scanned; wrapping keeps them all in view."
+      },
+      {
+        "mistake": "OverflowList as the main site navigation",
+        "insteadUse": "navigation-menu",
+        "why": "Destinations would come and go with the window width."
+      }
+    ],
+    "relatedComponents": [
+      "cluster",
+      "toolbar",
+      "tag",
+      "popover",
+      "dropdown-menu",
+      "scroll-area"
+    ],
+    "accessibilityNotes": "The items are a list; name it with aria-label. Items that do not fit are invisible and out of the tab order. The button is named +N more and opens a dialog holding a list, not an ARIA menu, because items can be any content. Escape or a choice closes it and returns focus to the button.",
+    "tokenBudget": 2275
+  },
+  "tags": [
+    "overflow",
+    "responsive",
+    "tags",
+    "truncate",
+    "more",
+    "collapse",
+    "row",
+    "toolbar"
+  ]
+}

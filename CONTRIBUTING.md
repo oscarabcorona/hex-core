@@ -50,11 +50,11 @@ No `any`. No `as Type` on a value you control. **`as unknown as T` is banned out
 
 ## Layer boundaries
 
-Radix is an implementation detail of the **primitive** and **component** layers. Anything in `blocks/`, `ai/` or `artifacts/` composes what those layers export instead of reaching past them — a direct `@radix-ui/*` import there is an ESLint error.
+Radix and Base UI are implementation details of the **primitive** and **component** layers. Radix comes first; use Base UI only where Radix has no equivalent, such as a number field, an autocomplete or a listbox. Anything in `blocks/`, `ai/` or `artifacts/` composes what those layers export instead of reaching past them — a direct `@radix-ui/*` or `@base-ui/*` import there is an ESLint error.
 
 ```
 tokens ← components/{primitives,components} ← {blocks,ai,artifacts} ← apps/docs
-                    ↑ only these two import @radix-ui/*
+                    ↑ only these two import @radix-ui/* and @base-ui/*
 ```
 
 Colour literals are restricted the same way: no hex or `hsl(…)` with literal channels outside `packages/tokens` and `packages/themes`. Read a token instead — `bg-primary`, or `hsl(var(--border))`.
@@ -68,7 +68,8 @@ One consumer → colocate it. Two or more → promote it.
 | Scope | Location |
 |---|---|
 | Everything about one component | `packages/components/src/{primitives\|components\|ai\|artifacts\|blocks}/<slug>/` |
-| Shared by 2+ components | `packages/components/src/lib/` (own build entry — stays RSC-safe) |
+| Shared by 2+ components, internal (hooks, helpers) | `packages/components/src/_shared/`, imported as `../../_shared/<name>.js` (ships only with the items that import it) |
+| Shared by most components, or public | `packages/components/src/lib/` (own build entry, stays RSC-safe, and is copied into every registry item) |
 | Shared by 2+ packages | its own `packages/<name>` |
 | Used by one docs route | that route's folder |
 | Used by 2+ docs routes | `apps/docs/src/components/` or `apps/docs/src/lib/` |

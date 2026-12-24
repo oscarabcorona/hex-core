@@ -1,0 +1,99 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-blockquote",
+  "displayName": "Blockquote",
+  "description": "A quotation with an optional speaker and linked source, marked up as a figure so the caption is never read as part of the quote.",
+  "category": "primitive",
+  "subcategory": "content",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "How the quote sits in the page.",
+      "values": [
+        {
+          "value": "default",
+          "description": "Body size with a line at the start edge.",
+          "useWhen": "quoting a source inside an article or a reply"
+        },
+        {
+          "value": "pull",
+          "description": "Large and centered, without a line.",
+          "useWhen": "one short sentence that should catch the eye"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/blockquote.html",
+      "content": "<!-- Example: With a linked source | Speaker and work in the caption -->\n<figure\n\tclass=\"m-0 text-foreground border-s-4 border-border ps-[var(--space-4,1rem)] text-base leading-7\"\n>\n\t<blockquote cite=\"https://www.w3.org/Press/IPO-announce\" class=\"m-0\">\n\t\t<p>The power of the Web is in its universality.</p>\n\t</blockquote>\n\t<figcaption\n\t\tclass=\"mt-[var(--space-3,0.75rem)] text-sm font-normal leading-6 tracking-normal text-muted-foreground\"\n\t>\n\t\t<span class=\"font-medium text-foreground\">Tim Berners-Lee</span>,\n\t\t<cite\n\t\t\t><a\n\t\t\t\thref=\"https://www.w3.org/Press/IPO-announce\"\n\t\t\t\tclass=\"rounded-sm underline underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none\"\n\t\t\t\t>Press release for the Web Accessibility Initiative</a\n\t\t\t></cite\n\t\t>\n\t</figcaption>\n</figure>\n\n<!-- Example: Pull quote | One sentence, large and centered -->\n<figure\n\tclass=\"m-0 text-foreground text-balance text-center text-2xl font-medium leading-9 tracking-tight\"\n>\n\t<blockquote class=\"m-0\"><p>Most tickets were about one missing sentence.</p></blockquote>\n\t<figcaption\n\t\tclass=\"mt-[var(--space-3,0.75rem)] text-sm font-normal leading-6 tracking-normal text-muted-foreground\"\n\t>\n\t\t<span class=\"font-medium text-foreground\">Support team, internal review</span>\n\t</figcaption>\n</figure>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "border",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "With a linked source",
+      "description": "Speaker and work in the caption",
+      "code": "<figure\n\tclass=\"m-0 text-foreground border-s-4 border-border ps-[var(--space-4,1rem)] text-base leading-7\"\n>\n\t<blockquote cite=\"https://www.w3.org/Press/IPO-announce\" class=\"m-0\">\n\t\t<p>The power of the Web is in its universality.</p>\n\t</blockquote>\n\t<figcaption\n\t\tclass=\"mt-[var(--space-3,0.75rem)] text-sm font-normal leading-6 tracking-normal text-muted-foreground\"\n\t>\n\t\t<span class=\"font-medium text-foreground\">Tim Berners-Lee</span>,\n\t\t<cite\n\t\t\t><a\n\t\t\t\thref=\"https://www.w3.org/Press/IPO-announce\"\n\t\t\t\tclass=\"rounded-sm underline underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none\"\n\t\t\t\t>Press release for the Web Accessibility Initiative</a\n\t\t\t></cite\n\t\t>\n\t</figcaption>\n</figure>"
+    },
+    {
+      "title": "Pull quote",
+      "description": "One sentence, large and centered",
+      "code": "<figure\n\tclass=\"m-0 text-foreground text-balance text-center text-2xl font-medium leading-9 tracking-tight\"\n>\n\t<blockquote class=\"m-0\"><p>Most tickets were about one missing sentence.</p></blockquote>\n\t<figcaption\n\t\tclass=\"mt-[var(--space-3,0.75rem)] text-sm font-normal leading-6 tracking-normal text-muted-foreground\"\n\t>\n\t\t<span class=\"font-medium text-foreground\">Support team, internal review</span>\n\t</figcaption>\n</figure>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for words taken from someone else: a passage from a book, a line from an interview, or the message being replied to. Name the speaker and the source whenever they are known.",
+    "whenNotToUse": "Don't use for a customer quote with a photo and company (use marketing-testimonial). Don't use for tips or warnings (use alert). Don't use for the numbered sources of an AI answer (use inline-citation).",
+    "commonMistakes": [
+      "Writing the speaker's name inside the quote instead of in the caption",
+      "Using a quote only for its indented look, on words that are not quoted",
+      "Putting the person's name as the source: the source is the title of the work"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using a quote as a callout for a note or warning",
+        "insteadUse": "html-alert",
+        "why": "Screen readers announce a quotation, which misleads; Alert says what kind of message it is."
+      },
+      {
+        "mistake": "Adding a photo, logo and rating around a quote by hand",
+        "insteadUse": "html-marketing-testimonial",
+        "why": "The testimonial block already lays out those parts responsively."
+      }
+    ],
+    "relatedComponents": [
+      "html-typography",
+      "html-marketing-testimonial",
+      "html-alert"
+    ],
+    "accessibilityNotes": "Renders a figure with a blockquote and a figcaption, so the caption is linked to the quote but not part of it. The title of the work is in a cite element. The cite attribute is not shown or read by browsers, which is why the source is also a visible link.",
+    "tokenBudget": 390
+  },
+  "tags": [
+    "blockquote",
+    "quote",
+    "cite",
+    "citation",
+    "pull-quote",
+    "html",
+    "tailwind"
+  ]
+}

@@ -34,6 +34,11 @@ describe("renderExample", () => {
 		expect(result.kind === "ok" && result.html).toContain('class="[&_svg]:size-4"');
 	});
 
+	it("writes > and ' literally inside class attributes too", async () => {
+		const result = await renderExample(`<span className="[&>svg]:size-4 before:content-['']">x</span>`, hex);
+		expect(result.kind === "ok" && result.html).toContain(`class="[&>svg]:size-4 before:content-['']"`);
+	});
+
 	it.each(["<Switch />", "<Checkbox />", "<Slider defaultValue={[1]} />", '<RadioGroup name="size" />'])(
 		"leaves out an example whose control needs React: %s",
 		async (code) => {

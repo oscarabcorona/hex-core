@@ -9,6 +9,9 @@ import type { Platform } from "./schema.js";
  */
 export const SLUG_REGEX = /^[a-z][a-z0-9-]*$/;
 
+/** Source folders whose entries are registry items. `lib/` and `_shared/` are not. */
+const COMPONENT_ROOTS = new Set(["primitives", "components", "ai", "blocks", "artifacts"]);
+
 /**
  * Translate an internal dependency path ("components/command/command",
  * "primitives/button/button") into its component slug. Returns null for
@@ -22,7 +25,7 @@ export function internalDepToSlug(dep: string): string | null {
 	const segments = dep.split("/");
 	if (segments.length !== 3) return null;
 	const [top] = segments;
-	if (top !== "components" && top !== "primitives" && top !== "blocks" && top !== "artifacts") return null;
+	if (!COMPONENT_ROOTS.has(top)) return null;
 	const slug = segments[2];
 	return SLUG_REGEX.test(slug) ? slug : null;
 }

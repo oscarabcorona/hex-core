@@ -111,14 +111,14 @@ export const calendarSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for inline date selection UIs, or as the month-grid inside a DatePicker (wrapped in a Popover). Supports single date, multi-date, and range modes.",
 		whenNotToUse:
-			"Don't use when only a text date input is needed (use Input type=date). Don't embed inside a very narrow container — the grid needs ~280px min width. For scheduling UIs with time, combine with a separate time picker.",
+			"Don't use when only a text date input is needed (use Input type=date). Don't embed inside a very narrow container — the grid needs ~280px min width. For a date with a time, use DateTimePicker. For showing events on a day, week or month, use Schedule.",
 		commonMistakes: [
 			"Passing a string to selected (must be a Date, Date[], or DateRange object)",
 			"Forgetting mode prop (default is single, but being explicit avoids confusion)",
 			"Overriding classNames completely instead of spreading — loses default styling",
 			"Using inside a Server Component without marking the consumer 'use client'",
 		],
-		relatedComponents: ["date-picker", "popover", "input"],
+		relatedComponents: ["date-picker", "popover", "input", "date-range-picker", "date-time-picker", "month-picker", "schedule"],
 		accessibilityNotes:
 			"react-day-picker wires aria-label, aria-selected, and keyboard navigation (arrows, Home/End, PageUp/Down). Focus rings on day buttons use the ring token.",
 		tokenBudget: 1116,

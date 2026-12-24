@@ -94,7 +94,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for selecting a single date in a form. Shows a formatted text label and opens a month grid on click. Composes Popover + Calendar + button trigger. For far-away years (birthdays, historical dates), pass captionLayout='dropdown' plus startMonth/endMonth.",
 		whenNotToUse:
-			"Don't use for date ranges (compose Calendar mode='range' + Popover yourself). Don't use for native mobile date UX (<input type='date'> is often better on phones). Don't use if you need time selection — combine with a separate time picker.",
+			"Don't use for date ranges (use DateRangePicker). Don't use for native mobile date UX (<input type='date'> is often better on phones). Don't use for a date with a time (use DateTimePicker), for a whole month or year (use MonthPicker), or for a date people know by heart, such as a birthday (use DateField, which is typed).",
 		commonMistakes: [
 			"Passing a string to value — must be a Date object",
 			"Missing aria-label when the picker has no adjacent visible <label>",
@@ -102,7 +102,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			"Forgetting that the popover auto-closes on select — provide onChange to capture the value",
 			"Setting captionLayout='dropdown' without startMonth/endMonth — react-day-picker defaults to ±100 years, producing a 200-option dropdown",
 		],
-		relatedComponents: ["calendar", "popover", "input"],
+		relatedComponents: ["calendar", "popover", "input", "date-field", "date-range-picker", "date-time-picker", "month-picker"],
 		accessibilityNotes:
 			"Trigger is a real <button> with focus ring. When rendered without a visible label, pass aria-label. The popover portals and traps keyboard focus inside Calendar until the user selects or presses Escape.",
 		tokenBudget: 1116,

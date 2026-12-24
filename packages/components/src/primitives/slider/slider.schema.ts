@@ -98,7 +98,7 @@ export const sliderSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for continuous numeric inputs with a known range: volume, brightness, price range filter, opacity. Pair value with a visible number display when the exact value matters.",
 		whenNotToUse:
-			"Don't use when the user needs to enter an exact number (use Input type=number). Don't use for discrete choices (use Select or RadioGroup). Don't use for boolean on/off (use Switch).",
+			"Don't use when the user needs to enter an exact number (use NumberField). Don't use for discrete choices (use Select or RadioGroup). Don't use for boolean on/off (use Switch).",
 		commonMistakes: [
 			"Using Slider for exact values without showing the number",
 			"Missing min/max bounds",
@@ -115,16 +115,16 @@ export const sliderSchema: ComponentSchemaDefinition = {
 			},
 			{
 				mistake: "Using Slider for picking a number from a small discrete set (1–5 rating, 'pages per row')",
-				insteadUse: "radio-group",
-				why: "Sliders make exact target values hard to land on. RadioGroup gives 5 buttons that name themselves and are easier with assistive tech. Reach for Slider only when 50+ values are valid.",
+				insteadUse: "rating",
+				why: "Sliders make exact target values hard to land on. Rating (or RadioGroup, when the options have names) shows every choice and is easier with assistive tech. Reach for Slider only when 50+ values are valid.",
 			},
 			{
 				mistake: "Using Slider for the user to type a known exact number (price, age, count)",
-				insteadUse: "input",
-				why: "Drag-to-set is slower and less accurate than typing. Use <Input type='number'> when the user has the exact value in mind.",
+				insteadUse: "number-field",
+				why: "Drag-to-set is slower and less accurate than typing. Use NumberField when the user has the exact value in mind.",
 			},
 		],
-		relatedComponents: ["input", "switch", "radio-group"],
+		relatedComponents: ["input", "switch", "radio-group", "number-field", "rating", "angle-slider"],
 		accessibilityNotes:
 			"Arrow keys step by step, Home/End jump to min/max, PageUp/PageDown step larger. Radix handles aria-valuemin/max/now. Each thumb has its own accessible name: explicit via thumbLabels[i], else mirrored from the Root's aria-label (single thumb) or indexed '(i of N)' fallback (range). Add aria-label / aria-labelledby on the Root when there's no visible label.",
 		tokenBudget: 1500,

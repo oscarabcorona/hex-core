@@ -5,7 +5,7 @@ description: Accessibility patterns for hex-core components. Load when the user 
 
 # Hex Core — Accessibility
 
-Hex Core components wrap Radix UI primitives, so most accessibility behavior (roles, keyboard nav, focus traps) is Radix's. The hex-core layer adds styling and a few conventions.
+Hex Core components wrap Radix UI primitives (Base UI where Radix has no equivalent), so most accessibility behavior (roles, keyboard nav, focus traps) is Radix's. The hex-core layer adds styling and a few conventions.
 
 ## What Radix handles automatically
 

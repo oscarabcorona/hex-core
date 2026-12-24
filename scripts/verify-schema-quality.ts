@@ -11,7 +11,7 @@
  * - **WARN** (reported, never gating): coverage metrics for the 0.4.0
  *   AI-native extensions (`useWhen` per variant value, `antiPatterns` on
  *   variant-bearing items, `composition` tags on examples) and declared
- *   `tokenBudget` drift vs the measured `get_component_schema` wire shape.
+ *   `tokenBudget` drift vs the schema size, for items that ship no source.
  *   These are a backfill worklist, not merge blockers.
  *
  * Reads the committed repo-root `registry/` (the source of truth CI diffs
@@ -303,6 +303,17 @@ function checkItem(item: RegistryItem, slugs: Set<string>): string[] {
 }
 
 /**
+ * Whether an item ships no source of its own. Build-registry measures the
+ * budget of every other item from its files, and CI fails when `registry/` is
+ * out of date, so only these hand-written budgets can be wrong.
+ * @param item - The parsed registry item
+ * @returns True when the only files are the shared `lib/` ones
+ */
+function isSchemaOnly(item: RegistryItem): boolean {
+	return item.files.every((file) => file.type === "lib");
+}
+
+/**
  * Accumulate the WARN-tier coverage metrics for one parsed item.
  * @param item - The parsed registry item
  * @param coverage - The running totals to add into
@@ -324,7 +335,7 @@ function tallyCoverage(item: RegistryItem, coverage: Coverage): void {
 		coverage.examplesTotal++;
 		if ((example.composition ?? []).length > 0) coverage.examplesWithComposition++;
 	}
-	if (item.ai.tokenBudget !== undefined) {
+	if (item.ai.tokenBudget !== undefined && isSchemaOnly(item)) {
 		coverage.budgetChecked++;
 		const measured = tok(JSON.stringify(schemaWireShape(item), null, 2));
 		const ratio = measured / item.ai.tokenBudget;

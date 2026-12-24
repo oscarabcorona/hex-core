@@ -15,13 +15,16 @@ export const EXPECTED_SKIPS: ReadonlySet<string> = new Set([
 	"grid/Responsive auto-fit",
 	"loading-indicator/Inline typing dots",
 	"message/Composed assistant turn",
+	"message-diff/Pick the better answer",
+	"message-diff/Rendered Markdown",
 	"spacer/Vertical breathing room",
 	"spacer/Horizontal flex spacer",
 	// Renders nothing until a Dialog is opened.
 	"commerce-quickview/Quickview inside a Dialog",
-	// Composed from a Radix switch, slider, checkbox or radio group, which do
+	// Composed from a Radix switch, slider, checkbox, radio group or menu, which do
 	// nothing without React. Each needs a hand port.
 	"app-settings/Profile + notifications settings",
 	"commerce-category-filters/Sidebar with price + color filters",
 	"commerce-product-detail/Product detail with options and add-to-cart",
+	"button-group/Split button",
 ]);

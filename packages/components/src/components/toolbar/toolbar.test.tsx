@@ -62,4 +62,15 @@ describe("Toolbar", () => {
 		expect(screen.getByText("Left").closest("button")).toHaveAttribute("data-state", "on");
 		expect(screen.getByText("Right").closest("button")).toHaveAttribute("data-state", "off");
 	});
+
+	it("draws a vertical line between items of a horizontal toolbar", () => {
+		render(
+			<Toolbar aria-label="t">
+				<ToolbarSeparator />
+			</Toolbar>,
+		);
+		const separator = screen.getByRole("separator");
+		expect(separator).toHaveAttribute("data-orientation", "vertical");
+		expect(separator).toHaveClass("data-[orientation=vertical]:w-px");
+	});
 });

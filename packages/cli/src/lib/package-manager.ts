@@ -96,6 +96,95 @@ export function findConflictingDeps(cwd: string, candidates: string[]): Dependen
 	return conflicts;
 }
 
+/** Major, minor and patch. */
+type Version = readonly [number, number, number];
+
+/**
+ * Read the first version in a range or version string.
+ * @param text - `~1.10.0`, `^3.4`, `1.9.2`
+ * @returns The version with missing parts as 0, or null when there is none
+ */
+function parseVersion(text: string): Version | null {
+	const match = /^(?:[\^~]|>=)?\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+][\w.-]+)?$/.exec(text.trim());
+	if (!match) return null;
+	return [Number(match[1]), Number(match[2] ?? 0), Number(match[3] ?? 0)];
+}
+
+/**
+ * Whether a version is inside a simple range (`^`, `~`, `>=` or exact).
+ * @param version - The version to test
+ * @param range - The range to test it against
+ * @returns True or false, or null for a range this doesn't understand
+ */
+function inRange(version: Version, range: string): boolean | null {
+	const min = parseVersion(range);
+	if (!min) return null;
+	const order = version[0] - min[0] || version[1] - min[1] || version[2] - min[2];
+	const operator = range.trim();
+	if (operator.startsWith(">=")) return order >= 0;
+	if (operator.startsWith("~")) return order >= 0 && version[0] === min[0] && version[1] === min[1];
+	if (operator.startsWith("^")) {
+		// `^0.2.1` allows only 0.2.x, and `^0.0.3` only 0.0.3.
+		const locked = min[0] > 0 ? 1 : min[1] > 0 ? 2 : 3;
+		return order >= 0 && version.slice(0, locked).every((part, index) => part === min[index]);
+	}
+	return order === 0;
+}
+
+/**
+ * The version of a package that is really installed. It walks up from the
+ * project, since a workspace may hoist the package to its root.
+ * @param cwd - Project root
+ * @param name - Package name
+ * @returns The installed version, or null when it isn't installed
+ */
+function installedVersion(cwd: string, name: string): string | null {
+	for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+		try {
+			const pkg: unknown = JSON.parse(
+				fs.readFileSync(path.join(dir, "node_modules", name, "package.json"), "utf-8"),
+			);
+			if (typeof pkg === "object" && pkg !== null && "version" in pkg && typeof pkg.version === "string") {
+				return pkg.version;
+			}
+		} catch {
+			// Not here: try the parent.
+		}
+		if (dir === path.dirname(dir)) return null;
+	}
+}
+
+/**
+ * Find candidates the project already has at a version outside the range the
+ * component needs. {@link filterMissingDeps} skips them by name, so the
+ * component would import something its installed version may not have.
+ *
+ * It checks the installed version, or the lowest version `package.json`
+ * allows when nothing is installed. Ranges it can't read are left out.
+ * @param cwd - Project root
+ * @param candidates - The specs the command wants to install
+ * @returns One entry per candidate that is present but doesn't fit
+ */
+export function findOutOfRangeDeps(cwd: string, candidates: string[]): DependencyConflict[] {
+	let pkg: PackageJson;
+	try {
+		pkg = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf-8"));
+	} catch {
+		return [];
+	}
+	const declared = { ...pkg.dependencies, ...pkg.devDependencies };
+	const outOfRange: DependencyConflict[] = [];
+	for (const spec of candidates) {
+		const name = packageNameOf(spec);
+		if (name === spec || declared[name] === undefined) continue;
+		const required = spec.slice(name.length + 1);
+		const installed = installedVersion(cwd, name) ?? declared[name];
+		const version = parseVersion(installed);
+		if (version && inRange(version, required) === false) outOfRange.push({ name, required, installed });
+	}
+	return outOfRange;
+}
+
 /**
  * Return only the npm specifiers that are NOT already declared in the
  * consumer's `package.json` (in either `dependencies` or `devDependencies`).

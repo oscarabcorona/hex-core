@@ -1,0 +1,102 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-button-group",
+  "displayName": "Button Group",
+  "description": "Joins related buttons into one control, in a row or a column, with optional separators. Also the base for a split button with a menu.",
+  "category": "component",
+  "subcategory": "actions",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "orientation",
+      "description": "Row or column",
+      "values": [
+        {
+          "value": "horizontal",
+          "description": "Side by side",
+          "useWhen": "almost always; the labels are short"
+        },
+        {
+          "value": "vertical",
+          "description": "Stacked",
+          "useWhen": "the group floats at the edge of a map or canvas"
+        }
+      ],
+      "default": "horizontal"
+    },
+    {
+      "name": "tone",
+      "description": "Line strength of the separator",
+      "values": [
+        {
+          "value": "solid",
+          "description": "Light line for dark fills",
+          "useWhen": "the buttons are filled, such as primary or destructive"
+        },
+        {
+          "value": "subtle",
+          "description": "Faint dark line",
+          "useWhen": "the buttons are light, such as secondary or ghost"
+        }
+      ],
+      "default": "solid"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/button-group.html",
+      "content": "<!-- Example: Joined actions | Outlined buttons share their borders -->\n<div\n\trole=\"group\"\n\tdata-orientation=\"horizontal\"\n\tclass=\"inline-flex w-fit max-w-full items-stretch [&>*:not([role=status])]:relative [&>*]:shrink-0 [&>*:focus-visible]:z-10 [&>*]:active:scale-100 flex-row [&>:not(:nth-child(1_of_:not([role=status])))]:rounded-s-none [&>:not(:nth-last-child(1_of_:not([role=status])))]:rounded-e-none [&>:not([role=status])+:not([role=status])]:-ms-px\"\n\taria-label=\"Change period\"\n>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDay</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tWeek</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tMonth\n\t</button>\n</div>\n\n<!-- Example: Vertical | Zoom controls on a map -->\n<div\n\trole=\"group\"\n\tdata-orientation=\"vertical\"\n\tclass=\"inline-flex w-fit max-w-full items-stretch [&>*:not([role=status])]:relative [&>*]:shrink-0 [&>*:focus-visible]:z-10 [&>*]:active:scale-100 flex-col [&>:not(:nth-child(1_of_:not([role=status])))]:rounded-t-none [&>:not(:nth-last-child(1_of_:not([role=status])))]:rounded-b-none [&>:not([role=status])+:not([role=status])]:-mt-px\"\n\taria-label=\"Zoom\"\n>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tZoom in</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tZoom out\n\t</button>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "background",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Joined actions",
+      "description": "Outlined buttons share their borders",
+      "code": "<div\n\trole=\"group\"\n\tdata-orientation=\"horizontal\"\n\tclass=\"inline-flex w-fit max-w-full items-stretch [&>*:not([role=status])]:relative [&>*]:shrink-0 [&>*:focus-visible]:z-10 [&>*]:active:scale-100 flex-row [&>:not(:nth-child(1_of_:not([role=status])))]:rounded-s-none [&>:not(:nth-last-child(1_of_:not([role=status])))]:rounded-e-none [&>:not([role=status])+:not([role=status])]:-ms-px\"\n\taria-label=\"Change period\"\n>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tDay</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tWeek</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tMonth\n\t</button>\n</div>"
+    },
+    {
+      "title": "Vertical",
+      "description": "Zoom controls on a map",
+      "code": "<div\n\trole=\"group\"\n\tdata-orientation=\"vertical\"\n\tclass=\"inline-flex w-fit max-w-full items-stretch [&>*:not([role=status])]:relative [&>*]:shrink-0 [&>*:focus-visible]:z-10 [&>*]:active:scale-100 flex-col [&>:not(:nth-child(1_of_:not([role=status])))]:rounded-t-none [&>:not(:nth-last-child(1_of_:not([role=status])))]:rounded-b-none [&>:not([role=status])+:not([role=status])]:-mt-px\"\n\taria-label=\"Zoom\"\n>\n\t<button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tZoom in</button\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tZoom out\n\t</button>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for two to five actions that belong together, and for a split button: one main action with its alternatives in a menu.",
+    "whenNotToUse": "Don't use to pick one option that stays selected; use ToggleGroup. Don't use for many mixed controls; use Toolbar, which has arrow key movement. Don't join actions that are unrelated.",
+    "commonMistakes": [
+      "Leaving out aria-label, so the group has no name",
+      "Leaving the menu button of a split button without its own accessible name",
+      "Mixing variants in one group; only the first and last corners are rounded, so they must look alike",
+      "Wrapping a button in a div; it must be a direct child to be joined"
+    ],
+    "relatedComponents": [
+      "html-button",
+      "html-dropdown-menu"
+    ],
+    "accessibilityNotes": "Has the group role and needs a name. Each button stays its own Tab stop, and the focus ring is drawn above the neighboring button. Separators are decorative and hidden from assistive technology.",
+    "tokenBudget": 1282
+  },
+  "tags": [
+    "button-group",
+    "split-button",
+    "actions",
+    "segmented",
+    "toolbar",
+    "html",
+    "tailwind"
+  ]
+}

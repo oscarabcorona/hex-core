@@ -1,0 +1,248 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "checkbox-card",
+  "displayName": "CheckboxCard",
+  "description": "A checkbox drawn as a card with a title, description and icon. The whole card toggles it.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "Card heading, and the accessible name of the checkbox"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Supporting text, read as the description of the checkbox"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Decorative icon shown before the text"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Extra non-interactive content under the description, such as a price"
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "description": "Controlled state: true, false or \"indeterminate\""
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "required": false,
+      "description": "State on first render when uncontrolled"
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new state: (checked: boolean | \"indeterminate\") => void"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "default": "on",
+      "description": "Value submitted when ticked"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the card"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require the card to be ticked before the form can be submitted"
+    },
+    {
+      "name": "aria-invalid",
+      "type": "boolean",
+      "required": false,
+      "description": "Mark the value as invalid"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "icon",
+      "description": "Decorative icon before the text",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "title",
+      "description": "Heading and accessible name",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "description",
+      "description": "Supporting text",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "children",
+      "description": "Extra content under the description",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/checkbox-card.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Checkbox, type CheckboxProps } from \"../checkbox/checkbox.js\";\n\n/** Props for {@link CheckboxCard}. */\nexport interface CheckboxCardProps\n\textends Pick<\n\t\tCheckboxProps,\n\t\t| \"checked\"\n\t\t| \"defaultChecked\"\n\t\t| \"onCheckedChange\"\n\t\t| \"name\"\n\t\t| \"value\"\n\t\t| \"disabled\"\n\t\t| \"required\"\n\t\t| \"aria-invalid\"\n\t> {\n\t/** Forwarded ref onto the checkbox button inside the card. */\n\tref?: React.Ref<HTMLButtonElement>;\n\t/** Card heading, and the checkbox's accessible name. */\n\ttitle: React.ReactNode;\n\t/** Supporting text, read as the checkbox's description. */\n\tdescription?: React.ReactNode;\n\t/** Decorative icon shown before the text. */\n\ticon?: React.ReactNode;\n\t/** Extra content under the description, such as a price. Keep it non-interactive. */\n\tchildren?: React.ReactNode;\n\t/** Additional class names on the card. */\n\tclassName?: string;\n}\n\n/**\n * A checkbox drawn as a card. The whole card toggles it, which suits options\n * that need a sentence or an icon to explain themselves.\n * @example\n * ```tsx\n * <CheckboxCard\n *   name=\"addons\"\n *   value=\"backups\"\n *   title=\"Daily backups\"\n *   description=\"Keep 30 days of history.\"\n * />\n * ```\n * @returns A label card containing a checkbox.\n */\nexport function CheckboxCard({\n\tref,\n\ttitle,\n\tdescription,\n\ticon,\n\tchildren,\n\tclassName,\n\tchecked: checkedProp,\n\tdefaultChecked = false,\n\tonCheckedChange,\n\t...checkboxProps\n}: CheckboxCardProps) {\n\tconst [innerChecked, setInnerChecked] = React.useState(defaultChecked);\n\tconst checked = checkedProp ?? innerChecked;\n\tconst cardRef = React.useRef<HTMLLabelElement>(null);\n\t/** The latest form reset. Its phase is above 0 only while listeners run. */\n\tconst resetRef = React.useRef<Event | null>(null);\n\t// Capture runs before the checkbox's own reset listener, which would report\n\t// the reset as if the user had pressed the card. It only notes the event: a\n\t// handler can still cancel the reset, so the state waits for useFormReset.\n\tReact.useEffect(() => {\n\t\tconst form = cardRef.current?.closest(\"form\");\n\t\tif (!form) return;\n\t\tconst noteReset = (event: Event) => {\n\t\t\tresetRef.current = event;\n\t\t};\n\t\tform.addEventListener(\"reset\", noteReset, true);\n\t\treturn () => form.removeEventListener(\"reset\", noteReset, true);\n\t}, []);\n\tuseFormReset(cardRef, () => setInnerChecked(defaultChecked));\n\tconst titleId = React.useId();\n\tconst descriptionId = React.useId();\n\treturn (\n\t\t<label\n\t\t\tref={cardRef}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex w-full cursor-pointer items-start gap-[var(--space-3,0.75rem)] rounded-lg border border-input bg-background p-[var(--space-4,1rem)] text-start text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"hover:border-ring/50 hover:shadow-md active:scale-[0.98] motion-reduce:active:scale-100\",\n\t\t\t\t\"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background\",\n\t\t\t\t\"has-[[data-state=checked]]:border-primary has-[[data-state=indeterminate]]:border-primary has-[[data-state=checked]]:bg-accent/50\",\n\t\t\t\t\"has-[[aria-invalid=true]]:border-destructive\",\n\t\t\t\t\"has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-muted/40 has-[:disabled]:text-muted-foreground has-[:disabled]:shadow-none has-[:disabled]:hover:border-input has-[:disabled]:active:scale-100\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t>\n\t\t\t{icon ? (\n\t\t\t\t<span aria-hidden=\"true\" className=\"mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-5\">\n\t\t\t\t\t{icon}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t\t<span className=\"grid min-w-0 flex-1 gap-[var(--space-1,0.25rem)]\">\n\t\t\t\t<span id={titleId} className=\"text-sm font-medium leading-5\">\n\t\t\t\t\t{title}\n\t\t\t\t</span>\n\t\t\t\t{description ? (\n\t\t\t\t\t<span id={descriptionId} className=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\t{description}\n\t\t\t\t\t</span>\n\t\t\t\t) : null}\n\t\t\t\t{children}\n\t\t\t</span>\n\t\t\t<Checkbox\n\t\t\t\tref={ref}\n\t\t\t\t// The card draws the focus ring.\n\t\t\t\tclassName=\"mt-0.5 focus-visible:ring-0 focus-visible:ring-offset-0\"\n\t\t\t\t{...checkboxProps}\n\t\t\t\tchecked={checked}\n\t\t\t\t// The browser resets the hidden input to this, so keep it on the shown state.\n\t\t\t\tdefaultChecked={checked === true}\n\t\t\t\tonCheckedChange={(next) => {\n\t\t\t\t\tif (resetRef.current?.eventPhase) return;\n\t\t\t\t\tsetInnerChecked(next);\n\t\t\t\t\tonCheckedChange?.(next);\n\t\t\t\t}}\n\t\t\t\taria-labelledby={titleId}\n\t\t\t\taria-describedby={description ? descriptionId : undefined}\n\t\t\t/>\n\t\t</label>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/checkbox.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport * as CheckboxPrimitive from \"@radix-ui/react-checkbox\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * An accessible checkbox component built on Radix UI.\n * Supports checked, unchecked, and indeterminate states with smooth animations.\n */\nexport type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>;\n\nconst Checkbox = React.forwardRef<\n\tReact.ComponentRef<typeof CheckboxPrimitive.Root>,\n\tCheckboxProps\n>(({ className, ...props }, ref) => (\n\t<CheckboxPrimitive.Root\n\t\tref={ref}\n\t\tclassName={cn(\n\t\t\t\"group h-4 w-4 shrink-0 rounded-sm border border-input\",\n\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\"hover:border-ring/50 hover:shadow-md\",\n\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\"data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:text-primary-foreground\",\n\t\t\t\"data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:text-primary-foreground\",\n\t\t\tclassName,\n\t\t)}\n\t\t{...props}\n\t>\n\t\t<CheckboxPrimitive.Indicator className={cn(\"flex items-center justify-center text-current\")}>\n\t\t\t{/* ✓ when checked; dash when indeterminate. The Root has `group`, so each icon\n\t\t\t    shows only when the Root's data-state matches. */}\n\t\t\t<svg\n\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\tclassName=\"hidden h-3.5 w-3.5 group-data-[state=checked]:block\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t>\n\t\t\t\t<polyline points=\"20 6 9 17 4 12\" />\n\t\t\t</svg>\n\t\t\t<svg\n\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\tclassName=\"hidden h-3.5 w-3.5 group-data-[state=indeterminate]:block\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t>\n\t\t\t\t<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\" />\n\t\t\t</svg>\n\t\t</CheckboxPrimitive.Indicator>\n\t</CheckboxPrimitive.Root>\n));\nCheckbox.displayName = \"Checkbox\";\n\nexport { Checkbox };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@radix-ui/react-checkbox",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/checkbox/checkbox",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "foreground",
+    "primary",
+    "accent",
+    "muted-foreground",
+    "ring",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Add-on",
+      "description": "An optional extra with its price",
+      "code": "<CheckboxCard\n  name=\"addons\"\n  value=\"backups\"\n  defaultChecked\n  title=\"Daily backups\"\n  description=\"Keep 30 days of history.\"\n>\n  <span className=\"text-sm font-medium\">$5 a month</span>\n</CheckboxCard>",
+      "composition": [
+        "form",
+        "pricing",
+        "multi-select"
+      ]
+    },
+    {
+      "title": "Set of cards",
+      "description": "Two cards in a labelled group, sharing one field name",
+      "code": "<div role=\"group\" aria-label=\"Integrations\" className=\"grid gap-3 sm:grid-cols-2\">\n  <CheckboxCard name=\"apps\" value=\"calendar\" title=\"Calendar\" description=\"Sync events both ways.\" />\n  <CheckboxCard name=\"apps\" value=\"chat\" title=\"Chat\" description=\"Post updates to a channel.\" />\n</div>",
+      "composition": [
+        "form",
+        "onboarding",
+        "grid"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a few optional choices that each need a sentence, a price or an icon to be understood: add-ons, integrations, onboarding interests. Any number can be ticked.",
+    "whenNotToUse": "Don't use for short plain options (use Checkbox or CheckboxGroup). Don't use when only one card may be picked (use RadioCard). Don't use for a card that opens a page (use Card with a link).",
+    "commonMistakes": [
+      "Putting a link or a button inside the card: a control inside a label is confusing to click and to announce",
+      "Rendering several cards without a labelled role=\"group\" or fieldset around them",
+      "Writing the only explanation in the icon, which is hidden from screen readers"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using CheckboxCard for plans where one must be chosen",
+        "insteadUse": "radio-card",
+        "why": "Checkboxes say that several can be picked. RadioCard announces one choice and moves with the arrow keys."
+      },
+      {
+        "mistake": "Using CheckboxCard as a large link",
+        "insteadUse": "card",
+        "why": "A checkbox is announced as a state to change, not as a place to go."
+      }
+    ],
+    "relatedComponents": [
+      "checkbox",
+      "radio-card",
+      "checkbox-group",
+      "card"
+    ],
+    "accessibilityNotes": "The card is a label around a real checkbox, so pointer users can press anywhere and keyboard users get one Tab stop that toggles with Space. The title is the accessible name and the description is linked with aria-describedby. The focus ring is drawn around the whole card. The tick shows the state in addition to the border color.",
+    "tokenBudget": 2255
+  },
+  "tags": [
+    "checkbox",
+    "card",
+    "option",
+    "form",
+    "selectable"
+  ]
+}

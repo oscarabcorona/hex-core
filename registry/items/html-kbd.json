@@ -1,0 +1,108 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-kbd",
+  "displayName": "Kbd",
+  "description": "A keyboard key, or a combination of keys, for showing shortcuts. Symbols such as ⌘ and ⇧ are read by name in screen readers.",
+  "category": "primitive",
+  "subcategory": "display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Height of the key.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "20px high.",
+          "useWhen": "inside a menu row, tooltip or input"
+        },
+        {
+          "value": "md",
+          "description": "24px high.",
+          "useWhen": "inside a sentence or a table of shortcuts"
+        },
+        {
+          "value": "lg",
+          "description": "32px high.",
+          "useWhen": "a shortcut that is the subject, such as an onboarding step"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/kbd.html",
+      "content": "<!-- Example: Key combination | Read as Command plus K -->\n<kbd class=\"inline-flex items-center gap-1 font-sans text-xs text-muted-foreground\"\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t><span aria-hidden=\"true\">⌘</span><span class=\"sr-only\">Command</span></kbd\n\t><span aria-hidden=\"true\">+</span><span class=\"sr-only\"> plus </span\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>K</kbd\n\t></kbd\n>\n\n<!-- Example: Key sequence | Keys pressed one after the other -->\n<kbd class=\"inline-flex items-center gap-1 font-sans text-xs text-muted-foreground\"\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>G</kbd\n\t><span aria-hidden=\"true\">then</span><span class=\"sr-only\"> then </span\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>H</kbd\n\t></kbd\n>\n\n<!-- Example: Inside a sentence | A single key in running text -->\n<p class=\"text-sm\">\n\tPress\n\t<kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-5 min-w-5 px-1 text-[0.6875rem]\"\n\t\t>Esc</kbd\n\t>\n\tto close the panel.\n</p>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Key combination",
+      "description": "Read as Command plus K",
+      "code": "<kbd class=\"inline-flex items-center gap-1 font-sans text-xs text-muted-foreground\"\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t><span aria-hidden=\"true\">⌘</span><span class=\"sr-only\">Command</span></kbd\n\t><span aria-hidden=\"true\">+</span><span class=\"sr-only\"> plus </span\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>K</kbd\n\t></kbd\n>"
+    },
+    {
+      "title": "Key sequence",
+      "description": "Keys pressed one after the other",
+      "code": "<kbd class=\"inline-flex items-center gap-1 font-sans text-xs text-muted-foreground\"\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>G</kbd\n\t><span aria-hidden=\"true\">then</span><span class=\"sr-only\"> then </span\n\t><kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-6 min-w-6 px-1.5 text-xs\"\n\t\t>H</kbd\n\t></kbd\n>"
+    },
+    {
+      "title": "Inside a sentence",
+      "description": "A single key in running text",
+      "code": "<p class=\"text-sm\">\n\tPress\n\t<kbd\n\t\tclass=\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm h-5 min-w-5 px-1 text-[0.6875rem]\"\n\t\t>Esc</kbd\n\t>\n\tto close the panel.\n</p>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to show which keys to press: shortcut lists, menu rows, tooltips and help text. Group keys that belong to one shortcut.",
+    "whenNotToUse": "Don't use for code, file names or commands (use inline-code). Don't use as a button, since a key drawn on screen does nothing when clicked (use button). Don't use for status or counts (use badge).",
+    "commonMistakes": [
+      "Writing a whole shortcut in one key, such as ⌘K: use one key each inside a group, so it is read correctly",
+      "Showing ⌘ to everyone: Windows and Linux users need Ctrl",
+      "Using an uncommon symbol without a label, so screen readers skip it"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Wrapping a terminal command in a key",
+        "insteadUse": "html-inline-code",
+        "why": "The kbd element means user input from the keyboard; a command is code."
+      },
+      {
+        "mistake": "Making a key clickable to run the shortcut",
+        "insteadUse": "html-button",
+        "why": "A key has no role, focus or keyboard support as a control."
+      }
+    ],
+    "relatedComponents": [
+      "html-tooltip",
+      "html-dropdown-menu",
+      "html-inline-code"
+    ],
+    "accessibilityNotes": "Uses the native kbd element, nested for a combination as HTML defines it. Symbols are hidden from screen readers and replaced with their name in hidden text, and the mark between keys is read as a word. The names are English; set your own for other languages. Showing a shortcut does not register it: the app must handle the keys.",
+    "tokenBudget": 448
+  },
+  "tags": [
+    "kbd",
+    "keyboard",
+    "shortcut",
+    "hotkey",
+    "key",
+    "html",
+    "tailwind"
+  ]
+}

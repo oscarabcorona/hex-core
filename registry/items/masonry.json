@@ -1,0 +1,184 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "masonry",
+  "displayName": "Masonry",
+  "description": "Packs items of different heights into responsive columns with CSS alone. Items run down each column, so what is seen, read aloud and reached with Tab agrees.",
+  "category": "component",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "columns",
+      "type": "object",
+      "required": false,
+      "default": {
+        "base": 1,
+        "sm": 2,
+        "lg": 3
+      },
+      "description": "One count from 1 to 6, or counts by breakpoint: { base, sm, md, lg, xl }"
+    },
+    {
+      "name": "gap",
+      "type": "enum",
+      "required": false,
+      "default": "md",
+      "description": "Space between items, both ways",
+      "enumValues": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "MasonryItem elements"
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root element"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra classes, merged with the defaults"
+    }
+  ],
+  "variants": [
+    {
+      "name": "gap",
+      "description": "Space between items, both ways",
+      "values": [
+        {
+          "value": "sm",
+          "description": "0.5rem",
+          "useWhen": "items are images that read as one set"
+        },
+        {
+          "value": "md",
+          "description": "1rem",
+          "useWhen": "items are cards of text"
+        },
+        {
+          "value": "lg",
+          "description": "1.5rem",
+          "useWhen": "the page is spacious and the items are large"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "MasonryItem elements, each kept whole within its column",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/masonry.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Number of columns a masonry layout can have. */\nexport type MasonryColumnCount = 1 | 2 | 3 | 4 | 5 | 6;\n\n/** Column counts by screen width. Each applies from its breakpoint upward. */\nexport interface MasonryColumns {\n\t/** Columns on the smallest screens. */\n\tbase?: MasonryColumnCount;\n\t/** Columns from 40rem. */\n\tsm?: MasonryColumnCount;\n\t/** Columns from 48rem. */\n\tmd?: MasonryColumnCount;\n\t/** Columns from 64rem. */\n\tlg?: MasonryColumnCount;\n\t/** Columns from 80rem. */\n\txl?: MasonryColumnCount;\n}\n\n/** Space between masonry items. */\nexport type MasonryGap = \"sm\" | \"md\" | \"lg\";\n\n/** Props for {@link Masonry}. */\nexport interface MasonryProps extends React.HTMLAttributes<HTMLUListElement> {\n\t/** Forwarded ref onto the list element. */\n\tref?: React.Ref<HTMLUListElement>;\n\t/** One column count for every screen, or counts by breakpoint. */\n\tcolumns?: MasonryColumnCount | MasonryColumns;\n\t/** Space between items, both ways. */\n\tgap?: MasonryGap;\n}\n\n/** Props for {@link MasonryItem}. */\nexport interface MasonryItemProps extends React.LiHTMLAttributes<HTMLLIElement> {\n\t/** Forwarded ref onto the list item element. */\n\tref?: React.Ref<HTMLLIElement>;\n}\n\n// Written out in full: Tailwind only generates classes it can read in source.\nconst COLUMN_CLASSES: Record<keyof MasonryColumns, Record<MasonryColumnCount, string>> = {\n\tbase: {\n\t\t1: \"columns-1\",\n\t\t2: \"columns-2\",\n\t\t3: \"columns-3\",\n\t\t4: \"columns-4\",\n\t\t5: \"columns-5\",\n\t\t6: \"columns-6\",\n\t},\n\tsm: {\n\t\t1: \"sm:columns-1\",\n\t\t2: \"sm:columns-2\",\n\t\t3: \"sm:columns-3\",\n\t\t4: \"sm:columns-4\",\n\t\t5: \"sm:columns-5\",\n\t\t6: \"sm:columns-6\",\n\t},\n\tmd: {\n\t\t1: \"md:columns-1\",\n\t\t2: \"md:columns-2\",\n\t\t3: \"md:columns-3\",\n\t\t4: \"md:columns-4\",\n\t\t5: \"md:columns-5\",\n\t\t6: \"md:columns-6\",\n\t},\n\tlg: {\n\t\t1: \"lg:columns-1\",\n\t\t2: \"lg:columns-2\",\n\t\t3: \"lg:columns-3\",\n\t\t4: \"lg:columns-4\",\n\t\t5: \"lg:columns-5\",\n\t\t6: \"lg:columns-6\",\n\t},\n\txl: {\n\t\t1: \"xl:columns-1\",\n\t\t2: \"xl:columns-2\",\n\t\t3: \"xl:columns-3\",\n\t\t4: \"xl:columns-4\",\n\t\t5: \"xl:columns-5\",\n\t\t6: \"xl:columns-6\",\n\t},\n};\n\nconst GAP_CLASSES: Record<MasonryGap, string> = {\n\tsm: \"[--masonry-gap:var(--gap-sm,0.5rem)]\",\n\tmd: \"[--masonry-gap:var(--gap-md,1rem)]\",\n\tlg: \"[--masonry-gap:var(--gap-lg,1.5rem)]\",\n};\n\nconst DEFAULT_COLUMNS: MasonryColumns = { base: 1, sm: 2, lg: 3 };\n\n/**\n * Packs items of different heights into columns with CSS alone, so it renders\n * on the server and never shifts after load.\n *\n * Items run down the first column, then down the next. That is also their\n * order in the document, so what is seen, read aloud and reached with Tab\n * always agrees.\n * @example\n * ```tsx\n * <Masonry columns={{ base: 1, md: 3 }}>\n *   <MasonryItem>First note</MasonryItem>\n *   <MasonryItem>Second note</MasonryItem>\n * </Masonry>\n * ```\n * @returns A list laid out in columns.\n */\nfunction Masonry({ columns = DEFAULT_COLUMNS, gap = \"md\", className, ref, ...props }: MasonryProps) {\n\tconst counts: MasonryColumns = typeof columns === \"number\" ? { base: columns } : columns;\n\treturn (\n\t\t<ul\n\t\t\tref={ref}\n\t\t\t// Safari drops the list role when the bullets are removed.\n\t\t\trole=\"list\"\n\t\t\tclassName={cn(\n\t\t\t\t\"m-0 list-none p-0 [column-gap:var(--masonry-gap)]\",\n\t\t\t\tGAP_CLASSES[gap],\n\t\t\t\tCOLUMN_CLASSES.base[counts.base ?? 1],\n\t\t\t\tcounts.sm && COLUMN_CLASSES.sm[counts.sm],\n\t\t\t\tcounts.md && COLUMN_CLASSES.md[counts.md],\n\t\t\t\tcounts.lg && COLUMN_CLASSES.lg[counts.lg],\n\t\t\t\tcounts.xl && COLUMN_CLASSES.xl[counts.xl],\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n\n/**\n * One item of a {@link Masonry} list, kept whole within its column.\n * @returns A list item.\n */\nfunction MasonryItem({ className, ref, ...props }: MasonryItemProps) {\n\treturn (\n\t\t<li\n\t\t\tref={ref}\n\t\t\t// Padding, unlike a margin, is never dropped at a column break, so\n\t\t\t// every column starts at the same height.\n\t\t\tclassName={cn(\"break-inside-avoid pb-[var(--masonry-gap)]\", className)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n\nexport { Masonry, MasonryItem };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [],
+  "examples": [
+    {
+      "title": "Notes",
+      "description": "Cards of different lengths",
+      "code": "<Masonry columns={{ base: 1, sm: 2, lg: 3 }} aria-label=\"Notes\">\n  <MasonryItem>\n    <p className=\"rounded-md border p-4 text-sm\">Agree on the scope.</p>\n  </MasonryItem>\n  <MasonryItem>\n    <p className=\"rounded-md border p-4 text-sm\">\n      Talk to five customers who left. Ask what they tried next, and what would bring them back.\n    </p>\n  </MasonryItem>\n  <MasonryItem>\n    <p className=\"rounded-md border p-4 text-sm\">Shorten the signup page.</p>\n  </MasonryItem>\n</Masonry>",
+      "composition": [
+        "card",
+        "list"
+      ]
+    },
+    {
+      "title": "Fixed columns with a small gap",
+      "description": "Two columns on every screen",
+      "code": "<Masonry columns={2} gap=\"sm\">\n  <MasonryItem><div className=\"h-32 rounded-md bg-muted\" /></MasonryItem>\n  <MasonryItem><div className=\"h-20 rounded-md bg-muted\" /></MasonryItem>\n  <MasonryItem><div className=\"h-24 rounded-md bg-muted\" /></MasonryItem>\n</Masonry>",
+      "composition": [
+        "gallery"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a set of items with different heights and no strict order: notes, quotes, photos in their own proportions.",
+    "whenNotToUse": "Don't use when the order matters from left to right, such as search results or newest first; use Grid. Don't use for items of equal height; Grid is simpler. Don't use with loading on scroll, because new items move the old ones between columns.",
+    "commonMistakes": [
+      "Expecting the second item to sit beside the first; items run down a column before the next one starts",
+      "Adding a margin to the items; the gap already covers it and the columns become uneven",
+      "Leaving images without a width and height; the columns move as they load",
+      "Asking for more columns than there are items, which leaves empty space at the end"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Laying out ranked results in masonry",
+        "insteadUse": "grid",
+        "why": "Grid runs across the row, so the best results share the top line."
+      },
+      {
+        "mistake": "Building a photo viewer from masonry alone",
+        "insteadUse": "lightbox",
+        "why": "Masonry only places the pictures. Lightbox opens them at full size with paging."
+      }
+    ],
+    "relatedComponents": [
+      "grid",
+      "lightbox",
+      "card",
+      "stack"
+    ],
+    "accessibilityNotes": "A list, so screen readers announce how many items there are. The visual order down each column is the document order, so reading and focus never jump between columns. It keeps the list role in Safari, which drops it from lists without bullets.",
+    "tokenBudget": 1263
+  },
+  "tags": [
+    "masonry",
+    "layout",
+    "columns",
+    "gallery",
+    "grid"
+  ]
+}

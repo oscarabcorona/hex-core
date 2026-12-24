@@ -4,7 +4,7 @@
 [![downloads](https://img.shields.io/npm/dm/@hex-core/components.svg)](https://www.npmjs.com/package/@hex-core/components)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/oscarabcorona/hex-core/blob/main/LICENSE)
 
-AI-native React components — Radix UI + Tailwind CSS + CVA, with machine-readable schemas for every component.
+AI-native React components — Radix UI and Base UI + Tailwind CSS + CVA, with machine-readable schemas for every component.
 
 ## Install
 
@@ -51,13 +51,13 @@ The barrel re-exports everything together, so it's marked client. Existing barre
 
 ### Client-only components
 
-Everything else — anything backed by Radix portals/triggers, hooks, `react-hook-form`, `cmdk`, `vaul`, `sonner`, `react-day-picker`, `input-otp`, or `react-resizable-panels`. Each of those modules ships with its own `"use client"` so importing it from a Server Component still works (Next.js sees the directive at the import boundary).
+Everything else — anything backed by Radix or Base UI, hooks, `embla-carousel-react`, `react-hook-form`, `cmdk`, `vaul`, `sonner`, `react-day-picker`, `input-otp`, or `react-resizable-panels`. Each of those modules ships with its own `"use client"` so importing it from a Server Component still works (Next.js sees the directive at the import boundary).
 
 ## What's inside
 
-67 components across primitives (Button, Input, Checkbox, …) and compounds (Combobox, DataTable, Command, …), plus 43 section blocks composed into 8 page recipes. Every component ships with:
+138 components across primitives (Button, Input, NumberField, …) and compounds (Combobox, DataTable, Schedule, Chart, …), plus 43 section blocks composed into 8 page recipes. Every component ships with:
 
-- Radix UI headless foundation where applicable
+- A Radix UI foundation, or Base UI where Radix has no equivalent (`NumberField`, `Autocomplete`, `Listbox`)
 - CVA variants (`default`, `outline`, `ghost`, etc.)
 - Canonical `transition-all duration-200 ease-out`
 - HSL design tokens — override via CSS vars, no JS config needed

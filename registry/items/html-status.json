@@ -1,0 +1,131 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-status",
+  "displayName": "Status",
+  "description": "A dot and a visible label for the state of a person or service: online, away, busy or offline. Each state has its own dot shape as well as color.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "status",
+      "description": "The state, shown by color, shape and label.",
+      "values": [
+        {
+          "value": "online",
+          "description": "Solid dot.",
+          "useWhen": "a person is available, or a service is working"
+        },
+        {
+          "value": "away",
+          "description": "Half-filled dot.",
+          "useWhen": "a person is idle, or a service is degraded"
+        },
+        {
+          "value": "busy",
+          "description": "Dot with a bar.",
+          "useWhen": "a person must not be disturbed, or a service is down"
+        },
+        {
+          "value": "offline",
+          "description": "Hollow dot.",
+          "useWhen": "a person has left, or a service is turned off"
+        }
+      ],
+      "default": "none (required)"
+    },
+    {
+      "name": "size",
+      "description": "Size of the dot and label.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "12px label.",
+          "useWhen": "table cells and secondary lines"
+        },
+        {
+          "value": "md",
+          "description": "14px label.",
+          "useWhen": "headers, cards and lists"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/status.html",
+      "content": "<!-- Example: Presence | The four states with their default labels -->\n<div class=\"flex flex-wrap gap-4\">\n\t<span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--chart-2,var(--primary)))] size-2.5\"\n\t\t></span\n\t\t><span>Online</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-[hsl(var(--chart-4,var(--primary)))] bg-[linear-gradient(to_right,hsl(var(--chart-4,var(--primary)))_50%,transparent_50%)] size-2.5\"\n\t\t></span\n\t\t><span>Away</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-destructive before:h-0.5 before:w-1/2 before:rounded-full before:bg-destructive-foreground size-2.5\"\n\t\t></span\n\t\t><span>Busy</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground size-2.5\"\n\t\t></span\n\t\t><span>Offline</span></span\n\t>\n</div>\n\n<!-- Example: Service health | Your own words for the same states -->\n<div class=\"grid gap-2\">\n\t<span class=\"inline-flex items-center font-medium text-foreground gap-1.5 text-xs\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--chart-2,var(--primary)))] size-2\"\n\t\t></span\n\t\t><span>API: working</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-1.5 text-xs\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-[hsl(var(--chart-4,var(--primary)))] bg-[linear-gradient(to_right,hsl(var(--chart-4,var(--primary)))_50%,transparent_50%)] size-2\"\n\t\t></span\n\t\t><span>Email: delayed</span></span\n\t>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "chart-2",
+    "chart-4",
+    "primary",
+    "destructive",
+    "destructive-foreground",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Presence",
+      "description": "The four states with their default labels",
+      "code": "<div class=\"flex flex-wrap gap-4\">\n\t<span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--chart-2,var(--primary)))] size-2.5\"\n\t\t></span\n\t\t><span>Online</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-[hsl(var(--chart-4,var(--primary)))] bg-[linear-gradient(to_right,hsl(var(--chart-4,var(--primary)))_50%,transparent_50%)] size-2.5\"\n\t\t></span\n\t\t><span>Away</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-destructive before:h-0.5 before:w-1/2 before:rounded-full before:bg-destructive-foreground size-2.5\"\n\t\t></span\n\t\t><span>Busy</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-2 text-sm\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground size-2.5\"\n\t\t></span\n\t\t><span>Offline</span></span\n\t>\n</div>"
+    },
+    {
+      "title": "Service health",
+      "description": "Your own words for the same states",
+      "code": "<div class=\"grid gap-2\">\n\t<span class=\"inline-flex items-center font-medium text-foreground gap-1.5 text-xs\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--chart-2,var(--primary)))] size-2\"\n\t\t></span\n\t\t><span>API: working</span></span\n\t><span class=\"inline-flex items-center font-medium text-foreground gap-1.5 text-xs\"\n\t\t><span\n\t\t\taria-hidden=\"true\"\n\t\t\tclass=\"inline-flex shrink-0 items-center justify-center rounded-full border-2 border-[hsl(var(--chart-4,var(--primary)))] bg-[linear-gradient(to_right,hsl(var(--chart-4,var(--primary)))_50%,transparent_50%)] size-2\"\n\t\t></span\n\t\t><span>Email: delayed</span></span\n\t>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for the current state of a person, device or service, in lists, tables and headers. Write your own label when the default word is too general.",
+    "whenNotToUse": "Don't use for a message the user must act on (use alert). Don't use for a category or a workflow stage (use badge). Don't use for a dot on the corner of an avatar (use indicator).",
+    "commonMistakes": [
+      "Hiding the label to save space, which leaves only the dot",
+      "A label that disagrees with the state, such as a solid dot beside Not available",
+      "Using it for progress: these are states, not steps"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Placing a status over the corner of an avatar",
+        "insteadUse": "html-indicator",
+        "why": "Indicator handles the position and overlap; Status is laid out in the text."
+      },
+      {
+        "mistake": "Showing order stages such as Paid or Shipped",
+        "insteadUse": "html-badge",
+        "why": "Presence states don't map to a workflow, and the dot shapes would mislead."
+      }
+    ],
+    "relatedComponents": [
+      "html-indicator",
+      "html-badge",
+      "html-alert"
+    ],
+    "accessibilityNotes": "The label is always visible text and the dot is hidden from assistive tech. The four dots differ in shape too, for people who can't tell the colors apart. A change is not announced: put the status in an element with aria-live='polite' if people need to hear it.",
+    "tokenBudget": 608
+  },
+  "tags": [
+    "status",
+    "presence",
+    "online",
+    "offline",
+    "busy",
+    "health",
+    "dot",
+    "html",
+    "tailwind"
+  ]
+}

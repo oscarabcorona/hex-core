@@ -1,0 +1,97 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-message-diff",
+  "displayName": "MessageDiff",
+  "description": "Two assistant answers to the same prompt, side by side, with the words that differ marked. For comparing models, prompts or retries.",
+  "category": "ai",
+  "subcategory": "chat",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "collapseBelow",
+      "description": "The screen width from which the two answers sit side by side.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "Side by side from 640px.",
+          "useWhen": "both answers are a sentence or two"
+        },
+        {
+          "value": "md",
+          "description": "Side by side from 768px.",
+          "useWhen": "the comparison has the width of the page to itself"
+        },
+        {
+          "value": "lg",
+          "description": "Side by side from 1024px.",
+          "useWhen": "the page also has a sidebar, or the answers hold code or tables"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/message-diff.html",
+      "content": "<!-- Example: Before and after a prompt change | Plain strings, so the words that differ are marked. -->\n<div\n\trole=\"group\"\n\taria-label=\"Compare answers\"\n\tclass=\"grid w-full grid-cols-1 gap-[var(--space-3,0.75rem)] md:grid-cols-2\"\n>\n\t<figure\n\t\tdata-side=\"left\"\n\t\tclass=\"m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground\"\n\t>\n\t\t<figcaption\n\t\t\tclass=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground/[0.08] bg-muted/30 px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-xs\"\n\t\t>\n\t\t\t<span class=\"font-medium text-foreground\">Prompt v1</span\n\t\t\t><span class=\"tabular-nums text-muted-foreground\">1.2s</span>\n\t\t</figcaption>\n\t\t<div\n\t\t\tdata-role=\"assistant\"\n\t\t\tclass=\"w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground block min-w-0 flex-1 break-words whitespace-pre-wrap\"\n\t\t>\n\t\t\tGive\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>30</mark\n\t\t\t>\n\t\t\tdays of written notice.\n\t\t</div>\n\t</figure>\n\t<figure\n\t\tdata-side=\"right\"\n\t\tclass=\"m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground\"\n\t>\n\t\t<figcaption\n\t\t\tclass=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground/[0.08] bg-muted/30 px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-xs\"\n\t\t>\n\t\t\t<span class=\"font-medium text-foreground\">Prompt v2</span\n\t\t\t><span class=\"tabular-nums text-muted-foreground\">1.6s</span>\n\t\t</figcaption>\n\t\t<div\n\t\t\tdata-role=\"assistant\"\n\t\t\tclass=\"w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground block min-w-0 flex-1 break-words whitespace-pre-wrap\"\n\t\t>\n\t\t\tGive\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>60</mark\n\t\t\t>\n\t\t\tdays of written notice\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>by email</mark\n\t\t\t>.\n\t\t</div>\n\t</figure>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "card",
+    "card-foreground",
+    "border",
+    "muted",
+    "muted-foreground",
+    "foreground",
+    "chart-4"
+  ],
+  "examples": [
+    {
+      "title": "Before and after a prompt change",
+      "description": "Plain strings, so the words that differ are marked.",
+      "code": "<div\n\trole=\"group\"\n\taria-label=\"Compare answers\"\n\tclass=\"grid w-full grid-cols-1 gap-[var(--space-3,0.75rem)] md:grid-cols-2\"\n>\n\t<figure\n\t\tdata-side=\"left\"\n\t\tclass=\"m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground\"\n\t>\n\t\t<figcaption\n\t\t\tclass=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground/[0.08] bg-muted/30 px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-xs\"\n\t\t>\n\t\t\t<span class=\"font-medium text-foreground\">Prompt v1</span\n\t\t\t><span class=\"tabular-nums text-muted-foreground\">1.2s</span>\n\t\t</figcaption>\n\t\t<div\n\t\t\tdata-role=\"assistant\"\n\t\t\tclass=\"w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground block min-w-0 flex-1 break-words whitespace-pre-wrap\"\n\t\t>\n\t\t\tGive\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>30</mark\n\t\t\t>\n\t\t\tdays of written notice.\n\t\t</div>\n\t</figure>\n\t<figure\n\t\tdata-side=\"right\"\n\t\tclass=\"m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground\"\n\t>\n\t\t<figcaption\n\t\t\tclass=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground/[0.08] bg-muted/30 px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-xs\"\n\t\t>\n\t\t\t<span class=\"font-medium text-foreground\">Prompt v2</span\n\t\t\t><span class=\"tabular-nums text-muted-foreground\">1.6s</span>\n\t\t</figcaption>\n\t\t<div\n\t\t\tdata-role=\"assistant\"\n\t\t\tclass=\"w-full gap-3 px-4 py-3 text-sm transition-colors duration-[var(--duration-normal,200ms)] ease-out bg-card text-card-foreground block min-w-0 flex-1 break-words whitespace-pre-wrap\"\n\t\t>\n\t\t\tGive\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>60</mark\n\t\t\t>\n\t\t\tdays of written notice\n\t\t\t<mark\n\t\t\t\tclass=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t>by email</mark\n\t\t\t>.\n\t\t</div>\n\t</figure>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "When a person compares two answers to the same prompt: two models, two prompt versions, or an answer before and after a retry. Pass plain strings to mark the words that differ, and use the footer to collect a preference.",
+    "whenNotToUse": "Use Branch to flip between versions of one answer inside a chat. Use MessageList for turns that follow each other. Use CompareTable to compare features rather than text. It compares two answers only, not three or more.",
+    "commonMistakes": [
+      "Passing rendered Markdown and expecting marked words: only two plain strings are compared",
+      "Comparing answers to different prompts: nearly every word is marked and the result says nothing",
+      "Reading a mark as an error: it only means the text is on that side and not on the other",
+      "Putting the score or latency in the content: it is then compared as text. Use meta"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Comparing two source files",
+        "insteadUse": "html-code-block",
+        "why": "There are no line numbers, syntax colors or added and removed rows here. Show a patch in a code block with the diff language."
+      }
+    ],
+    "relatedComponents": [
+      "html-message"
+    ],
+    "accessibilityNotes": "The pair is a named group and each answer is a figure named by its label. Differing words use the mark element with an underline as well as a tint, so they do not rely on color. Most screen readers do not announce mark, so state the outcome in words when the difference matters. Give the footer buttons names that say which answer they pick.",
+    "tokenBudget": 762
+  },
+  "tags": [
+    "ai",
+    "evals",
+    "diff",
+    "compare",
+    "message",
+    "preference",
+    "html",
+    "tailwind"
+  ]
+}

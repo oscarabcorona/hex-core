@@ -1,0 +1,170 @@
+import type { ComponentSchemaDefinition } from "@hex-core/registry";
+
+/** Machine-readable spec for Listbox. */
+export const listboxSchema: ComponentSchemaDefinition = {
+	name: "listbox",
+	displayName: "Listbox",
+	description: "An always-visible list of options to pick one or several from, with labelled groups, arrow key navigation and typing to jump.",
+	category: "component",
+	subcategory: "forms",
+	props: [
+		{
+			name: "multiple",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Allow several selected options. Changes value from a string to a string[]",
+		},
+		{
+			name: "value",
+			type: "string",
+			required: false,
+			description: "Controlled value: string or null, or string[] when multiple",
+		},
+		{
+			name: "defaultValue",
+			type: "string",
+			required: false,
+			description: "Value on first render when uncontrolled, in the same shape as value",
+		},
+		{
+			name: "onValueChange",
+			type: "function",
+			required: false,
+			description: "Called with the new value: (value: string | null) => void, or (value: string[]) => void when multiple",
+		},
+		{
+			name: "name",
+			type: "string",
+			required: false,
+			description: "Form field name. Each selected value is submitted under it",
+		},
+		{
+			name: "disabled",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Disable the whole list. ListboxItem takes its own disabled too",
+		},
+		{
+			name: "required",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Announce that a choice is required. It does not block submission",
+		},
+		{
+			name: "orientation",
+			type: "enum",
+			required: false,
+			default: "vertical",
+			description: "Layout and arrow key direction",
+			enumValues: ["vertical", "horizontal"],
+		},
+		{
+			name: "ListboxItem.value",
+			type: "string",
+			required: true,
+			description: "Value of the option, unique in the list",
+		},
+		{
+			name: "ListboxItem.textValue",
+			type: "string",
+			required: false,
+			description: "Text that typing matches against. Defaults to the text content",
+		},
+		{
+			name: "ListboxGroup.label",
+			type: "ReactNode",
+			required: true,
+			description: "Heading and accessible name of a group",
+		},
+		{
+			name: "aria-label",
+			type: "string",
+			required: false,
+			description: "Accessible name, when there is no visible label",
+		},
+		{
+			name: "aria-labelledby",
+			type: "string",
+			required: false,
+			description: "Id of the visible element that labels the control",
+		},
+		{
+			name: "className",
+			type: "string",
+			required: false,
+			description: "Additional class names",
+		},
+	],
+	variants: [],
+	slots: [
+		{
+			name: "ListboxItem",
+			description: "One option",
+			required: true,
+			acceptedTypes: ["ListboxItem"],
+		},
+		{
+			name: "ListboxGroup",
+			description: "A labelled section of options",
+			required: false,
+			acceptedTypes: ["ListboxGroup"],
+		},
+	],
+	dependencies: {
+		npm: ["@base-ui/react@~1.10.0", "clsx", "tailwind-merge"],
+		internal: ["lib/utils"],
+		peer: ["react", "react-dom"],
+	},
+	tokensUsed: [
+		"background",
+		"foreground",
+		"input",
+		"accent",
+		"accent-foreground",
+		"muted-foreground",
+		"ring",
+		"destructive",
+	],
+	examples: [
+		{
+			title: "Grouped regions",
+			description: "One choice from two groups",
+			code: "<Listbox aria-label=\"Region\" defaultValue=\"fra\">\n  <ListboxGroup label=\"Europe\">\n    <ListboxItem value=\"fra\">Frankfurt</ListboxItem>\n    <ListboxItem value=\"dub\">Dublin</ListboxItem>\n  </ListboxGroup>\n  <ListboxGroup label=\"Americas\">\n    <ListboxItem value=\"iad\">Virginia</ListboxItem>\n  </ListboxGroup>\n</Listbox>",
+			composition: ["form", "single-answer", "list"],
+		},
+		{
+			title: "Several days",
+			description: "A multiple list submitted with a form",
+			code: "<Listbox multiple name=\"days\" aria-label=\"Working days\" defaultValue={[\"mon\", \"tue\"]}>\n  <ListboxItem value=\"mon\">Monday</ListboxItem>\n  <ListboxItem value=\"tue\">Tuesday</ListboxItem>\n  <ListboxItem value=\"wed\">Wednesday</ListboxItem>\n</Listbox>",
+			composition: ["form", "multi-select", "list"],
+		},
+	],
+	ai: {
+		whenToUse: "Use when a list of about five to fifty options should stay visible while the user compares and picks: regions, columns, permissions, the left side of a master-detail view. It is one Tab stop however long it is.",
+		whenNotToUse: "Don't use when space is tight (use Select). Don't use when the user needs to search (use Combobox or Command). Don't use for a list of actions (use DropdownMenu). Don't use for navigation links (use Sidebar).",
+		commonMistakes: [
+			"Leaving out aria-label or aria-labelledby, so the list has no name",
+			"Putting buttons or links inside ListboxItem: options cannot hold other controls",
+			"Passing a string as value together with multiple, or an array without it",
+			"Relying on required to stop a submission. Check the value yourself",
+		],
+		antiPatterns: [
+			{
+				mistake: "Using Listbox for a short choice in a narrow form",
+				insteadUse: "select",
+				why: "Select takes one line until it is opened. A listbox always takes the height of its options.",
+			},
+			{
+				mistake: "Using Listbox for a menu of commands",
+				insteadUse: "dropdown-menu",
+				why: "Options are announced as selected or not selected. Menu items are announced as actions.",
+			},
+		],
+		relatedComponents: ["select", "combobox", "command", "radio-group", "transfer-list"],
+		accessibilityNotes: "role=\"listbox\" with role=\"option\" children and role=\"group\" sections named by their heading. Tab reaches the list once, on the selected option. Arrow keys, Home, End and typed letters move; Enter and Space select. With multiple, Shift extends a range and Ctrl or Command + A selects all. Selected options show a check mark, not only a color. The root needs aria-label or aria-labelledby.",
+	},
+	tags: ["listbox", "list", "select", "multi-select", "options", "form"],
+};

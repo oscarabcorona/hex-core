@@ -351,7 +351,7 @@ function readLibFiles(libDir: string): RegistryFile[] {
 	if (!fs.existsSync(libDir)) return files;
 
 	for (const file of fs.readdirSync(libDir).sort()) {
-		if (file.endsWith(".ts") || file.endsWith(".tsx")) {
+		if (/\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file)) {
 			files.push({
 				path: `lib/${file}`,
 				content: fs.readFileSync(path.join(libDir, file), "utf-8"),

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-marker",
+  "displayName": "Marker",
+  "description": "A divider or short note between the messages of a conversation: a date, a compacted context, a model change, or an error that belongs to no message.",
+  "category": "ai",
+  "subcategory": "chat",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "How much the marker stands out.",
+      "values": [
+        {
+          "value": "line",
+          "description": "Text between two rules.",
+          "useWhen": "it separates parts of the conversation: a date, a model change, a new topic"
+        },
+        {
+          "value": "note",
+          "description": "Text in a bordered box.",
+          "useWhen": "the user should read it: what was compacted, a limit, a failed connection"
+        }
+      ],
+      "default": "line"
+    },
+    {
+      "name": "tone",
+      "description": "What the marker reports.",
+      "values": [
+        {
+          "value": "neutral",
+          "description": "Muted text, no icon.",
+          "useWhen": "it is structure rather than news: dates, unread lines, compacted context"
+        },
+        {
+          "value": "info",
+          "description": "Blue info icon.",
+          "useWhen": "something changed and nothing is wrong: the model, a tool, a participant"
+        },
+        {
+          "value": "success",
+          "description": "Green check icon.",
+          "useWhen": "something finished: memory saved, file indexed"
+        },
+        {
+          "value": "warning",
+          "description": "Amber warning icon.",
+          "useWhen": "the user may need to act soon: a limit is near, the context is almost full"
+        },
+        {
+          "value": "error",
+          "description": "Red text and icon.",
+          "useWhen": "something failed outside any one message: connection lost, session expired"
+        }
+      ],
+      "default": "neutral"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/marker.html",
+      "content": "<!-- Example: Date divider | Separates the messages of two days. -->\n<div\n\tdata-tone=\"neutral\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs py-[var(--space-2,0.5rem)] text-center before:h-px before:min-w-4 before:flex-1 before:bg-border before:content-[''] after:h-px after:min-w-4 after:flex-1 after:bg-border after:content-[''] text-muted-foreground\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<div class=\"min-w-0 break-words\"><time datetime=\"2026-03-14\">Saturday, March 14</time></div>\n\t</div>\n</div>\n\n<!-- Example: Context compacted | A note that tells the user earlier messages were summarized. -->\n<div\n\tdata-tone=\"neutral\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs rounded-md border px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-start text-muted-foreground border-border bg-muted/40\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<div class=\"min-w-0 break-words\">\n\t\t\tContext compacted. The first 42 messages are now a summary.\n\t\t</div>\n\t</div>\n</div>\n\n<!-- Example: Model changed | A small divider with the info icon. -->\n<div\n\tdata-tone=\"info\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs py-[var(--space-2,0.5rem)] text-center before:h-px before:min-w-4 before:flex-1 before:bg-border before:content-[''] after:h-px after:min-w-4 after:flex-1 after:bg-border after:content-[''] text-foreground\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<span aria-hidden=\"true\" class=\"shrink-0 [&_svg]:size-3.5\"\n\t\t\t><svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"1.5\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\tclass=\"text-[hsl(var(--chart-3,var(--primary)))]\"\n\t\t\t>\n\t\t\t\t<circle cx=\"8\" cy=\"8\" r=\"6\"></circle>\n\t\t\t\t<path d=\"M8 7.5V11M8 5h.01\"></path></svg\n\t\t></span>\n\t\t<div class=\"min-w-0 break-words\"><span class=\"sr-only\">Info: </span>Model changed to Large</div>\n\t</div>\n</div>\n\n<!-- Example: Lost connection | An error that belongs to the conversation, not to one message. -->\n<div\n\tdata-tone=\"error\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs rounded-md border px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-start text-destructive border-destructive/50 bg-destructive/5\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<span aria-hidden=\"true\" class=\"shrink-0 [&_svg]:size-3.5\"\n\t\t\t><svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"1.5\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\tclass=\"text-destructive\"\n\t\t\t>\n\t\t\t\t<circle cx=\"8\" cy=\"8\" r=\"6\"></circle>\n\t\t\t\t<path d=\"M6 6l4 4M10 6l-4 4\"></path></svg\n\t\t></span>\n\t\t<div class=\"min-w-0 break-words\">\n\t\t\t<span class=\"sr-only\">Error: </span>The connection was lost. Your last message was not sent.\n\t\t</div>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "border",
+    "muted",
+    "muted-foreground",
+    "foreground",
+    "destructive",
+    "chart-2",
+    "chart-3",
+    "chart-4"
+  ],
+  "examples": [
+    {
+      "title": "Date divider",
+      "description": "Separates the messages of two days.",
+      "code": "<div\n\tdata-tone=\"neutral\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs py-[var(--space-2,0.5rem)] text-center before:h-px before:min-w-4 before:flex-1 before:bg-border before:content-[''] after:h-px after:min-w-4 after:flex-1 after:bg-border after:content-[''] text-muted-foreground\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<div class=\"min-w-0 break-words\"><time datetime=\"2026-03-14\">Saturday, March 14</time></div>\n\t</div>\n</div>"
+    },
+    {
+      "title": "Context compacted",
+      "description": "A note that tells the user earlier messages were summarized.",
+      "code": "<div\n\tdata-tone=\"neutral\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs rounded-md border px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-start text-muted-foreground border-border bg-muted/40\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<div class=\"min-w-0 break-words\">\n\t\t\tContext compacted. The first 42 messages are now a summary.\n\t\t</div>\n\t</div>\n</div>"
+    },
+    {
+      "title": "Model changed",
+      "description": "A small divider with the info icon.",
+      "code": "<div\n\tdata-tone=\"info\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs py-[var(--space-2,0.5rem)] text-center before:h-px before:min-w-4 before:flex-1 before:bg-border before:content-[''] after:h-px after:min-w-4 after:flex-1 after:bg-border after:content-[''] text-foreground\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<span aria-hidden=\"true\" class=\"shrink-0 [&_svg]:size-3.5\"\n\t\t\t><svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"1.5\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\tclass=\"text-[hsl(var(--chart-3,var(--primary)))]\"\n\t\t\t>\n\t\t\t\t<circle cx=\"8\" cy=\"8\" r=\"6\"></circle>\n\t\t\t\t<path d=\"M8 7.5V11M8 5h.01\"></path></svg\n\t\t></span>\n\t\t<div class=\"min-w-0 break-words\"><span class=\"sr-only\">Info: </span>Model changed to Large</div>\n\t</div>\n</div>"
+    },
+    {
+      "title": "Lost connection",
+      "description": "An error that belongs to the conversation, not to one message.",
+      "code": "<div\n\tdata-tone=\"error\"\n\tclass=\"flex w-full items-center gap-[var(--space-3,0.75rem)] text-xs rounded-md border px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-start text-destructive border-destructive/50 bg-destructive/5\"\n>\n\t<div class=\"flex min-w-0 items-center gap-1.5\">\n\t\t<span aria-hidden=\"true\" class=\"shrink-0 [&_svg]:size-3.5\"\n\t\t\t><svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"1.5\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\tclass=\"text-destructive\"\n\t\t\t>\n\t\t\t\t<circle cx=\"8\" cy=\"8\" r=\"6\"></circle>\n\t\t\t\t<path d=\"M6 6l4 4M10 6l-4 4\"></path></svg\n\t\t></span>\n\t\t<div class=\"min-w-0 break-words\">\n\t\t\t<span class=\"sr-only\">Error: </span>The connection was lost. Your last message was not sent.\n\t\t</div>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Between messages, for things that happened to the conversation itself: a new day, a model change, compacted context, a lost connection. Use the line variant for structure and the note variant for text the user should read.",
+    "whenNotToUse": "Use Message for anything a person or the assistant said. Use Alert for a problem with the whole page. Use Separator for a plain rule without text. Use LoadingIndicator while the assistant is working.",
+    "commonMistakes": [
+      "Using the error tone for a failed tool call: that failure belongs in the ToolCall, next to its input",
+      "Writing a paragraph in the line variant: the rules shrink to nothing. Switch to the note variant",
+      "Passing only dateTime without text: the machine-readable date is never shown, so write the date as the text too",
+      "Marking every message with its time: put a marker only where the day changes"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using a marker for a problem that blocks the whole page",
+        "insteadUse": "html-alert",
+        "why": "A marker scrolls away with the messages. An alert stays in place and is announced at once."
+      },
+      {
+        "mistake": "Using a marker for text the assistant wrote",
+        "insteadUse": "html-message",
+        "why": "A marker is the app talking. Message shows who is speaking and gives long text room."
+      }
+    ],
+    "relatedComponents": [
+      "html-message",
+      "html-alert",
+      "html-context"
+    ],
+    "accessibilityNotes": "The text is read in order with the messages. The rules and the icon are hidden from screen readers, and every tone but neutral adds a hidden word (Info, Success, Warning, Error), so it never relies on color. It is not a live region on its own: put it inside the message list, which announces new content, or add role=\"status\" if the list is not one.",
+    "tokenBudget": 921
+  },
+  "tags": [
+    "ai",
+    "chat",
+    "divider",
+    "date",
+    "note",
+    "system",
+    "conversation",
+    "html",
+    "tailwind"
+  ]
+}

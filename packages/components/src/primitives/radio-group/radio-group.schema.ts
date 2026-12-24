@@ -69,13 +69,13 @@ export const radioGroupSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for mutually exclusive choices from a short list (2-5 options) where all options should be visible. Pair each RadioGroupItem with a Label.",
 		whenNotToUse:
-			"Don't use for many options (use Select). Don't use for boolean toggles (use Switch or Checkbox). Don't use for multi-select.",
+			"Don't use for many options (use Select). Don't use for boolean toggles (use Switch or Checkbox). Don't use for multi-select (use CheckboxGroup). When each option needs a description or an icon, use RadioCard. To switch between views of the same content, use SegmentedControl.",
 		commonMistakes: [
 			"Missing Label for each RadioGroupItem",
 			"Using for more than 5 options (use Select)",
 			"Using htmlFor id mismatch between Label and RadioGroupItem",
 		],
-		relatedComponents: ["select", "checkbox", "label"],
+		relatedComponents: ["select", "checkbox", "label", "radio-card", "segmented-control", "rating"],
 		accessibilityNotes:
 			"Radix implements the WAI-ARIA radio group pattern. Arrow keys move focus+selection. Radix handles aria-checked, role='radiogroup', role='radio'.",
 		tokenBudget: 749,

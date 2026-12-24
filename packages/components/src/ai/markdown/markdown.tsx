@@ -10,7 +10,8 @@ import { Reasoning } from "../reasoning/reasoning.js";
 import { Sources, type SourceRef } from "../sources/sources.js";
 import { ToolCall } from "../tool-call/tool-call.js";
 import type { ToolCallState } from "../types.js";
-import { cn, safeUrl } from "../../lib/utils.js";
+import { safeUrl } from "../../lib/safe-url.js";
+import { cn } from "../../lib/utils.js";
 import { closeUnterminated } from "./close-unterminated.js";
 import { remarkAdmonitions } from "./remark-admonitions.js";
 

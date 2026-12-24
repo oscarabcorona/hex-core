@@ -6,6 +6,26 @@
   "homepage": "https://hex-core.dev",
   "items": [
     {
+      "name": "angle-slider",
+      "displayName": "AngleSlider",
+      "description": "Circular slider for a direction or rotation from 0 to 359 degrees. Drag the dial or use the keyboard; it wraps around at the top.",
+      "category": "primitive",
+      "subcategory": "input",
+      "tags": [
+        "angle",
+        "rotation",
+        "dial",
+        "knob",
+        "degrees",
+        "slider",
+        "gradient"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2459
+    },
+    {
       "name": "aspect-ratio",
       "displayName": "Aspect Ratio",
       "description": "Constrain children to a specific width-to-height ratio (e.g. 16/9 for video, 1/1 for square).",
@@ -56,6 +76,43 @@
       "tokenBudget": 374
     },
     {
+      "name": "basic-select",
+      "displayName": "Basic Select",
+      "description": "The browser's own select element with Hex styling. Phones open their system picker, and forms, autofill and validation work with no extra code.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "select",
+        "native select",
+        "dropdown",
+        "form",
+        "options"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 979
+    },
+    {
+      "name": "blockquote",
+      "displayName": "Blockquote",
+      "description": "A quotation with an optional speaker and linked source, marked up as a figure so the caption is never read as part of the quote.",
+      "category": "primitive",
+      "subcategory": "content",
+      "tags": [
+        "blockquote",
+        "quote",
+        "cite",
+        "citation",
+        "pull-quote"
+      ],
+      "internalDeps": [
+        "lib/safe-url",
+        "lib/utils"
+      ],
+      "tokenBudget": 629
+    },
+    {
       "name": "button",
       "displayName": "Button",
       "description": "A versatile button component with multiple variants, sizes, and states. Supports icons, loading state, and composition via asChild.",
@@ -89,6 +146,44 @@
       "tokenBudget": 640
     },
     {
+      "name": "checkbox-card",
+      "displayName": "CheckboxCard",
+      "description": "A checkbox drawn as a card with a title, description and icon. The whole card toggles it.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "checkbox",
+        "card",
+        "option",
+        "form",
+        "selectable"
+      ],
+      "internalDeps": [
+        "primitives/checkbox/checkbox",
+        "lib/utils"
+      ],
+      "tokenBudget": 2255
+    },
+    {
+      "name": "checkbox-group",
+      "displayName": "CheckboxGroup",
+      "description": "A set of related checkboxes with one shared list of values, and an optional select-all parent that shows a mixed state when only some are ticked.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "checkbox",
+        "group",
+        "select-all",
+        "indeterminate",
+        "multi-select",
+        "form"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2708
+    },
+    {
       "name": "cluster",
       "displayName": "Cluster",
       "description": "Horizontal flex flow with wrap and token-bound gap. Use for tag lists, button rows, breadcrumbs, and any group of equally-weighted inline items.",
@@ -108,6 +203,27 @@
       "tokenBudget": 1124
     },
     {
+      "name": "color-swatch",
+      "displayName": "Color Swatch",
+      "description": "A named color sample, and a radio group of swatches for picking one color from a fixed set you supply.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "color",
+        "swatch",
+        "palette",
+        "radio",
+        "picker",
+        "form",
+        "variant",
+        "theme"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2776
+    },
+    {
       "name": "container",
       "displayName": "Container",
       "description": "Centered max-width wrapper that constrains content to readable widths. Sizes map to `--container-prose-*` prose-width tokens; padding maps to `--space-*`.",
@@ -124,6 +240,25 @@
         "lib/utils"
       ],
       "tokenBudget": 618
+    },
+    {
+      "name": "copy-button",
+      "displayName": "Copy Button",
+      "description": "Button that copies text to the clipboard, swaps its icon to confirm, and announces the result. Handles a refused or missing clipboard.",
+      "category": "primitive",
+      "subcategory": "actions",
+      "tags": [
+        "copy",
+        "clipboard",
+        "button",
+        "share",
+        "code"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 2486
     },
     {
       "name": "empty",
@@ -158,6 +293,24 @@
       "tokenBudget": 833
     },
     {
+      "name": "focus-trap",
+      "displayName": "Focus Trap",
+      "description": "Keeps keyboard focus inside a container, sets where it starts, and returns it afterwards. Handles nested traps and children that come and go.",
+      "category": "primitive",
+      "subcategory": "overlay",
+      "tags": [
+        "focus",
+        "keyboard",
+        "modal",
+        "accessibility",
+        "trap"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1938
+    },
+    {
       "name": "grid",
       "displayName": "Grid",
       "description": "CSS grid with column-count presets and token-bound gap. Pass `cols=\"auto-fit\"` + `minColWidth` for responsive grids without media queries.",
@@ -177,6 +330,82 @@
       "tokenBudget": 1469
     },
     {
+      "name": "highlight",
+      "displayName": "Highlight",
+      "description": "Marks every occurrence of one or more search terms in a piece of text. Ignores case by default and treats terms as literal text, so symbols are safe.",
+      "category": "primitive",
+      "subcategory": "content",
+      "tags": [
+        "highlight",
+        "mark",
+        "search",
+        "match",
+        "filter"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 786
+    },
+    {
+      "name": "image",
+      "displayName": "Image",
+      "description": "An image that reserves its space, shows a placeholder while loading and a fallback when it fails. Also detects images that finished or failed before the page hydrated.",
+      "category": "primitive",
+      "subcategory": "display",
+      "tags": [
+        "image",
+        "img",
+        "picture",
+        "photo",
+        "fallback",
+        "placeholder",
+        "aspect-ratio"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1455
+    },
+    {
+      "name": "indicator",
+      "displayName": "Indicator",
+      "description": "A small dot or count pinned to a corner of another element, with text for screen readers and an optional pulse for ongoing activity.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "tags": [
+        "indicator",
+        "dot",
+        "count",
+        "notification",
+        "unread",
+        "badge",
+        "presence"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1174
+    },
+    {
+      "name": "inline-code",
+      "displayName": "Inline Code",
+      "description": "A short piece of code inside a sentence: a variable, file name or command. Scales with the text around it and wraps when long.",
+      "category": "primitive",
+      "subcategory": "content",
+      "tags": [
+        "code",
+        "inline",
+        "monospace",
+        "snippet",
+        "docs"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 206
+    },
+    {
       "name": "input",
       "displayName": "Input",
       "description": "A styled text input with smooth focus transitions, shadow effects, and full HTML input compatibility.",
@@ -191,6 +420,24 @@
       ],
       "internalDeps": [],
       "tokenBudget": 337
+    },
+    {
+      "name": "kbd",
+      "displayName": "Kbd",
+      "description": "A keyboard key, or a combination of keys, for showing shortcuts. Symbols such as ⌘ and ⇧ are read by name in screen readers.",
+      "category": "primitive",
+      "subcategory": "display",
+      "tags": [
+        "kbd",
+        "keyboard",
+        "shortcut",
+        "hotkey",
+        "key"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1003
     },
     {
       "name": "label",
@@ -208,6 +455,26 @@
       "tokenBudget": 173
     },
     {
+      "name": "link",
+      "displayName": "Link",
+      "description": "A styled text link with an external variant that shows an icon and says it opens in a new tab. Drops unsafe URL schemes, and can style the link of any router.",
+      "category": "primitive",
+      "subcategory": "navigation",
+      "tags": [
+        "link",
+        "anchor",
+        "url",
+        "external",
+        "navigation",
+        "href"
+      ],
+      "internalDeps": [
+        "lib/safe-url",
+        "lib/utils"
+      ],
+      "tokenBudget": 1154
+    },
+    {
       "name": "loading",
       "displayName": "Loading",
       "description": "A composed loading-placeholder pattern for lists, cards, and stacks. Skeleton is the atom; Loading is the canonical molecule most surfaces want.",
@@ -223,6 +490,123 @@
         "primitives/skeleton/skeleton"
       ],
       "tokenBudget": 1096
+    },
+    {
+      "name": "mask-input",
+      "displayName": "Mask Input",
+      "description": "Text input that formats as you type against a fixed pattern such as (999) 999-9999. It reports the raw and the formatted text and keeps the caret in place.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "mask",
+        "format",
+        "pattern",
+        "phone",
+        "expiry",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 3303
+    },
+    {
+      "name": "meter",
+      "displayName": "Meter",
+      "description": "Shows a measurement inside a known range, such as disk use or a score. Low, high and optimum bounds turn into zones that are named in words as well as color.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "tags": [
+        "meter",
+        "gauge",
+        "level",
+        "quota",
+        "usage",
+        "strength"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "lib/chart-palette"
+      ],
+      "tokenBudget": 1471
+    },
+    {
+      "name": "number-field",
+      "displayName": "Number Field",
+      "description": "Number input with stepper buttons, min, max and step, and locale-aware formatting such as currency or percent. The value is a number, never a string.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "number",
+        "stepper",
+        "quantity",
+        "currency",
+        "spinbutton",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2699
+    },
+    {
+      "name": "number-formatter",
+      "displayName": "Number Formatter",
+      "description": "Formats a number for a locale as plain, currency, percent, compact, unit or bytes, with the same text on the server and in the browser.",
+      "category": "primitive",
+      "subcategory": "data-display",
+      "tags": [
+        "number",
+        "currency",
+        "percent",
+        "bytes",
+        "format",
+        "intl",
+        "locale",
+        "price"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1458
+    },
+    {
+      "name": "password-field",
+      "displayName": "Password Field",
+      "description": "Password input with a show and hide toggle, a slot for a strength meter, and the right autofill hint for sign-in or sign-up. It hides the text again on submit.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "password",
+        "secret",
+        "sign-in",
+        "sign-up",
+        "toggle",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2303
+    },
+    {
+      "name": "portal",
+      "displayName": "Portal",
+      "description": "Renders children into the page body, or a container you choose, after mount. Escapes clipping and stacking without hydration mismatches.",
+      "category": "primitive",
+      "subcategory": "layout",
+      "tags": [
+        "portal",
+        "teleport",
+        "overlay",
+        "stacking-context",
+        "ssr"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 399
     },
     {
       "name": "progress",
@@ -243,6 +627,64 @@
       "tokenBudget": 313
     },
     {
+      "name": "progress-circle",
+      "displayName": "Progress Circle",
+      "description": "Circular or semi-circular progress indicator with an optional center label. Shows a known amount or an unknown wait, and renders on the server.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "tags": [
+        "progress",
+        "circle",
+        "ring",
+        "gauge",
+        "spinner",
+        "donut"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1172
+    },
+    {
+      "name": "qr-code",
+      "displayName": "QR Code",
+      "description": "QR code drawn as SVG on the server, with error-correction levels, a quiet zone and an optional center logo. Stays dark on light in dark mode, so it always scans.",
+      "category": "primitive",
+      "subcategory": "data-display",
+      "tags": [
+        "qr",
+        "barcode",
+        "scan",
+        "share",
+        "link",
+        "two-factor"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1476
+    },
+    {
+      "name": "radio-card",
+      "displayName": "RadioCard",
+      "description": "A radio group whose options are cards with a title, description and icon. The whole card selects the option.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "radio",
+        "card",
+        "option",
+        "plan",
+        "form",
+        "selectable"
+      ],
+      "internalDeps": [
+        "primitives/radio-group/radio-group",
+        "lib/utils"
+      ],
+      "tokenBudget": 2526
+    },
+    {
       "name": "radio-group",
       "displayName": "Radio Group",
       "description": "A set of mutually exclusive radio options. Built on Radix UI RadioGroup with roving focus and arrow-key navigation.",
@@ -257,6 +699,25 @@
       ],
       "internalDeps": [],
       "tokenBudget": 474
+    },
+    {
+      "name": "rating",
+      "displayName": "Rating",
+      "description": "Star rating that works as an input or as a read-only score. Supports half steps, clearing, and a custom symbol. A read-only rating is announced as one image, such as \"4.5 out of 5\".",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "rating",
+        "stars",
+        "review",
+        "score",
+        "feedback",
+        "form"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 3063
     },
     {
       "name": "scroll-area",
@@ -275,6 +736,62 @@
         "lib/utils"
       ],
       "tokenBudget": 622
+    },
+    {
+      "name": "scroll-shadow",
+      "displayName": "Scroll Shadow",
+      "description": "Scroll area that fades its edges only where more content is waiting, vertically or horizontally, and is scrollable by keyboard.",
+      "category": "primitive",
+      "subcategory": "layout",
+      "tags": [
+        "scroll",
+        "fade",
+        "overflow",
+        "mask",
+        "horizontal-scroll"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1376
+    },
+    {
+      "name": "search-field",
+      "displayName": "Search Field",
+      "description": "Search input with a leading icon and a clear button. Enter runs the search and Escape empties the field.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "search",
+        "filter",
+        "query",
+        "clear",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2148
+    },
+    {
+      "name": "segmented-control",
+      "displayName": "SegmentedControl",
+      "description": "Compact single-choice control: two to five short options side by side, with an indicator that slides to the selected one. Built on native radio inputs.",
+      "category": "primitive",
+      "subcategory": "forms",
+      "tags": [
+        "segmented",
+        "toggle",
+        "radio",
+        "switcher",
+        "tabs",
+        "filter"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2858
     },
     {
       "name": "select",
@@ -324,6 +841,24 @@
         "lib/utils"
       ],
       "tokenBudget": 113
+    },
+    {
+      "name": "skip-nav",
+      "displayName": "Skip Nav",
+      "description": "Skip link that appears on focus, plus the target it jumps to, so keyboard users can pass repeated navigation. Server-safe.",
+      "category": "primitive",
+      "subcategory": "navigation",
+      "tags": [
+        "skip-link",
+        "accessibility",
+        "keyboard",
+        "navigation",
+        "landmark"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 584
     },
     {
       "name": "slider",
@@ -377,6 +912,26 @@
         "lib/utils"
       ],
       "tokenBudget": 1120
+    },
+    {
+      "name": "status",
+      "displayName": "Status",
+      "description": "A dot and a visible label for the state of a person or service: online, away, busy or offline. Each state has its own dot shape as well as color.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "tags": [
+        "status",
+        "presence",
+        "online",
+        "offline",
+        "busy",
+        "health",
+        "dot"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 593
     },
     {
       "name": "switch",
@@ -462,6 +1017,45 @@
       "tokenBudget": 965
     },
     {
+      "name": "typography",
+      "displayName": "Typography",
+      "description": "Text styles on one type scale: Heading with the outline level separate from the visual size, body Text, Lead and Muted presets, and a Prose wrapper that styles long rich content.",
+      "category": "primitive",
+      "subcategory": "content",
+      "tags": [
+        "typography",
+        "heading",
+        "text",
+        "title",
+        "paragraph",
+        "lead",
+        "prose",
+        "article"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2523
+    },
+    {
+      "name": "visually-hidden",
+      "displayName": "Visually Hidden",
+      "description": "Hides text on screen while keeping it available to screen readers, with an option to reveal it on focus. Server-safe.",
+      "category": "primitive",
+      "subcategory": "display",
+      "tags": [
+        "screen-reader",
+        "sr-only",
+        "accessibility",
+        "hidden",
+        "a11y"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 325
+    },
+    {
       "name": "accordion",
       "displayName": "Accordion",
       "description": "A vertically stacked set of collapsible content sections. Built on Radix UI Accordion.",
@@ -476,6 +1070,25 @@
       ],
       "internalDeps": [],
       "tokenBudget": 652
+    },
+    {
+      "name": "action-bar",
+      "displayName": "Action Bar",
+      "description": "Bar of bulk actions that appears once items are selected, with the count and a clear button. Announced politely, never takes focus.",
+      "category": "component",
+      "subcategory": "actions",
+      "tags": [
+        "bulk-actions",
+        "selection",
+        "toolbar",
+        "multi-select",
+        "contextual"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 2606
     },
     {
       "name": "alert",
@@ -513,6 +1126,64 @@
       "tokenBudget": 1424
     },
     {
+      "name": "autocomplete",
+      "displayName": "Autocomplete",
+      "description": "Text input that suggests completions but accepts anything. The value is the text itself, unlike Combobox, whose value must be one of the options.",
+      "category": "component",
+      "subcategory": "input",
+      "tags": [
+        "autocomplete",
+        "typeahead",
+        "suggestions",
+        "search",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2598
+    },
+    {
+      "name": "avatar-group",
+      "displayName": "Avatar Group",
+      "description": "Overlapping avatars for a set of people, with a limit that turns the rest into \"+N\" and a name that gives the total to screen readers.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "avatar-group",
+        "avatar",
+        "stack",
+        "members",
+        "team",
+        "people",
+        "facepile"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/avatar/avatar"
+      ],
+      "tokenBudget": 1012
+    },
+    {
+      "name": "back-to-top",
+      "displayName": "Back to Top",
+      "description": "Button that appears after scrolling and returns to the top of the page or a container, honoring reduced motion and moving focus along.",
+      "category": "component",
+      "subcategory": "navigation",
+      "tags": [
+        "scroll-to-top",
+        "navigation",
+        "long-page",
+        "reduced-motion"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 2055
+    },
+    {
       "name": "breadcrumb",
       "displayName": "Breadcrumb",
       "description": "A path trail showing the user's location within a hierarchy, with links back to ancestors and a non-interactive current page.",
@@ -531,6 +1202,24 @@
       "tokenBudget": 1079
     },
     {
+      "name": "button-group",
+      "displayName": "Button Group",
+      "description": "Joins related buttons into one control, in a row or a column, with optional separators. Also the base for a split button with a menu.",
+      "category": "component",
+      "subcategory": "actions",
+      "tags": [
+        "button-group",
+        "split-button",
+        "actions",
+        "segmented",
+        "toolbar"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 871
+    },
+    {
       "name": "calendar",
       "displayName": "Calendar",
       "description": "Date grid built on react-day-picker v9. Supports single, multiple, and range selection modes. Keyboard navigable and localizable.",
@@ -545,7 +1234,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1549
+      "tokenBudget": 1597
     },
     {
       "name": "card",
@@ -562,6 +1251,70 @@
       ],
       "internalDeps": [],
       "tokenBudget": 623
+    },
+    {
+      "name": "carousel",
+      "displayName": "Carousel",
+      "description": "Slides that move by button, dot, arrow key or swipe, horizontally or vertically. Optional autoplay pauses on hover, focus and reduced motion, and has a stop button.",
+      "category": "component",
+      "subcategory": "display",
+      "tags": [
+        "carousel",
+        "slider",
+        "slideshow",
+        "gallery",
+        "swipe",
+        "autoplay"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 6015
+    },
+    {
+      "name": "cascader",
+      "displayName": "Cascader",
+      "description": "Picks one path through nested options, such as country, region and city. Each level opens as a column in a popover.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "cascader",
+        "nested",
+        "hierarchy",
+        "location",
+        "category",
+        "select",
+        "form"
+      ],
+      "internalDeps": [
+        "components/popover/popover",
+        "lib/utils"
+      ],
+      "tokenBudget": 4958
+    },
+    {
+      "name": "chart",
+      "displayName": "Chart",
+      "description": "Bar, line, area and pie charts (BarChart, LineChart, AreaChart, PieChart) drawn as responsive SVG without a charting library. Includes axes, a legend, tooltips for pointer and keyboard, and a data table for screen readers.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "chart",
+        "graph",
+        "bar-chart",
+        "line-chart",
+        "area-chart",
+        "pie-chart",
+        "donut",
+        "analytics",
+        "dashboard"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "lib/chart-palette"
+      ],
+      "tokenBudget": 14188
     },
     {
       "name": "collapsible",
@@ -643,6 +1396,24 @@
       "tokenBudget": 3359
     },
     {
+      "name": "compare-slider",
+      "displayName": "Compare Slider",
+      "description": "Lays two versions over each other with a draggable divider, for before and after pictures. Works by pointer and keyboard, horizontally or vertically.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "compare",
+        "before-after",
+        "image",
+        "divider",
+        "slider"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2188
+    },
+    {
       "name": "context-menu",
       "displayName": "Context Menu",
       "description": "Right-click (or long-press on touch) menu anchored to the trigger region. Same item vocabulary as DropdownMenu.",
@@ -658,6 +1429,25 @@
         "lib/utils"
       ],
       "tokenBudget": 1678
+    },
+    {
+      "name": "data-list",
+      "displayName": "Data List",
+      "description": "Label and value pairs in a real description list, side by side, stacked or in columns. Values wrap instead of being cut, so they copy whole.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "data-list",
+        "description-list",
+        "key-value",
+        "details",
+        "metadata",
+        "definition"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1043
     },
     {
       "name": "data-table",
@@ -680,6 +1470,27 @@
       "tokenBudget": 5075
     },
     {
+      "name": "date-field",
+      "displayName": "Date Field",
+      "description": "Typed date entry split into month, day and year segments in the locale's order. Each segment is a spinbutton: digits type and advance, arrows step.",
+      "category": "component",
+      "subcategory": "input",
+      "tags": [
+        "date",
+        "input",
+        "form",
+        "segmented",
+        "spinbutton",
+        "locale",
+        "birthday",
+        "keyboard"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 6178
+    },
+    {
       "name": "date-picker",
       "displayName": "Date Picker",
       "description": "Date input composed from Popover + Calendar. Shows the selected date formatted via date-fns, opens a calendar grid on click.",
@@ -697,7 +1508,56 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 3005
+      "tokenBudget": 3053
+    },
+    {
+      "name": "date-range-picker",
+      "displayName": "Date Range Picker",
+      "description": "Start and end date picker in one popover, with two months on wide screens, one on narrow ones, optional presets, limits and a clear button.",
+      "category": "component",
+      "subcategory": "input",
+      "tags": [
+        "date",
+        "range",
+        "calendar",
+        "input",
+        "popover",
+        "presets",
+        "period",
+        "booking",
+        "filter"
+      ],
+      "internalDeps": [
+        "components/calendar/calendar",
+        "components/popover/popover",
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 9931
+    },
+    {
+      "name": "date-time-picker",
+      "displayName": "Date Time Picker",
+      "description": "Date and time in one popover with one Date value. 12-hour or 24-hour clock, limits, and a time row you can type or step.",
+      "category": "component",
+      "subcategory": "input",
+      "tags": [
+        "date",
+        "time",
+        "datetime",
+        "calendar",
+        "input",
+        "popover",
+        "schedule",
+        "appointment"
+      ],
+      "internalDeps": [
+        "components/calendar/calendar",
+        "components/popover/popover",
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 10259
     },
     {
       "name": "dialog",
@@ -714,6 +1574,24 @@
       ],
       "internalDeps": [],
       "tokenBudget": 1454
+    },
+    {
+      "name": "direction-provider",
+      "displayName": "Direction Provider",
+      "description": "Sets left-to-right or right-to-left reading direction for the components inside, with a hook to read it.",
+      "category": "component",
+      "subcategory": "layout",
+      "tags": [
+        "rtl",
+        "ltr",
+        "i18n",
+        "direction",
+        "localization"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 393
     },
     {
       "name": "dnd",
@@ -786,6 +1664,63 @@
       "tokenBudget": 2281
     },
     {
+      "name": "editable",
+      "displayName": "Editable",
+      "description": "Text that turns into an input when clicked. Enter saves, Escape restores the old text, and leaving the input saves, discards or keeps editing.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "editable",
+        "inline edit",
+        "rename",
+        "edit in place",
+        "input"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2940
+    },
+    {
+      "name": "field",
+      "displayName": "Field",
+      "description": "Label, control, description and error message wired together by id, with built-in validation and no form library. For forms built on react-hook-form, use Form instead.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "field",
+        "form",
+        "label",
+        "validation",
+        "error",
+        "description"
+      ],
+      "internalDeps": [
+        "primitives/input/input",
+        "lib/utils"
+      ],
+      "tokenBudget": 2715
+    },
+    {
+      "name": "fieldset",
+      "displayName": "Fieldset",
+      "description": "Groups related fields under a shared legend and description, and can disable all of them at once.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "fieldset",
+        "legend",
+        "group",
+        "form",
+        "address"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 682
+    },
+    {
       "name": "file-tree",
       "displayName": "File Tree",
       "description": "Hierarchical tree view for files, folders, and any nested navigation. Implements the WAI-ARIA tree pattern with role='tree' / 'treeitem' / 'group', aria-level, aria-expanded, aria-selected, and full keyboard navigation (Up/Down/Left/Right/Home/End/Enter/Space).",
@@ -802,6 +1737,46 @@
         "lib/utils"
       ],
       "tokenBudget": 3485
+    },
+    {
+      "name": "floating-action-button",
+      "displayName": "Floating Action Button",
+      "description": "Round button for a screen's main action, pinned to a corner, or a speed dial that opens a short menu of labelled actions.",
+      "category": "component",
+      "subcategory": "actions",
+      "tags": [
+        "fab",
+        "speed-dial",
+        "floating",
+        "primary-action",
+        "mobile"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "components/dropdown-menu/dropdown-menu",
+        "lib/utils"
+      ],
+      "tokenBudget": 4283
+    },
+    {
+      "name": "floating-panel",
+      "displayName": "Floating Panel",
+      "description": "Window that floats over the page without blocking it. Move, resize and minimize it by pointer or keyboard; it always stays in view.",
+      "category": "component",
+      "subcategory": "overlay",
+      "tags": [
+        "window",
+        "draggable",
+        "resizable",
+        "non-modal",
+        "minimize",
+        "picture-in-picture"
+      ],
+      "internalDeps": [
+        "primitives/portal/portal",
+        "lib/utils"
+      ],
+      "tokenBudget": 4821
     },
     {
       "name": "form",
@@ -839,6 +1814,28 @@
       "tokenBudget": 383
     },
     {
+      "name": "input-group",
+      "displayName": "Input Group",
+      "description": "Input or textarea joined with text, icons or buttons inside one border, with a single shared focus ring.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "input group",
+        "addon",
+        "prefix",
+        "suffix",
+        "input",
+        "textarea"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/input/input",
+        "primitives/textarea/textarea",
+        "lib/utils"
+      ],
+      "tokenBudget": 3430
+    },
+    {
       "name": "input-otp",
       "displayName": "Input OTP",
       "description": "One-time-password / verification-code entry built on the input-otp library. Renders N character slots with active/caret state and auto-advance on type.",
@@ -856,6 +1853,26 @@
         "lib/utils"
       ],
       "tokenBudget": 864
+    },
+    {
+      "name": "item",
+      "displayName": "Item",
+      "description": "A list row with media, title, description and actions, and a group that makes a real list of them. The whole row can be a link while its actions stay usable.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "item",
+        "list",
+        "row",
+        "media",
+        "list-item",
+        "settings"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/link/link"
+      ],
+      "tokenBudget": 2664
     },
     {
       "name": "kanban",
@@ -878,6 +1895,106 @@
       "tokenBudget": 2231
     },
     {
+      "name": "lightbox",
+      "displayName": "Lightbox",
+      "description": "Full-screen image viewer on Dialog, with previous and next, captions, thumbnails, zoom, swipe and full keyboard control.",
+      "category": "component",
+      "subcategory": "overlay",
+      "tags": [
+        "lightbox",
+        "gallery",
+        "image-viewer",
+        "photo",
+        "zoom",
+        "fullscreen"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "components/dialog/dialog",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 7060
+    },
+    {
+      "name": "listbox",
+      "displayName": "Listbox",
+      "description": "An always-visible list of options to pick one or several from, with labelled groups, arrow key navigation and typing to jump.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "listbox",
+        "list",
+        "select",
+        "multi-select",
+        "options",
+        "form"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2483
+    },
+    {
+      "name": "loading-overlay",
+      "displayName": "Loading Overlay",
+      "description": "Covers its content while it loads, keeping it mounted but unusable, with an optional delay so short loads never flash.",
+      "category": "component",
+      "subcategory": "feedback",
+      "tags": [
+        "loading",
+        "overlay",
+        "busy",
+        "spinner",
+        "async",
+        "inert"
+      ],
+      "internalDeps": [
+        "primitives/loading/loading",
+        "lib/utils"
+      ],
+      "tokenBudget": 1870
+    },
+    {
+      "name": "masonry",
+      "displayName": "Masonry",
+      "description": "Packs items of different heights into responsive columns with CSS alone. Items run down each column, so what is seen, read aloud and reached with Tab agrees.",
+      "category": "component",
+      "subcategory": "layout",
+      "tags": [
+        "masonry",
+        "layout",
+        "columns",
+        "gallery",
+        "grid"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1263
+    },
+    {
+      "name": "mentions",
+      "displayName": "Mentions",
+      "description": "Textarea that suggests people, issues or anything else while the user types after a trigger such as @. Returns the plain text and the list of mentions in it.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "mentions",
+        "textarea",
+        "autocomplete",
+        "comment",
+        "at",
+        "hashtag",
+        "form"
+      ],
+      "internalDeps": [
+        "primitives/textarea/textarea",
+        "components/popover/popover",
+        "lib/utils"
+      ],
+      "tokenBudget": 5478
+    },
+    {
       "name": "menubar",
       "displayName": "Menubar",
       "description": "Desktop-app style menu bar (File / Edit / View). Horizontal menu strip with nested dropdowns.",
@@ -894,6 +2011,28 @@
         "lib/utils"
       ],
       "tokenBudget": 1450
+    },
+    {
+      "name": "month-picker",
+      "displayName": "Month Picker",
+      "description": "Inline grid for picking a whole month, quarter or year, with page navigation, limits and full grid keyboard support.",
+      "category": "component",
+      "subcategory": "input",
+      "tags": [
+        "date",
+        "month",
+        "quarter",
+        "year",
+        "calendar",
+        "input",
+        "period",
+        "billing",
+        "grid"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 6558
     },
     {
       "name": "multi-combobox",
@@ -935,6 +2074,28 @@
       "tokenBudget": 1406
     },
     {
+      "name": "overflow-list",
+      "displayName": "Overflow List",
+      "description": "One row that shows as many children as fit and puts the rest behind a +N button that opens them in a popover.",
+      "category": "component",
+      "subcategory": "layout",
+      "tags": [
+        "overflow",
+        "responsive",
+        "tags",
+        "truncate",
+        "more",
+        "collapse",
+        "row",
+        "toolbar"
+      ],
+      "internalDeps": [
+        "components/popover/popover",
+        "lib/utils"
+      ],
+      "tokenBudget": 2275
+    },
+    {
       "name": "pagination",
       "displayName": "Pagination",
       "description": "Composable pagination controls (Pagination / PaginationContent / PaginationItem / PaginationLink / PaginationPrevious / PaginationNext / PaginationEllipsis). Link-based by default — pair with client-side navigation or server params.",
@@ -951,6 +2112,47 @@
         "primitives/button/button"
       ],
       "tokenBudget": 1928
+    },
+    {
+      "name": "phone-input",
+      "displayName": "Phone Input",
+      "description": "Country selector and phone number input that produce one E.164 value such as +442079460958. It formats the value but does not validate that the number is real.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "phone",
+        "telephone",
+        "country code",
+        "e164",
+        "input"
+      ],
+      "internalDeps": [
+        "components/input-group/input-group",
+        "lib/utils"
+      ],
+      "tokenBudget": 7270
+    },
+    {
+      "name": "popconfirm",
+      "displayName": "Popconfirm",
+      "description": "Small confirmation anchored to its trigger, with an async action, pending and error states, and focus return.",
+      "category": "component",
+      "subcategory": "overlay",
+      "tags": [
+        "confirm",
+        "popover",
+        "delete",
+        "async",
+        "overlay",
+        "action",
+        "destructive"
+      ],
+      "internalDeps": [
+        "components/popover/popover",
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 2956
     },
     {
       "name": "popover",
@@ -984,6 +2186,58 @@
         "lib/utils"
       ],
       "tokenBudget": 749
+    },
+    {
+      "name": "rich-text",
+      "displayName": "RichText",
+      "description": "Rich text editor with a toolbar for bold, italic, strike, code, headings, lists, quotes, links, undo and redo. Gives HTML and JSON, works in forms, and has a read-only mode.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "editor",
+        "rich-text",
+        "wysiwyg",
+        "html",
+        "content",
+        "form",
+        "toolbar"
+      ],
+      "internalDeps": [
+        "lib/safe-url",
+        "lib/utils",
+        "primitives/button/button",
+        "primitives/input/input",
+        "components/popover/popover",
+        "components/toolbar/toolbar"
+      ],
+      "tokenBudget": 11348
+    },
+    {
+      "name": "schedule",
+      "displayName": "Schedule",
+      "description": "Event calendar with day, week and month views, side-by-side overlaps, an all-day row and selectable slots. No drag and drop in this version.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "calendar",
+        "schedule",
+        "events",
+        "week",
+        "month",
+        "day",
+        "agenda",
+        "booking",
+        "appointments",
+        "planner"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/toggle-group/toggle-group",
+        "primitives/toggle/toggle",
+        "lib/chart-palette",
+        "lib/utils"
+      ],
+      "tokenBudget": 12918
     },
     {
       "name": "sheet",
@@ -1037,6 +2291,44 @@
       "tokenBudget": 267
     },
     {
+      "name": "spoiler",
+      "displayName": "Spoiler",
+      "description": "Cuts long content to a height with a button to show the rest. Leaves the button out when the content fits, and keeps cut-off controls out of the tab order.",
+      "category": "component",
+      "subcategory": "disclosure",
+      "tags": [
+        "spoiler",
+        "show-more",
+        "read-more",
+        "truncate",
+        "collapse"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/button/button"
+      ],
+      "tokenBudget": 2444
+    },
+    {
+      "name": "stat",
+      "displayName": "Stat",
+      "description": "A key figure with its label, a trend shown by arrow, word and color, and help text. A group lays several out in equal columns.",
+      "category": "component",
+      "subcategory": "data-display",
+      "tags": [
+        "stat",
+        "metric",
+        "kpi",
+        "trend",
+        "dashboard",
+        "figure"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1476
+    },
+    {
       "name": "stepper",
       "displayName": "Stepper",
       "description": "Linear progress indicator for multi-step flows (form wizards, onboarding, checkout). Pure semantic <ol>/<li> with aria-current='step' on the active step and a per-step error status override.",
@@ -1072,6 +2364,25 @@
       "tokenBudget": 910
     },
     {
+      "name": "table-of-contents",
+      "displayName": "Table of Contents",
+      "description": "Navigation of a page's headings, given or found for you, nested by level, with the section being read marked as current.",
+      "category": "component",
+      "subcategory": "navigation",
+      "tags": [
+        "toc",
+        "headings",
+        "scroll-spy",
+        "docs",
+        "navigation",
+        "anchor"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 2096
+    },
+    {
       "name": "tabs",
       "displayName": "Tabs",
       "description": "A tabbed interface with accessible keyboard navigation. Built on Radix UI Tabs.",
@@ -1086,6 +2397,27 @@
       ],
       "internalDeps": [],
       "tokenBudget": 568
+    },
+    {
+      "name": "tags-input",
+      "displayName": "TagsInput",
+      "description": "Text input that turns free text into removable tags. Adds with Enter, a comma or a paste, with limits, duplicate handling and validation.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "tags",
+        "chips",
+        "tokens",
+        "keywords",
+        "input",
+        "form",
+        "email"
+      ],
+      "internalDeps": [
+        "primitives/tag/tag",
+        "lib/utils"
+      ],
+      "tokenBudget": 5590
     },
     {
       "name": "time-picker",
@@ -1135,7 +2467,7 @@
         "command-group"
       ],
       "internalDeps": [],
-      "tokenBudget": 1355
+      "tokenBudget": 1380
     },
     {
       "name": "tooltip",
@@ -1154,6 +2486,52 @@
       "tokenBudget": 365
     },
     {
+      "name": "tour",
+      "displayName": "Tour",
+      "description": "Step-by-step product tour that highlights elements, scrolls them into view and explains them, with keyboard support and focus return.",
+      "category": "component",
+      "subcategory": "overlay",
+      "tags": [
+        "onboarding",
+        "walkthrough",
+        "coachmark",
+        "spotlight",
+        "guide",
+        "product-tour"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/focus-trap/focus-trap",
+        "primitives/portal/portal",
+        "lib/utils"
+      ],
+      "tokenBudget": 7524
+    },
+    {
+      "name": "transfer-list",
+      "displayName": "TransferList",
+      "description": "Two lists with buttons that move items between them, with search, select all, and an announcement for every move.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "transfer",
+        "dual-list",
+        "shuttle",
+        "move",
+        "multi-select",
+        "columns",
+        "form"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/checkbox/checkbox",
+        "primitives/input/input",
+        "components/listbox/listbox",
+        "lib/utils"
+      ],
+      "tokenBudget": 7691
+    },
+    {
       "name": "tree",
       "displayName": "Tree",
       "description": "Generic hierarchical list with roving-tabindex keyboard navigation. Distinct from FileTree (which adds folder/file icon-by-extension logic) — Tree is content-agnostic for org charts, taxonomy pickers, navigation trees.",
@@ -1170,6 +2548,46 @@
         "dnd"
       ],
       "tokenBudget": 6130
+    },
+    {
+      "name": "tree-select",
+      "displayName": "TreeSelect",
+      "description": "Picks from a hierarchy in a popover: one node, or several with checkboxes where a branch shows whether all, some or none of its children are checked.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "tree",
+        "select",
+        "hierarchy",
+        "multi-select",
+        "checkbox",
+        "nested",
+        "form"
+      ],
+      "internalDeps": [
+        "components/popover/popover",
+        "lib/utils"
+      ],
+      "tokenBudget": 5945
+    },
+    {
+      "name": "watermark",
+      "displayName": "Watermark",
+      "description": "Repeats text over or behind content, such as Draft or a reader's email. Decorative and click-through. It is not a security control: anyone can remove it.",
+      "category": "component",
+      "subcategory": "display",
+      "tags": [
+        "watermark",
+        "draft",
+        "confidential",
+        "overlay",
+        "preview",
+        "sample"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1148
     },
     {
       "name": "app-data-table",
@@ -2086,6 +3504,51 @@
       "tokenBudget": 786
     },
     {
+      "name": "confirmation",
+      "displayName": "Confirmation",
+      "description": "Asks the user to approve or reject one tool call, inline in the conversation, then stays as a record of the decision.",
+      "category": "ai",
+      "subcategory": "agent",
+      "tags": [
+        "ai",
+        "agent",
+        "approval",
+        "human-in-the-loop",
+        "tool",
+        "permission",
+        "confirmation"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/button/button",
+        "primitives/checkbox/checkbox",
+        "primitives/label/label",
+        "primitives/textarea/textarea"
+      ],
+      "tokenBudget": 6642
+    },
+    {
+      "name": "context",
+      "displayName": "ContextMeter",
+      "description": "Shows how much of a model's context window is used, what fills it, and what the conversation has cost so far. Exported as ContextMeter.",
+      "category": "ai",
+      "subcategory": "agent",
+      "tags": [
+        "ai",
+        "agent",
+        "context",
+        "tokens",
+        "usage",
+        "cost",
+        "meter"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "lib/chart-palette"
+      ],
+      "tokenBudget": 2104
+    },
+    {
       "name": "conversation",
       "displayName": "Conversation",
       "description": "High-level chat shell. Composes `<MessageList>` over a messages array, an optional `<Sources>` panel, an optional `<Shimmer>` placeholder during the dead-time before the first stream token, and a `<Composer>` row at the bottom.",
@@ -2107,7 +3570,7 @@
         "components/shimmer/shimmer",
         "components/sources/sources"
       ],
-      "tokenBudget": 5799
+      "tokenBudget": 5809
     },
     {
       "name": "diagram",
@@ -2143,9 +3606,10 @@
         "footnote"
       ],
       "internalDeps": [
+        "lib/safe-url",
         "lib/utils"
       ],
-      "tokenBudget": 1110
+      "tokenBudget": 1120
     },
     {
       "name": "loading-indicator",
@@ -2181,13 +3645,34 @@
         "slots"
       ],
       "internalDeps": [
+        "lib/safe-url",
         "lib/utils",
         "components/inline-citation/inline-citation",
         "components/sources/sources",
         "components/tool-call/tool-call",
         "components/reasoning/reasoning"
       ],
-      "tokenBudget": 12702
+      "tokenBudget": 12732
+    },
+    {
+      "name": "marker",
+      "displayName": "Marker",
+      "description": "A divider or short note between the messages of a conversation: a date, a compacted context, a model change, or an error that belongs to no message.",
+      "category": "ai",
+      "subcategory": "chat",
+      "tags": [
+        "ai",
+        "chat",
+        "divider",
+        "date",
+        "note",
+        "system",
+        "conversation"
+      ],
+      "internalDeps": [
+        "lib/utils"
+      ],
+      "tokenBudget": 1454
     },
     {
       "name": "message",
@@ -2227,6 +3712,26 @@
       "tokenBudget": 344
     },
     {
+      "name": "message-diff",
+      "displayName": "MessageDiff",
+      "description": "Two assistant answers to the same prompt, side by side, with the words that differ marked. For comparing models, prompts or retries.",
+      "category": "ai",
+      "subcategory": "chat",
+      "tags": [
+        "ai",
+        "evals",
+        "diff",
+        "compare",
+        "message",
+        "preference"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "ai/message/message"
+      ],
+      "tokenBudget": 2959
+    },
+    {
       "name": "message-list",
       "displayName": "MessageList",
       "description": "Auto-scrolling viewport for a chat stream. Pins to the bottom during streaming unless the user scrolls up to read history.",
@@ -2262,6 +3767,32 @@
         "primitives/button/button"
       ],
       "tokenBudget": 2375
+    },
+    {
+      "name": "questionnaire",
+      "displayName": "Questionnaire",
+      "description": "Lets an assistant ask structured questions inside the chat: one choice, several choices, free text and \"other\". Asks one at a time or all together, then becomes a summary. The questions are plain JSON.",
+      "category": "ai",
+      "subcategory": "chat",
+      "tags": [
+        "ai",
+        "chat",
+        "questions",
+        "form",
+        "survey",
+        "clarify",
+        "elicitation",
+        "json"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "primitives/button/button",
+        "primitives/checkbox/checkbox",
+        "primitives/input/input",
+        "primitives/radio-group/radio-group",
+        "primitives/textarea/textarea"
+      ],
+      "tokenBudget": 11087
     },
     {
       "name": "reasoning",
@@ -2314,10 +3845,11 @@
         "collapsible"
       ],
       "internalDeps": [
+        "lib/safe-url",
         "lib/utils",
         "components/citation/citation"
       ],
-      "tokenBudget": 1991
+      "tokenBudget": 2001
     },
     {
       "name": "speech-recognition",
@@ -2415,6 +3947,28 @@
         "ai/types"
       ],
       "tokenBudget": 1628
+    },
+    {
+      "name": "trace",
+      "displayName": "Trace",
+      "description": "Nested, timed spans of one agent run drawn as a waterfall. Shows where the time went, what ran inside what, and which span failed.",
+      "category": "ai",
+      "subcategory": "agent",
+      "tags": [
+        "ai",
+        "agent",
+        "trace",
+        "span",
+        "waterfall",
+        "observability",
+        "latency",
+        "debugging"
+      ],
+      "internalDeps": [
+        "lib/utils",
+        "lib/chart-palette"
+      ],
+      "tokenBudget": 4175
     },
     {
       "name": "arc",
@@ -3933,7 +5487,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 443
+      "tokenBudget": 411
     },
     {
       "name": "html-app-data-table",
@@ -4071,6 +5625,25 @@
       "tokenBudget": 353
     },
     {
+      "name": "html-blockquote",
+      "displayName": "Blockquote",
+      "description": "A quotation with an optional speaker and linked source, marked up as a figure so the caption is never read as part of the quote.",
+      "category": "primitive",
+      "subcategory": "content",
+      "platform": "html",
+      "tags": [
+        "blockquote",
+        "quote",
+        "cite",
+        "citation",
+        "pull-quote",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 390
+    },
+    {
       "name": "html-button",
       "displayName": "Button",
       "description": "A native button with the Hex variants and sizes. The same classes on an <a> make a link that looks like a button.",
@@ -4089,6 +5662,25 @@
       ],
       "internalDeps": [],
       "tokenBudget": 2488
+    },
+    {
+      "name": "html-button-group",
+      "displayName": "Button Group",
+      "description": "Joins related buttons into one control, in a row or a column, with optional separators. Also the base for a split button with a menu.",
+      "category": "component",
+      "subcategory": "actions",
+      "platform": "html",
+      "tags": [
+        "button-group",
+        "split-button",
+        "actions",
+        "segmented",
+        "toolbar",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1282
     },
     {
       "name": "html-card",
@@ -4187,7 +5779,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 895
+      "tokenBudget": 892
     },
     {
       "name": "html-commerce-category",
@@ -4365,6 +5957,47 @@
       "tokenBudget": 2161
     },
     {
+      "name": "html-context",
+      "displayName": "ContextMeter",
+      "description": "Shows how much of a model's context window is used, what fills it, and what the conversation has cost so far. Exported as ContextMeter.",
+      "category": "ai",
+      "subcategory": "agent",
+      "platform": "html",
+      "tags": [
+        "ai",
+        "agent",
+        "context",
+        "tokens",
+        "usage",
+        "cost",
+        "meter",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1562
+    },
+    {
+      "name": "html-data-list",
+      "displayName": "Data List",
+      "description": "Label and value pairs in a real description list, side by side, stacked or in columns. Values wrap instead of being cut, so they copy whole.",
+      "category": "component",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "data-list",
+        "description-list",
+        "key-value",
+        "details",
+        "metadata",
+        "definition",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1375
+    },
+    {
       "name": "html-dialog",
       "displayName": "Dialog",
       "description": "A modal dialog that interrupts the user with important content: a native <dialog> with the focus kept inside, Escape to close, and the page behind it inert and not scrollable.",
@@ -4403,6 +6036,65 @@
       "tokenBudget": 2288
     },
     {
+      "name": "html-highlight",
+      "displayName": "Highlight",
+      "description": "Marks every occurrence of one or more search terms in a piece of text. Ignores case by default and treats terms as literal text, so symbols are safe.",
+      "category": "primitive",
+      "subcategory": "content",
+      "platform": "html",
+      "tags": [
+        "highlight",
+        "mark",
+        "search",
+        "match",
+        "filter",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 226
+    },
+    {
+      "name": "html-indicator",
+      "displayName": "Indicator",
+      "description": "A small dot or count pinned to a corner of another element, with text for screen readers and an optional pulse for ongoing activity.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "indicator",
+        "dot",
+        "count",
+        "notification",
+        "unread",
+        "badge",
+        "presence",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 561
+    },
+    {
+      "name": "html-inline-code",
+      "displayName": "Inline Code",
+      "description": "A short piece of code inside a sentence: a variable, file name or command. Scales with the text around it and wraps when long.",
+      "category": "primitive",
+      "subcategory": "content",
+      "platform": "html",
+      "tags": [
+        "code",
+        "inline",
+        "monospace",
+        "snippet",
+        "docs",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 257
+    },
+    {
       "name": "html-input",
       "displayName": "Input",
       "description": "A styled text input with smooth focus transitions, shadow effects, and full HTML input compatibility.",
@@ -4422,6 +6114,65 @@
       "tokenBudget": 794
     },
     {
+      "name": "html-item",
+      "displayName": "Item",
+      "description": "A list row with media, title, description and actions, and a group that makes a real list of them. The whole row can be a link while its actions stay usable.",
+      "category": "component",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "item",
+        "list",
+        "row",
+        "media",
+        "list-item",
+        "settings",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1643
+    },
+    {
+      "name": "html-kbd",
+      "displayName": "Kbd",
+      "description": "A keyboard key, or a combination of keys, for showing shortcuts. Symbols such as ⌘ and ⇧ are read by name in screen readers.",
+      "category": "primitive",
+      "subcategory": "display",
+      "platform": "html",
+      "tags": [
+        "kbd",
+        "keyboard",
+        "shortcut",
+        "hotkey",
+        "key",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 448
+    },
+    {
+      "name": "html-link",
+      "displayName": "Link",
+      "description": "A styled text link with an external variant that shows an icon and says it opens in a new tab. Drops unsafe URL schemes, and can style the link of any router.",
+      "category": "primitive",
+      "subcategory": "navigation",
+      "platform": "html",
+      "tags": [
+        "link",
+        "anchor",
+        "url",
+        "external",
+        "navigation",
+        "href",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 513
+    },
+    {
       "name": "html-loading",
       "displayName": "Loading",
       "description": "A composed loading-placeholder pattern for lists, cards, and stacks. Skeleton is the atom; Loading is the canonical molecule most surfaces want.",
@@ -4438,6 +6189,27 @@
       ],
       "internalDeps": [],
       "tokenBudget": 1290
+    },
+    {
+      "name": "html-marker",
+      "displayName": "Marker",
+      "description": "A divider or short note between the messages of a conversation: a date, a compacted context, a model change, or an error that belongs to no message.",
+      "category": "ai",
+      "subcategory": "chat",
+      "platform": "html",
+      "tags": [
+        "ai",
+        "chat",
+        "divider",
+        "date",
+        "note",
+        "system",
+        "conversation",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 921
     },
     {
       "name": "html-marketing-bento",
@@ -4628,7 +6400,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 3117
+      "tokenBudget": 3108
     },
     {
       "name": "html-marketing-stats",
@@ -4689,6 +6461,25 @@
       "tokenBudget": 288
     },
     {
+      "name": "html-masonry",
+      "displayName": "Masonry",
+      "description": "Packs items of different heights into responsive columns with CSS alone. Items run down each column, so what is seen, read aloud and reached with Tab agrees.",
+      "category": "component",
+      "subcategory": "layout",
+      "platform": "html",
+      "tags": [
+        "masonry",
+        "layout",
+        "columns",
+        "gallery",
+        "grid",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 402
+    },
+    {
       "name": "html-message",
       "displayName": "Message",
       "description": "Single chat-message row scoped to one speaker (user / assistant / system / tool). Headless content slot — pair with Markdown, CodeBlock, or ToolCall children.",
@@ -4706,6 +6497,48 @@
       ],
       "internalDeps": [],
       "tokenBudget": 127
+    },
+    {
+      "name": "html-message-diff",
+      "displayName": "MessageDiff",
+      "description": "Two assistant answers to the same prompt, side by side, with the words that differ marked. For comparing models, prompts or retries.",
+      "category": "ai",
+      "subcategory": "chat",
+      "platform": "html",
+      "tags": [
+        "ai",
+        "evals",
+        "diff",
+        "compare",
+        "message",
+        "preference",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 762
+    },
+    {
+      "name": "html-number-formatter",
+      "displayName": "Number Formatter",
+      "description": "Formats a number for a locale as plain, currency, percent, compact, unit or bytes, with the same text on the server and in the browser.",
+      "category": "primitive",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "number",
+        "currency",
+        "percent",
+        "bytes",
+        "format",
+        "intl",
+        "locale",
+        "price",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 110
     },
     {
       "name": "html-pagination",
@@ -4743,6 +6576,46 @@
       ],
       "internalDeps": [],
       "tokenBudget": 581
+    },
+    {
+      "name": "html-progress-circle",
+      "displayName": "Progress Circle",
+      "description": "Circular or semi-circular progress indicator with an optional center label. Shows a known amount or an unknown wait, and renders on the server.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "progress",
+        "circle",
+        "ring",
+        "gauge",
+        "spinner",
+        "donut",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 872
+    },
+    {
+      "name": "html-qr-code",
+      "displayName": "QR Code",
+      "description": "QR code drawn as SVG on the server, with error-correction levels, a quiet zone and an optional center logo. Stays dark on light in dark mode, so it always scans.",
+      "category": "primitive",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "qr",
+        "barcode",
+        "scan",
+        "share",
+        "link",
+        "two-factor",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 5821
     },
     {
       "name": "html-select",
@@ -4783,6 +6656,25 @@
       "tokenBudget": 141
     },
     {
+      "name": "html-skip-nav",
+      "displayName": "Skip Nav",
+      "description": "Skip link that appears on focus, plus the target it jumps to, so keyboard users can pass repeated navigation. Server-safe.",
+      "category": "primitive",
+      "subcategory": "navigation",
+      "platform": "html",
+      "tags": [
+        "skip-link",
+        "accessibility",
+        "keyboard",
+        "navigation",
+        "landmark",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 413
+    },
+    {
       "name": "html-stack",
       "displayName": "Stack",
       "description": "Vertical flex flow with a gap from the spacing scale: the same classes as `flex flex-col gap-X`, with consistent spacing tokens.",
@@ -4801,6 +6693,47 @@
       ],
       "internalDeps": [],
       "tokenBudget": 944
+    },
+    {
+      "name": "html-stat",
+      "displayName": "Stat",
+      "description": "A key figure with its label, a trend shown by arrow, word and color, and help text. A group lays several out in equal columns.",
+      "category": "component",
+      "subcategory": "data-display",
+      "platform": "html",
+      "tags": [
+        "stat",
+        "metric",
+        "kpi",
+        "trend",
+        "dashboard",
+        "figure",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1136
+    },
+    {
+      "name": "html-status",
+      "displayName": "Status",
+      "description": "A dot and a visible label for the state of a person or service: online, away, busy or offline. Each state has its own dot shape as well as color.",
+      "category": "primitive",
+      "subcategory": "feedback",
+      "platform": "html",
+      "tags": [
+        "status",
+        "presence",
+        "online",
+        "offline",
+        "busy",
+        "health",
+        "dot",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 608
     },
     {
       "name": "html-switch",
@@ -4914,6 +6847,67 @@
       ],
       "internalDeps": [],
       "tokenBudget": 1277
+    },
+    {
+      "name": "html-typography",
+      "displayName": "Typography",
+      "description": "Text styles on one type scale: Heading with the outline level separate from the visual size, body Text, Lead and Muted presets, and a Prose wrapper that styles long rich content.",
+      "category": "primitive",
+      "subcategory": "content",
+      "platform": "html",
+      "tags": [
+        "typography",
+        "heading",
+        "text",
+        "title",
+        "paragraph",
+        "lead",
+        "prose",
+        "article",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1376
+    },
+    {
+      "name": "html-visually-hidden",
+      "displayName": "Visually Hidden",
+      "description": "Hides text on screen while keeping it available to screen readers, with an option to reveal it on focus. Server-safe.",
+      "category": "primitive",
+      "subcategory": "display",
+      "platform": "html",
+      "tags": [
+        "screen-reader",
+        "sr-only",
+        "accessibility",
+        "hidden",
+        "a11y",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 352
+    },
+    {
+      "name": "html-watermark",
+      "displayName": "Watermark",
+      "description": "Repeats text over or behind content, such as Draft or a reader's email. Decorative and click-through. It is not a security control: anyone can remove it.",
+      "category": "component",
+      "subcategory": "display",
+      "platform": "html",
+      "tags": [
+        "watermark",
+        "draft",
+        "confidential",
+        "overlay",
+        "preview",
+        "sample",
+        "html",
+        "tailwind"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1239
     }
   ]
 }

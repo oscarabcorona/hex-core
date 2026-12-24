@@ -1,0 +1,250 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "segmented-control",
+  "displayName": "SegmentedControl",
+  "description": "Compact single-choice control: two to five short options side by side, with an indicator that slides to the selected one. Built on native radio inputs.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Controlled selected value"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "description": "Selected value on first render when uncontrolled"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when another segment is picked: (value: string) => void"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Without it the control stays out of the form data"
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "required": false,
+      "default": "md",
+      "description": "Height and text size of every segment",
+      "enumValues": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable every segment. SegmentedControlItem takes its own disabled too"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a choice before the form can be submitted"
+    },
+    {
+      "name": "fullWidth",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Stretch to the container width with equal segments"
+    },
+    {
+      "name": "SegmentedControlItem.value",
+      "type": "string",
+      "required": true,
+      "description": "Value reported when the segment is selected"
+    },
+    {
+      "name": "SegmentedControlItem.aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name of an icon-only segment"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Height and text size of every segment.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "28px segments with extra-small text.",
+          "useWhen": "the control sits in a dense toolbar or a table header"
+        },
+        {
+          "value": "md",
+          "description": "32px segments with small text.",
+          "useWhen": "default for page filters and view switches"
+        },
+        {
+          "value": "lg",
+          "description": "36px segments with base text.",
+          "useWhen": "the choice is the main one on the screen, or the layout is mostly touch"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "SegmentedControlItem elements, one per option",
+      "required": true,
+      "acceptedTypes": [
+        "SegmentedControlItem"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/segmented-control.tsx",
+      "content": "\"use client\";\n\nimport { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { moveRadioInRtl } from \"../../_shared/move-radio-in-rtl.js\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst segmentedControlItemVariants = cva(\n\t[\n\t\t\"relative z-10 inline-flex flex-1 cursor-pointer select-none items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-sm font-medium text-muted-foreground\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\"hover:text-foreground active:scale-[0.98] motion-reduce:active:scale-100\",\n\t\t\"data-[state=checked]:text-foreground\",\n\t\t\"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background\",\n\t\t\"has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:disabled]:active:scale-100\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tsize: {\n\t\t\t\tsm: \"min-h-7 px-[var(--space-2,0.5rem)] text-xs\",\n\t\t\t\tmd: \"min-h-8 px-[var(--space-3,0.75rem)] text-sm\",\n\t\t\t\tlg: \"min-h-9 px-[var(--space-4,1rem)] text-base\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: { size: \"md\" },\n\t},\n);\n\ntype SegmentedControlSize = NonNullable<VariantProps<typeof segmentedControlItemVariants>[\"size\"]>;\n\ninterface SegmentedControlContextValue {\n\tname: string;\n\t/** False when the group has no public `name`, so the radios stay out of form data. */\n\tsubmits: boolean;\n\tvalue: string | undefined;\n\tselect: (value: string) => void;\n\tsize: SegmentedControlSize;\n\tdisabled: boolean;\n\trequired: boolean;\n\t/** True once the sliding indicator is measured and drawn. */\n\thasIndicator: boolean;\n}\n\nconst SegmentedControlContext = React.createContext<SegmentedControlContextValue | null>(null);\n\n/** Position of the sliding indicator, in physical pixels from the left padding edge. */\ninterface IndicatorBox {\n\tleft: number;\n\twidth: number;\n}\n\n/** Props for {@link SegmentedControl}. */\nexport interface SegmentedControlProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\"> {\n\t/** Forwarded ref onto the root `role=\"radiogroup\"` element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Controlled selected value. */\n\tvalue?: string;\n\t/** Selected value on first render when uncontrolled. */\n\tdefaultValue?: string;\n\t/** Called with the new value when the user picks another segment. */\n\tonValueChange?: (value: string) => void;\n\t/** Form field name. The selected value is submitted under it. */\n\tname?: string;\n\t/** Height and text size of every segment. Default `\"md\"`. */\n\tsize?: SegmentedControlSize;\n\t/** Disable every segment. */\n\tdisabled?: boolean;\n\t/** Require a choice before the surrounding form can be submitted. */\n\trequired?: boolean;\n\t/** Stretch to the container width, with equal segments. */\n\tfullWidth?: boolean;\n}\n\n/**\n * A compact single-choice control: two to five short options side by side,\n * with an indicator that slides to the selected one.\n *\n * Built on native radio inputs, so arrow keys, form submission and `required`\n * come from the browser. In right-to-left text the left and right keys are\n * handled here, because browsers disagree on them.\n * @example\n * ```tsx\n * <SegmentedControl defaultValue=\"week\" aria-label=\"Range\">\n *   <SegmentedControlItem value=\"day\">Day</SegmentedControlItem>\n *   <SegmentedControlItem value=\"week\">Week</SegmentedControlItem>\n * </SegmentedControl>\n * ```\n * @returns A radio group drawn as one segmented bar.\n */\nexport function SegmentedControl({\n\tref,\n\tvalue: valueProp,\n\tdefaultValue,\n\tonValueChange,\n\tname,\n\tsize = \"md\",\n\tdisabled = false,\n\trequired = false,\n\tfullWidth = false,\n\tclassName,\n\tchildren,\n\tonKeyDown,\n\t...props\n}: SegmentedControlProps) {\n\tconst generatedName = React.useId();\n\tconst [innerValue, setInnerValue] = React.useState(defaultValue);\n\tconst value = valueProp ?? innerValue;\n\tconst trackRef = React.useRef<HTMLDivElement>(null);\n\tconst [indicator, setIndicator] = React.useState<IndicatorBox | null>(null);\n\n\t// Follow the selected segment: on selection, and whenever a segment resizes\n\t// (font load, container change, translated labels).\n\tReact.useLayoutEffect(() => {\n\t\tconst track = trackRef.current;\n\t\tif (!track) return;\n\t\tconst measure = () => {\n\t\t\tconst active = track.querySelector('[data-slot=\"segment\"][data-state=\"checked\"]');\n\t\t\tconst next =\n\t\t\t\tactive instanceof HTMLElement && active.offsetWidth > 0\n\t\t\t\t\t? { left: active.offsetLeft, width: active.offsetWidth }\n\t\t\t\t\t: null;\n\t\t\tsetIndicator((prev) =>\n\t\t\t\tprev?.left === next?.left && prev?.width === next?.width ? prev : next,\n\t\t\t);\n\t\t};\n\t\tmeasure();\n\t\tconst observer = new ResizeObserver(measure);\n\t\tobserver.observe(track);\n\t\tfor (const segment of track.querySelectorAll('[data-slot=\"segment\"]')) {\n\t\t\tobserver.observe(segment);\n\t\t}\n\t\treturn () => observer.disconnect();\n\t}, [value, children]);\n\n\t// A form reset checks whichever radio the browser holds as the default, so\n\t// point that at the value to show, and bring React state back with it.\n\tuseFormReset(trackRef, () => {\n\t\tconst target = valueProp ?? defaultValue;\n\t\tfor (const radio of trackRef.current?.querySelectorAll(\"input\") ?? []) {\n\t\t\tradio.defaultChecked = radio.value === target;\n\t\t}\n\t\tsetInnerValue(defaultValue);\n\t});\n\n\tconst select = React.useCallback(\n\t\t(next: string) => {\n\t\t\tsetInnerValue(next);\n\t\t\tonValueChange?.(next);\n\t\t},\n\t\t[onValueChange],\n\t);\n\n\tconst context = React.useMemo(\n\t\t() => ({\n\t\t\tname: name ?? generatedName,\n\t\t\tsubmits: name !== undefined,\n\t\t\tvalue,\n\t\t\tselect,\n\t\t\tsize,\n\t\t\tdisabled,\n\t\t\trequired,\n\t\t\thasIndicator: indicator !== null,\n\t\t}),\n\t\t[name, generatedName, value, select, size, disabled, required, indicator],\n\t);\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"radiogroup\"\n\t\t\taria-disabled={disabled || undefined}\n\t\t\taria-required={required || undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] shadow-sm\",\n\t\t\t\t\"aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive\",\n\t\t\t\tfullWidth ? \"flex w-full\" : \"inline-flex w-fit\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t\tonKeyDown={(event) => {\n\t\t\t\tonKeyDown?.(event);\n\t\t\t\tmoveRadioInRtl(event);\n\t\t\t}}\n\t\t>\n\t\t\t<div ref={trackRef} className=\"relative flex w-full items-stretch\">\n\t\t\t\t{indicator ? (\n\t\t\t\t\t<span\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\tdata-slot=\"indicator\"\n\t\t\t\t\t\t// `left` + translate are physical on purpose: offsetLeft is too.\n\t\t\t\t\t\tclassName=\"absolute inset-y-0 left-0 rounded-sm bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.08] transition-[transform,width] duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\"\n\t\t\t\t\t\tstyle={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}\n\t\t\t\t\t/>\n\t\t\t\t) : null}\n\t\t\t\t<SegmentedControlContext.Provider value={context}>\n\t\t\t\t\t{children}\n\t\t\t\t</SegmentedControlContext.Provider>\n\t\t\t</div>\n\t\t</div>\n\t);\n}\n\n/** Props for {@link SegmentedControlItem}. */\nexport interface SegmentedControlItemProps\n\textends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, \"htmlFor\"> {\n\t/** Forwarded ref onto the segment's `<label>`. */\n\tref?: React.Ref<HTMLLabelElement>;\n\t/** Value reported when this segment is selected. */\n\tvalue: string;\n\t/** Disable this segment only. */\n\tdisabled?: boolean;\n\t/** Accessible name for an icon-only segment. Applied to the radio input. */\n\t\"aria-label\"?: string;\n}\n\n/**\n * One segment of a {@link SegmentedControl}.\n * @returns A label wrapping a visually hidden radio input.\n */\nexport function SegmentedControlItem({\n\tref,\n\tvalue,\n\tdisabled = false,\n\tclassName,\n\tchildren,\n\t\"aria-label\": ariaLabel,\n\t...props\n}: SegmentedControlItemProps) {\n\tconst context = React.useContext(SegmentedControlContext);\n\tif (!context) {\n\t\tthrow new Error(\"SegmentedControlItem must be used inside SegmentedControl\");\n\t}\n\tconst checked = context.value === value;\n\treturn (\n\t\t<label\n\t\t\tref={ref}\n\t\t\tdata-slot=\"segment\"\n\t\t\tdata-state={checked ? \"checked\" : \"unchecked\"}\n\t\t\tclassName={cn(\n\t\t\t\tsegmentedControlItemVariants({ size: context.size }),\n\t\t\t\t// Before the first measurement (and in server HTML) the segment draws its own fill.\n\t\t\t\tchecked && !context.hasIndicator && \"bg-background shadow-sm\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<input\n\t\t\t\ttype=\"radio\"\n\t\t\t\tclassName=\"sr-only\"\n\t\t\t\tname={context.name}\n\t\t\t\t// Pointing `form` at no real form keeps an unnamed group out of the form's data.\n\t\t\t\tform={context.submits ? undefined : context.name}\n\t\t\t\tvalue={value}\n\t\t\t\tchecked={checked}\n\t\t\t\tdisabled={context.disabled || disabled}\n\t\t\t\trequired={context.required}\n\t\t\t\taria-label={ariaLabel}\n\t\t\t\tonChange={() => context.select(value)}\n\t\t\t/>\n\t\t\t{children}\n\t\t</label>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/move-radio-in-rtl.tsx",
+      "content": "import type * as React from \"react\";\n\n/**\n * Move through native radios with the left and right keys in right-to-left\n * text, where the next radio is on the left. Chromium swaps the keys by itself\n * and WebKit does not. Left-to-right text and other keys stay with the browser.\n * @param event - Key press inside the element that holds the radios\n */\nexport function moveRadioInRtl(event: React.KeyboardEvent<HTMLElement>): void {\n\tif (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;\n\tif (event.key !== \"ArrowLeft\" && event.key !== \"ArrowRight\") return;\n\tconst current = event.target;\n\tif (!(current instanceof HTMLInputElement) || current.type !== \"radio\") return;\n\tif (getComputedStyle(current).direction !== \"rtl\") return;\n\tevent.preventDefault();\n\tconst radios = [\n\t\t...event.currentTarget.querySelectorAll<HTMLInputElement>('input[type=\"radio\"]:enabled'),\n\t];\n\tconst next = radios.at((radios.indexOf(current) + (event.key === \"ArrowLeft\" ? 1 : -1)) % radios.length);\n\tif (!next || next === current) return;\n\tnext.focus();\n\tnext.click();\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground",
+    "background",
+    "foreground",
+    "ring",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Range switch",
+      "description": "Three time ranges with one selected",
+      "code": "<SegmentedControl defaultValue=\"week\" aria-label=\"Range\">\n  <SegmentedControlItem value=\"day\">Day</SegmentedControlItem>\n  <SegmentedControlItem value=\"week\">Week</SegmentedControlItem>\n  <SegmentedControlItem value=\"month\">Month</SegmentedControlItem>\n</SegmentedControl>",
+      "composition": [
+        "filters",
+        "dashboard",
+        "toolbar"
+      ]
+    },
+    {
+      "title": "Form field",
+      "description": "Full width, required, submitted under its name",
+      "code": "<SegmentedControl name=\"billing\" required fullWidth aria-label=\"Billing period\">\n  <SegmentedControlItem value=\"monthly\">Monthly</SegmentedControlItem>\n  <SegmentedControlItem value=\"yearly\">Yearly</SegmentedControlItem>\n</SegmentedControl>",
+      "composition": [
+        "form",
+        "single-answer"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to switch between two to five short, equally weighted options where seeing all of them at once helps: a time range, a list or grid layout, a billing period. The change usually applies at once.",
+    "whenNotToUse": "Don't use to switch between panels of content (use Tabs, which links each tab to its panel). Don't use for more than five options or long labels (use Select or RadioGroup). Don't use for on/off (use Switch) or for several choices at once (use ToggleGroup).",
+    "commonMistakes": [
+      "Leaving out aria-label or aria-labelledby on the root, so the group is announced without a question",
+      "Icon-only segments without aria-label on SegmentedControlItem",
+      "More than five segments, or labels long enough to overflow a phone screen",
+      "Expecting form data without setting name: an unnamed control is never submitted"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using SegmentedControl to show and hide content panels",
+        "insteadUse": "tabs",
+        "why": "Tabs ties each trigger to its panel with aria-controls, so a screen reader user can find the content. A radio group only reports a value."
+      },
+      {
+        "mistake": "Using SegmentedControl with a single On and Off pair",
+        "insteadUse": "switch",
+        "why": "A switch is announced as on or off. Two radios make the user hear and compare two options."
+      },
+      {
+        "mistake": "Letting the user pick several segments",
+        "insteadUse": "toggle-group",
+        "why": "Radio semantics allow one choice. ToggleGroup supports multiple pressed items."
+      }
+    ],
+    "relatedComponents": [
+      "tabs",
+      "radio-group",
+      "toggle-group",
+      "select"
+    ],
+    "accessibilityNotes": "The root has role=\"radiogroup\" and needs aria-label or aria-labelledby. Segments are native radio inputs: Tab reaches the selected one, and the arrow keys move and select. Left and right follow the reading direction. The selected segment has a raised fill as well as a stronger text color. The indicator stops sliding under prefers-reduced-motion.",
+    "tokenBudget": 2858
+  },
+  "tags": [
+    "segmented",
+    "toggle",
+    "radio",
+    "switcher",
+    "tabs",
+    "filter"
+  ]
+}

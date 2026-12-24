@@ -1,0 +1,270 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "tags-input",
+  "displayName": "TagsInput",
+  "description": "Text input that turns free text into removable tags. Adds with Enter, a comma or a paste, with limits, duplicate handling and validation.",
+  "category": "component",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "object",
+      "required": false,
+      "description": "Controlled list of tags (string[])"
+    },
+    {
+      "name": "defaultValue",
+      "type": "object",
+      "required": false,
+      "description": "Tags on first render when uncontrolled (string[])"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when tags are added or removed: (value: string[]) => void"
+    },
+    {
+      "name": "delimiters",
+      "type": "object",
+      "required": false,
+      "default": [
+        ","
+      ],
+      "description": "Characters that add a tag and split pasted text (string[]). Enter and line breaks always do"
+    },
+    {
+      "name": "maxTags",
+      "type": "number",
+      "required": false,
+      "description": "Largest number of tags"
+    },
+    {
+      "name": "allowDuplicates",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Accept a tag that is already in the list. Otherwise it is refused, ignoring case"
+    },
+    {
+      "name": "validate",
+      "type": "function",
+      "required": false,
+      "description": "Checks a tag before it is added: (tag, tags) => true to accept, false to refuse, or a message to refuse and show"
+    },
+    {
+      "name": "onReject",
+      "type": "function",
+      "required": false,
+      "description": "Called when a tag is refused: (tag: string, reason: \"duplicate\" | \"limit\" | \"invalid\") => void"
+    },
+    {
+      "name": "addOnBlur",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Add the unfinished text when the input loses focus"
+    },
+    {
+      "name": "tagVariant",
+      "type": "enum",
+      "required": false,
+      "default": "secondary",
+      "description": "Look of each tag, as in Tag",
+      "enumValues": [
+        "default",
+        "secondary",
+        "destructive",
+        "outline"
+      ]
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Replacement texts for translation: list, remove, added, removed, duplicate, limit, invalid, required"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Each tag is submitted under it"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "description": "Hint shown while there are no tags"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the control"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Show the tags without letting the user change them"
+    },
+    {
+      "name": "form",
+      "type": "string",
+      "required": false,
+      "description": "Id of the form that owns the control, when it is outside that form"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require at least one tag before the form can be submitted"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "description": "Id of the text input, to pair with Label htmlFor"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name of the text input"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names on the outer box"
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/tags-input.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Tag, type TagProps } from \"../../primitives/tag/tag.js\";\n\n/** Why a tag was refused. */\nexport type TagsInputRejectReason = \"duplicate\" | \"limit\" | \"invalid\";\n\n/** Every text {@link TagsInput} writes or announces, for translation. */\nexport interface TagsInputLabels {\n\t/** Accessible name of the list of tags. */\n\tlist: string;\n\t/** Accessible name of a tag's remove button. */\n\tremove: (tag: string) => string;\n\t/** Announced after tags are added. */\n\tadded: (tags: string[]) => string;\n\t/** Announced after a tag is removed. */\n\tremoved: (tag: string) => string;\n\t/** Shown when the tag is already in the list. */\n\tduplicate: (tag: string) => string;\n\t/** Shown when the list is full. */\n\tlimit: (max: number) => string;\n\t/** Shown when `validate` returns `false`. */\n\tinvalid: (tag: string) => string;\n\t/** Browser message when a tag is required and the typed text is not one yet. */\n\trequired: string;\n}\n\nconst DEFAULT_LABELS: TagsInputLabels = {\n\tlist: \"Tags\",\n\tremove: (tag) => `Remove ${tag}`,\n\tadded: (tags) => `${tags.join(\", \")} added`,\n\tremoved: (tag) => `${tag} removed`,\n\tduplicate: (tag) => `${tag} is already in the list`,\n\tlimit: (max) => `You can add up to ${max}`,\n\tinvalid: (tag) => `${tag} is not valid`,\n\trequired: \"Add at least one tag\",\n};\n\nconst DEFAULT_DELIMITERS = [\",\"];\n\n/** Props for {@link TagsInput}. Other props go to the text input. */\nexport interface TagsInputProps\n\textends Omit<\n\t\tReact.InputHTMLAttributes<HTMLInputElement>,\n\t\t\"value\" | \"defaultValue\" | \"onChange\" | \"type\" | \"children\" | \"max\"\n\t> {\n\t/** Forwarded ref onto the text input. */\n\tref?: React.Ref<HTMLInputElement>;\n\t/** Controlled list of tags. */\n\tvalue?: string[];\n\t/** Tags on first render when uncontrolled. */\n\tdefaultValue?: string[];\n\t/** Called with the new list when tags are added or removed. */\n\tonValueChange?: (value: string[]) => void;\n\t/** Characters that add a tag when typed, and split pasted text. Enter and pasted line breaks always do. Default `[\",\"]`. */\n\tdelimiters?: string[];\n\t/** Largest number of tags. */\n\tmaxTags?: number;\n\t/** Accept a tag that is already in the list. Without it, duplicates are refused, ignoring case. */\n\tallowDuplicates?: boolean;\n\t/** Check a tag before it is added. Return `true` to accept, `false` to refuse, or a message to refuse and show it. */\n\tvalidate?: (tag: string, tags: string[]) => boolean | string;\n\t/** Called when a tag is refused, with the reason. */\n\tonReject?: (tag: string, reason: TagsInputRejectReason) => void;\n\t/** Add the unfinished text as a tag when the input loses focus. Default `true`. */\n\taddOnBlur?: boolean;\n\t/** Look of each tag. Default `\"secondary\"`. */\n\ttagVariant?: TagProps[\"variant\"];\n\t/** Replacement texts, for translation. */\n\tlabels?: Partial<TagsInputLabels>;\n\t/** Additional class names on the outer box. */\n\tclassName?: string;\n}\n\n/**\n * Split text on any delimiter or line break, dropping blanks.\n * @param text - The text to split\n * @param delimiters - Delimiter strings\n * @returns Trimmed, non-empty parts\n */\nfunction splitTags(text: string, delimiters: string[]): string[] {\n\tlet parts = text.split(/[\\r\\n]+/);\n\tfor (const delimiter of delimiters) {\n\t\tif (delimiter) parts = parts.flatMap((part) => part.split(delimiter));\n\t}\n\treturn parts.map((part) => part.trim()).filter((part) => part.length > 0);\n}\n\n/**\n * A text input that turns free text into removable tags. Enter, a comma or a\n * paste adds; Backspace in the empty input removes the last one; the arrow\n * keys move between tags.\n * @example\n * ```tsx\n * <TagsInput aria-label=\"Topics\" defaultValue={[\"react\"]} maxTags={5} />\n * ```\n * @returns A box holding the tags and a text input.\n */\nexport function TagsInput({\n\tref,\n\tvalue: valueProp,\n\tdefaultValue,\n\tonValueChange,\n\tdelimiters = DEFAULT_DELIMITERS,\n\tmaxTags,\n\tallowDuplicates = false,\n\tvalidate,\n\tonReject,\n\taddOnBlur = true,\n\ttagVariant = \"secondary\",\n\tlabels: labelsProp,\n\tname,\n\tform,\n\tdisabled = false,\n\treadOnly = false,\n\trequired = false,\n\tplaceholder,\n\tclassName,\n\tonKeyDown,\n\tonPaste,\n\tonBlur,\n\t\"aria-invalid\": ariaInvalid,\n\t\"aria-describedby\": ariaDescribedBy,\n\t...props\n}: TagsInputProps) {\n\tconst labels = { ...DEFAULT_LABELS, ...labelsProp };\n\tconst [innerValue, setInnerValue] = React.useState<string[]>(defaultValue ?? []);\n\tconst [draft, setDraft] = React.useState(\"\");\n\tconst [error, setError] = React.useState<string | null>(null);\n\tconst [announcement, setAnnouncement] = React.useState(\"\");\n\tconst tags = valueProp ?? innerValue;\n\tconst boxRef = React.useRef<HTMLDivElement>(null);\n\tconst errorId = React.useId();\n\tconst locked = disabled || readOnly;\n\t/** Stop to focus once the current removal has rendered. */\n\tconst pendingFocusRef = React.useRef<number | null>(null);\n\n\tconst inputRef = React.useRef<HTMLInputElement>(null);\n\tReact.useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(\n\t\tref,\n\t\t() => inputRef.current,\n\t\t[],\n\t);\n\n\t// A form reset does not reach React state, so go back to the default here.\n\tuseFormReset(inputRef, () => {\n\t\tpendingFocusRef.current = null;\n\t\tsetInnerValue(defaultValue ?? []);\n\t\tsetDraft(\"\");\n\t\tsetError(null);\n\t\tsetAnnouncement(\"\");\n\t});\n\n\t// `required` alone is met by text that is not a tag yet, or that was refused.\n\tconst problem = required && tags.length === 0 && draft !== \"\" ? (error ?? labels.required) : \"\";\n\tReact.useEffect(() => {\n\t\tinputRef.current?.setCustomValidity(problem);\n\t}, [problem]);\n\n\t/**\n\t * Every focus stop in order: one button per tag, then the text input.\n\t * @returns The focusable elements, tags first\n\t */\n\tconst getStops = () => [\n\t\t...(boxRef.current?.querySelectorAll<HTMLElement>(\"[data-tag-remove], [data-tag-draft]\") ?? []),\n\t];\n\n\t// The focused button may be the one that unmounts, so focus moves after the commit.\n\tReact.useLayoutEffect(() => {\n\t\tif (pendingFocusRef.current === null) return;\n\t\tconst stops = getStops();\n\t\t(stops[pendingFocusRef.current] ?? stops.at(-1))?.focus();\n\t\tpendingFocusRef.current = null;\n\t});\n\n\tconst commit = (next: string[], message: string) => {\n\t\tsetInnerValue(next);\n\t\tsetAnnouncement(message);\n\t\tonValueChange?.(next);\n\t};\n\n\t/**\n\t * Add what passes the checks, and return what does not.\n\t * @returns The refused tags\n\t */\n\tconst addTags = (candidates: string[]): string[] => {\n\t\tconst next = [...tags];\n\t\tconst added: string[] = [];\n\t\tconst refused: string[] = [];\n\t\tlet message: string | null = null;\n\t\tconst refuse = (tag: string, reason: TagsInputRejectReason, text: string) => {\n\t\t\trefused.push(tag);\n\t\t\tmessage ??= text;\n\t\t\tonReject?.(tag, reason);\n\t\t};\n\t\tfor (const tag of candidates) {\n\t\t\tconst key = tag.toLowerCase();\n\t\t\tif (!allowDuplicates && next.some((existing) => existing.toLowerCase() === key)) {\n\t\t\t\trefuse(tag, \"duplicate\", labels.duplicate(tag));\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tif (maxTags !== undefined && next.length >= maxTags) {\n\t\t\t\trefuse(tag, \"limit\", labels.limit(maxTags));\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconst verdict = validate?.(tag, next) ?? true;\n\t\t\tif (verdict !== true) {\n\t\t\t\trefuse(tag, \"invalid\", verdict === false ? labels.invalid(tag) : verdict);\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tnext.push(tag);\n\t\t\tadded.push(tag);\n\t\t}\n\t\tsetError(message);\n\t\tif (added.length > 0) commit(next, labels.added(added));\n\t\treturn refused;\n\t};\n\n\t/** Add the typed text. Refused text stays in the input so it can be fixed. */\n\tconst addDraft = (text: string) => {\n\t\tconst refused = addTags(splitTags(text, delimiters));\n\t\tsetDraft(refused.join(`${delimiters[0] ?? \",\"} `));\n\t};\n\n\t/** Remove a tag, then focus the stop at `focusIndex` of the shorter list. */\n\tconst removeAt = (index: number, focusIndex: number) => {\n\t\tconst tag = tags[index];\n\t\tif (tag === undefined || locked) return;\n\t\tpendingFocusRef.current = focusIndex;\n\t\tsetError(null);\n\t\tcommit(\n\t\t\ttags.filter((_, position) => position !== index),\n\t\t\tlabels.removed(tag),\n\t\t);\n\t};\n\n\t/**\n\t * Move focus between tags and the input. Returns false at the ends.\n\t * @returns Whether there was a stop to move to\n\t */\n\tconst moveFrom = (current: Element, offset: number): boolean => {\n\t\tconst stops = getStops();\n\t\tconst target = stops[stops.findIndex((stop) => stop === current) + offset];\n\t\ttarget?.focus();\n\t\treturn target !== undefined;\n\t};\n\n\tconst handleTagKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {\n\t\tconst rtl = getComputedStyle(event.currentTarget).direction === \"rtl\";\n\t\tswitch (event.key) {\n\t\t\tcase rtl ? \"ArrowRight\" : \"ArrowLeft\":\n\t\t\t\tmoveFrom(event.currentTarget, -1);\n\t\t\t\tbreak;\n\t\t\tcase rtl ? \"ArrowLeft\" : \"ArrowRight\":\n\t\t\t\tmoveFrom(event.currentTarget, 1);\n\t\t\t\tbreak;\n\t\t\tcase \"Home\":\n\t\t\t\tgetStops()[0]?.focus();\n\t\t\t\tbreak;\n\t\t\tcase \"End\":\n\t\t\t\tgetStops().at(-1)?.focus();\n\t\t\t\tbreak;\n\t\t\tcase \"Backspace\":\n\t\t\t\tremoveAt(index, Math.max(0, index - 1));\n\t\t\t\tbreak;\n\t\t\tcase \"Delete\":\n\t\t\t\tremoveAt(index, index);\n\t\t\t\tbreak;\n\t\t\tdefault:\n\t\t\t\treturn;\n\t\t}\n\t\tevent.preventDefault();\n\t};\n\n\tconst handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {\n\t\tonKeyDown?.(event);\n\t\t// While an input method is composing, Enter confirms the candidate.\n\t\tif (event.defaultPrevented || event.nativeEvent.isComposing) return;\n\t\tif (event.key === \"Enter\") {\n\t\t\t// With nothing typed, Enter keeps its native meaning: submit the form.\n\t\t\tif (draft.trim() === \"\") return;\n\t\t\tevent.preventDefault();\n\t\t\taddDraft(draft);\n\t\t\treturn;\n\t\t}\n\t\tif (draft !== \"\" || tags.length === 0) return;\n\t\tconst rtl = getComputedStyle(event.currentTarget).direction === \"rtl\";\n\t\tif (event.key === \"Backspace\") {\n\t\t\tif (event.repeat) return; // Holding Backspace to clear text must not eat the tags.\n\t\t\tevent.preventDefault();\n\t\t\tremoveAt(tags.length - 1, tags.length - 1);\n\t\t} else if (event.key === (rtl ? \"ArrowRight\" : \"ArrowLeft\")) {\n\t\t\tevent.preventDefault();\n\t\t\tmoveFrom(event.currentTarget, -1);\n\t\t} else if (event.key === \"Home\") {\n\t\t\tevent.preventDefault();\n\t\t\tgetStops()[0]?.focus();\n\t\t}\n\t};\n\n\treturn (\n\t\t<div className=\"grid w-full gap-1.5\">\n\t\t\t<div\n\t\t\t\tref={boxRef}\n\t\t\t\tdata-invalid={ariaInvalid === true || ariaInvalid === \"true\" || error !== null || undefined}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex min-h-[var(--control-height-md,2.5rem)] w-full cursor-text flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] py-1.5 text-sm text-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\"has-[[data-tag-draft]:focus-visible]:border-ring/50 has-[[data-tag-draft]:focus-visible]:ring-2 has-[[data-tag-draft]:focus-visible]:ring-ring has-[[data-tag-draft]:focus-visible]:ring-offset-2\",\n\t\t\t\t\t\"data-[invalid]:border-destructive\",\n\t\t\t\t\tdisabled && \"cursor-not-allowed bg-muted/40 text-muted-foreground shadow-none hover:border-input hover:shadow-none\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tonPointerDown={(event) => {\n\t\t\t\t\t// A press on the empty part of the box goes to the input.\n\t\t\t\t\tif (event.target !== event.currentTarget) return;\n\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\tgetStops().at(-1)?.focus();\n\t\t\t\t}}\n\t\t\t>\n\t\t\t\t{tags.length > 0 ? (\n\t\t\t\t\t<ul aria-label={labels.list} className=\"contents\">\n\t\t\t\t\t\t{tags.map((tag, index) => (\n\t\t\t\t\t\t\t// Duplicates are possible, so the position is part of the key.\n\t\t\t\t\t\t\t<li key={`${tag}-${index}`} className=\"inline-flex max-w-full\">\n\t\t\t\t\t\t\t\t<Tag\n\t\t\t\t\t\t\t\t\tvariant={tagVariant}\n\t\t\t\t\t\t\t\t\tclassName=\"min-h-6 max-w-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1 [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:gap-1\"\n\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t<span className=\"truncate\">{tag}</span>\n\t\t\t\t\t\t\t\t\t{locked ? null : (\n\t\t\t\t\t\t\t\t\t\t<button\n\t\t\t\t\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\t\t\t\t\tdata-tag-remove=\"\"\n\t\t\t\t\t\t\t\t\t\t\ttabIndex={-1}\n\t\t\t\t\t\t\t\t\t\t\taria-label={labels.remove(tag)}\n\t\t\t\t\t\t\t\t\t\t\tclassName=\"-me-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-foreground/10 active:scale-[0.98] motion-reduce:transition-none\"\n\t\t\t\t\t\t\t\t\t\t\tonKeyDown={(event) => handleTagKeyDown(event, index)}\n\t\t\t\t\t\t\t\t\t\t\tonClick={() => removeAt(index, tags.length - 1)}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\t\t\t\t\tstrokeWidth=\"2.5\"\n\t\t\t\t\t\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\t\t\t\t\t\tclassName=\"size-3\"\n\t\t\t\t\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t\t<path d=\"M18 6 6 18M6 6l12 12\" />\n\t\t\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t</Tag>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t))}\n\t\t\t\t\t</ul>\n\t\t\t\t) : null}\n\t\t\t\t<input\n\t\t\t\t\tref={inputRef}\n\t\t\t\t\tform={form}\n\t\t\t\t\tdata-tag-draft=\"\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tvalue={draft}\n\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\treadOnly={readOnly}\n\t\t\t\t\trequired={required && tags.length === 0}\n\t\t\t\t\taria-required={required || undefined}\n\t\t\t\t\taria-invalid={error !== null ? true : ariaInvalid}\n\t\t\t\t\taria-describedby={cn(ariaDescribedBy, error !== null && errorId) || undefined}\n\t\t\t\t\tplaceholder={tags.length === 0 ? placeholder : undefined}\n\t\t\t\t\tclassName=\"h-6 min-w-24 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed\"\n\t\t\t\t\tonChange={(event) => {\n\t\t\t\t\t\tconst text = event.target.value;\n\t\t\t\t\t\t// Read delimiters from the text and not the key: touch keyboards send no usable key.\n\t\t\t\t\t\t// Refused text can hold some already, so only a new one splits.\n\t\t\t\t\t\tconst added = delimiters.some(\n\t\t\t\t\t\t\t(delimiter) =>\n\t\t\t\t\t\t\t\tdelimiter !== \"\" && text.split(delimiter).length > draft.split(delimiter).length,\n\t\t\t\t\t\t);\n\t\t\t\t\t\tif (added) {\n\t\t\t\t\t\t\taddDraft(text);\n\t\t\t\t\t\t\treturn;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tsetError(null);\n\t\t\t\t\t\tsetDraft(text);\n\t\t\t\t\t}}\n\t\t\t\t\tonKeyDown={handleInputKeyDown}\n\t\t\t\t\tonPaste={(event) => {\n\t\t\t\t\t\tonPaste?.(event);\n\t\t\t\t\t\tif (event.defaultPrevented || locked) return;\n\t\t\t\t\t\tconst text = event.clipboardData.getData(\"text\");\n\t\t\t\t\t\t// A text input drops line breaks, so split multi-line text before it does.\n\t\t\t\t\t\tif (!/[\\r\\n]/.test(text)) return;\n\t\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\t\taddDraft(draft + text);\n\t\t\t\t\t}}\n\t\t\t\t\tonBlur={(event) => {\n\t\t\t\t\t\tonBlur?.(event);\n\t\t\t\t\t\tif (addOnBlur && draft.trim() !== \"\") addDraft(draft);\n\t\t\t\t\t}}\n\t\t\t\t\t{...props}\n\t\t\t\t/>\n\t\t\t</div>\n\t\t\t{error !== null ? (\n\t\t\t\t<p id={errorId} role=\"alert\" className=\"text-xs text-destructive\">\n\t\t\t\t\t{error}\n\t\t\t\t</p>\n\t\t\t) : null}\n\t\t\t<span aria-live=\"polite\" className=\"sr-only\">\n\t\t\t\t{announcement}\n\t\t\t</span>\n\t\t\t{name\n\t\t\t\t? tags.map((tag, index) => (\n\t\t\t\t\t\t<input\n\t\t\t\t\t\t\tkey={`${tag}-${index}`}\n\t\t\t\t\t\t\ttype=\"hidden\"\n\t\t\t\t\t\t\tname={name}\n\t\t\t\t\t\t\tform={form}\n\t\t\t\t\t\t\tvalue={tag}\n\t\t\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\t\t/>\n\t\t\t\t\t))\n\t\t\t\t: null}\n\t\t</div>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/tag.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst tagVariants = cva(\n\t[\n\t\t\"inline-flex items-center gap-[var(--gap-xs,0.25rem)] rounded-full border px-2.5 py-0.5 text-xs font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: \"border-transparent bg-primary text-primary-foreground\",\n\t\t\t\tsecondary:\n\t\t\t\t\t\"border-foreground/15 bg-secondary text-secondary-foreground hover:border-foreground/20\",\n\t\t\t\tdestructive: \"border-transparent bg-destructive text-destructive-foreground\",\n\t\t\t\toutline: \"border-foreground/20 text-foreground hover:border-foreground/30\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: { variant: \"default\" },\n\t},\n);\n\nexport interface TagProps\n\textends Omit<React.HTMLAttributes<HTMLSpanElement>, \"onRemove\">,\n\t\tVariantProps<typeof tagVariants> {\n\t/** Forwarded ref onto the root span element. */\n\tref?: React.Ref<HTMLSpanElement>;\n\t/** Optional leading icon (`<svg>` or component). Sized 12×12. */\n\ticon?: React.ReactNode;\n\t/**\n\t * Click handler for the close button. When provided, an inline ✕ button\n\t * is rendered after the children with an `aria-label` derived from the\n\t * children's string content (or a generic \"Remove\" if no string can be\n\t * extracted). Pass undefined for a non-interactive Tag — at that point,\n\t * prefer Badge directly.\n\t */\n\tonRemove?: () => void;\n\t/** Override the auto-derived `aria-label` on the close button. */\n\tremoveLabel?: string;\n}\n\n/**\n * Walk a `React.ReactNode` tree depth-first and collect all string +\n * number leaves into a single space-separated label. Used to derive\n * the close button's `aria-label` even when children are JSX\n * (`<strong>Bold</strong>` → `\"Bold\"`).\n *\n * @param children - React children passed to `<Tag>`.\n * @returns Concatenated string content, or null if no string leaves found.\n */\nfunction extractStringLabel(children: React.ReactNode): string | null {\n\tconst parts: string[] = [];\n\tconst visit = (node: React.ReactNode): void => {\n\t\tif (node === null || node === undefined || typeof node === \"boolean\") return;\n\t\tif (typeof node === \"string\") {\n\t\t\tparts.push(node);\n\t\t\treturn;\n\t\t}\n\t\tif (typeof node === \"number\") {\n\t\t\tparts.push(String(node));\n\t\t\treturn;\n\t\t}\n\t\tif (Array.isArray(node)) {\n\t\t\tfor (const item of node) visit(item);\n\t\t\treturn;\n\t\t}\n\t\tif (React.isValidElement(node)) {\n\t\t\tconst props = node.props as { children?: React.ReactNode };\n\t\t\tvisit(props.children);\n\t\t}\n\t};\n\tvisit(children);\n\tconst joined = parts.join(\" \").replace(/\\s+/g, \" \").trim();\n\treturn joined.length > 0 ? joined : null;\n}\n\n/**\n * An interactive tag / chip primitive — Badge with an optional dismiss\n * affordance. Mirrors {@link Badge}'s CVA variants so the visual sibling\n * is obvious; adds a built-in close button when `onRemove` is provided.\n *\n * For non-interactive labels (status indicators, counts) use {@link Badge}\n * directly. For \"click to filter\" state-bearing chips, use Toggle or\n * ToggleGroup — Tag is for \"this token represents a value the user can\n * dismiss\" (filters, multi-select selections, draft attachments).\n *\n * @example\n * ```tsx\n * <Tag variant=\"secondary\" onRemove={() => removeFilter(\"urgent\")}>\n *   Urgent\n * </Tag>\n * ```\n *\n * @returns A span containing the label + optional icon + optional close button.\n */\nfunction Tag({\n\tclassName,\n\tvariant,\n\ticon,\n\tonRemove,\n\tremoveLabel,\n\tchildren,\n\tref,\n\t...props\n}: TagProps) {\n\tconst labelText = extractStringLabel(children);\n\tconst ariaLabel = removeLabel ?? (labelText ? `Remove ${labelText}` : \"Remove\");\n\n\treturn (\n\t\t<span ref={ref} className={cn(tagVariants({ variant }), className)} {...props}>\n\t\t\t{icon ? (\n\t\t\t\t<span aria-hidden=\"true\" className=\"-ml-0.5 [&_svg]:size-3 [&_svg]:shrink-0\">\n\t\t\t\t\t{icon}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t\t<span>{children}</span>\n\t\t\t{onRemove ? (\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\tonClick={onRemove}\n\t\t\t\t\taria-label={ariaLabel}\n\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\"-mr-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full\",\n\t\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\t\t\"hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\t\"active:scale-[0.98]\",\n\t\t\t\t\t)}\n\t\t\t\t>\n\t\t\t\t\t<svg\n\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\tstrokeWidth=\"2.5\"\n\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\t\tclassName=\"size-3\"\n\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t>\n\t\t\t\t\t\t<line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\" />\n\t\t\t\t\t\t<line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\" />\n\t\t\t\t\t</svg>\n\t\t\t\t</button>\n\t\t\t) : null}\n\t\t</span>\n\t);\n}\n\nexport { Tag, tagVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/tag/tag",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "input",
+    "muted-foreground",
+    "ring",
+    "destructive",
+    "secondary",
+    "secondary-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Topics with a limit",
+      "description": "Free text, up to five tags",
+      "code": "<div className=\"grid gap-2\">\n  <Label htmlFor=\"topics\">Topics</Label>\n  <TagsInput id=\"topics\" name=\"topics\" defaultValue={[\"react\", \"css\"]} maxTags={5} />\n</div>",
+      "composition": [
+        "form",
+        "removable"
+      ]
+    },
+    {
+      "title": "Invite by email",
+      "description": "Validated, and split on commas, semicolons and spaces",
+      "code": "<TagsInput\n  aria-label=\"Email addresses\"\n  delimiters={[\",\", \";\", \" \"]}\n  placeholder=\"name@company.com\"\n  validate={(tag) => /^\\S+@\\S+\\.\\S+$/.test(tag) || `${tag} is not an email address`}\n/>",
+      "composition": [
+        "form",
+        "removable",
+        "people"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when the user writes their own short values and there is no fixed list: topics, email invites, keywords, allowed domains. Pasting a comma-separated or multi-line list adds every entry.",
+    "whenNotToUse": "Don't use when the values come from a known list (use MultiCombobox). Don't use for one value (use Input). Don't use to only display tags (use Tag or Badge).",
+    "commonMistakes": [
+      "Using a space as a delimiter when tags may hold several words",
+      "Validating only on submit: pass validate so the reason is shown next to the text",
+      "Setting addOnBlur={false} without telling the user that unfinished text is dropped",
+      "Leaving out a Label or aria-label for the text input"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using TagsInput for a fixed set of categories",
+        "insteadUse": "multi-combobox",
+        "why": "Free text lets typos and near duplicates in. MultiCombobox offers only valid values."
+      },
+      {
+        "mistake": "Using TagsInput to show labels that cannot change",
+        "insteadUse": "badge",
+        "why": "A text input is announced as something to fill in. Badge is plain text."
+      }
+    ],
+    "relatedComponents": [
+      "tag",
+      "multi-combobox",
+      "input",
+      "mentions"
+    ],
+    "accessibilityNotes": "The text input is the only Tab stop. From the start of an empty input, the left arrow moves to the tags; left, right, Home and End move between them, and Enter, Delete or Backspace removes the focused one and keeps focus nearby. Backspace in the empty input removes the last tag. Tags are a named list with a remove button named \"Remove react\". Adding and removing is announced politely, and a refusal is shown as an alert linked to the input with aria-describedby.",
+    "tokenBudget": 5590
+  },
+  "tags": [
+    "tags",
+    "chips",
+    "tokens",
+    "keywords",
+    "input",
+    "form",
+    "email"
+  ]
+}

@@ -164,8 +164,9 @@ describe("addComponents — onboarding nudges", () => {
 		const line = stdout.split("\n").find((l) => l.startsWith("  hex add "));
 		// Even if the related line prints, button/separator are this-run — must not echo back.
 		if (line) {
-			expect(line).not.toMatch(/\bbutton\b/);
-			expect(line).not.toMatch(/\bseparator\b/);
+			const slugs = line.trim().split(" ");
+			expect(slugs).not.toContain("button");
+			expect(slugs).not.toContain("separator");
 		}
 	});
 
@@ -461,5 +462,27 @@ describe("addComponents — platform boundary", () => {
 		if (fs.existsSync(path.join(tmpDir, "components/ui/text.tsx"))) {
 			expect(printed).not.toContain("native-text");
 		}
+	});
+});
+
+describe("addComponents — existing projects", () => {
+	it("warns when the installed Base UI is outside the range listbox needs", async () => {
+		fs.writeFileSync(
+			path.join(tmpDir, "package.json"),
+			JSON.stringify({ dependencies: { "@base-ui/react": "^1.0.0" } }),
+		);
+		await addComponents(["listbox"], { yes: false, overwrite: false, deps: false, install: false });
+		const stdout = logSpy.mock.calls.flat().join("\n");
+		expect(stdout).toContain("@base-ui/react: you have ^1.0.0, needed ~1.10.0");
+		expect(stdout).toContain('npm install "@base-ui/react@~1.10.0"');
+	});
+
+	it("gives link a safeUrl even when the project keeps its own utils.ts", async () => {
+		fs.mkdirSync(path.join(tmpDir, "lib"));
+		fs.writeFileSync(path.join(tmpDir, "lib/utils.ts"), "export const cn = () => '';\n");
+		await addComponents(["link"], { yes: false, overwrite: false, deps: false, install: false });
+		const link = fs.readFileSync(path.join(tmpDir, "components/ui/link.tsx"), "utf-8");
+		expect(link).toContain('import { safeUrl } from "@/lib/safe-url";');
+		expect(fs.existsSync(path.join(tmpDir, "lib/safe-url.ts"))).toBe(true);
 	});
 });

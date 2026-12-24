@@ -1,0 +1,349 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "confirmation",
+  "displayName": "Confirmation",
+  "description": "Asks the user to approve or reject one tool call, inline in the conversation, then stays as a record of the decision.",
+  "category": "ai",
+  "subcategory": "agent",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": false,
+      "description": "Id of the tool call. A new id starts a new request: the state, reason, checkbox and lock reset, and an answer still being sent for the old id is ignored. Pass it whenever one card shows several requests in turn."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The question, in the user's words: \"Send this email to Ana?\"."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "What happens if the user approves."
+    },
+    {
+      "name": "toolName",
+      "type": "string",
+      "required": false,
+      "description": "Name of the tool that waits for approval."
+    },
+    {
+      "name": "args",
+      "type": "object",
+      "required": false,
+      "description": "Arguments of the call, printed as JSON. Values JSON can't hold, such as big integers and undefined, are written out. For a friendlier preview use children."
+    },
+    {
+      "name": "risk",
+      "type": "enum",
+      "required": false,
+      "default": "medium",
+      "description": "How much harm the action can do. `high` adds the note in labels.highRisk (\"This can't be undone\") and makes the approve button destructive.",
+      "enumValues": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "required": false,
+      "description": "Where the request stands. Pass it to control the card, or to show an old decision from history.",
+      "enumValues": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    {
+      "name": "defaultState",
+      "type": "enum",
+      "required": false,
+      "default": "pending",
+      "description": "First state when uncontrolled.",
+      "enumValues": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    {
+      "name": "onDecision",
+      "type": "function",
+      "required": false,
+      "description": "Called with the decision. Signature: ({ approved: boolean; reason?: string; remember?: boolean }) => void | PromiseLike<void>. Called once per request: the buttons lock while the promise is pending and stay locked after a success, also when a controlled state is still pending. If it throws or rejects, the card stays pending, shows errorMessage and can be answered again."
+    },
+    {
+      "name": "askReason",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Ask for an optional reason after Reject. It arrives as `reason`."
+    },
+    {
+      "name": "rememberLabel",
+      "type": "string",
+      "required": false,
+      "description": "Text of a checkbox that lets the user approve later calls too. It arrives as `remember`. No checkbox without it."
+    },
+    {
+      "name": "approveLabel",
+      "type": "string",
+      "required": false,
+      "default": "Approve",
+      "description": "Text of the approve button. Prefer the action: \"Send\", \"Refund $40\"."
+    },
+    {
+      "name": "rejectLabel",
+      "type": "string",
+      "required": false,
+      "default": "Reject",
+      "description": "Text of the reject button."
+    },
+    {
+      "name": "errorMessage",
+      "type": "string",
+      "required": false,
+      "default": "Your answer could not be sent. Try again.",
+      "description": "Shown and announced when onDecision throws or rejects."
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Replacement texts for translation: approved, rejected, back, sending, reason, reasonPlaceholder, highRisk (an empty string hides the notice), arguments(toolName), unreadableArguments"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Preview of the action, such as the email to be sent."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes on the card."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root div."
+    }
+  ],
+  "variants": [
+    {
+      "name": "risk",
+      "description": "How much harm the action can do.",
+      "values": [
+        {
+          "value": "low",
+          "description": "Quiet border, default button.",
+          "useWhen": "the call only reads data, and you ask because it costs money or leaves the app"
+        },
+        {
+          "value": "medium",
+          "description": "Stronger border, default button.",
+          "useWhen": "the call changes something the user can undo: an edit, a draft, a calendar event"
+        },
+        {
+          "value": "high",
+          "description": "Red border, a warning and a destructive button.",
+          "useWhen": "the call can't be undone: deleting, paying, sending to other people"
+        }
+      ],
+      "default": "medium"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Preview of the action, between the question and the arguments.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/confirmation.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Button } from \"../../primitives/button/button.js\";\nimport { Checkbox } from \"../../primitives/checkbox/checkbox.js\";\nimport { Label } from \"../../primitives/label/label.js\";\nimport { Textarea } from \"../../primitives/textarea/textarea.js\";\n\n/** Where the request stands. */\nexport type ConfirmationState = \"pending\" | \"approved\" | \"rejected\";\n\n/** How much harm the action can do. Drives the notice and the approve button. */\nexport type ConfirmationRisk = \"low\" | \"medium\" | \"high\";\n\n/** What the user decided. */\nexport interface ConfirmationDecision {\n\t/** `true` to run the tool, `false` to refuse. */\n\tapproved: boolean;\n\t/** Why it was refused, when the user wrote a reason. Send it to the model. */\n\treason?: string;\n\t/** Whether the user ticked the `rememberLabel` checkbox. Only set on approval. */\n\tremember?: boolean;\n}\n\n/** Texts that the component writes on its own. Replace them to translate it. */\nexport interface ConfirmationLabels {\n\t/** Result after an approval. */\n\tapproved: string;\n\t/** Result after a refusal. */\n\trejected: string;\n\t/** Button that leaves the reason field. */\n\tback: string;\n\t/** Text of the pressed button while the decision is sent. */\n\tsending: string;\n\t/** Name of the reason field. */\n\treason: string;\n\t/** Hint inside the reason field. */\n\treasonPlaceholder: string;\n\t/** Notice on a high-risk request. Pass an empty string for no notice. */\n\thighRisk: string;\n\t/** Name of the arguments box. Receives `toolName`. */\n\targuments: (toolName: string | undefined) => string;\n\t/** Shown in place of arguments that can't be printed. */\n\tunreadableArguments: string;\n}\n\n/** Props of {@link Confirmation}. */\nexport interface ConfirmationProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"title\" | \"defaultValue\"> {\n\t/** Ref to the root element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/**\n\t * Id of the tool call. Pass it when one card shows one request after another:\n\t * a new id starts over, and an answer still on its way for the old id is ignored.\n\t */\n\trequestId?: string;\n\t/** The question, in the user's words: \"Send this email to Ana?\". */\n\ttitle: React.ReactNode;\n\t/** What happens if the user approves. */\n\tdescription?: React.ReactNode;\n\t/** Name of the tool that waits for approval. */\n\ttoolName?: string;\n\t/** Arguments of the call, printed as JSON. For a friendlier preview use `children`. */\n\targs?: unknown;\n\t/** How much harm the action can do. Defaults to `\"medium\"`. */\n\trisk?: ConfirmationRisk;\n\t/** Where the request stands. Pass it to control the card, or to show an old decision. */\n\tstate?: ConfirmationState;\n\t/** First state when uncontrolled. Defaults to `\"pending\"`. */\n\tdefaultState?: ConfirmationState;\n\t/**\n\t * Called once with the decision. Return a promise to keep the buttons busy\n\t * until it settles. If it throws or rejects, the card stays open, shows\n\t * `errorMessage` and can be answered again. After a success the buttons stay\n\t * locked, also when a controlled `state` is still `\"pending\"`.\n\t */\n\tonDecision?: (decision: ConfirmationDecision) => void | PromiseLike<void>;\n\t/** Ask for an optional reason after Reject. */\n\taskReason?: boolean;\n\t/** Text of a checkbox that lets the user approve later calls too. No checkbox without it. */\n\trememberLabel?: string;\n\t/** Text of the approve button. Defaults to \"Approve\". */\n\tapproveLabel?: string;\n\t/** Text of the reject button. Defaults to \"Reject\". */\n\trejectLabel?: string;\n\t/** Shown when `onDecision` rejects. */\n\terrorMessage?: string;\n\t/** Replacement texts for translation. */\n\tlabels?: Partial<ConfirmationLabels>;\n\t/** Preview of the action, such as the email to be sent. */\n\tchildren?: React.ReactNode;\n}\n\nconst RISK_BORDER: Record<ConfirmationRisk, string> = {\n\tlow: \"border-border\",\n\tmedium: \"border-foreground/20\",\n\thigh: \"border-destructive/50\",\n};\n\nconst DEFAULT_LABELS: ConfirmationLabels = {\n\tapproved: \"Approved\",\n\trejected: \"Rejected\",\n\tback: \"Back\",\n\tsending: \"Sending…\",\n\treason: \"Reason (optional)\",\n\treasonPlaceholder: \"What should the assistant do instead?\",\n\thighRisk: \"This can't be undone\",\n\targuments: (toolName) => (toolName === undefined ? \"Arguments\" : `Arguments of ${toolName}`),\n\tunreadableArguments: \"These arguments can't be shown. Check them before you approve.\",\n};\n\n/**\n * Asks the user to approve or reject one tool call, inside the conversation.\n * After the decision the card stays as a record of it.\n *\n * `Plan` approves a list of steps before a run, `ToolCall` shows a call that\n * already runs, and `AlertDialog` interrupts the page to confirm something the\n * user started. `Confirmation` waits in the chat for something the agent wants.\n * @example\n * <Confirmation\n *   requestId={callId}\n *   title=\"Refund $40 to Ana?\"\n *   toolName=\"createRefund\"\n *   args={{ order: \"A-1042\", amount: 40 }}\n *   risk=\"high\"\n *   onDecision={({ approved, reason }) => respond(callId, approved, reason)}\n * />\n * @returns A card with the request, and its buttons while it is pending.\n */\nfunction Confirmation({ requestId, ...props }: ConfirmationProps) {\n\t// A new request is a new card, so nothing typed, ticked or still being sent can reach it.\n\treturn <ConfirmationCard key={requestId} {...props} />;\n}\n\n/**\n * The card for one request.\n * @returns The card.\n */\nfunction ConfirmationCard({\n\ttitle,\n\tdescription,\n\ttoolName,\n\targs,\n\trisk = \"medium\",\n\tstate: controlledState,\n\tdefaultState = \"pending\",\n\tonDecision,\n\taskReason = false,\n\trememberLabel,\n\tapproveLabel = \"Approve\",\n\trejectLabel = \"Reject\",\n\terrorMessage = \"Your answer could not be sent. Try again.\",\n\tlabels: labelsProp,\n\tchildren,\n\tclassName,\n\tref,\n\t...props\n}: Omit<ConfirmationProps, \"requestId\">) {\n\tconst labels = { ...DEFAULT_LABELS, ...labelsProp };\n\tconst id = React.useId();\n\tconst [internalState, setInternalState] = React.useState(defaultState);\n\tconst state = controlledState ?? internalState;\n\t// \"sent\" is a decision that went through while the parent still says \"pending\".\n\tconst [lock, setLock] = React.useState<\"approve\" | \"reject\" | \"sent\" | null>(null);\n\tconst [failed, setFailed] = React.useState(false);\n\tconst [writing, setWriting] = React.useState(false);\n\tconst [reason, setReason] = React.useState(\"\");\n\tconst [remember, setRemember] = React.useState(false);\n\n\t// A ref as well as state: two fast clicks land before the next render.\n\tconst lockedRef = React.useRef(false);\n\tconst attemptRef = React.useRef(0);\n\tconst focusRef = React.useRef<\"result\" | \"reason\" | \"reject\" | null>(null);\n\tconst contentRef = React.useRef<HTMLDivElement>(null);\n\tconst resultRef = React.useRef<HTMLParagraphElement>(null);\n\tconst reasonRef = React.useRef<HTMLTextAreaElement>(null);\n\tconst rejectRef = React.useRef<HTMLButtonElement>(null);\n\n\t// Once answered, a parent that asks again gets working buttons.\n\tReact.useEffect(() => {\n\t\tif (state === \"pending\") return;\n\t\tattemptRef.current += 1;\n\t\tlockedRef.current = false;\n\t\tsetLock(null);\n\t}, [state]);\n\n\t// The control that had focus is replaced, so focus moves to what took its place.\n\tReact.useEffect(() => {\n\t\tconst target = { result: resultRef, reason: reasonRef, reject: rejectRef };\n\t\tif (focusRef.current === null) return;\n\t\tif (focusRef.current === \"result\" && state === \"pending\") return;\n\t\tif (isFocusFree(contentRef.current)) target[focusRef.current].current?.focus();\n\t\tfocusRef.current = null;\n\t}, [state, writing]);\n\n\tconst canGoBack = writing && lock === null && state === \"pending\";\n\t// In the capture phase on the window, so a dialog around the card does not close first.\n\tReact.useEffect(() => {\n\t\tif (!canGoBack) return;\n\t\tconst onKeyDown = (event: KeyboardEvent) => {\n\t\t\tif (event.key !== \"Escape\" || event.target !== reasonRef.current) return;\n\t\t\tevent.preventDefault();\n\t\t\tevent.stopPropagation();\n\t\t\tfocusRef.current = \"reject\";\n\t\t\tsetWriting(false);\n\t\t};\n\t\twindow.addEventListener(\"keydown\", onKeyDown, true);\n\t\treturn () => window.removeEventListener(\"keydown\", onKeyDown, true);\n\t}, [canGoBack]);\n\n\tconst decide = async (decision: ConfirmationDecision) => {\n\t\tif (lockedRef.current) return;\n\t\tlockedRef.current = true;\n\t\tattemptRef.current += 1;\n\t\tconst attempt = attemptRef.current;\n\t\tsetFailed(false);\n\t\tfocusRef.current = \"result\";\n\t\ttry {\n\t\t\tconst result = onDecision?.(decision);\n\t\t\tif (isThenable(result)) {\n\t\t\t\tsetLock(decision.approved ? \"approve\" : \"reject\");\n\t\t\t\tawait result;\n\t\t\t}\n\t\t\tsetInternalState(decision.approved ? \"approved\" : \"rejected\");\n\t\t\t// The lock stays: a parent that is slow to change `state` must not get a second answer.\n\t\t\tif (attemptRef.current === attempt) setLock(\"sent\");\n\t\t} catch {\n\t\t\tsetFailed(true);\n\t\t\tif (attemptRef.current !== attempt) return;\n\t\t\tfocusRef.current = null;\n\t\t\tlockedRef.current = false;\n\t\t\tsetLock(null);\n\t\t}\n\t};\n\n\tconst approve = () =>\n\t\tdecide(rememberLabel === undefined ? { approved: true } : { approved: true, remember });\n\tconst reject = () => {\n\t\tconst text = reason.trim();\n\t\treturn decide(text === \"\" ? { approved: false } : { approved: false, reason: text });\n\t};\n\tconst showReason = (show: boolean) => {\n\t\tfocusRef.current = show ? \"reason\" : \"reject\";\n\t\tsetWriting(show);\n\t};\n\n\tconst pending = state === \"pending\";\n\tconst locked = lock !== null;\n\tconst busy = lock === \"approve\" || lock === \"reject\";\n\tconst lockProps = { \"aria-disabled\": locked || undefined, className: \"aria-disabled:opacity-50\" };\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"group\"\n\t\t\taria-labelledby={`${id}-title`}\n\t\t\taria-describedby={description ? `${id}-description` : undefined}\n\t\t\taria-busy={busy || undefined}\n\t\t\tdata-state={state}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex w-full flex-col gap-[var(--space-3,0.75rem)] rounded-md border bg-card p-[var(--space-4,1rem)] text-sm text-card-foreground\",\n\t\t\t\tpending ? cn(\"shadow-sm\", RISK_BORDER[risk]) : \"border-border\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<div ref={contentRef} className=\"flex flex-col gap-1\">\n\t\t\t\t<p id={`${id}-title`} className=\"m-0 font-medium leading-snug\">\n\t\t\t\t\t{title}\n\t\t\t\t</p>\n\t\t\t\t{description ? (\n\t\t\t\t\t<p id={`${id}-description`} className=\"m-0 text-muted-foreground\">\n\t\t\t\t\t\t{description}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t\t{pending && risk === \"high\" && labels.highRisk !== \"\" ? (\n\t\t\t\t\t<p className=\"m-0 flex items-center gap-1.5 text-xs font-medium text-destructive\">\n\t\t\t\t\t\t<WarningIcon />\n\t\t\t\t\t\t{labels.highRisk}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t</div>\n\n\t\t\t{children}\n\n\t\t\t{toolName !== undefined || args !== undefined ? (\n\t\t\t\t<div className=\"overflow-hidden rounded-sm border border-foreground/[0.08] bg-muted/40 text-xs\">\n\t\t\t\t\t{toolName !== undefined ? <code className=\"block break-all px-3 py-1.5 font-mono\">{toolName}</code> : null}\n\t\t\t\t\t{args !== undefined ? (\n\t\t\t\t\t\t<pre\n\t\t\t\t\t\t\t// Focusable so a long call can be scrolled with the keyboard.\n\t\t\t\t\t\t\ttabIndex={0}\n\t\t\t\t\t\t\trole=\"region\"\n\t\t\t\t\t\t\taria-label={labels.arguments(toolName)}\n\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\"m-0 max-h-48 overflow-auto px-3 py-2 font-mono leading-relaxed\",\n\t\t\t\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\",\n\t\t\t\t\t\t\t\ttoolName !== undefined && \"border-t border-foreground/[0.08]\",\n\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{printArgs(args) ?? labels.unreadableArguments}\n\t\t\t\t\t\t</pre>\n\t\t\t\t\t) : null}\n\t\t\t\t</div>\n\t\t\t) : null}\n\n\t\t\t{pending && writing ? (\n\t\t\t\t<div className=\"flex flex-col gap-1.5\">\n\t\t\t\t\t<Label htmlFor={`${id}-reason`}>{labels.reason}</Label>\n\t\t\t\t\t<Textarea\n\t\t\t\t\t\tref={reasonRef}\n\t\t\t\t\t\tid={`${id}-reason`}\n\t\t\t\t\t\tvalue={reason}\n\t\t\t\t\t\treadOnly={locked}\n\t\t\t\t\t\tonChange={(event) => setReason(event.target.value)}\n\t\t\t\t\t\tplaceholder={labels.reasonPlaceholder}\n\t\t\t\t\t\tclassName=\"min-h-16\"\n\t\t\t\t\t/>\n\t\t\t\t</div>\n\t\t\t) : null}\n\n\t\t\t{pending && !writing && rememberLabel !== undefined ? (\n\t\t\t\t<div className=\"flex items-center gap-2\">\n\t\t\t\t\t<Checkbox\n\t\t\t\t\t\tid={`${id}-remember`}\n\t\t\t\t\t\tchecked={remember}\n\t\t\t\t\t\tdisabled={locked}\n\t\t\t\t\t\tonCheckedChange={(checked) => setRemember(checked === true)}\n\t\t\t\t\t/>\n\t\t\t\t\t<Label htmlFor={`${id}-remember`} className=\"py-1 font-normal leading-snug\">\n\t\t\t\t\t\t{rememberLabel}\n\t\t\t\t\t</Label>\n\t\t\t\t</div>\n\t\t\t) : null}\n\n\t\t\t{pending ? (\n\t\t\t\t<div className=\"flex flex-wrap items-center justify-end gap-2\">\n\t\t\t\t\t{writing ? (\n\t\t\t\t\t\t<>\n\t\t\t\t\t\t\t<Button {...lockProps} size=\"sm\" variant=\"ghost\" onClick={() => !locked && showReason(false)}>\n\t\t\t\t\t\t\t\t{labels.back}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t<Button {...lockProps} size=\"sm\" variant=\"outline\" onClick={reject}>\n\t\t\t\t\t\t\t\t{lock === \"reject\" ? labels.sending : rejectLabel}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t</>\n\t\t\t\t\t) : (\n\t\t\t\t\t\t<>\n\t\t\t\t\t\t\t<Button\n\t\t\t\t\t\t\t\t{...lockProps}\n\t\t\t\t\t\t\t\tref={rejectRef}\n\t\t\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\t\t\tvariant=\"outline\"\n\t\t\t\t\t\t\t\tonClick={() => {\n\t\t\t\t\t\t\t\t\tif (locked) return;\n\t\t\t\t\t\t\t\t\tif (askReason) showReason(true);\n\t\t\t\t\t\t\t\t\telse void reject();\n\t\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t{lock === \"reject\" ? labels.sending : rejectLabel}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t<Button\n\t\t\t\t\t\t\t\t{...lockProps}\n\t\t\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\t\t\tvariant={risk === \"high\" ? \"destructive\" : \"default\"}\n\t\t\t\t\t\t\t\tonClick={approve}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t{lock === \"approve\" ? labels.sending : approveLabel}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t</>\n\t\t\t\t\t)}\n\t\t\t\t</div>\n\t\t\t) : (\n\t\t\t\t<p\n\t\t\t\t\tref={resultRef}\n\t\t\t\t\ttabIndex={-1}\n\t\t\t\t\tclassName=\"m-0 flex items-center gap-1.5 rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\"\n\t\t\t\t>\n\t\t\t\t\t<ResultIcon approved={state === \"approved\"} />\n\t\t\t\t\t{state === \"approved\" ? labels.approved : labels.rejected}\n\t\t\t\t</p>\n\t\t\t)}\n\n\t\t\t{/* Always mounted, so a failure is announced when its text appears. */}\n\t\t\t<p role=\"alert\" className=\"m-0 text-xs text-destructive empty:hidden\">\n\t\t\t\t{pending && failed ? errorMessage : null}\n\t\t\t</p>\n\t\t</div>\n\t);\n}\n\n/**\n * Whether a value is a promise, from any library.\n * @returns `true` when it has a `then` method.\n */\nfunction isThenable(value: unknown): value is PromiseLike<void> {\n\treturn typeof value === \"object\" && value !== null && \"then\" in value && typeof value.then === \"function\";\n}\n\n/**\n * Whether focus can move inside the card without taking it from someone: it is\n * in the card, or fell back to the page or dialog around it.\n * @param content - An element inside the card\n * @returns `false` when the user is somewhere else, such as the message box.\n */\nfunction isFocusFree(content: HTMLElement | null): boolean {\n\tconst card = content?.parentElement;\n\tconst active = document.activeElement;\n\treturn !card || !active || active.contains(card) || card.contains(active);\n}\n\n/**\n * Prints arguments as JSON. What JSON would drop or refuse (`undefined`,\n * functions, big integers, maps, circular references) is written out, so the\n * user never approves something the card left out.\n * @returns Text for the arguments box, or `null` when it can't be read.\n */\nfunction printArgs(args: unknown): string | null {\n\tif (typeof args === \"string\") return args;\n\tconst parents: unknown[] = [];\n\ttry {\n\t\treturn JSON.stringify(\n\t\t\targs,\n\t\t\tfunction (this: unknown, _key: string, value: unknown) {\n\t\t\t\tif (typeof value === \"bigint\") return `${value}n`;\n\t\t\t\tif (typeof value === \"number\" && !Number.isFinite(value)) return String(value);\n\t\t\t\tif (value === undefined || typeof value === \"function\" || typeof value === \"symbol\") {\n\t\t\t\t\treturn `[${typeof value === \"function\" ? `function ${value.name}` : String(value)}]`;\n\t\t\t\t}\n\t\t\t\tif (typeof value !== \"object\" || value === null) return value;\n\t\t\t\twhile (parents.length > 0 && parents[parents.length - 1] !== this) parents.pop();\n\t\t\t\tif (parents.includes(value)) return \"[circular]\";\n\t\t\t\tconst printed = value instanceof Map || value instanceof Set ? [...value] : value;\n\t\t\t\tparents.push(printed);\n\t\t\t\treturn printed;\n\t\t\t},\n\t\t\t2,\n\t\t);\n\t} catch {\n\t\treturn null;\n\t}\n}\n\n/**\n * Triangle for a high-risk call.\n * @returns A decorative icon.\n */\nfunction WarningIcon() {\n\treturn (\n\t\t<svg\n\t\t\taria-hidden=\"true\"\n\t\t\tviewBox=\"0 0 16 16\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstrokeWidth=\"1.5\"\n\t\t\tstrokeLinecap=\"round\"\n\t\t\tstrokeLinejoin=\"round\"\n\t\t\tclassName=\"size-3.5 shrink-0\"\n\t\t>\n\t\t\t<path d=\"M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5h.01\" />\n\t\t</svg>\n\t);\n}\n\n/**\n * Check or cross beside the decision.\n * @returns A decorative icon.\n */\nfunction ResultIcon({ approved }: { approved: boolean }) {\n\treturn (\n\t\t<svg\n\t\t\taria-hidden=\"true\"\n\t\t\tviewBox=\"0 0 16 16\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstrokeWidth=\"1.5\"\n\t\t\tstrokeLinecap=\"round\"\n\t\t\tstrokeLinejoin=\"round\"\n\t\t\tclassName={cn(\"size-4 shrink-0\", approved ? \"text-foreground\" : \"text-destructive\")}\n\t\t>\n\t\t\t<circle cx=\"8\" cy=\"8\" r=\"6\" />\n\t\t\t<path d={approved ? \"M5.5 8.25L7.25 10 10.5 6\" : \"M6 6l4 4M10 6l-4 4\"} />\n\t\t</svg>\n\t);\n}\n\nexport { Confirmation };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "content": "\"use client\";\n\nimport { Slot } from \"@radix-ui/react-slot\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { type ButtonVariantsProps, buttonVariants } from \"./button-variants.js\";\n\nexport interface ButtonProps\n\textends React.ButtonHTMLAttributes<HTMLButtonElement>,\n\t\tButtonVariantsProps {\n\tasChild?: boolean;\n\tloading?: boolean;\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n\t(\n\t\t{ className, variant, size, asChild = false, loading = false, children, disabled, ...props },\n\t\tref,\n\t) => {\n\t\tconst Comp = asChild ? Slot : \"button\";\n\t\treturn (\n\t\t\t<Comp\n\t\t\t\tclassName={cn(buttonVariants({ variant, size, className }))}\n\t\t\t\tref={ref}\n\t\t\t\tdisabled={disabled || loading}\n\t\t\t\taria-busy={loading || undefined}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{loading ? (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\tclassName=\"animate-spin h-4 w-4\"\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<circle\n\t\t\t\t\t\t\t\tclassName=\"opacity-25\"\n\t\t\t\t\t\t\t\tcx=\"12\"\n\t\t\t\t\t\t\t\tcy=\"12\"\n\t\t\t\t\t\t\t\tr=\"10\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"4\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\tclassName=\"opacity-75\"\n\t\t\t\t\t\t\t\tfill=\"currentColor\"\n\t\t\t\t\t\t\t\td=\"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t{children}\n\t\t\t\t\t</>\n\t\t\t\t) : (\n\t\t\t\t\tchildren\n\t\t\t\t)}\n\t\t\t</Comp>\n\t\t);\n\t},\n);\nButton.displayName = \"Button\";\n\nexport { Button, buttonVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/checkbox.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport * as CheckboxPrimitive from \"@radix-ui/react-checkbox\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * An accessible checkbox component built on Radix UI.\n * Supports checked, unchecked, and indeterminate states with smooth animations.\n */\nexport type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>;\n\nconst Checkbox = React.forwardRef<\n\tReact.ComponentRef<typeof CheckboxPrimitive.Root>,\n\tCheckboxProps\n>(({ className, ...props }, ref) => (\n\t<CheckboxPrimitive.Root\n\t\tref={ref}\n\t\tclassName={cn(\n\t\t\t\"group h-4 w-4 shrink-0 rounded-sm border border-input\",\n\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\"hover:border-ring/50 hover:shadow-md\",\n\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\"data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:text-primary-foreground\",\n\t\t\t\"data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:text-primary-foreground\",\n\t\t\tclassName,\n\t\t)}\n\t\t{...props}\n\t>\n\t\t<CheckboxPrimitive.Indicator className={cn(\"flex items-center justify-center text-current\")}>\n\t\t\t{/* ✓ when checked; dash when indeterminate. The Root has `group`, so each icon\n\t\t\t    shows only when the Root's data-state matches. */}\n\t\t\t<svg\n\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\tclassName=\"hidden h-3.5 w-3.5 group-data-[state=checked]:block\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t>\n\t\t\t\t<polyline points=\"20 6 9 17 4 12\" />\n\t\t\t</svg>\n\t\t\t<svg\n\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\tclassName=\"hidden h-3.5 w-3.5 group-data-[state=indeterminate]:block\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t>\n\t\t\t\t<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\" />\n\t\t\t</svg>\n\t\t</CheckboxPrimitive.Indicator>\n\t</CheckboxPrimitive.Root>\n));\nCheckbox.displayName = \"Checkbox\";\n\nexport { Checkbox };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/label.tsx",
+      "content": "\"use client\";\n\nimport * as LabelPrimitive from \"@radix-ui/react-label\";\nimport { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst labelVariants = cva(\n\t\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\",\n);\n\nexport interface LabelProps\n\textends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>,\n\t\tVariantProps<typeof labelVariants> {}\n\nconst Label = React.forwardRef<React.ComponentRef<typeof LabelPrimitive.Root>, LabelProps>(\n\t({ className, ...props }, ref) => (\n\t\t<LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props} />\n\t),\n);\nLabel.displayName = \"Label\";\n\nexport { Label };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/textarea.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/**\n * A styled multi-line text input with smooth focus transitions and shadow effects.\n * Extends the native HTML textarea element with Hex Core styling.\n */\nexport type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;\n\nconst Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(\n\t({ className, ...props }, ref) => {\n\t\treturn (\n\t\t\t<textarea\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex min-h-[80px] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm\",\n\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"placeholder:text-muted-foreground\",\n\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\"focus-visible:shadow-md focus-visible:border-ring/50\",\n\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tref={ref}\n\t\t\t\t{...props}\n\t\t\t/>\n\t\t);\n\t},\n);\nTextarea.displayName = \"Textarea\";\n\nexport { Textarea };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button-variants.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\n\n/**\n * CVA variants for the Button component.\n *\n * Lives in its own module so RSC-safe consumers (`Pagination`, future\n * link-styled buttons in static layouts) can import variants without\n * pulling in the full `Button` runtime — `Button` itself is client-only\n * because of `Slot` + `forwardRef` + the loading spinner. Splitting the\n * variants out keeps `dist/pagination.js` free of `@radix-ui/react-slot`.\n */\nexport const buttonVariants = cva(\n\t[\n\t\t\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\"disabled:pointer-events-none disabled:opacity-50\",\n\t\t\"active:scale-[0.98]\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: [\n\t\t\t\t\t\"bg-primary text-primary-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-primary/20\",\n\t\t\t\t\t\"hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tdestructive: [\n\t\t\t\t\t\"bg-destructive text-destructive-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-destructive/20\",\n\t\t\t\t\t\"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\toutline: [\n\t\t\t\t\t\"border border-input bg-background\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tsecondary: [\n\t\t\t\t\t\"bg-secondary text-secondary-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.08]\",\n\t\t\t\t\t\"hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tghost: \"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\tlink: \"text-primary underline-offset-4 hover:underline\",\n\t\t\t},\n\t\t\tsize: {\n\t\t\t\tdefault:\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\",\n\t\t\t\tsm: \"h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\",\n\t\t\t\tlg: \"h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\",\n\t\t\t\ticon: \"h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t\tsize: \"default\",\n\t\t},\n\t},\n);\n\nexport type ButtonVariantsProps = VariantProps<typeof buttonVariants>;\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@radix-ui/react-slot",
+      "@radix-ui/react-checkbox",
+      "@radix-ui/react-label",
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils",
+      "primitives/button/button",
+      "primitives/checkbox/checkbox",
+      "primitives/label/label",
+      "primitives/textarea/textarea"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "card",
+    "card-foreground",
+    "border",
+    "muted",
+    "muted-foreground",
+    "foreground",
+    "destructive",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Approve a refund",
+      "description": "A call that can't be undone, with its arguments and an optional reason on reject.",
+      "code": "<Confirmation\n  title=\"Refund $40.00 to Ana López?\"\n  description=\"The money goes back to her card in 5 to 10 days.\"\n  toolName=\"createRefund\"\n  args={{ order: \"A-1042\", amount: 40, currency: \"USD\" }}\n  risk=\"high\"\n  approveLabel=\"Refund $40.00\"\n  askReason\n/>",
+      "composition": [
+        "agent",
+        "approval",
+        "destructive"
+      ]
+    },
+    {
+      "title": "Send the answer to the agent",
+      "description": "Return the promise so the buttons lock until the server has the decision.",
+      "code": "<Confirmation\n  requestId={call.id}\n  title={`Run ${call.name}?`}\n  toolName={call.name}\n  args={call.args}\n  onDecision={async ({ approved, reason }) => {\n    await respondToToolCall({ id: call.id, approved, reason });\n  }}\n/>",
+      "composition": [
+        "agent",
+        "approval",
+        "async"
+      ]
+    },
+    {
+      "title": "Preview and stop asking",
+      "description": "Shows the email itself and lets the user approve later ones too.",
+      "code": "<Confirmation title=\"Send this email?\" rememberLabel=\"Send emails to Ana without asking\" approveLabel=\"Send\">\n  <blockquote className=\"border-s-2 ps-3 text-muted-foreground\">Hi Ana, your refund is on its way.</blockquote>\n</Confirmation>",
+      "composition": [
+        "agent",
+        "approval",
+        "preview"
+      ]
+    },
+    {
+      "title": "Decision from history",
+      "description": "An answered request in an old conversation, without buttons.",
+      "code": "<Confirmation title=\"Delete 3 files?\" toolName=\"deleteFiles\" state=\"rejected\" />",
+      "composition": [
+        "agent",
+        "approval",
+        "history"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "When an agent wants to run a tool that changes data, spends money or reaches other people, and must wait for a yes. Render it in the message where the call happened, and send the decision back as the tool result.",
+    "whenNotToUse": "Use AlertDialog to confirm something the user started with a click, since it blocks the page. Use Plan to approve several steps before a run. Use ToolCall to show a call that needs no approval. Use Questionnaire when the agent needs information rather than permission.",
+    "commonMistakes": [
+      "Running the tool before the decision arrives: this card only asks, so the server must hold the call until onDecision",
+      "Trusting the decision from the browser without checking that the call is still pending and belongs to this user",
+      "Writing the tool name as the title: \"createRefund?\" tells the user nothing. Say what happens and to whom",
+      "Not returning the promise from onDecision: the card says Approved even if the request fails",
+      "Reusing one card for the next call without requestId: the old decision, reason and checkbox carry over to a request the user has not read",
+      "Catching the error inside onDecision: the card takes it as sent and stays locked. Let it throw or reject so the user can try again",
+      "Marking every call as high risk: people stop reading the warning"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using it to confirm a delete button the user just pressed",
+        "insteadUse": "alert-dialog",
+        "why": "The user is waiting for an answer in place. A modal dialog keeps focus there, and an inline card can scroll out of view."
+      },
+      {
+        "mistake": "Stacking one confirmation per step of a long task",
+        "insteadUse": "plan",
+        "why": "People approve without reading after the third card. A plan asks once for the whole list."
+      },
+      {
+        "mistake": "Showing a confirmation for a call that already ran",
+        "insteadUse": "tool-call",
+        "why": "It asks for a permission that changes nothing. ToolCall shows what ran and what it returned."
+      }
+    ],
+    "relatedComponents": [
+      "tool-call",
+      "plan",
+      "task",
+      "alert-dialog",
+      "questionnaire",
+      "message"
+    ],
+    "accessibilityNotes": "The card is a group named by its title and described by its description. It does not take focus when it appears, since the user may be typing: announce it through the message list's live region. Buttons stay focusable while the answer is being sent. After the decision focus moves to the word Approved or Rejected, unless the user has moved on to another part of the page, and a failure is announced as an alert. With askReason, focus moves to the reason field and Escape goes back. Risk is written as text, not only shown in red.",
+    "tokenBudget": 6642
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "approval",
+    "human-in-the-loop",
+    "tool",
+    "permission",
+    "confirmation"
+  ]
+}

@@ -2,7 +2,8 @@
 
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import * as React from "react";
-import { cn, safeUrl } from "../../lib/utils.js";
+import { safeUrl } from "../../lib/safe-url.js";
+import { cn } from "../../lib/utils.js";
 
 /**
  * Inline footnote-style reference with a hover-preview popover.

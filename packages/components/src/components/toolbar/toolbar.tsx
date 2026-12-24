@@ -157,8 +157,10 @@ function ToolbarSeparator({
 			ref={ref}
 			className={cn(
 				"shrink-0 bg-border",
-				"data-[orientation=horizontal]:h-4 data-[orientation=horizontal]:w-px data-[orientation=horizontal]:mx-[var(--space-1,0.25rem)]",
-				"data-[orientation=vertical]:w-4 data-[orientation=vertical]:h-px data-[orientation=vertical]:my-[var(--space-1,0.25rem)]",
+				// Radix gives the separator the opposite orientation to its toolbar:
+				// a horizontal toolbar has vertical separators.
+				"data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-px data-[orientation=vertical]:mx-[var(--space-1,0.25rem)]",
+				"data-[orientation=horizontal]:w-4 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:my-[var(--space-1,0.25rem)]",
 				className,
 			)}
 			{...props}

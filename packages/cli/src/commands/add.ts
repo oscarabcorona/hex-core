@@ -10,7 +10,7 @@ import {
 	type PendingHeavyPeer,
 } from "../lib/heavy-peer-prompt.js";
 import type { PlatformKind } from "../lib/detect-framework.js";
-import { detectPackageManager } from "../lib/package-manager.js";
+import { detectPackageManager, findOutOfRangeDeps, installArgv } from "../lib/package-manager.js";
 import { printSkillsHint } from "../lib/post-install.js";
 import { resolvePlatform, resolveSlugForPlatform } from "../lib/resolve-platform.js";
 import { resolveAlias } from "../lib/resolve-alias.js";
@@ -316,6 +316,27 @@ const POST_INSTALL_HINTS: Record<string, string> = {
 };
 
 /**
+ * Warn about packages the project already has at a version the new component
+ * doesn't support. They are not changed: other code may depend on them.
+ * @param cwd - Project root
+ * @param specs - The npm specs the installed items declare
+ */
+function printOutOfRangeDeps(cwd: string, specs: string[]): void {
+	const outOfRange = findOutOfRangeDeps(cwd, specs);
+	if (outOfRange.length === 0) return;
+	const manager = detectPackageManager(cwd);
+	console.log(`\n${pc.yellow("Warning:")} your project has a version these components don't support:`);
+	for (const dep of outOfRange) {
+		console.log(`  ${dep.name}: you have ${dep.installed}, needed ${dep.required}`);
+	}
+	const command = installArgv(
+		manager,
+		outOfRange.map((dep) => `"${dep.name}@${dep.required}"`),
+	);
+	console.log(`  It was left as it is. To change it: ${manager} ${command.join(" ")}`);
+}
+
+/**
  * A shared lib file is an idempotent utility that every component pulls in
  * (lib/utils.ts, lib/color.ts). On a re-`add`, we silently skip these
  * instead of nagging the user about `--overwrite` — they almost never want
@@ -521,9 +542,11 @@ function installOne(name: string, ctx: Context): string[] | null {
 			// `lib/text-context`), not a component slug. Those ship as
 			// `type: "lib"` files alongside the item, so there is nothing to
 			// resolve — exempt the whole prefix and keep the warning signal.
-			if (dep && !dep.startsWith("lib/")) {
+			// The same goes for `ai/types`, a shared module with no item.
+			const shipped = item.files.some((file) => path.parse(file.path).name === path.basename(dep));
+			if (dep && !dep.startsWith("lib/") && !shipped) {
 				console.warn(
-					`  Warning: ignoring unrecognized internal dep "${dep}" — expected "primitives/<slug>/<slug>", "components/<slug>/<slug>", or "blocks/<slug>/<slug>".`,
+					`  Warning: ignoring unrecognized internal dep "${dep}" — expected "<folder>/<slug>/<slug>", such as "primitives/button/button".`,
 				);
 			}
 			continue;
@@ -655,6 +678,11 @@ export async function addComponents(components: string[], options: AddOptions): 
 			console.log(`  (or re-run without --no-deps to install them automatically)`);
 		}
 	}
+
+	printOutOfRangeDeps(cwd, [
+		...ctx.pendingNpmDeps,
+		...Array.from(ctx.pendingHeavyPeers.values(), (peer) => `${peer.name}@${peer.version}`),
+	]);
 
 	if (ctx.pendingNpmDeps.size > 0) {
 		const all = Array.from(ctx.pendingNpmDeps);

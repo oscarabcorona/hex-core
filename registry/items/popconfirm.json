@@ -1,0 +1,306 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "popconfirm",
+  "displayName": "Popconfirm",
+  "description": "Small confirmation anchored to its trigger, with an async action, pending and error states, and focus return.",
+  "category": "component",
+  "subcategory": "overlay",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The trigger: one focusable element that accepts a ref, usually a Button."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The question, such as \"Archive this project?\"."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "What happens on confirm."
+    },
+    {
+      "name": "confirmLabel",
+      "type": "string",
+      "required": false,
+      "default": "Confirm",
+      "description": "Text of the confirm button. Name the action instead of \"OK\"."
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string",
+      "required": false,
+      "default": "Cancel",
+      "description": "Text of the cancel button."
+    },
+    {
+      "name": "variant",
+      "type": "enum",
+      "required": false,
+      "default": "default",
+      "description": "Look of the confirm button.",
+      "enumValues": [
+        "default",
+        "destructive"
+      ]
+    },
+    {
+      "name": "onConfirm",
+      "type": "function",
+      "required": true,
+      "description": "Runs on confirm. Return a promise to show a pending state until it settles. The popover closes on success and stays open with `errorMessage` on failure. Signature: () => void | Promise<unknown>."
+    },
+    {
+      "name": "onCancel",
+      "type": "function",
+      "required": false,
+      "description": "Runs when the user cancels with the button, Escape or a click outside. Signature: () => void."
+    },
+    {
+      "name": "onError",
+      "type": "function",
+      "required": false,
+      "description": "Receives what `onConfirm` threw or rejected with. Signature: (error: unknown) => void."
+    },
+    {
+      "name": "errorMessage",
+      "type": "ReactNode",
+      "required": false,
+      "default": "That did not work. Try again.",
+      "description": "Shown when `onConfirm` fails."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "description": "Controlled open state."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Starting open state when uncontrolled."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when the popover opens or closes. Signature: (open: boolean) => void."
+    },
+    {
+      "name": "side",
+      "type": "enum",
+      "required": false,
+      "default": "top",
+      "description": "Preferred side of the trigger.",
+      "enumValues": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ]
+    },
+    {
+      "name": "align",
+      "type": "enum",
+      "required": false,
+      "default": "center",
+      "description": "Alignment along that side.",
+      "enumValues": [
+        "start",
+        "center",
+        "end"
+      ]
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra class names on the popover panel."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the popover panel."
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Look of the confirm button",
+      "values": [
+        {
+          "value": "default",
+          "description": "Primary button",
+          "useWhen": "The action is safe or easy to undo, such as archive, publish or mark all as read"
+        },
+        {
+          "value": "destructive",
+          "description": "Destructive button",
+          "useWhen": "The action removes one small thing, such as a row, a tag or a member"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "The trigger: one focusable element that accepts a ref",
+      "required": true,
+      "acceptedTypes": [
+        "Button",
+        "button"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/popconfirm.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Button } from \"../../primitives/button/button.js\";\nimport { Popover, PopoverContent, PopoverTrigger } from \"../popover/popover.js\";\n\n/** Props for the Popconfirm component. */\nexport interface PopconfirmProps {\n\t/** The trigger: one focusable element that accepts a ref, usually a Button. */\n\tchildren: React.ReactElement;\n\t/** The question, such as \"Archive this project?\". */\n\ttitle: React.ReactNode;\n\t/** What happens on confirm. */\n\tdescription?: React.ReactNode;\n\t/** Text of the confirm button. Name the action instead of \"OK\". */\n\tconfirmLabel?: string;\n\t/** Text of the cancel button. */\n\tcancelLabel?: string;\n\t/** Look of the confirm button. */\n\tvariant?: \"default\" | \"destructive\";\n\t/**\n\t * Runs on confirm. Return a promise to show a pending state until it settles.\n\t * The popover closes on success and stays open with `errorMessage` on failure.\n\t */\n\tonConfirm: () => void | Promise<unknown>;\n\t/** Runs when the user cancels with the button, Escape or a click outside. */\n\tonCancel?: () => void;\n\t/** Receives what `onConfirm` threw or rejected with. */\n\tonError?: (error: unknown) => void;\n\t/** Shown when `onConfirm` fails. */\n\terrorMessage?: React.ReactNode;\n\t/** Controlled open state. */\n\topen?: boolean;\n\t/** Starting open state when uncontrolled. */\n\tdefaultOpen?: boolean;\n\t/** Called when the popover opens or closes. */\n\tonOpenChange?: (open: boolean) => void;\n\t/** Preferred side of the trigger. */\n\tside?: \"top\" | \"right\" | \"bottom\" | \"left\";\n\t/** Alignment along that side. */\n\talign?: \"start\" | \"center\" | \"end\";\n\t/** Extra class names on the popover panel. */\n\tclassName?: string;\n\t/** Ref to the popover panel. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\n/**\n * Small confirmation anchored to the button that asked for it.\n *\n * Focus starts on Cancel and returns to the trigger on close. While `onConfirm`\n * is pending the popover cannot be dismissed or confirmed twice.\n * @returns The trigger with its confirmation popover.\n * @example\n * ```tsx\n * <Popconfirm title=\"Archive this project?\" confirmLabel=\"Archive\" onConfirm={archive}>\n *   <Button variant=\"outline\">Archive</Button>\n * </Popconfirm>\n * ```\n */\nfunction Popconfirm({\n\tchildren,\n\ttitle,\n\tdescription,\n\tconfirmLabel = \"Confirm\",\n\tcancelLabel = \"Cancel\",\n\tvariant = \"default\",\n\tonConfirm,\n\tonCancel,\n\tonError,\n\terrorMessage = \"That did not work. Try again.\",\n\topen: openProp,\n\tdefaultOpen = false,\n\tonOpenChange,\n\tside = \"top\",\n\talign = \"center\",\n\tclassName,\n\tref,\n}: PopconfirmProps) {\n\tconst [innerOpen, setInnerOpen] = React.useState(defaultOpen);\n\tconst [pending, setPending] = React.useState(false);\n\tconst [failed, setFailed] = React.useState(false);\n\tconst open = openProp ?? innerOpen;\n\t// A parent can close it too, so an old error must not wait for the next opening.\n\tif (!open && failed) setFailed(false);\n\tconst titleId = React.useId();\n\tconst descriptionId = React.useId();\n\n\tconst changeOpen = (next: boolean) => {\n\t\tsetFailed(false);\n\t\tsetInnerOpen(next);\n\t\tonOpenChange?.(next);\n\t};\n\tconst cancel = () => {\n\t\tif (pending) return;\n\t\tchangeOpen(false);\n\t\tonCancel?.();\n\t};\n\tconst confirm = async () => {\n\t\tif (pending) return;\n\t\tsetFailed(false);\n\t\ttry {\n\t\t\tconst result = onConfirm();\n\t\t\tif (result) {\n\t\t\t\tsetPending(true);\n\t\t\t\tawait result;\n\t\t\t}\n\t\t\tchangeOpen(false);\n\t\t} catch (error) {\n\t\t\tsetFailed(true);\n\t\t\tonError?.(error);\n\t\t} finally {\n\t\t\tsetPending(false);\n\t\t}\n\t};\n\n\treturn (\n\t\t<Popover open={open} onOpenChange={(next) => (next ? changeOpen(true) : cancel())}>\n\t\t\t<PopoverTrigger asChild>{children}</PopoverTrigger>\n\t\t\t<PopoverContent\n\t\t\t\tref={ref}\n\t\t\t\tside={side}\n\t\t\t\talign={align}\n\t\t\t\t// Half of what max-width leaves, so it never touches the screen edge.\n\t\t\t\tcollisionPadding={8}\n\t\t\t\taria-labelledby={titleId}\n\t\t\t\taria-describedby={description ? descriptionId : undefined}\n\t\t\t\taria-busy={pending || undefined}\n\t\t\t\tclassName={cn(\"w-72 max-w-[calc(100vw-1rem)]\", className)}\n\t\t\t>\n\t\t\t\t<p id={titleId} className=\"text-sm font-semibold\">\n\t\t\t\t\t{title}\n\t\t\t\t</p>\n\t\t\t\t{description ? (\n\t\t\t\t\t<p id={descriptionId} className=\"mt-1 text-sm text-muted-foreground\">\n\t\t\t\t\t\t{description}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t\t{failed ? (\n\t\t\t\t\t<p role=\"alert\" className=\"mt-[var(--space-2,0.5rem)] text-sm text-destructive\">\n\t\t\t\t\t\t{errorMessage}\n\t\t\t\t\t</p>\n\t\t\t\t) : null}\n\t\t\t\t{/* aria-disabled instead of disabled: a disabled button would drop focus. */}\n\t\t\t\t<div className=\"mt-[var(--space-4,1rem)] flex justify-end gap-[var(--gap-sm,0.5rem)]\">\n\t\t\t\t\t<Button\n\t\t\t\t\t\tvariant=\"outline\"\n\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\taria-disabled={pending || undefined}\n\t\t\t\t\t\tonClick={cancel}\n\t\t\t\t\t\tclassName=\"aria-disabled:cursor-not-allowed aria-disabled:opacity-50\"\n\t\t\t\t\t>\n\t\t\t\t\t\t{cancelLabel}\n\t\t\t\t\t</Button>\n\t\t\t\t\t<Button\n\t\t\t\t\t\tvariant={variant}\n\t\t\t\t\t\tsize=\"sm\"\n\t\t\t\t\t\taria-disabled={pending || undefined}\n\t\t\t\t\t\taria-busy={pending || undefined}\n\t\t\t\t\t\tonClick={confirm}\n\t\t\t\t\t\tclassName=\"aria-disabled:cursor-wait\"\n\t\t\t\t\t>\n\t\t\t\t\t\t{pending ? (\n\t\t\t\t\t\t\t<span\n\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t\tclassName=\"size-3.5 animate-spin rounded-full border-2 border-current border-e-transparent motion-reduce:animate-none\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t{confirmLabel}\n\t\t\t\t\t</Button>\n\t\t\t\t</div>\n\t\t\t</PopoverContent>\n\t\t</Popover>\n\t);\n}\n\nexport { Popconfirm };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "content": "\"use client\";\n\nimport { Slot } from \"@radix-ui/react-slot\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { type ButtonVariantsProps, buttonVariants } from \"./button-variants.js\";\n\nexport interface ButtonProps\n\textends React.ButtonHTMLAttributes<HTMLButtonElement>,\n\t\tButtonVariantsProps {\n\tasChild?: boolean;\n\tloading?: boolean;\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n\t(\n\t\t{ className, variant, size, asChild = false, loading = false, children, disabled, ...props },\n\t\tref,\n\t) => {\n\t\tconst Comp = asChild ? Slot : \"button\";\n\t\treturn (\n\t\t\t<Comp\n\t\t\t\tclassName={cn(buttonVariants({ variant, size, className }))}\n\t\t\t\tref={ref}\n\t\t\t\tdisabled={disabled || loading}\n\t\t\t\taria-busy={loading || undefined}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{loading ? (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\tclassName=\"animate-spin h-4 w-4\"\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<circle\n\t\t\t\t\t\t\t\tclassName=\"opacity-25\"\n\t\t\t\t\t\t\t\tcx=\"12\"\n\t\t\t\t\t\t\t\tcy=\"12\"\n\t\t\t\t\t\t\t\tr=\"10\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"4\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\tclassName=\"opacity-75\"\n\t\t\t\t\t\t\t\tfill=\"currentColor\"\n\t\t\t\t\t\t\t\td=\"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t{children}\n\t\t\t\t\t</>\n\t\t\t\t) : (\n\t\t\t\t\tchildren\n\t\t\t\t)}\n\t\t\t</Comp>\n\t\t);\n\t},\n);\nButton.displayName = \"Button\";\n\nexport { Button, buttonVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/popover.tsx",
+      "content": "\"use client\";\n\nimport * as PopoverPrimitive from \"@radix-ui/react-popover\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Root container for a popover. */\nconst Popover = PopoverPrimitive.Root;\n\n/** The element that anchors and opens the popover. */\nconst PopoverTrigger = PopoverPrimitive.Trigger;\n\n/** Helper to explicitly anchor the popover to a different element. */\nconst PopoverAnchor = PopoverPrimitive.Anchor;\n\n/** The floating popover content panel. */\nconst PopoverContent = React.forwardRef<\n\tReact.ComponentRef<typeof PopoverPrimitive.Content>,\n\tReact.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>\n>(({ className, align = \"center\", sideOffset = 4, ...props }, ref) => (\n\t<PopoverPrimitive.Portal>\n\t\t<PopoverPrimitive.Content\n\t\t\tref={ref}\n\t\t\talign={align}\n\t\t\tsideOffset={sideOffset}\n\t\t\tclassName={cn(\n\t\t\t\t\"z-50 w-72 rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-md outline-none\",\n\t\t\t\t\"data-[state=open]:animate-in data-[state=closed]:animate-out\",\n\t\t\t\t\"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\",\n\t\t\t\t\"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95\",\n\t\t\t\t\"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t</PopoverPrimitive.Portal>\n));\nPopoverContent.displayName = \"PopoverContent\";\n\nexport { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button-variants.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\n\n/**\n * CVA variants for the Button component.\n *\n * Lives in its own module so RSC-safe consumers (`Pagination`, future\n * link-styled buttons in static layouts) can import variants without\n * pulling in the full `Button` runtime — `Button` itself is client-only\n * because of `Slot` + `forwardRef` + the loading spinner. Splitting the\n * variants out keeps `dist/pagination.js` free of `@radix-ui/react-slot`.\n */\nexport const buttonVariants = cva(\n\t[\n\t\t\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\"disabled:pointer-events-none disabled:opacity-50\",\n\t\t\"active:scale-[0.98]\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: [\n\t\t\t\t\t\"bg-primary text-primary-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-primary/20\",\n\t\t\t\t\t\"hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tdestructive: [\n\t\t\t\t\t\"bg-destructive text-destructive-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-destructive/20\",\n\t\t\t\t\t\"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\toutline: [\n\t\t\t\t\t\"border border-input bg-background\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tsecondary: [\n\t\t\t\t\t\"bg-secondary text-secondary-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.08]\",\n\t\t\t\t\t\"hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tghost: \"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\tlink: \"text-primary underline-offset-4 hover:underline\",\n\t\t\t},\n\t\t\tsize: {\n\t\t\t\tdefault:\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\",\n\t\t\t\tsm: \"h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\",\n\t\t\t\tlg: \"h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\",\n\t\t\t\ticon: \"h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t\tsize: \"default\",\n\t\t},\n\t},\n);\n\nexport type ButtonVariantsProps = VariantProps<typeof buttonVariants>;\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@radix-ui/react-popover",
+      "@radix-ui/react-slot",
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "components/popover/popover",
+      "primitives/button/button",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "popover",
+    "popover-foreground",
+    "muted-foreground",
+    "primary",
+    "primary-foreground",
+    "destructive",
+    "destructive-foreground",
+    "background",
+    "input",
+    "accent",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Archive",
+      "description": "A question, one sentence of consequence and a named action",
+      "code": "<Popconfirm title=\"Archive this project?\" description=\"You can restore it at any time.\" confirmLabel=\"Archive\" onConfirm={() => {}}>\n  <Button variant=\"outline\">Archive project</Button>\n</Popconfirm>",
+      "composition": [
+        "popover",
+        "confirm"
+      ]
+    },
+    {
+      "title": "Remove a row",
+      "description": "Return the promise to get the pending and error states",
+      "code": "<Popconfirm\n  title={`Remove ${member.name}?`}\n  description=\"They lose access right away.\"\n  confirmLabel=\"Remove\"\n  variant=\"destructive\"\n  errorMessage=\"Could not remove the member. Try again.\"\n  onConfirm={() => removeMember(member.id)}\n>\n  <Button variant=\"ghost\" size=\"sm\">Remove</Button>\n</Popconfirm>",
+      "composition": [
+        "table",
+        "confirm",
+        "destructive",
+        "async"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a quick check before a small action with limited or reversible effect, close to the button that starts it: remove a row, archive, reset one setting.",
+    "whenNotToUse": "Use AlertDialog instead when the action cannot be undone and matters (delete an account, a project or a payment), affects many items, needs more than a sentence of explanation or typed confirmation, or must not be dismissed by a click outside: AlertDialog blocks the page, a popconfirm does not. If the action is easy to undo, skip the question and offer Undo in a toast (Sonner).",
+    "commonMistakes": [
+      "Starting the request without returning its promise, so the popover closes at once and errors are lost",
+      "Catching the error inside onConfirm. A swallowed error looks like success; let it reject and use onError",
+      "Labels such as OK or Yes. Name the action",
+      "Removing the trigger on success without moving focus. Focus has nowhere to return, so send it to the list or the next row"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Popconfirm for deleting an account or other permanent loss",
+        "insteadUse": "alert-dialog",
+        "why": "A light popover is easy to dismiss or confirm by habit. A blocking dialog fits the risk."
+      },
+      {
+        "mistake": "A form inside the description",
+        "insteadUse": "popover",
+        "why": "The confirm flow has no form semantics. Compose Popover with a form."
+      },
+      {
+        "mistake": "Asking before every reversible action",
+        "insteadUse": "sonner",
+        "why": "Constant questions get clicked away. Do it and offer Undo."
+      }
+    ],
+    "relatedComponents": [
+      "alert-dialog",
+      "popover",
+      "button",
+      "dialog",
+      "sonner"
+    ],
+    "accessibilityNotes": "The panel is a dialog named by the title and described by the description. Focus starts on Cancel, Tab reaches Confirm, and Escape cancels. While pending both buttons are aria-disabled but keep focus, and dismissing is blocked. A failure is announced as an alert. Focus returns to the trigger on close.",
+    "tokenBudget": 2956
+  },
+  "tags": [
+    "confirm",
+    "popover",
+    "delete",
+    "async",
+    "overlay",
+    "action",
+    "destructive"
+  ]
+}

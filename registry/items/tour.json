@@ -1,0 +1,244 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "tour",
+  "displayName": "Tour",
+  "description": "Step-by-step product tour that highlights elements, scrolls them into view and explains them, with keyboard support and focus return.",
+  "category": "component",
+  "subcategory": "overlay",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "steps",
+      "type": "object",
+      "required": true,
+      "description": "Steps in order: { target?, title, content?, side? }[]. target is a CSS selector or ref; without one the card is centered. side is top, bottom, start or end."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "description": "Open state, when controlled."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether the tour starts open."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when the tour asks to open or close. Signature: (open: boolean) => void."
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": false,
+      "description": "Current step from 0, when controlled."
+    },
+    {
+      "name": "defaultStep",
+      "type": "number",
+      "required": false,
+      "default": 0,
+      "description": "Step to start at, from 0."
+    },
+    {
+      "name": "onStepChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when the user moves to another step, and when closing resets the tour. Signature: (step: number) => void."
+    },
+    {
+      "name": "onComplete",
+      "type": "function",
+      "required": false,
+      "description": "Called when the last step is finished. Signature: () => void."
+    },
+    {
+      "name": "onSkip",
+      "type": "function",
+      "required": false,
+      "description": "Called when the user leaves early, by the skip button or Escape. Signature: () => void."
+    },
+    {
+      "name": "padding",
+      "type": "number",
+      "required": false,
+      "default": 6,
+      "description": "Pixels between the target and its highlight."
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Replacement texts: { next, back, skip, finish, progress(step, total) }."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes, merged last."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the card. Null while closed."
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/tour.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Button } from \"../../primitives/button/button.js\";\nimport { FocusTrap } from \"../../primitives/focus-trap/focus-trap.js\";\nimport { Portal } from \"../../primitives/portal/portal.js\";\nimport { useControllable } from \"../../_shared/use-controllable.js\";\n\n/** Side of the target the card goes on. `start` and `end` follow the reading direction. */\nexport type TourSide = \"top\" | \"bottom\" | \"start\" | \"end\";\n\n/** One stop of a {@link Tour}. */\nexport interface TourStep {\n\t/** CSS selector or ref of the element to point at. Without one the card is centered. */\n\ttarget?: string | React.RefObject<HTMLElement | null>;\n\t/** Heading of the step. */\n\ttitle: React.ReactNode;\n\t/** Explanation under the heading. */\n\tcontent?: React.ReactNode;\n\t/** Preferred side. Another one is used when the card does not fit. */\n\tside?: TourSide;\n}\n\n/** Texts used by a {@link Tour}'s controls. */\nexport interface TourLabels {\n\t/** Button to the next step. */\n\tnext: string;\n\t/** Button to the previous step. */\n\tback: string;\n\t/** Button that leaves the tour early. */\n\tskip: string;\n\t/** Button on the last step. */\n\tfinish: string;\n\t/** Progress text, given the step number from 1 and the total. */\n\tprogress: (step: number, total: number) => string;\n}\n\n/** Props for {@link Tour}. */\nexport interface TourProps {\n\t/** Steps in order. */\n\tsteps: TourStep[];\n\t/** Open state, when controlled. */\n\topen?: boolean;\n\t/** Whether the tour starts open. */\n\tdefaultOpen?: boolean;\n\t/** Called when the tour asks to open or close. */\n\tonOpenChange?: (open: boolean) => void;\n\t/** Current step from 0, when controlled. */\n\tstep?: number;\n\t/** Step to start at, from 0. */\n\tdefaultStep?: number;\n\t/** Called when the user moves to another step, and when closing resets the tour. */\n\tonStepChange?: (step: number) => void;\n\t/** Called when the user finishes the last step. */\n\tonComplete?: () => void;\n\t/** Called when the user leaves early, by the skip button or Escape. */\n\tonSkip?: () => void;\n\t/** Space in pixels between the target and its highlight. */\n\tpadding?: number;\n\t/** Replacement texts for the controls. */\n\tlabels?: Partial<TourLabels>;\n\t/** Extra class names on the card. */\n\tclassName?: string;\n\t/** Ref to the card. Null while the tour is closed. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\n/** Rectangle in window coordinates. */\ninterface Box {\n\tleft: number;\n\ttop: number;\n\twidth: number;\n\theight: number;\n}\n\n/** Where the highlight and the card go. `target` is null when there is nothing to point at. */\ninterface TourLayout {\n\ttarget: Box | null;\n\tleft: number;\n\ttop: number;\n}\n\ntype PhysicalSide = \"top\" | \"bottom\" | \"left\" | \"right\";\n\nconst GAP = 12;\nconst MARGIN = 8;\n\nconst OPPOSITE = { top: \"bottom\", bottom: \"top\", left: \"right\", right: \"left\" } as const;\n\nconst DEFAULT_LABELS: TourLabels = {\n\tnext: \"Next\",\n\tback: \"Back\",\n\tskip: \"Skip tour\",\n\tfinish: \"Done\",\n\tprogress: (step, total) => `Step ${step} of ${total}`,\n};\n\n/**\n * Find a step's element. An invalid selector counts as a missing target, so a\n * typo can't crash the page.\n * @param target - Selector or ref.\n * @returns The element, or null when it isn't in the page.\n */\nfunction resolveTarget(target: TourStep[\"target\"]): Element | null {\n\tif (target === undefined) return null;\n\tif (typeof target !== \"string\") return target.current?.isConnected ? target.current : null;\n\ttry {\n\t\treturn document.querySelector(target);\n\t} catch {\n\t\treturn null;\n\t}\n}\n\n/**\n * Place the card beside the target: the preferred side, its opposite, then\n * any side with room. With no target, or no room anywhere, it is centered on\n * the free axis and kept inside the window.\n * @param target - Highlight box, or null.\n * @param card - Card size.\n * @param view - Window size.\n * @param side - Preferred side.\n * @returns The card's top left corner.\n */\nfunction placeCard(\n\ttarget: Box | null,\n\tcard: { width: number; height: number },\n\tview: { width: number; height: number },\n\tside: PhysicalSide,\n) {\n\tconst keepIn = (value: number, size: number, limit: number) =>\n\t\tMath.max(MARGIN, Math.min(value, limit - size - MARGIN));\n\tif (!target) {\n\t\treturn {\n\t\t\tleft: keepIn((view.width - card.width) / 2, card.width, view.width),\n\t\t\ttop: keepIn((view.height - card.height) / 2, card.height, view.height),\n\t\t};\n\t}\n\tconst room = {\n\t\ttop: target.top - card.height,\n\t\tbottom: view.height - target.top - target.height - card.height,\n\t\tleft: target.left - card.width,\n\t\tright: view.width - target.left - target.width - card.width,\n\t};\n\tconst order: PhysicalSide[] = [side, OPPOSITE[side], \"bottom\", \"top\", \"right\", \"left\"];\n\tconst chosen = order.find((candidate) => room[candidate] >= GAP + MARGIN) ?? side;\n\tconst centerX = target.left + (target.width - card.width) / 2;\n\tconst centerY = target.top + (target.height - card.height) / 2;\n\tconst spots = {\n\t\ttop: { left: centerX, top: target.top - card.height - GAP },\n\t\tbottom: { left: centerX, top: target.top + target.height + GAP },\n\t\tleft: { left: target.left - card.width - GAP, top: centerY },\n\t\tright: { left: target.left + target.width + GAP, top: centerY },\n\t};\n\treturn {\n\t\tleft: keepIn(spots[chosen].left, card.width, view.width),\n\t\ttop: keepIn(spots[chosen].top, card.height, view.height),\n\t};\n}\n\n/**\n * Compare two layouts, to skip renders that would change nothing.\n * @param a - Previous layout.\n * @param b - Next layout.\n * @returns True when they are equal.\n */\nfunction sameLayout(a: TourLayout | null, b: TourLayout) {\n\treturn (\n\t\ta !== null &&\n\t\ta.left === b.left &&\n\t\ta.top === b.top &&\n\t\ta.target?.left === b.target?.left &&\n\t\ta.target?.top === b.target?.top &&\n\t\ta.target?.width === b.target?.width &&\n\t\ta.target?.height === b.target?.height\n\t);\n}\n\n/**\n * Guided tour that highlights one element at a time and explains it.\n *\n * Each step scrolls its target into view and moves focus to the card. The\n * page behind can't be used meanwhile. Escape or the skip button leaves, and\n * focus returns to where it was. A step whose target is missing shows its card\n * in the center, and moves to the target if it appears. It also works over an\n * open Dialog, which stays open behind it.\n * @example\n * ```tsx\n * <Tour open={open} onOpenChange={setOpen} steps={[\n *   { target: \"#search\", title: \"Search\", content: \"Find any order.\" },\n * ]} />\n * ```\n * @returns The tour in a portal, or `null` while closed.\n */\nfunction Tour({\n\tsteps,\n\topen: openProp,\n\tdefaultOpen = false,\n\tonOpenChange,\n\tstep: stepProp,\n\tdefaultStep = 0,\n\tonStepChange,\n\tonComplete,\n\tonSkip,\n\t...props\n}: TourProps) {\n\tconst [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n\tconst [step, setStep] = useControllable(stepProp, defaultStep, onStepChange);\n\n\tif (!open || steps.length === 0) return null;\n\n\tconst index = Math.max(0, Math.min(step, steps.length - 1));\n\t/**\n\t * Close the tour, ready to start over next time.\n\t * @param callback - What to report.\n\t */\n\tconst end = (callback?: () => void) => {\n\t\tcallback?.();\n\t\tsetOpen(false);\n\t\tif (index !== defaultStep) setStep(defaultStep);\n\t};\n\n\treturn (\n\t\t<Portal>\n\t\t\t<TourLayer\n\t\t\t\t{...props}\n\t\t\t\tstep={steps[index]}\n\t\t\t\tindex={index}\n\t\t\t\ttotal={steps.length}\n\t\t\t\tonBack={() => setStep(index - 1)}\n\t\t\t\tonNext={() => (index === steps.length - 1 ? end(onComplete) : setStep(index + 1))}\n\t\t\t\tonSkip={() => end(onSkip)}\n\t\t\t/>\n\t\t</Portal>\n\t);\n}\n\ninterface TourLayerProps extends Pick<TourProps, \"padding\" | \"labels\" | \"className\" | \"ref\"> {\n\tstep: TourStep;\n\tindex: number;\n\ttotal: number;\n\tonBack: () => void;\n\tonNext: () => void;\n\tonSkip: () => void;\n}\n\n/**\n * The open tour: scrim, highlight and card.\n * @returns The tour's elements.\n */\nfunction TourLayer({\n\tstep,\n\tindex,\n\ttotal,\n\tpadding = 6,\n\tlabels,\n\tclassName,\n\tref,\n\tonBack,\n\tonNext,\n\tonSkip,\n}: TourLayerProps) {\n\tconst text = { ...DEFAULT_LABELS, ...labels };\n\tconst id = React.useId();\n\tconst cardRef = React.useRef<HTMLDivElement>(null);\n\tconst [layout, setLayout] = React.useState<TourLayout | null>(null);\n\tconst onSkipRef = React.useRef(onSkip);\n\tconst { target, side = \"bottom\" } = step;\n\n\tReact.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(\n\t\tref,\n\t\t() => cardRef.current,\n\t);\n\n\tReact.useEffect(() => {\n\t\tonSkipRef.current = onSkip;\n\t});\n\n\tReact.useLayoutEffect(() => {\n\t\tconst card = cardRef.current;\n\t\tif (!card) return;\n\t\tlet frame = 0;\n\t\tlet element: Element | null = null;\n\t\tconst resizes = new ResizeObserver(() => schedule());\n\n\t\t/** Measure everything, following the target if it came, went or was replaced. */\n\t\tconst update = () => {\n\t\t\tframe = 0;\n\t\t\tconst found = resolveTarget(target);\n\t\t\tif (found !== element) {\n\t\t\t\tif (element) resizes.unobserve(element);\n\t\t\t\telement = found;\n\t\t\t\tif (found) {\n\t\t\t\t\tresizes.observe(found);\n\t\t\t\t\tconst reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\t\t\t\t\tfound.scrollIntoView({\n\t\t\t\t\t\tblock: \"center\",\n\t\t\t\t\t\tinline: \"nearest\",\n\t\t\t\t\t\tbehavior: reduced ? \"instant\" : \"smooth\",\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t}\n\t\t\tconst rect = found?.getBoundingClientRect();\n\t\t\t// An element that is present but hidden has no size.\n\t\t\tconst box =\n\t\t\t\trect && (rect.width > 0 || rect.height > 0)\n\t\t\t\t\t? {\n\t\t\t\t\t\t\tleft: rect.left - padding,\n\t\t\t\t\t\t\ttop: rect.top - padding,\n\t\t\t\t\t\t\twidth: rect.width + padding * 2,\n\t\t\t\t\t\t\theight: rect.height + padding * 2,\n\t\t\t\t\t\t}\n\t\t\t\t\t: null;\n\t\t\tconst rtl = getComputedStyle(document.documentElement).direction === \"rtl\";\n\t\t\tconst physical: PhysicalSide =\n\t\t\t\tside === \"start\"\n\t\t\t\t\t? rtl\n\t\t\t\t\t\t? \"right\"\n\t\t\t\t\t\t: \"left\"\n\t\t\t\t\t: side === \"end\"\n\t\t\t\t\t\t? rtl\n\t\t\t\t\t\t\t? \"left\"\n\t\t\t\t\t\t\t: \"right\"\n\t\t\t\t\t\t: side;\n\t\t\tconst next = {\n\t\t\t\ttarget: box,\n\t\t\t\t...placeCard(\n\t\t\t\t\tbox,\n\t\t\t\t\t{ width: card.offsetWidth, height: card.offsetHeight },\n\t\t\t\t\t{ width: document.documentElement.clientWidth, height: window.innerHeight },\n\t\t\t\t\tphysical,\n\t\t\t\t),\n\t\t\t};\n\t\t\tsetLayout((current) => (sameLayout(current, next) ? current : next));\n\t\t};\n\t\tconst schedule = () => {\n\t\t\tif (frame === 0) frame = requestAnimationFrame(update);\n\t\t};\n\n\t\tupdate();\n\t\tresizes.observe(card);\n\t\tconst changes = new MutationObserver(schedule);\n\t\tchanges.observe(document.body, { childList: true, subtree: true });\n\t\twindow.addEventListener(\"resize\", schedule);\n\t\t// Capture also hears scrolling inside nested containers.\n\t\twindow.addEventListener(\"scroll\", schedule, { capture: true, passive: true });\n\t\treturn () => {\n\t\t\tcancelAnimationFrame(frame);\n\t\t\tresizes.disconnect();\n\t\t\tchanges.disconnect();\n\t\t\twindow.removeEventListener(\"resize\", schedule);\n\t\t\twindow.removeEventListener(\"scroll\", schedule, { capture: true });\n\t\t};\n\t}, [target, side, padding, index]);\n\n\t// Moving focus to the card makes screen readers read the new step.\n\tReact.useEffect(() => {\n\t\tconst card = cardRef.current;\n\t\tcard?.focus({ preventScroll: true });\n\t\t// A dialog underneath may pull focus back once, when it leaves the dialog.\n\t\tif (document.activeElement !== card) card?.focus({ preventScroll: true });\n\t}, [index]);\n\n\t// On the document, since a click on the scrim can leave focus on the body.\n\tReact.useEffect(() => {\n\t\tconst skip = (event: KeyboardEvent) => {\n\t\t\tevent.preventDefault();\n\t\t\tonSkipRef.current();\n\t\t};\n\t\tconst handleKeyDown = (event: KeyboardEvent) => {\n\t\t\tif (event.key === \"Escape\" && !event.defaultPrevented) skip(event);\n\t\t};\n\t\t/**\n\t\t * Take Escape before a dialog under the tour does: those listen on the\n\t\t * document in the capture phase. An open menu or combobox in the card\n\t\t * still gets it first.\n\t\t * @param event - Key event.\n\t\t */\n\t\tconst handleFirst = (event: KeyboardEvent) => {\n\t\t\tconst { target } = event;\n\t\t\tif (event.key !== \"Escape\" || !(target instanceof Element)) return;\n\t\t\tif (target !== document.body && !cardRef.current?.contains(target)) return;\n\t\t\tif (target.closest(\"[aria-expanded='true']\")) return;\n\t\t\tevent.stopPropagation();\n\t\t\tskip(event);\n\t\t};\n\t\twindow.addEventListener(\"keydown\", handleFirst, true);\n\t\tdocument.addEventListener(\"keydown\", handleKeyDown);\n\t\treturn () => {\n\t\t\twindow.removeEventListener(\"keydown\", handleFirst, true);\n\t\t\tdocument.removeEventListener(\"keydown\", handleKeyDown);\n\t\t};\n\t}, []);\n\n\tconst box = layout?.target;\n\tconst isLast = index === total - 1;\n\n\treturn (\n\t\t<div\n\t\t\tclassName=\"fixed inset-0 z-50\"\n\t\t\t// An open Radix dialog turns pointer events off for the rest of the page,\n\t\t\t// and takes a press or focus outside of it as a reason to act. Neither\n\t\t\t// may reach it from here.\n\t\t\tstyle={{ pointerEvents: \"auto\" }}\n\t\t\tonPointerDown={(event) => event.stopPropagation()}\n\t\t\tonFocus={(event) => event.stopPropagation()}\n\t\t\tonBlur={(event) => event.stopPropagation()}\n\t\t>\n\t\t\t{box ? (\n\t\t\t\t// One ring drawn far outward dims everything but the target.\n\t\t\t\t<div\n\t\t\t\t\tdata-tour-highlight=\"\"\n\t\t\t\t\tclassName=\"pointer-events-none absolute rounded-md outline-2 outline-ring shadow-[0_0_0_200vmax_hsl(var(--background)/0.8)]\"\n\t\t\t\t\tstyle={box}\n\t\t\t\t/>\n\t\t\t) : (\n\t\t\t\t<div className=\"absolute inset-0 bg-background/80\" />\n\t\t\t)}\n\t\t\t<FocusTrap\n\t\t\t\tref={cardRef}\n\t\t\t\tinitialFocus={cardRef}\n\t\t\t\trole=\"dialog\"\n\t\t\t\taria-modal=\"true\"\n\t\t\t\taria-labelledby={`${id}-title`}\n\t\t\t\taria-describedby={step.content === undefined ? undefined : `${id}-content`}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"absolute w-80 max-w-[calc(100vw-1rem)] rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-lg\",\n\t\t\t\t\t\"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t// Not `invisible`: a hidden card could not take focus.\n\t\t\t\t\tlayout === null && \"opacity-0\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tstyle={{ left: layout?.left ?? 0, top: layout?.top ?? 0 }}\n\t\t\t>\n\t\t\t\t<p className=\"text-xs text-muted-foreground\">{text.progress(index + 1, total)}</p>\n\t\t\t\t<h2 id={`${id}-title`} className=\"mt-1 font-semibold\">\n\t\t\t\t\t{step.title}\n\t\t\t\t</h2>\n\t\t\t\t{step.content !== undefined && (\n\t\t\t\t\t<div id={`${id}-content`} className=\"mt-1 text-sm text-muted-foreground\">\n\t\t\t\t\t\t{step.content}\n\t\t\t\t\t</div>\n\t\t\t\t)}\n\t\t\t\t<div className=\"mt-[var(--space-4,1rem)] flex flex-wrap items-center gap-[var(--gap-sm,0.5rem)]\">\n\t\t\t\t\t{!isLast && (\n\t\t\t\t\t\t<Button variant=\"ghost\" size=\"sm\" onClick={onSkip}>\n\t\t\t\t\t\t\t{text.skip}\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t)}\n\t\t\t\t\t<div className=\"ms-auto flex gap-[var(--gap-sm,0.5rem)]\">\n\t\t\t\t\t\t{index > 0 && (\n\t\t\t\t\t\t\t<Button variant=\"outline\" size=\"sm\" onClick={onBack}>\n\t\t\t\t\t\t\t\t{text.back}\n\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t)}\n\t\t\t\t\t\t<Button size=\"sm\" onClick={onNext}>\n\t\t\t\t\t\t\t{isLast ? text.finish : text.next}\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</FocusTrap>\n\t\t</div>\n\t);\n}\n\nexport { Tour };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-controllable.tsx",
+      "content": "import * as React from \"react\";\n\n/**\n * State that is either owned by the component or driven by its parent.\n * @param controlled - Value from the parent, or undefined when it does not control it.\n * @param initial - Starting value when uncontrolled.\n * @param onChange - Called with every requested value, controlled or not.\n * @returns The current value and a setter.\n * @example\n * const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n */\nexport function useControllable<T>(controlled: T | undefined, initial: T, onChange?: (value: T) => void) {\n\tconst [own, setOwn] = React.useState(initial);\n\tconst set = (value: T) => {\n\t\tif (controlled === undefined) setOwn(value);\n\t\tonChange?.(value);\n\t};\n\treturn [controlled ?? own, set] as const;\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "content": "\"use client\";\n\nimport { Slot } from \"@radix-ui/react-slot\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { type ButtonVariantsProps, buttonVariants } from \"./button-variants.js\";\n\nexport interface ButtonProps\n\textends React.ButtonHTMLAttributes<HTMLButtonElement>,\n\t\tButtonVariantsProps {\n\tasChild?: boolean;\n\tloading?: boolean;\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n\t(\n\t\t{ className, variant, size, asChild = false, loading = false, children, disabled, ...props },\n\t\tref,\n\t) => {\n\t\tconst Comp = asChild ? Slot : \"button\";\n\t\treturn (\n\t\t\t<Comp\n\t\t\t\tclassName={cn(buttonVariants({ variant, size, className }))}\n\t\t\t\tref={ref}\n\t\t\t\tdisabled={disabled || loading}\n\t\t\t\taria-busy={loading || undefined}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{loading ? (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\tclassName=\"animate-spin h-4 w-4\"\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<circle\n\t\t\t\t\t\t\t\tclassName=\"opacity-25\"\n\t\t\t\t\t\t\t\tcx=\"12\"\n\t\t\t\t\t\t\t\tcy=\"12\"\n\t\t\t\t\t\t\t\tr=\"10\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"4\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\tclassName=\"opacity-75\"\n\t\t\t\t\t\t\t\tfill=\"currentColor\"\n\t\t\t\t\t\t\t\td=\"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t{children}\n\t\t\t\t\t</>\n\t\t\t\t) : (\n\t\t\t\t\tchildren\n\t\t\t\t)}\n\t\t\t</Comp>\n\t\t);\n\t},\n);\nButton.displayName = \"Button\";\n\nexport { Button, buttonVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/focus-trap.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Props for {@link FocusTrap}. */\nexport interface FocusTrapProps extends React.HTMLAttributes<HTMLDivElement> {\n\t/** Whether focus is held inside. Turning it off releases and returns focus. */\n\tactive?: boolean;\n\t/**\n\t * Element to focus when the trap starts. Without it, an `autoFocus` child\n\t * keeps focus, then the first tab stop, then the container.\n\t */\n\tinitialFocus?: React.RefObject<HTMLElement | null>;\n\t/** Give focus back to the element that had it before the trap started. */\n\treturnFocus?: boolean;\n\t/** Ref to the container. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\nconst TABBABLE_SELECTOR = [\n\t\"a[href]\",\n\t\"area[href]\",\n\t\"button\",\n\t\"input\",\n\t\"select\",\n\t\"textarea\",\n\t\"summary\",\n\t\"iframe\",\n\t\"audio[controls]\",\n\t\"video[controls]\",\n\t\"[contenteditable]:not([contenteditable='false'])\",\n\t\"[tabindex]\",\n].join(\",\");\n\n/** Active traps, outermost first. Only the last one enforces anything. */\nconst trapStack: HTMLElement[] = [];\n\n/**\n * Add a trap above its ancestors but below any trap nested inside it. Child\n * effects run before parent effects, so a nested trap can register first.\n * @param container - The trap's container.\n */\nfunction pushTrap(container: HTMLElement) {\n\tconst nested = trapStack.findIndex((other) => container.contains(other));\n\tif (nested === -1) trapStack.push(container);\n\telse trapStack.splice(nested, 0, container);\n}\n\n/**\n * Remove a trap from the stack, wherever it sits.\n * @param container - The trap's container.\n */\nfunction removeTrap(container: HTMLElement) {\n\tconst index = trapStack.indexOf(container);\n\tif (index !== -1) trapStack.splice(index, 1);\n}\n\n/**\n * Whether a radio is skipped by Tab because another one in its group is checked.\n * @param element - Candidate tab stop.\n * @param all - Every candidate in the container.\n * @returns True when Tab would skip the element.\n */\nfunction isSkippedRadio(element: HTMLElement, all: HTMLElement[]) {\n\tif (!(element instanceof HTMLInputElement) || element.type !== \"radio\") return false;\n\tif (element.checked || element.name === \"\") return false;\n\treturn all.some(\n\t\t(other) =>\n\t\t\tother instanceof HTMLInputElement &&\n\t\t\tother.type === \"radio\" &&\n\t\t\tother.checked &&\n\t\t\tother.name === element.name &&\n\t\t\tother.form === element.form,\n\t);\n}\n\n/**\n * List the tab stops in a container, in DOM order.\n * @param container - Element to search.\n * @returns Elements the Tab key can reach.\n */\nfunction getTabbable(container: HTMLElement): HTMLElement[] {\n\tconst candidates = Array.from(container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)).filter(\n\t\t(element) =>\n\t\t\telement.tabIndex >= 0 &&\n\t\t\t!element.matches(\":disabled, input[type='hidden']\") &&\n\t\t\telement.closest(\"[inert], [hidden]\") === null &&\n\t\t\t// Safari gained this in 17.4.\n\t\t\t(typeof element.checkVisibility !== \"function\" ||\n\t\t\t\telement.checkVisibility({ visibilityProperty: true })),\n\t);\n\treturn candidates.filter((element) => !isSkippedRadio(element, candidates));\n}\n\n/**\n * Keeps keyboard focus inside its container while active, and gives it back\n * when it ends. Traps nest: only the innermost active one is enforced.\n *\n * It manages focus only. Add the role, name and Escape handling yourself, or\n * use Dialog, which already has them.\n * @example\n * ```tsx\n * <FocusTrap active={editing} role=\"group\" aria-label=\"Edit row\">…</FocusTrap>\n * ```\n * @returns A `div` around the children.\n */\nfunction FocusTrap({\n\tactive = true,\n\tinitialFocus,\n\treturnFocus = true,\n\tref,\n\tclassName,\n\tonFocusCapture,\n\t...props\n}: FocusTrapProps) {\n\tconst containerRef = React.useRef<HTMLDivElement>(null);\n\tconst previousFocus = React.useRef<Element | null>(null);\n\t/** Last element focused in the React subtree, which includes portaled children. */\n\tconst lastInside = React.useRef<EventTarget | null>(null);\n\tconst options = React.useRef({ initialFocus, returnFocus });\n\n\tReact.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(\n\t\tref,\n\t\t() => containerRef.current,\n\t);\n\n\tReact.useLayoutEffect(() => {\n\t\toptions.current = { initialFocus, returnFocus };\n\t});\n\n\t// Insertion effects run before React applies `autoFocus`, so this still\n\t// sees the element that was focused before the trap appeared.\n\tReact.useInsertionEffect(() => {\n\t\tif (active) previousFocus.current = document.activeElement;\n\t}, [active]);\n\n\tReact.useEffect(() => {\n\t\tconst container = containerRef.current;\n\t\tif (!active || !container) return;\n\n\t\tpushTrap(container);\n\t\tlet pulling = false;\n\t\tlet tabbedBackward = false;\n\n\t\tconst isTop = () => trapStack[trapStack.length - 1] === container;\n\n\t\t/**\n\t\t * Whether focus is inside, counting content a child has portaled out.\n\t\t * @param element - Element to test.\n\t\t * @returns True when the trap owns the element.\n\t\t */\n\t\tconst owns = (element: Element | null) =>\n\t\t\telement !== null && (container.contains(element) || element === lastInside.current);\n\n\t\t/**\n\t\t * Focus the first or last tab stop, or the container when there is none.\n\t\t * @param edge - Which end to focus.\n\t\t */\n\t\tconst focusEdge = (edge: \"first\" | \"last\") => {\n\t\t\tconst stops = getTabbable(container);\n\t\t\tconst stop = edge === \"first\" ? stops[0] : stops[stops.length - 1];\n\t\t\t(stop ?? container).focus();\n\t\t};\n\n\t\t/**\n\t\t * Wrap Tab at the edges.\n\t\t * @param event - Key event.\n\t\t */\n\t\tconst handleKeyDown = (event: KeyboardEvent) => {\n\t\t\tif (event.key !== \"Tab\" || event.defaultPrevented || !isTop()) return;\n\t\t\ttabbedBackward = event.shiftKey;\n\t\t\tconst current = document.activeElement;\n\t\t\t// Focus sits in portaled content, such as an open menu: its own\n\t\t\t// keyboard handling applies.\n\t\t\tif (current && !container.contains(current) && owns(current)) return;\n\t\t\tconst stops = getTabbable(container);\n\t\t\tconst edge = event.shiftKey ? stops[0] : stops[stops.length - 1];\n\t\t\tconst outside = current === null || !container.contains(current);\n\t\t\tif (\n\t\t\t\toutside ||\n\t\t\t\tstops.length === 0 ||\n\t\t\t\tcurrent === edge ||\n\t\t\t\t(event.shiftKey && current === container)\n\t\t\t) {\n\t\t\t\tevent.preventDefault();\n\t\t\t\tfocusEdge(event.shiftKey ? \"last\" : \"first\");\n\t\t\t}\n\t\t};\n\n\t\t/**\n\t\t * Pull focus back when it lands outside. The flag stops an endless\n\t\t * exchange with another library's trap: the other one wins.\n\t\t * @param event - Focus event.\n\t\t */\n\t\tconst handleFocusIn = (event: FocusEvent) => {\n\t\t\tif (pulling || !isTop() || !(event.target instanceof Element) || owns(event.target)) return;\n\t\t\tpulling = true;\n\t\t\tfocusEdge(tabbedBackward ? \"last\" : \"first\");\n\t\t\tpulling = false;\n\t\t};\n\n\t\t// Removing the focused child drops focus to the body without an event.\n\t\tconst observer = new MutationObserver(() => {\n\t\t\tconst lost = lastInside.current instanceof Node && !lastInside.current.isConnected;\n\t\t\tif (lost && isTop() && document.activeElement === document.body) container.focus();\n\t\t});\n\n\t\tdocument.addEventListener(\"keydown\", handleKeyDown);\n\t\tdocument.addEventListener(\"focusin\", handleFocusIn);\n\t\tobserver.observe(container, { childList: true, subtree: true });\n\n\t\tif (isTop() && options.current.initialFocus?.current) {\n\t\t\toptions.current.initialFocus.current.focus();\n\t\t} else if (isTop() && !container.contains(document.activeElement)) {\n\t\t\tfocusEdge(\"first\");\n\t\t}\n\n\t\treturn () => {\n\t\t\tdocument.removeEventListener(\"keydown\", handleKeyDown);\n\t\t\tdocument.removeEventListener(\"focusin\", handleFocusIn);\n\t\t\tobserver.disconnect();\n\t\t\tremoveTrap(container);\n\t\t\tconst current = document.activeElement;\n\t\t\tconst previous = previousFocus.current;\n\t\t\tconst focusIsOurs = current === null || current === document.body || owns(current);\n\t\t\tlastInside.current = null;\n\t\t\t// Leave focus alone when something else has already taken it.\n\t\t\tif (\n\t\t\t\toptions.current.returnFocus &&\n\t\t\t\tfocusIsOurs &&\n\t\t\t\tprevious instanceof HTMLElement &&\n\t\t\t\tprevious.isConnected\n\t\t\t) {\n\t\t\t\tprevious.focus();\n\t\t\t}\n\t\t};\n\t}, [active]);\n\n\treturn (\n\t\t<div\n\t\t\ttabIndex={-1}\n\t\t\t{...props}\n\t\t\tref={containerRef}\n\t\t\tclassName={cn(\"outline-none\", className)}\n\t\t\tonFocusCapture={(event) => {\n\t\t\t\tlastInside.current = event.target;\n\t\t\t\tonFocusCapture?.(event);\n\t\t\t}}\n\t\t/>\n\t);\n}\n\nexport { FocusTrap };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/portal.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { createPortal } from \"react-dom\";\n\n/** Where a {@link Portal} renders: an element, a ref to one, or `null` to wait for one. */\nexport type PortalContainer = HTMLElement | React.RefObject<HTMLElement | null> | null;\n\n/** Props for {@link Portal}. */\nexport interface PortalProps {\n\t/** Content to render in the container. */\n\tchildren?: React.ReactNode;\n\t/**\n\t * Element, or ref to an element, to render into. Defaults to\n\t * `document.body`. `null` renders nothing until an element is given.\n\t */\n\tcontainer?: PortalContainer;\n\t/** Render the children in place instead of moving them. */\n\tdisabled?: boolean;\n}\n\n/**\n * Renders children into `document.body`, or a container you choose, to escape\n * clipping and stacking contexts. React context and events still follow the\n * React tree.\n *\n * Nothing is rendered on the server or in the first client pass, so hydration\n * always matches. Portaled content does not inherit CSS from where it was\n * written: set `dir` on `<html>` for right-to-left pages.\n * @returns The portaled children, or `null` until the container is known.\n */\nfunction Portal({ children, container, disabled = false }: PortalProps) {\n\tconst [target, setTarget] = React.useState<HTMLElement | null>(null);\n\n\t// Refs of later siblings are not attached yet when layout effects run, so\n\t// the container is read in a passive effect.\n\tReact.useEffect(() => {\n\t\tif (container === undefined) setTarget(document.body);\n\t\telse if (container !== null && \"current\" in container) setTarget(container.current);\n\t\telse setTarget(container);\n\t}, [container]);\n\n\tif (disabled) return <>{children}</>;\n\treturn target ? createPortal(children, target) : null;\n}\n\nexport { Portal };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button-variants.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\n\n/**\n * CVA variants for the Button component.\n *\n * Lives in its own module so RSC-safe consumers (`Pagination`, future\n * link-styled buttons in static layouts) can import variants without\n * pulling in the full `Button` runtime — `Button` itself is client-only\n * because of `Slot` + `forwardRef` + the loading spinner. Splitting the\n * variants out keeps `dist/pagination.js` free of `@radix-ui/react-slot`.\n */\nexport const buttonVariants = cva(\n\t[\n\t\t\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\"disabled:pointer-events-none disabled:opacity-50\",\n\t\t\"active:scale-[0.98]\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: [\n\t\t\t\t\t\"bg-primary text-primary-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-primary/20\",\n\t\t\t\t\t\"hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tdestructive: [\n\t\t\t\t\t\"bg-destructive text-destructive-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-destructive/20\",\n\t\t\t\t\t\"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\toutline: [\n\t\t\t\t\t\"border border-input bg-background\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tsecondary: [\n\t\t\t\t\t\"bg-secondary text-secondary-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.08]\",\n\t\t\t\t\t\"hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tghost: \"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\tlink: \"text-primary underline-offset-4 hover:underline\",\n\t\t\t},\n\t\t\tsize: {\n\t\t\t\tdefault:\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\",\n\t\t\t\tsm: \"h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\",\n\t\t\t\tlg: \"h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\",\n\t\t\t\ticon: \"h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t\tsize: \"default\",\n\t\t},\n\t},\n);\n\nexport type ButtonVariantsProps = VariantProps<typeof buttonVariants>;\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/button/button",
+      "primitives/focus-trap/focus-trap",
+      "primitives/portal/portal",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "popover",
+    "popover-foreground",
+    "muted-foreground",
+    "foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Welcome message",
+      "description": "One step with no target, centered in the window.",
+      "code": "<Tour defaultOpen steps={[{ title: \"Welcome to Orders\", content: \"Everything you sell is listed here.\" }]} />",
+      "composition": [
+        "onboarding",
+        "welcome"
+      ]
+    },
+    {
+      "title": "Point at elements",
+      "description": "Targets by selector, started from a button.",
+      "code": "function OrdersTour() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Take the tour</Button>\n      <Tour\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { target: \"#search\", title: \"Search\", content: \"Find any order by number.\" },\n          { target: \"#new-order\", title: \"Create\", content: \"Start an order here.\", side: \"end\" },\n        ]}\n      />\n    </>\n  );\n}",
+      "composition": [
+        "onboarding",
+        "button",
+        "help"
+      ]
+    },
+    {
+      "title": "Remember that it was seen",
+      "description": "Both ways out are reported.",
+      "code": "<Tour steps={steps} defaultOpen={!seen} onComplete={markSeen} onSkip={markSeen} />",
+      "composition": [
+        "onboarding",
+        "persistence"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to introduce a new or complex screen in three to five short steps, started by the user or shown once.",
+    "whenNotToUse": "Do not use to explain a single control (use tooltip or popover), for a process the user must carry out (use stepper), or to open a dialog halfway: a tour can run over a dialog that is already open, not open one.",
+    "commonMistakes": [
+      "Opening it on every visit: store that it was completed or skipped",
+      "Asking the user to click the highlighted element: the page cannot be used during the tour",
+      "Targeting elements that only exist after an interaction, which leaves the card centered"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Explaining one icon with a one-step tour",
+        "insteadUse": "tooltip",
+        "why": "A tooltip is there whenever it is needed and does not interrupt."
+      },
+      {
+        "mistake": "Collecting setup details in tour steps",
+        "insteadUse": "stepper",
+        "why": "Stepper shows progress through real input and lets users return to a step."
+      },
+      {
+        "mistake": "Announcing a release in a tour with no targets",
+        "insteadUse": "dialog",
+        "why": "Without anything to point at, a dialog is simpler and closes in one action."
+      }
+    ],
+    "relatedComponents": [
+      "tooltip",
+      "popover",
+      "stepper",
+      "dialog",
+      "focus-trap"
+    ],
+    "accessibilityNotes": "Each step is a modal dialog named by its title and described by its content. Focus moves to the card on every step, stays inside, and returns to where it was at the end. Escape leaves the tour and nothing else, also over an open dialog. Progress is written as text. Scrolling is instant when the user prefers reduced motion.",
+    "tokenBudget": 7524
+  },
+  "tags": [
+    "onboarding",
+    "walkthrough",
+    "coachmark",
+    "spotlight",
+    "guide",
+    "product-tour"
+  ]
+}

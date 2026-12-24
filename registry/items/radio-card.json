@@ -1,0 +1,250 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "radio-card",
+  "displayName": "RadioCard",
+  "description": "A radio group whose options are cards with a title, description and icon. The whole card selects the option.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "On RadioCardGroup: controlled selected value. On RadioCard: the value it stands for (required)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "description": "Selected value on first render when uncontrolled"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the picked value: (value: string) => void"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable every card. RadioCard takes its own disabled too"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a choice before the form can be submitted"
+    },
+    {
+      "name": "dir",
+      "type": "enum",
+      "required": false,
+      "description": "Reading direction, which decides what the left and right arrow keys do",
+      "enumValues": [
+        "ltr",
+        "rtl"
+      ]
+    },
+    {
+      "name": "RadioCard.title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "Card heading, and the accessible name of the radio"
+    },
+    {
+      "name": "RadioCard.description",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Supporting text, read as the description of the radio"
+    },
+    {
+      "name": "RadioCard.icon",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Decorative icon shown before the text"
+    },
+    {
+      "name": "RadioCard.children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Extra non-interactive content under the description, such as a price"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of the visible element that labels the control"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "children",
+      "description": "RadioCard elements",
+      "required": true,
+      "acceptedTypes": [
+        "RadioCard"
+      ]
+    },
+    {
+      "name": "icon",
+      "description": "Decorative icon of a RadioCard",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "description",
+      "description": "Supporting text of a RadioCard",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/radio-card.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\nimport { RadioGroup, RadioGroupItem } from \"../radio-group/radio-group.js\";\n\n/** Props for {@link RadioCardGroup}. */\nexport interface RadioCardGroupProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\" | \"dir\"> {\n\t/** Forwarded ref onto the root `role=\"radiogroup\"` element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Controlled selected value. */\n\tvalue?: string;\n\t/** Selected value on first render when uncontrolled. */\n\tdefaultValue?: string;\n\t/** Called with the value of the card the user picks. */\n\tonValueChange?: (value: string) => void;\n\t/** Form field name. The selected value is submitted under it. */\n\tname?: string;\n\t/** Disable every card. */\n\tdisabled?: boolean;\n\t/** Require a choice before the surrounding form can be submitted. */\n\trequired?: boolean;\n\t/** Reading direction, which decides what the left and right arrow keys do. */\n\tdir?: \"ltr\" | \"rtl\";\n}\n\n/**\n * Lays out {@link RadioCard} options and holds the single selected value.\n * @example\n * ```tsx\n * <RadioCardGroup defaultValue=\"pro\" aria-label=\"Plan\" className=\"sm:grid-cols-2\">\n *   <RadioCard value=\"free\" title=\"Free\" description=\"For side projects.\" />\n *   <RadioCard value=\"pro\" title=\"Pro\" description=\"For small teams.\" />\n * </RadioCardGroup>\n * ```\n * @returns A radio group laid out as a grid of cards.\n */\nexport function RadioCardGroup({\n\tref,\n\tvalue: valueProp,\n\tdefaultValue,\n\tonValueChange,\n\tclassName,\n\t...props\n}: RadioCardGroupProps) {\n\tconst [innerValue, setInnerValue] = React.useState(defaultValue);\n\t/** The latest form reset. Its phase is above 0 only while listeners run. */\n\tconst resetRef = React.useRef<Event | null>(null);\n\tconst rootRef = React.useRef<HTMLDivElement | null>(null);\n\tconst setRoot = React.useCallback(\n\t\t(node: HTMLDivElement | null) => {\n\t\t\trootRef.current = node;\n\t\t\tconst cleanup = typeof ref === \"function\" ? ref(node) : undefined;\n\t\t\tif (ref && typeof ref !== \"function\") ref.current = node;\n\t\t\treturn () => {\n\t\t\t\trootRef.current = null;\n\t\t\t\tif (typeof cleanup === \"function\") cleanup();\n\t\t\t\telse if (typeof ref === \"function\") ref(null);\n\t\t\t\telse if (ref) ref.current = null;\n\t\t\t};\n\t\t},\n\t\t[ref],\n\t);\n\n\t// Capture runs before the radio group's own reset listener, which would report\n\t// the reset as if the user had picked a card. It only notes the event: a\n\t// handler can still cancel the reset, so the state waits for useFormReset.\n\tReact.useEffect(() => {\n\t\tconst form = rootRef.current?.closest(\"form\");\n\t\tif (!form) return;\n\t\tconst noteReset = (event: Event) => {\n\t\t\tresetRef.current = event;\n\t\t};\n\t\tform.addEventListener(\"reset\", noteReset, true);\n\t\treturn () => form.removeEventListener(\"reset\", noteReset, true);\n\t}, []);\n\t// The browser checks whichever hidden radio it holds as the default, so point\n\t// that at the value to show.\n\tuseFormReset(rootRef, () => {\n\t\tconst target = valueProp ?? defaultValue;\n\t\tfor (const radio of rootRef.current?.querySelectorAll<HTMLInputElement>('input[type=\"radio\"]') ?? []) {\n\t\t\tradio.defaultChecked = radio.value === target;\n\t\t}\n\t\tsetInnerValue(defaultValue);\n\t});\n\n\treturn (\n\t\t<RadioGroup\n\t\t\tref={setRoot}\n\t\t\t// An empty string, not undefined, so the group stays controlled from the start.\n\t\t\tvalue={valueProp ?? innerValue ?? \"\"}\n\t\t\tonValueChange={(next) => {\n\t\t\t\tif (resetRef.current?.eventPhase) return;\n\t\t\t\tsetInnerValue(next);\n\t\t\t\tonValueChange?.(next);\n\t\t\t}}\n\t\t\tclassName={cn(\"gap-[var(--space-3,0.75rem)]\", className)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n\n/** Props for {@link RadioCard}. */\nexport interface RadioCardProps {\n\t/** Forwarded ref onto the radio button inside the card. */\n\tref?: React.Ref<HTMLButtonElement>;\n\t/** Value reported when this card is selected. */\n\tvalue: string;\n\t/** Card heading, and the radio's accessible name. */\n\ttitle: React.ReactNode;\n\t/** Supporting text, read as the radio's description. */\n\tdescription?: React.ReactNode;\n\t/** Decorative icon shown before the text. */\n\ticon?: React.ReactNode;\n\t/** Extra content under the description, such as a price. Keep it non-interactive. */\n\tchildren?: React.ReactNode;\n\t/** Disable this card only. */\n\tdisabled?: boolean;\n\t/** Additional class names on the card. */\n\tclassName?: string;\n}\n\n/**\n * One option of a {@link RadioCardGroup}. The whole card selects it.\n * @returns A label card containing a radio button.\n */\nexport function RadioCard({\n\tref,\n\tvalue,\n\ttitle,\n\tdescription,\n\ticon,\n\tchildren,\n\tdisabled,\n\tclassName,\n}: RadioCardProps) {\n\tconst titleId = React.useId();\n\tconst descriptionId = React.useId();\n\treturn (\n\t\t<label\n\t\t\tclassName={cn(\n\t\t\t\t\"flex w-full cursor-pointer items-start gap-[var(--space-3,0.75rem)] rounded-lg border border-input bg-background p-[var(--space-4,1rem)] text-start text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"hover:border-ring/50 hover:shadow-md active:scale-[0.98] motion-reduce:active:scale-100\",\n\t\t\t\t\"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background\",\n\t\t\t\t\"has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/50\",\n\t\t\t\t\"has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-muted/40 has-[:disabled]:text-muted-foreground has-[:disabled]:shadow-none has-[:disabled]:hover:border-input has-[:disabled]:active:scale-100\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t>\n\t\t\t{icon ? (\n\t\t\t\t<span aria-hidden=\"true\" className=\"mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-5\">\n\t\t\t\t\t{icon}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t\t<span className=\"grid min-w-0 flex-1 gap-[var(--space-1,0.25rem)]\">\n\t\t\t\t<span id={titleId} className=\"text-sm font-medium leading-5\">\n\t\t\t\t\t{title}\n\t\t\t\t</span>\n\t\t\t\t{description ? (\n\t\t\t\t\t<span id={descriptionId} className=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\t{description}\n\t\t\t\t\t</span>\n\t\t\t\t) : null}\n\t\t\t\t{children}\n\t\t\t</span>\n\t\t\t<RadioGroupItem\n\t\t\t\tref={ref}\n\t\t\t\tvalue={value}\n\t\t\t\tdisabled={disabled}\n\t\t\t\t// The card draws the focus ring.\n\t\t\t\tclassName=\"mt-0.5 shrink-0 focus-visible:ring-0 focus-visible:ring-offset-0\"\n\t\t\t\taria-labelledby={titleId}\n\t\t\t\taria-describedby={description ? descriptionId : undefined}\n\t\t\t/>\n\t\t</label>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/radio-group.tsx",
+      "content": "\"use client\";\n\nimport * as RadioGroupPrimitive from \"@radix-ui/react-radio-group\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Root container for a radio group. Pair with one or more RadioGroupItem. */\nconst RadioGroup = React.forwardRef<\n\tReact.ComponentRef<typeof RadioGroupPrimitive.Root>,\n\tReact.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>\n>(({ className, ...props }, ref) => (\n\t<RadioGroupPrimitive.Root\n\t\tclassName={cn(\n\t\t\t\"grid gap-[var(--gap-sm,0.5rem)] data-[orientation=horizontal]:flex data-[orientation=horizontal]:flex-row\",\n\t\t\tclassName,\n\t\t)}\n\t\tref={ref}\n\t\t{...props}\n\t/>\n));\nRadioGroup.displayName = \"RadioGroup\";\n\n/** A single radio option within a RadioGroup. */\nconst RadioGroupItem = React.forwardRef<\n\tReact.ComponentRef<typeof RadioGroupPrimitive.Item>,\n\tReact.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>\n>(({ className, ...props }, ref) => (\n\t<RadioGroupPrimitive.Item\n\t\tref={ref}\n\t\tclassName={cn(\n\t\t\t\"aspect-square h-4 w-4 rounded-full border border-input\",\n\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\"hover:border-ring/50 hover:shadow-md\",\n\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\"data-[state=checked]:border-primary\",\n\t\t\tclassName,\n\t\t)}\n\t\t{...props}\n\t>\n\t\t<RadioGroupPrimitive.Indicator className=\"flex items-center justify-center\">\n\t\t\t<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" className=\"h-2 w-2 text-primary\" aria-hidden=\"true\">\n\t\t\t\t<circle cx=\"12\" cy=\"12\" r=\"10\" />\n\t\t\t</svg>\n\t\t</RadioGroupPrimitive.Indicator>\n\t</RadioGroupPrimitive.Item>\n));\nRadioGroupItem.displayName = \"RadioGroupItem\";\n\nexport { RadioGroup, RadioGroupItem };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@radix-ui/react-radio-group",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/radio-group/radio-group",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "foreground",
+    "primary",
+    "accent",
+    "muted-foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Plan picker",
+      "description": "Two plans side by side with their prices",
+      "code": "<RadioCardGroup name=\"plan\" defaultValue=\"pro\" aria-label=\"Plan\" className=\"sm:grid-cols-2\">\n  <RadioCard value=\"free\" title=\"Free\" description=\"For side projects.\">\n    <span className=\"text-sm font-medium\">$0</span>\n  </RadioCard>\n  <RadioCard value=\"pro\" title=\"Pro\" description=\"For small teams.\">\n    <span className=\"text-sm font-medium\">$20 a month</span>\n  </RadioCard>\n</RadioCardGroup>",
+      "composition": [
+        "pricing",
+        "form",
+        "single-answer"
+      ]
+    },
+    {
+      "title": "Shipping method",
+      "description": "A stacked list with one unavailable option",
+      "code": "<RadioCardGroup defaultValue=\"standard\" aria-label=\"Shipping method\">\n  <RadioCard value=\"standard\" title=\"Standard\" description=\"3 to 5 business days\" />\n  <RadioCard value=\"express\" title=\"Express\" description=\"Next business day\" />\n  <RadioCard value=\"pickup\" title=\"Pickup\" description=\"Not available for this address\" disabled />\n</RadioCardGroup>",
+      "composition": [
+        "checkout",
+        "commerce",
+        "form"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when the user must pick exactly one option and each option needs a sentence, a price or an icon: plans, shipping methods, workspace types. Two to six cards read well.",
+    "whenNotToUse": "Don't use for short plain options (use RadioGroup or SegmentedControl). Don't use when several cards can be picked (use CheckboxCard). Don't use for long lists (use Select or Listbox).",
+    "commonMistakes": [
+      "Rendering RadioCard outside RadioCardGroup, which throws",
+      "Putting a link or a button inside a card: it is inside the label of the radio",
+      "Leaving out aria-label or aria-labelledby on RadioCardGroup",
+      "Two cards with the same value, which both look selected"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Letting the user pick several cards",
+        "insteadUse": "checkbox-card",
+        "why": "A radio group holds one value. CheckboxCard announces that each card is an independent choice."
+      },
+      {
+        "mistake": "Using RadioCard for one-word options",
+        "insteadUse": "segmented-control",
+        "why": "Cards spend space on text that is not there. SegmentedControl shows short options in one row."
+      }
+    ],
+    "relatedComponents": [
+      "radio-group",
+      "checkbox-card",
+      "segmented-control",
+      "marketing-pricing"
+    ],
+    "accessibilityNotes": "RadioCardGroup has role=\"radiogroup\" and needs aria-label or aria-labelledby. Tab reaches the selected card, the arrow keys move and select, and disabled cards are skipped. The title names each radio and the description is linked with aria-describedby. The focus ring is drawn around the whole card, and the radio dot shows the state in addition to the border color.",
+    "tokenBudget": 2526
+  },
+  "tags": [
+    "radio",
+    "card",
+    "option",
+    "plan",
+    "form",
+    "selectable"
+  ]
+}

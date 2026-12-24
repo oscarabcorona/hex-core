@@ -1,0 +1,207 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "kbd",
+  "displayName": "Kbd",
+  "description": "A keyboard key, or a combination of keys, for showing shortcuts. Symbols such as ⌘ and ⇧ are read by name in screen readers.",
+  "category": "primitive",
+  "subcategory": "display",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "description": "Kbd only. Name read instead of the visible content. Common symbols already have an English name."
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "required": false,
+      "default": "md",
+      "description": "Kbd only. Height of the key.",
+      "enumValues": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode",
+      "required": false,
+      "default": "+",
+      "description": "KbdGroup only. Visible mark between keys; null shows none."
+    },
+    {
+      "name": "separatorLabel",
+      "type": "string",
+      "required": false,
+      "default": "plus",
+      "description": "KbdGroup only. Word read between keys."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The key text for Kbd; Kbd elements for KbdGroup."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the kbd element."
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Height of the key.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "20px high.",
+          "useWhen": "inside a menu row, tooltip or input"
+        },
+        {
+          "value": "md",
+          "description": "24px high.",
+          "useWhen": "inside a sentence or a table of shortcuts"
+        },
+        {
+          "value": "lg",
+          "description": "32px high.",
+          "useWhen": "a shortcut that is the subject, such as an onboarding step"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Key text, or the keys of a combination.",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/kbd.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst kbdVariants = cva(\n\t\"inline-flex items-center justify-center rounded border border-foreground/15 bg-muted font-mono font-medium text-muted-foreground shadow-sm\",\n\t{\n\t\tvariants: {\n\t\t\tsize: {\n\t\t\t\tsm: \"h-5 min-w-5 px-1 text-[0.6875rem]\",\n\t\t\t\tmd: \"h-6 min-w-6 px-1.5 text-xs\",\n\t\t\t\tlg: \"h-8 min-w-8 px-2 text-sm\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: { size: \"md\" },\n\t},\n);\n\n/** Spoken names for key symbols, which screen readers skip or misread. */\nconst KEY_NAMES: ReadonlyMap<string, string> = new Map([\n\t[\"⌘\", \"Command\"],\n\t[\"⇧\", \"Shift\"],\n\t[\"⌥\", \"Option\"],\n\t[\"⌃\", \"Control\"],\n\t[\"⇪\", \"Caps Lock\"],\n\t[\"↵\", \"Enter\"],\n\t[\"⏎\", \"Enter\"],\n\t[\"⌫\", \"Backspace\"],\n\t[\"⌦\", \"Delete\"],\n\t[\"⎋\", \"Escape\"],\n\t[\"⇥\", \"Tab\"],\n\t[\"␣\", \"Space\"],\n\t[\"↑\", \"Up arrow\"],\n\t[\"↓\", \"Down arrow\"],\n\t[\"←\", \"Left arrow\"],\n\t[\"→\", \"Right arrow\"],\n\t[\"+\", \"Plus\"],\n\t[\"-\", \"Minus\"],\n\t[\"/\", \"Slash\"],\n\t[\"?\", \"Question mark\"],\n\t[\".\", \"Period\"],\n\t[\",\", \"Comma\"],\n]);\n\n/** Props for {@link Kbd}. */\nexport interface KbdProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof kbdVariants> {\n\t/** Forwarded ref onto the `kbd` element. */\n\tref?: React.Ref<HTMLElement>;\n\t/**\n\t * Name read by screen readers instead of the visible content. Common\n\t * symbols (⌘, ⇧, ↵, arrows) already have an English name.\n\t */\n\tlabel?: string;\n}\n\n/**\n * One keyboard key.\n * @returns A `kbd` element whose symbol, if any, has a spoken name.\n * @example\n * ```tsx\n * <Kbd>⌘</Kbd>\n * ```\n */\nexport function Kbd({ label, size, className, children, ref, ...props }: KbdProps) {\n\tconst spoken = label ?? (typeof children === \"string\" ? KEY_NAMES.get(children) : undefined);\n\treturn (\n\t\t<kbd ref={ref} className={cn(kbdVariants({ size }), className)} {...props}>\n\t\t\t{spoken === undefined ? (\n\t\t\t\tchildren\n\t\t\t) : (\n\t\t\t\t<>\n\t\t\t\t\t<span aria-hidden=\"true\">{children}</span>\n\t\t\t\t\t<span className=\"sr-only\">{spoken}</span>\n\t\t\t\t</>\n\t\t\t)}\n\t\t</kbd>\n\t);\n}\n\n/** Props for {@link KbdGroup}. */\nexport interface KbdGroupProps extends React.HTMLAttributes<HTMLElement> {\n\t/** Forwarded ref onto the outer `kbd` element. */\n\tref?: React.Ref<HTMLElement>;\n\t/** Visible mark between keys. Pass `null` to show none. Defaults to `+`. */\n\tseparator?: React.ReactNode;\n\t/** Word read between keys by screen readers. Defaults to `plus`. */\n\tseparatorLabel?: string;\n}\n\n/**\n * Keys pressed together, or in sequence with `separator=\"then\"`.\n * @returns A `kbd` wrapping each {@link Kbd}, read as \"Command plus K\".\n * @example\n * ```tsx\n * <KbdGroup><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup>\n * ```\n */\nexport function KbdGroup({\n\tseparator = \"+\",\n\tseparatorLabel = \"plus\",\n\tclassName,\n\tchildren,\n\tref,\n\t...props\n}: KbdGroupProps) {\n\treturn (\n\t\t<kbd\n\t\t\tref={ref}\n\t\t\tclassName={cn(\"inline-flex items-center gap-1 font-sans text-xs text-muted-foreground\", className)}\n\t\t\t{...props}\n\t\t>\n\t\t\t{React.Children.toArray(children).map((child, index) => (\n\t\t\t\t<React.Fragment key={index}>\n\t\t\t\t\t{index > 0 ? (\n\t\t\t\t\t\t<>\n\t\t\t\t\t\t\t{separator === null ? null : <span aria-hidden=\"true\">{separator}</span>}\n\t\t\t\t\t\t\t<span className=\"sr-only\">{` ${separatorLabel} `}</span>\n\t\t\t\t\t\t</>\n\t\t\t\t\t) : null}\n\t\t\t\t\t{child}\n\t\t\t\t</React.Fragment>\n\t\t\t))}\n\t\t</kbd>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Key combination",
+      "description": "Read as Command plus K",
+      "code": "<KbdGroup>\n  <Kbd>⌘</Kbd>\n  <Kbd>K</Kbd>\n</KbdGroup>",
+      "composition": [
+        "shortcut",
+        "command-menu"
+      ]
+    },
+    {
+      "title": "Key sequence",
+      "description": "Keys pressed one after the other",
+      "code": "<KbdGroup separator=\"then\" separatorLabel=\"then\">\n  <Kbd>G</Kbd>\n  <Kbd>H</Kbd>\n</KbdGroup>",
+      "composition": [
+        "shortcut",
+        "help"
+      ]
+    },
+    {
+      "title": "Inside a sentence",
+      "description": "A single key in running text",
+      "code": "<p className=\"text-sm\">\n  Press <Kbd size=\"sm\">Esc</Kbd> to close the panel.\n</p>",
+      "composition": [
+        "content",
+        "help"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to show which keys to press: shortcut lists, menu rows, tooltips and help text. Group keys that belong to one shortcut.",
+    "whenNotToUse": "Don't use for code, file names or commands (use inline-code). Don't use as a button, since a key drawn on screen does nothing when clicked (use button). Don't use for status or counts (use badge).",
+    "commonMistakes": [
+      "Writing a whole shortcut in one key, such as ⌘K: use one key each inside a group, so it is read correctly",
+      "Showing ⌘ to everyone: Windows and Linux users need Ctrl",
+      "Using an uncommon symbol without a label, so screen readers skip it"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Wrapping a terminal command in a key",
+        "insteadUse": "inline-code",
+        "why": "The kbd element means user input from the keyboard; a command is code."
+      },
+      {
+        "mistake": "Making a key clickable to run the shortcut",
+        "insteadUse": "button",
+        "why": "A key has no role, focus or keyboard support as a control."
+      }
+    ],
+    "relatedComponents": [
+      "command",
+      "tooltip",
+      "dropdown-menu",
+      "inline-code"
+    ],
+    "accessibilityNotes": "Uses the native kbd element, nested for a combination as HTML defines it. Symbols are hidden from screen readers and replaced with their name in hidden text, and the mark between keys is read as a word. The names are English; set your own for other languages. Showing a shortcut does not register it: the app must handle the keys.",
+    "tokenBudget": 1003
+  },
+  "tags": [
+    "kbd",
+    "keyboard",
+    "shortcut",
+    "hotkey",
+    "key"
+  ]
+}

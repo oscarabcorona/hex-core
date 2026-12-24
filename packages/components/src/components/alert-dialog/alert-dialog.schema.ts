@@ -61,14 +61,14 @@ export const alertDialogSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for destructive or irreversible confirmations: delete account, discard changes, permanent actions. The user must explicitly choose Action or Cancel.",
 		whenNotToUse:
-			"Don't use for non-destructive dialogs (use Dialog). Don't use for simple notifications (use Toast). Don't use when there's only one action to take.",
+			"Don't use for non-destructive dialogs (use Dialog). Don't use for simple notifications (use Toast). Don't use for a small action that is easy to repair (use Popconfirm). Don't use when there's only one action to take.",
 		commonMistakes: [
 			"Using Dialog when AlertDialog is semantically required",
 			"Omitting AlertDialogCancel (user must have an escape hatch)",
 			"Putting more than one AlertDialogAction (the pattern expects one destructive action)",
 			"Making the action button non-destructive styled",
 		],
-		relatedComponents: ["dialog", "sonner"],
+		relatedComponents: ["dialog", "sonner", "popconfirm"],
 		accessibilityNotes:
 			"Radix sets role='alertdialog', traps focus, focuses AlertDialogCancel by default, and closes on Escape. Clicks outside the dialog are prevented (user must choose Cancel or Action).",
 		tokenBudget: 631,

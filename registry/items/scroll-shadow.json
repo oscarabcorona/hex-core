@@ -1,0 +1,189 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "scroll-shadow",
+  "displayName": "Scroll Shadow",
+  "description": "Scroll area that fades its edges only where more content is waiting, vertically or horizontally, and is scrollable by keyboard.",
+  "category": "primitive",
+  "subcategory": "layout",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "orientation",
+      "type": "enum",
+      "required": false,
+      "default": "vertical",
+      "description": "Direction the content scrolls in.",
+      "enumValues": [
+        "vertical",
+        "horizontal",
+        "both"
+      ]
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "default": 24,
+      "description": "Length of the fade in pixels."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Name of the scroll region. Required for a good keyboard experience."
+    },
+    {
+      "name": "viewportRef",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the scrolling element, for reading or setting its position."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes, merged last."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the outer element."
+    }
+  ],
+  "variants": [
+    {
+      "name": "orientation",
+      "description": "Direction the content scrolls in.",
+      "values": [
+        {
+          "value": "vertical",
+          "description": "Scrolls up and down.",
+          "useWhen": "a list or text is taller than its card"
+        },
+        {
+          "value": "horizontal",
+          "description": "Scrolls sideways.",
+          "useWhen": "a row of chips, tabs or cards is wider than the page"
+        },
+        {
+          "value": "both",
+          "description": "Scrolls in both directions.",
+          "useWhen": "a wide table also has many rows"
+        }
+      ],
+      "default": "vertical"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Content to scroll.",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/scroll-shadow.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Physical edges that still have content beyond them. */\ninterface ScrollEdges {\n\ttop: boolean;\n\tbottom: boolean;\n\tleft: boolean;\n\tright: boolean;\n}\n\n/** Props for {@link ScrollShadow}. */\nexport interface ScrollShadowProps extends React.HTMLAttributes<HTMLDivElement> {\n\t/** Direction the content scrolls in. */\n\torientation?: \"vertical\" | \"horizontal\" | \"both\";\n\t/** Length of the fade in pixels. */\n\tsize?: number;\n\t/** Ref to the scrolling element, for reading or setting its scroll position. */\n\tviewportRef?: React.Ref<HTMLDivElement>;\n\t/** Ref to the outer element. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\nconst NO_EDGES: ScrollEdges = { top: false, bottom: false, left: false, right: false };\n\nconst OVERFLOW_CLASS = {\n\tvertical: \"overflow-x-hidden overflow-y-auto\",\n\thorizontal: \"overflow-x-auto overflow-y-hidden\",\n\tboth: \"overflow-auto\",\n} as const;\n\n/**\n * Work out which edges hide more content. A 1px tolerance absorbs the\n * fractional scroll offsets browsers report on zoomed pages.\n * @param element - The scrolling element.\n * @param orientation - Direction it scrolls in.\n * @returns The edges that need a fade.\n */\nfunction readEdges(\n\telement: HTMLElement,\n\torientation: NonNullable<ScrollShadowProps[\"orientation\"]>,\n): ScrollEdges {\n\tconst maxTop = element.scrollHeight - element.clientHeight;\n\tconst maxLeft = element.scrollWidth - element.clientWidth;\n\tconst vertical = orientation !== \"horizontal\" && maxTop > 1;\n\tconst horizontal = orientation !== \"vertical\" && maxLeft > 1;\n\t// Right-to-left scrollers count from 0 down to -maxLeft.\n\tconst rtl = getComputedStyle(element).direction === \"rtl\";\n\tconst left = rtl ? maxLeft + element.scrollLeft : element.scrollLeft;\n\treturn {\n\t\ttop: vertical && element.scrollTop > 1,\n\t\tbottom: vertical && element.scrollTop < maxTop - 1,\n\t\tleft: horizontal && left > 1,\n\t\tright: horizontal && left < maxLeft - 1,\n\t};\n}\n\n/**\n * Build the mask for the current edges. Fading the content itself, rather\n * than painting a color on top, works on any background.\n * @param edges - Edges to fade.\n * @param size - Fade length in pixels.\n * @returns Mask styles, or `undefined` when nothing is hidden.\n */\nfunction maskStyle(edges: ScrollEdges, size: number): React.CSSProperties | undefined {\n\tconst layer = (direction: string, start: boolean, end: boolean) =>\n\t\t`linear-gradient(${direction}, ${start ? \"transparent\" : \"black\"}, black ${size}px, black calc(100% - ${size}px), ${end ? \"transparent\" : \"black\"})`;\n\tconst layers: string[] = [];\n\tif (edges.top || edges.bottom) layers.push(layer(\"to bottom\", edges.top, edges.bottom));\n\tif (edges.left || edges.right) layers.push(layer(\"to right\", edges.left, edges.right));\n\tif (layers.length === 0) return undefined;\n\treturn { maskImage: layers.join(\", \"), maskComposite: \"intersect\" };\n}\n\n/**\n * Scroll area that fades its edges only while there is more to see that way.\n *\n * Limit its size with `className` (`max-h-64`, `w-full`). When the content\n * overflows, the area becomes a tab stop so arrow keys can scroll it: give it\n * an `aria-label` or `aria-labelledby`.\n * @returns An outer frame around the scrolling element.\n */\nfunction ScrollShadow({\n\torientation = \"vertical\",\n\tsize = 24,\n\tviewportRef,\n\tclassName,\n\tchildren,\n\t\"aria-label\": ariaLabel,\n\t\"aria-labelledby\": ariaLabelledby,\n\t...props\n}: ScrollShadowProps) {\n\tconst scrollerRef = React.useRef<HTMLDivElement>(null);\n\tconst contentRef = React.useRef<HTMLDivElement>(null);\n\tconst [edges, setEdges] = React.useState(NO_EDGES);\n\tconst scrollable = edges.top || edges.bottom || edges.left || edges.right;\n\tconst named = ariaLabel !== undefined || ariaLabelledby !== undefined;\n\n\tReact.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(\n\t\tviewportRef,\n\t\t() => scrollerRef.current,\n\t);\n\n\tReact.useEffect(() => {\n\t\tconst scroller = scrollerRef.current;\n\t\tconst content = contentRef.current;\n\t\tif (!scroller || !content) return;\n\t\tconst update = () => {\n\t\t\tconst next = readEdges(scroller, orientation);\n\t\t\tsetEdges((current) =>\n\t\t\t\tcurrent.top === next.top &&\n\t\t\t\tcurrent.bottom === next.bottom &&\n\t\t\t\tcurrent.left === next.left &&\n\t\t\t\tcurrent.right === next.right\n\t\t\t\t\t? current\n\t\t\t\t\t: next,\n\t\t\t);\n\t\t};\n\t\tupdate();\n\t\tscroller.addEventListener(\"scroll\", update, { passive: true });\n\t\tconst observer = new ResizeObserver(update);\n\t\tobserver.observe(scroller);\n\t\tobserver.observe(content);\n\t\treturn () => {\n\t\t\tscroller.removeEventListener(\"scroll\", update);\n\t\t\tobserver.disconnect();\n\t\t};\n\t}, [orientation]);\n\n\treturn (\n\t\t<div\n\t\t\t{...props}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex min-h-0 min-w-0 flex-col rounded-md transition-shadow duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\"has-[>[data-scroll-viewport]:focus-visible]:ring-2 has-[>[data-scroll-viewport]:focus-visible]:ring-ring has-[>[data-scroll-viewport]:focus-visible]:ring-offset-2\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t>\n\t\t\t<div\n\t\t\t\tref={scrollerRef}\n\t\t\t\tdata-scroll-viewport=\"\"\n\t\t\t\tdata-shadow-top={edges.top || undefined}\n\t\t\t\tdata-shadow-bottom={edges.bottom || undefined}\n\t\t\t\tdata-shadow-left={edges.left || undefined}\n\t\t\t\tdata-shadow-right={edges.right || undefined}\n\t\t\t\trole={named ? \"region\" : undefined}\n\t\t\t\taria-label={ariaLabel}\n\t\t\t\taria-labelledby={ariaLabelledby}\n\t\t\t\ttabIndex={scrollable ? 0 : undefined}\n\t\t\t\tclassName={cn(\"min-h-0 flex-1 outline-none\", OVERFLOW_CLASS[orientation])}\n\t\t\t\tstyle={maskStyle(edges, size)}\n\t\t\t>\n\t\t\t\t<div ref={contentRef} className={cn(orientation !== \"vertical\" && \"w-max min-w-full\")}>\n\t\t\t\t\t{children}\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t);\n}\n\nexport { ScrollShadow };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "List in a card",
+      "description": "Limit the height with a class and name the region.",
+      "code": "<ScrollShadow aria-label=\"Releases\" className=\"h-32 w-64\">\n  <ul className=\"text-sm\">\n    <li className=\"py-2\">Release 2.6</li>\n    <li className=\"py-2\">Release 2.5</li>\n    <li className=\"py-2\">Release 2.4</li>\n    <li className=\"py-2\">Release 2.3</li>\n    <li className=\"py-2\">Release 2.2</li>\n  </ul>\n</ScrollShadow>",
+      "composition": [
+        "list",
+        "card",
+        "scroll"
+      ]
+    },
+    {
+      "title": "Horizontal chips",
+      "description": "The end fades until the last chip is reached.",
+      "code": "<ScrollShadow orientation=\"horizontal\" size={40} aria-label=\"Months\" className=\"w-64\">\n  <div className=\"flex gap-2 pb-2\">\n    <Badge>January</Badge>\n    <Badge>February</Badge>\n    <Badge>March</Badge>\n    <Badge>April</Badge>\n    <Badge>May</Badge>\n  </div>\n</ScrollShadow>",
+      "composition": [
+        "badge",
+        "scroll",
+        "horizontal"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a bounded list, text or row where users might not notice that more content is off screen, especially where the system hides scrollbars.",
+    "whenNotToUse": "Do not use for whole-page scrolling, for styled scrollbars (use scroll-area), or for very long data (use data-table with pagination).",
+    "commonMistakes": [
+      "Not limiting the height or width, so nothing scrolls and nothing fades",
+      "Leaving out aria-label, so keyboard users land on an unnamed area",
+      "Using horizontal scrolling for content that could simply wrap"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Wrapping it around a scroll-area to get both effects",
+        "insteadUse": "scroll-area",
+        "why": "Two nested scrollers fight over the wheel and the keyboard. Pick custom scrollbars or fades."
+      },
+      {
+        "mistake": "Scrolling through a very large table",
+        "insteadUse": "data-table",
+        "why": "Data table adds sorting and pagination, so users do not have to scroll to find a row."
+      }
+    ],
+    "relatedComponents": [
+      "scroll-area",
+      "card",
+      "data-table"
+    ],
+    "accessibilityNotes": "The area becomes a tab stop only while it overflows, so arrow keys, Page Up and Page Down scroll it. With aria-label or aria-labelledby it is a named region. The fade is visual only and never hides content from assistive technology.",
+    "tokenBudget": 1376
+  },
+  "tags": [
+    "scroll",
+    "fade",
+    "overflow",
+    "mask",
+    "horizontal-scroll"
+  ]
+}

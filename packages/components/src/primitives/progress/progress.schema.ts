@@ -35,13 +35,13 @@ export const progressSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for deterministic progress where completion is measurable: file uploads, multi-step form completion, batch processing. Pair with a visible numeric label where precision matters.",
 		whenNotToUse:
-			"Don't use for indeterminate waits (use a spinner or Skeleton). Don't use for completion over long time-spans without a human-readable ETA.",
+			"Don't use for indeterminate waits (use a spinner or Skeleton). Don't use for a level that isn't a task, such as disk space (use Meter). Don't use for completion over long time-spans without a human-readable ETA.",
 		commonMistakes: [
 			"Passing 0–1 float instead of 0–100",
 			"Not labeling the progress (users can't tell what's progressing)",
 			"Updating too frequently (>30fps) — wastes renders",
 		],
-		relatedComponents: ["skeleton", "slider", "sonner"],
+		relatedComponents: ["skeleton", "slider", "sonner", "progress-circle", "meter", "loading-overlay"],
 		accessibilityNotes:
 			"Radix wires role='progressbar', aria-valuenow, aria-valuemin, aria-valuemax. Pair with a visible label or aria-label for context.",
 		tokenBudget: 443,

@@ -14,6 +14,7 @@ import { afterEach } from "vitest";
  */
 if (typeof globalThis.ResizeObserver === "undefined") {
 	const Stub = class {
+		constructor(readonly callback: ResizeObserverCallback) {}
 		observe(): void {}
 		unobserve(): void {}
 		disconnect(): void {}
