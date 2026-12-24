@@ -9,10 +9,10 @@ import {
 	useDateState,
 } from "../../_shared/date-control.js";
 import {
-	DateTriggerButton,
 	calendarProps,
 	clampDate,
 	readDirection,
+	useDateTrigger,
 } from "../../_shared/date-popover.js";
 import { readFieldLabel } from "../../_shared/field-label.js";
 import { cn } from "../../lib/utils.js";
@@ -28,7 +28,7 @@ export interface DateTimePickerProps {
 	defaultValue?: Date | null;
 	/** Called with one Date holding both the day and the time, or `null` when cleared. */
 	onValueChange?: (value: Date | null) => void;
-	/** Earliest allowed moment. An earlier choice moves to it. */
+	/** Earliest allowed moment. An earlier choice moves to it. With AM / PM, a typed hour outside the limits takes the other half of the day when that is allowed. */
 	min?: Date;
 	/** Latest allowed moment. A later choice moves to it. */
 	max?: Date;
@@ -62,7 +62,7 @@ export interface DateTimePickerProps {
 	id?: string;
 	/** Extra class names on the trigger. */
 	className?: string;
-	/** Ref to the trigger button. */
+	/** Ref to the trigger button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Name of the control. The chosen value is added to it for screen readers. */
 	"aria-label"?: string;
@@ -81,6 +81,16 @@ export interface DateTimePickerProps {
 function parseTime(text: string): number {
 	const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(text);
 	return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+}
+
+/**
+ * A day at a time given in minutes since midnight.
+ * @returns The new date
+ */
+function atTime(day: Date, dayMinutes: number): Date {
+	const next = new Date(day);
+	next.setHours(0, dayMinutes, 0, 0);
+	return next;
 }
 
 /**
@@ -155,22 +165,67 @@ function DateTimePicker({
 	const minute = minutes % 60;
 
 	const commit = (day: Date, dayMinutes: number) => {
-		const next = new Date(day);
-		next.setHours(0, dayMinutes, 0, 0);
-		setCurrent(clampDate(next, min, max));
+		setCurrent(clampDate(atTime(day, dayMinutes), min, max));
 	};
 	const setTime = (nextMinutes: number) => {
 		setPendingMinutes(nextMinutes);
 		if (current) commit(current, nextMinutes);
 	};
-	const setHour = (next: number | null) => {
+	const setMinute = (next: number | null) => {
 		if (next === null) return;
-		const hours = twelveHour ? (next % 12) + (hour >= 12 ? 12 : 0) : next;
-		setTime(hours * 60 + minute);
+		if (current) {
+			// Moving by the difference stays in the same one of two repeated hours.
+			const seconds = current.getSeconds() * 1000 + current.getMilliseconds();
+			const moved = new Date(current.getTime() - seconds + (next - minute) * 60_000);
+			if (moved.getMinutes() === next) {
+				setPendingMinutes(hour * 60 + next);
+				setCurrent(clampDate(moved, min, max));
+				return;
+			}
+		}
+		setTime(hour * 60 + next);
+	};
+	const period = twelveHour ? 12 : 24;
+	/** Set the hour on the clock face. `reach` is how far, in minutes, it may move to change AM / PM. */
+	const setHour = (next: number, reach: number) => {
+		const chosen = (hour - (hour % period) + (next % period)) * 60 + minute;
+		const otherHalf = (chosen + 720) % 1440;
+		const allowed = (dayMinutes: number) => {
+			if (!current) return true;
+			const time = atTime(current, dayMinutes);
+			return clampDate(time, min, max) === time;
+		};
+		// With limits from 9 to 17, typing 1 can only mean 1 PM.
+		const useOther =
+			twelveHour &&
+			Math.abs(otherHalf - minutes) < reach &&
+			!allowed(chosen) &&
+			allowed(otherHalf);
+		setTime(useOther ? otherHalf : chosen);
+	};
+	const stepHour = (next: number) => {
+		// A skipped hour turns into the one after it, so stepping down onto it would
+		// stay in place. Go one further.
+		const target = hour - (hour % period) + (next % period);
+		const skipped =
+			current && target !== hour && atTime(current, target * 60 + minute).getHours() === hour;
+		// Half a turn of the clock: 11 AM may step on to 12 PM, but 9 AM may not step
+		// down to 8 PM. That one stops at the limit.
+		setHour(skipped ? next + period - 1 : next, 360);
 	};
 
 	const hourLabel = dateFieldName(locale, "hour");
 	const minuteLabel = dateFieldName(locale, "minute");
+
+	const trigger = useDateTrigger({
+		ref,
+		id,
+		disabled,
+		text,
+		empty: !current,
+		className: cn("w-[260px]", className),
+		...ariaProps,
+	});
 
 	return (
 		<span ref={rootRef} className="relative inline-flex">
@@ -184,17 +239,7 @@ function DateTimePicker({
 					setOpen(next);
 				}}
 			>
-				<PopoverTrigger asChild>
-					<DateTriggerButton
-						ref={ref}
-						id={id}
-						disabled={disabled}
-						text={text}
-						empty={!current}
-						className={cn("w-[260px]", className)}
-						{...ariaProps}
-					/>
-				</PopoverTrigger>
+				<PopoverTrigger asChild>{trigger}</PopoverTrigger>
 				<PopoverContent
 					align="start"
 					dir={direction}
@@ -220,7 +265,7 @@ function DateTimePicker({
 							role="group"
 							aria-label={`${hourLabel}, ${minuteLabel}`}
 							className={cn(
-								"inline-flex h-[var(--control-height-sm,2.25rem)] items-center rounded-md border border-input bg-background px-[var(--space-1,0.25rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+								"inline-flex h-[var(--control-height-sm,2.25rem)] items-center rounded-md border border-input bg-background px-[var(--space-1,0.25rem)] text-base shadow-sm inset-ring-1 inset-ring-foreground/[0.06] md:text-sm",
 								"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:shadow-md motion-reduce:transition-none",
 								"focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
 							)}
@@ -234,7 +279,10 @@ function DateTimePicker({
 								pageStep={3}
 								placeholder="--"
 								getStart={() => 1}
-								onType={setHour}
+								onType={(next) => {
+									if (next !== null) setHour(next, 1440);
+								}}
+								onStep={stepHour}
 							/>
 							<span aria-hidden="true" className="text-muted-foreground">
 								:
@@ -249,7 +297,7 @@ function DateTimePicker({
 								pageStep={15}
 								placeholder="--"
 								getStart={() => 0}
-								onType={(next) => next !== null && setTime(hour * 60 + next)}
+								onType={setMinute}
 							/>
 							{twelveHour ? (
 								<select
@@ -259,7 +307,7 @@ function DateTimePicker({
 									onChange={(event) =>
 										setTime((minutes % 720) + (event.target.value === "pm" ? 720 : 0))
 									}
-									className="h-7 cursor-pointer rounded-sm bg-background px-[var(--space-1,0.25rem)] text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+									className="h-7 cursor-pointer rounded-sm bg-background px-[var(--space-1,0.25rem)] text-base focus-visible:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:text-sm"
 								>
 									<option value="am">{dayPeriodName(locale, 9)}</option>
 									<option value="pm">{dayPeriodName(locale, 15)}</option>

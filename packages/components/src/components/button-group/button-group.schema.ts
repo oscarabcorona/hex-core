@@ -40,7 +40,7 @@ export const buttonGroupSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the root element",
+			description: "Ref to the root element. Needs React 19.",
 		},
 		{
 			name: "className",
@@ -133,6 +133,7 @@ export const buttonGroupSchema: ComponentSchemaDefinition = {
 			"Leaving the menu button of a split button without its own accessible name",
 			"Mixing variants in one group; only the first and last corners are rounded, so they must look alike",
 			"Wrapping a button in a div; it must be a direct child to be joined",
+			"Putting more buttons in a row than a phone can fit; the row does not wrap, so stack them there",
 		],
 		antiPatterns: [
 			{

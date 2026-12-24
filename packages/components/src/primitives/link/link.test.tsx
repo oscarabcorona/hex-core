@@ -98,4 +98,9 @@ describe("Link", () => {
 		routed.current?.click();
 		expect(onClick).toHaveBeenCalledTimes(2);
 	});
+
+	it("keeps a focus outline for forced colors", () => {
+		render(<Link href="/a">A</Link>);
+		expect(screen.getByRole("link")).toHaveClass("focus-visible:outline-hidden");
+	});
 });

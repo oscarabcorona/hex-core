@@ -24,6 +24,7 @@ export const marketingContentSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Cards per row on ≥lg: 'two' or 'three'.",
+			enumValues: ["two", "three"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -75,7 +76,7 @@ export const marketingContentSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["marketing-feature-grid", "marketing-faq", "commerce-product-grid"],
 		accessibilityNotes:
 			"When href is set, the whole card is a single anchor with an accessible name from the title (and excerpt becomes adjacent text). When unset, the card renders as <article>. Images need alt text describing the preview.",
-		tokenBudget: 998,
+		tokenBudget: 1015,
 	},
 	tags: ["block", "marketing", "content", "blog", "landing"],
 };

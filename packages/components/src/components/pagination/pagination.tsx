@@ -14,7 +14,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
 		<nav
 			role="navigation"
 			aria-label="pagination"
-			className={cn("mx-auto flex w-full justify-center", className)}
+			className={cn("mx-auto flex w-full min-w-0 justify-center", className)}
 			{...props}
 		/>
 	);
@@ -25,7 +25,7 @@ const PaginationContent = React.forwardRef<HTMLUListElement, React.ComponentProp
 	({ className, ...props }, ref) => (
 		<ul
 			ref={ref}
-			className={cn("flex flex-row items-center gap-1", className)}
+			className={cn("flex flex-row flex-wrap items-center justify-center gap-1", className)}
 			{...props}
 		/>
 	),
@@ -74,7 +74,7 @@ function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof
 		<PaginationLink
 			aria-label="Go to previous page"
 			size="default"
-			className={cn("gap-1 pl-2.5", className)}
+			className={cn("gap-1 ps-2.5", className)}
 			{...props}
 		>
 			<svg
@@ -85,7 +85,7 @@ function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof
 				strokeWidth="2"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className="h-4 w-4"
+				className="h-4 w-4 rtl:-scale-x-100"
 				aria-hidden="true"
 			>
 				<polyline points="15 18 9 12 15 6" />
@@ -104,7 +104,7 @@ function PaginationNext({ className, ...props }: React.ComponentProps<typeof Pag
 		<PaginationLink
 			aria-label="Go to next page"
 			size="default"
-			className={cn("gap-1 pr-2.5", className)}
+			className={cn("gap-1 pe-2.5", className)}
 			{...props}
 		>
 			<span>Next</span>
@@ -116,7 +116,7 @@ function PaginationNext({ className, ...props }: React.ComponentProps<typeof Pag
 				strokeWidth="2"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className="h-4 w-4"
+				className="h-4 w-4 rtl:-scale-x-100"
 				aria-hidden="true"
 			>
 				<polyline points="9 18 15 12 9 6" />

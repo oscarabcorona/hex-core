@@ -55,7 +55,7 @@ export const traceSchema: ComponentSchemaDefinition = {
 				"Replacement texts for translation: kinds ({ agent, model, tool, retrieval, step }), count(spans), failures(errors), pending, running, runningSoFar, failed, done, startedAt(time), inside(name)",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the root." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root div." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root div. Needs React 19." },
 	],
 	variants: [],
 	slots: [

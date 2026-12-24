@@ -1,13 +1,18 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { resolveInternalDepForPlatform } from "@hex-core/registry";
 import pc from "picocolors";
 import { detectFramework, type FrameworkDetection } from "../lib/detect-framework.js";
 import { detectShadcn, type ShadcnDetection, type ShadcnFile } from "../lib/detect-shadcn.js";
 import { detectTailwind } from "../lib/detect-tailwind.js";
-import { SKIP_REASONS } from "../lib/migrate-mapping.js";
-import { detectPackageManager, type PackageManager } from "../lib/package-manager.js";
+import { SHADCN_TO_HEX, SKIP_REASONS } from "../lib/migrate-mapping.js";
+import { findGlobalsCss } from "../lib/globals-css.js";
+import { requireAliases } from "../lib/hex-config.js";
+import { importSpecifiers } from "../lib/import-specifiers.js";
+import { detectPackageManager, installCommand, type PackageManager } from "../lib/package-manager.js";
+import { walkSourceFiles } from "../lib/walk-sources.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
-import { type AliasConfig, DEFAULT_ALIASES, rewriteRegistryImports } from "../lib/rewrite-imports.js";
+import { type AliasConfig, DEFAULT_ALIASES, renderRegistrySource } from "../lib/rewrite-imports.js";
 import { resolveWritePath } from "./add.js";
 import { runInstall } from "../lib/run-install.js";
 
@@ -33,7 +38,6 @@ interface MigratedFile {
 	shadcnSlug: string;
 	hexSlug: string;
 	display: string;
-	backup: string | null;
 }
 
 interface SkippedFile {
@@ -55,6 +59,10 @@ interface MigrateContext {
 	migrated: MigratedFile[];
 	renamed: MigratedFile[];
 	skipped: SkippedFile[];
+	/** Mapped shadcn files `--only` left for a later run. */
+	leftOver: string[];
+	/** Cwd-relative files that still import the old toast.tsx, which was kept for them. */
+	toastImporters: string[];
 	pendingNpmDeps: Set<string>;
 	plannedWrites: string[];
 	plannedBackups: string[];
@@ -94,11 +102,8 @@ function displayPath(cwd: string, abs: string): string {
  * @returns Resolved alias config to use for every write in this run.
  */
 function loadAliases(cwd: string, shadcn: ShadcnDetection): AliasConfig {
-	const hexConfigPath = path.join(cwd, "hex.config.json");
-	if (fs.existsSync(hexConfigPath)) {
-		const raw = readJson<{ aliases?: Partial<AliasConfig> }>(hexConfigPath);
-		if (raw?.aliases) return { ...DEFAULT_ALIASES, ...raw.aliases };
-	}
+	const configured = requireAliases(cwd);
+	if (configured) return configured;
 	if (shadcn.componentsJsonPath) {
 		const raw = readJson<{ aliases?: { components?: string; utils?: string } }>(shadcn.componentsJsonPath);
 		if (raw?.aliases) {
@@ -131,6 +136,126 @@ function backupPath(abs: string): string {
 	return path.join(dir, `${base}.shadcn.${stamp}.bak`);
 }
 
+/** The parts of a registry item the migration reads. */
+interface MigrateItem {
+	files: Array<{ path: string; content: string; type?: string }>;
+	dependencies?: {
+		npm?: string[];
+		internal?: string[];
+		heavyPeer?: Array<{ name: string; version: string }>;
+	};
+}
+
+/** Read one registry item, or null when it doesn't exist. */
+function readItem(ctx: MigrateContext, slug: string): MigrateItem | null {
+	return readJson<MigrateItem>(path.join(ctx.registryDir, "items", `${slug}.json`));
+}
+
+/**
+ * Collect every npm package an item needs, its internal dependencies
+ * included: an item ships their files too, and those import their own packages.
+ * @param ctx - Migration context
+ * @param slug - Registry item name
+ * @param visited - Items already collected
+ */
+function collectNpmDeps(ctx: MigrateContext, slug: string, visited: Set<string> = new Set()): void {
+	if (visited.has(slug)) return;
+	visited.add(slug);
+	const deps = readItem(ctx, slug)?.dependencies;
+	for (const npm of deps?.npm ?? []) ctx.pendingNpmDeps.add(npm);
+	for (const peer of deps?.heavyPeer ?? []) ctx.pendingNpmDeps.add(`${peer.name}@${peer.version}`);
+	for (const dep of deps?.internal ?? []) {
+		const internal = resolveInternalDepForPlatform(dep, "web", (name) => readItem(ctx, name) !== null);
+		if (internal) collectNpmDeps(ctx, internal, visited);
+	}
+}
+
+/** Registry source as it is written into the project, imports rewritten. */
+function renderFile(file: MigrateItem["files"][number], ctx: Pick<MigrateContext, "aliases" | "tailwind">): string {
+	const isCode =
+		file.type === "registry:component" || file.type === "registry:lib" || /\.(?:tsx?|jsx?)$/.test(file.path);
+	return isCode ? renderRegistrySource(file.content, ctx.aliases, ctx.tailwind.version) : file.content;
+}
+
+/** Read a file, or null when it isn't there. */
+function readText(file: string): string | null {
+	try {
+		return fs.readFileSync(file, "utf-8");
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Whether an earlier run already wrote this Hex Core component: a file that
+ * becomes it has a backup (for sonner that is sonner.tsx or toast.tsx), or it
+ * is the Hex Core source.
+ * @param uiDir - Folder of the components
+ * @param hexSlug - Hex Core item name
+ * @param ctx - Migration context
+ * @returns True when the component is there and may hold the user's edits
+ */
+function isWritten(uiDir: string, hexSlug: string, ctx: MigrateContext): boolean {
+	const current = readText(path.join(uiDir, `${hexSlug}.tsx`));
+	if (current === null) return false;
+	const sources = Object.keys(SHADCN_TO_HEX).filter((slug) => SHADCN_TO_HEX[slug] === hexSlug);
+	if (sources.some((slug) => fs.existsSync(path.join(uiDir, `${slug}.tsx.shadcn.bak`)))) return true;
+	const primary = readItem(ctx, hexSlug)?.files.find((f) => f.path === `components/ui/${hexSlug}.tsx`);
+	return primary !== undefined && current === renderFile(primary, ctx);
+}
+
+/**
+ * Whether an earlier run already converted this file. A renamed file (toast)
+ * is never done while it exists: it still has to be removed.
+ * @param file - The shadcn file
+ * @param ctx - Migration context
+ * @returns True when there is nothing left to do for it
+ */
+function isMigrated(file: ShadcnFile, ctx: MigrateContext): boolean {
+	return file.status === "match" && file.hexSlug !== null && isWritten(path.dirname(file.abs), file.hexSlug, ctx);
+}
+
+/**
+ * Find the project's files that import a component file, by alias
+ * (`@/components/ui/toast`) or by relative path (`./toast`).
+ * @param ctx - Migration context
+ * @param target - Absolute path of the imported file
+ * @returns Cwd-relative paths of the importers
+ */
+function findImporters(ctx: MigrateContext, target: string): string[] {
+	const withoutExt = target.replace(/\.tsx$/, "");
+	const aliasSuffix = `/${path.basename(path.dirname(withoutExt))}/${path.basename(withoutExt)}`;
+	return walkSourceFiles(ctx.cwd, [".ts", ".tsx", ".js", ".jsx"])
+		.filter((file) => {
+			if (file === target) return false;
+			return importSpecifiers(readText(file) ?? "")
+				.map((specifier) => specifier.replace(/\.[jt]sx?$/, ""))
+				.some((specifier) =>
+					specifier.startsWith(".")
+						? path.resolve(path.dirname(file), specifier) === withoutExt
+						: specifier.endsWith(aliasSuffix),
+				);
+		})
+		.map((file) => displayPath(ctx.cwd, file));
+}
+
+/**
+ * Copy a file to its `.shadcn.bak` before it is replaced. A failure is
+ * reported and does not stop the run.
+ * @param abs - Absolute path of the file
+ * @param ctx - Migration context
+ */
+function backUp(abs: string, ctx: MigrateContext): void {
+	const target = backupPath(abs);
+	try {
+		fs.copyFileSync(abs, target, fs.constants.COPYFILE_EXCL);
+		ctx.plannedBackups.push(displayPath(ctx.cwd, target));
+	} catch (err) {
+		const reason = err instanceof Error ? err.message : String(err);
+		console.warn(`  ${pc.yellow("Warning:")} backup failed for ${displayPath(ctx.cwd, abs)}: ${reason}`);
+	}
+}
+
 /**
  * Backup, then overwrite a single shadcn file with the matching Hex Core
  * registry item content. Records the outcome on the context.
@@ -150,12 +275,25 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 	}
 
 	if (ctx.options.only.length > 0 && !ctx.options.only.includes(file.shadcnSlug)) {
-		// Filtered out by --only — silently skip without recording.
+		// Filtered out by --only: a later run can still convert it.
+		if (!isMigrated(file, ctx)) ctx.leftOver.push(file.shadcnSlug);
+		return;
+	}
+
+	// The file may hold the user's edits by now, so only convert it again when
+	// they name it.
+	if (ctx.options.only.length === 0 && isMigrated(file, ctx)) {
+		ctx.skipped.push({
+			abs: file.abs,
+			shadcnSlug: file.shadcnSlug,
+			display: displayPath(ctx.cwd, file.abs),
+			reason: `already migrated (use --only ${file.shadcnSlug} to convert it again)`,
+		});
 		return;
 	}
 
 	const itemPath = path.join(ctx.registryDir, "items", `${file.hexSlug}.json`);
-	const item = readJson<{ files: Array<{ path: string; content: string; type?: string }>; dependencies?: { npm?: string[] } }>(itemPath);
+	const item = readItem(ctx, file.hexSlug);
 	if (!item) {
 		ctx.skipped.push({
 			abs: file.abs,
@@ -176,15 +314,17 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 	const isRename = file.status === "rename";
 	const display = displayPath(ctx.cwd, file.abs);
 
-	// Backup the consumer's original file once, before any writes touch it.
-	if (ctx.options.backup && !ctx.options.dryRun) {
-		const bakAbs = backupPath(file.abs);
-		try {
-			fs.copyFileSync(file.abs, bakAbs, fs.constants.COPYFILE_EXCL);
-			ctx.plannedBackups.push(displayPath(ctx.cwd, bakAbs));
-		} catch (err) {
-			console.warn(`  ${pc.yellow("Warning:")} backup failed for ${display}: ${(err as Error).message}`);
-		}
+	// Something else may still need the old file (shadcn's toaster.tsx and
+	// use-toast import toast.tsx), and deleting it would break the build.
+	const importers = isRename ? findImporters(ctx, file.abs) : [];
+	const canBackUp = ctx.options.backup && !ctx.options.dryRun;
+	// Read before the backup below, which itself marks sonner.tsx as written.
+	const keepPrimary = isRename && !ctx.options.only.includes(file.hexSlug) && isWritten(uiDir, file.hexSlug, ctx);
+	if (importers.length > 0) ctx.toastImporters.push(...importers);
+	// A toast.tsx that stays is backed up once, so that a later run knows
+	// sonner.tsx is converted and leaves the user's edits in it alone.
+	if (isRename && canBackUp && (importers.length === 0 || !fs.existsSync(`${file.abs}.shadcn.bak`))) {
+		backUp(file.abs, ctx);
 	}
 
 	const cwdPrefix = ctx.cwd.endsWith(path.sep) ? ctx.cwd : ctx.cwd + path.sep;
@@ -205,15 +345,18 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 		// the same defense in `add.ts:installOne`.
 		if (writeAbs !== ctx.cwd && !writeAbs.startsWith(cwdPrefix)) {
 			console.error(`  ${pc.red("Skip:")} ${f.path} (path escapes project directory)`);
+			process.exitCode = 1;
 			continue;
 		}
 
 		const writeDisplay = displayPath(ctx.cwd, writeAbs);
 
-		const rewritten =
-			f.type === "registry:component" || f.type === "registry:lib" || /\.(?:tsx?|jsx?)$/.test(f.path)
-				? rewriteRegistryImports(f.content, ctx.aliases)
-				: f.content;
+		if (isPrimaryComponent && keepPrimary) {
+			console.log(`  ${pc.dim("Kept:")} ${writeDisplay} (already migrated)`);
+			continue;
+		}
+
+		const rewritten = renderFile(f, ctx);
 
 		if (ctx.options.dryRun) {
 			ctx.plannedWrites.push(writeDisplay);
@@ -222,6 +365,10 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 		}
 
 		fs.mkdirSync(path.dirname(writeAbs), { recursive: true });
+		if (isPrimaryComponent && canBackUp) {
+			const current = readText(writeAbs);
+			if (current !== null && current !== rewritten) backUp(writeAbs, ctx);
+		}
 		try {
 			// Primary component file: always overwrite (it's the whole point).
 			// Sibling files (variants, lib helpers): exclusive create — never
@@ -241,7 +388,7 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 	// Rename case: the consumer's original file (e.g. toast.tsx) is now obsolete
 	// — its replacement landed at a new path (sonner.tsx). Delete the original
 	// after the new file has been successfully written. Backup already taken above.
-	if (isRename && !ctx.options.dryRun) {
+	if (isRename && importers.length === 0 && !ctx.options.dryRun) {
 		try {
 			fs.rmSync(file.abs);
 		} catch {
@@ -250,14 +397,13 @@ function migrateOneFile(file: ShadcnFile, ctx: MigrateContext): void {
 		}
 	}
 
-	for (const npm of item.dependencies?.npm ?? []) ctx.pendingNpmDeps.add(npm);
+	collectNpmDeps(ctx, file.hexSlug);
 
 	const record: MigratedFile = {
 		abs: file.abs,
 		shadcnSlug: file.shadcnSlug,
 		hexSlug: file.hexSlug,
 		display,
-		backup: ctx.options.backup && !ctx.options.dryRun ? backupPath(file.abs) : null,
 	};
 	if (file.status === "rename") ctx.renamed.push(record);
 	else ctx.migrated.push(record);
@@ -283,27 +429,6 @@ function archiveComponentsJson(ctx: MigrateContext): void {
 }
 
 /**
- * Locate the consumer's `globals.css` — Next.js convention puts it at
- * `app/globals.css` (with or without the `src/` prefix). Returns null when
- * neither candidate exists, in which case `--theme=replace` is a no-op.
- * @param cwd - Project root.
- * @returns Absolute path to globals.css, or null when none of the
- *          conventional locations holds the file.
- */
-function findGlobalsCss(cwd: string): string | null {
-	const candidates = [
-		path.join(cwd, "src/app/globals.css"),
-		path.join(cwd, "app/globals.css"),
-		path.join(cwd, "src/globals.css"),
-		path.join(cwd, "globals.css"),
-	];
-	for (const c of candidates) {
-		if (fs.existsSync(c)) return c;
-	}
-	return null;
-}
-
-/**
  * Replace the `:root` and `.dark` blocks in the consumer's globals.css with
  * Hex Core's default palette. Reuses the existing `themeApply` machinery so
  * surgical replacement (no clobbered custom CSS rules) stays consistent
@@ -320,7 +445,7 @@ async function applyDefaultTheme(ctx: MigrateContext): Promise<void> {
 	const original = process.cwd();
 	process.chdir(ctx.cwd);
 	try {
-		await themeApply({ name: "default", file: path.relative(ctx.cwd, cssPath) });
+		await themeApply({ name: "default", file: cssPath });
 	} finally {
 		process.chdir(original);
 	}
@@ -336,7 +461,6 @@ function writeHexConfig(ctx: MigrateContext): void {
 	if (ctx.options.dryRun) return;
 	const dst = path.join(ctx.cwd, "hex.config.json");
 	const config = {
-		$schema: "https://hex-core.dev/schema/config.json",
 		framework: "react",
 		styling: "tailwind",
 		typescript: true,
@@ -420,6 +544,14 @@ function renderReport(ctx: MigrateContext, installed: string[], installSkipped: 
 	const chartHit = ctx.skipped.some((s) => s.shadcnSlug === "chart");
 	if (carouselHit) followUps.push("Replace <Carousel /> usages — Hex Core has no equivalent yet");
 	if (chartHit) followUps.push("Replace <Chart /> usages — try the artifacts/* family for richer alternatives");
+	if (ctx.toastImporters.length > 0) {
+		followUps.push(
+			`Kept toast.tsx because these files import it: ${ctx.toastImporters.join(", ")}. Move them to sonner, then delete it`,
+		);
+	}
+	if (ctx.leftOver.length > 0) {
+		followUps.push(`Run \`hex migrate\` again for the rest: ${ctx.leftOver.join(", ")}`);
+	}
 	followUps.push("Run `hex doctor` to verify");
 
 	console.log(`\n${pc.bold("Follow-ups:")}`);
@@ -455,8 +587,9 @@ export async function migrateProject(options: MigrateOptions): Promise<void> {
 	if (tailwind.version === "missing") {
 		console.error("Tailwind CSS is not installed in this project.");
 		console.error("Install Tailwind first, then re-run hex migrate:");
-		console.error("  pnpm add -D tailwindcss@^4 @tailwindcss/postcss   # for Tailwind v4");
-		console.error("  pnpm add -D tailwindcss@^3 postcss autoprefixer  # for Tailwind v3");
+		const manager = detectPackageManager(cwd);
+		console.error(`  ${installCommand(manager, ["tailwindcss@^4", "@tailwindcss/postcss"], true)}   # for Tailwind v4`);
+		console.error(`  ${installCommand(manager, ["tailwindcss@^3", "postcss", "autoprefixer"], true)}  # for Tailwind v3`);
 		process.exit(1);
 	}
 
@@ -505,6 +638,8 @@ export async function migrateProject(options: MigrateOptions): Promise<void> {
 		migrated: [],
 		renamed: [],
 		skipped: [],
+		leftOver: [],
+		toastImporters: [],
 		pendingNpmDeps: new Set(),
 		plannedWrites: [],
 		plannedBackups: [],
@@ -526,8 +661,11 @@ export async function migrateProject(options: MigrateOptions): Promise<void> {
 	}
 
 	if (!options.dryRun) {
-		archiveComponentsJson(ctx);
-		writeHexConfig(ctx);
+		// Both mark the project as done, so they wait until nothing is left:
+		// detection reads components.json, or the folder when there is no config.
+		const finished = ctx.leftOver.length === 0;
+		if (finished) archiveComponentsJson(ctx);
+		if (finished || shadcn.componentsJsonPath) writeHexConfig(ctx);
 		if (options.theme === "replace") {
 			await applyDefaultTheme(ctx);
 		}
@@ -540,17 +678,19 @@ export async function migrateProject(options: MigrateOptions): Promise<void> {
 		if (options.dryRun) {
 			console.log(`\n${pc.cyan("Would install:")} ${all.join(", ")}`);
 		} else if (!options.install) {
-			const cmd = ctx.pm === "npm" ? "install" : "add";
 			console.log(`\nSkipping auto-install (--no-install). Run yourself:`);
-			console.log(`  ${ctx.pm} ${cmd} ${all.join(" ")}`);
+			console.log(`  ${installCommand(ctx.pm, all)}`);
 		} else {
 			const result = await runInstall(all, { cwd });
 			installed = result.installed;
 			installSkipped = result.skipped;
 			if (installed.length > 0 && result.exitCode !== 0) {
 				console.log(`\nPeer-dep install via ${result.manager} exited with code ${result.exitCode}.`);
-				const cmd = result.manager === "npm" ? "install" : "add";
-				console.log(`Run yourself: ${result.manager} ${cmd} ${installed.join(" ")}`);
+				console.log(`Run yourself: ${installCommand(result.manager, installed)}`);
+				process.exitCode = 1;
+				// The report must not list them as added.
+				installed = [];
+				installSkipped = [];
 			}
 		}
 	}

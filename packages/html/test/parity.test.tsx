@@ -26,6 +26,7 @@ const STATE_PREFIX: Readonly<Record<string, string>> = {
 	"data-[state=active]:": "aria-selected:",
 	"data-[state=open]:": "open:",
 	"data-[disabled]:": "disabled:",
+	"data-[orientation=vertical]:": "aria-[orientation=vertical]:",
 	"group-data-[state=checked]:": "peer-checked:",
 	"group-data-[state=indeterminate]:": "peer-indeterminate:",
 };
@@ -36,6 +37,9 @@ const NOT_IN_HTML: ReadonlyArray<{ re: RegExp; why: string }> = [
 	{ re: /^data-\[state=open\]:animate-accordion-down$/, why: "<details> opens without an animated height" },
 	{ re: /^\[&\[data-state=open\]>svg\]:/, why: "the chevron carries group-open:rotate-180 itself" },
 ];
+
+/** A variant in front of the state, which HTML writes the same way. */
+const OUTER_VARIANT = /^(?:rtl|forced-colors):/;
 
 /** Matches any selector on a Radix data attribute. */
 const RADIX_STATE = /data-\[|data-state/;
@@ -50,8 +54,10 @@ const RADIX_STATE = /data-\[|data-state/;
 function toNativeClass(token: string, side: string | undefined): string | null {
 	if (!RADIX_STATE.test(token)) return token;
 	if (NOT_IN_HTML.some(({ re }) => re.test(token))) return null;
+	const outer = OUTER_VARIANT.exec(token)?.[0] ?? "";
+	const inner = token.slice(outer.length);
 	for (const [prefix, native] of Object.entries(STATE_PREFIX)) {
-		if (token.startsWith(prefix)) return native + token.slice(prefix.length);
+		if (inner.startsWith(prefix)) return outer + native + inner.slice(prefix.length);
 	}
 	// A port opens on one side; CSS cannot tell when it flipped to another.
 	const onSide = /^data-\[side=(\w+)\]:(.+)$/.exec(token);
@@ -75,6 +81,12 @@ interface ParityCheck {
 	/** The side the port opens on, when it is positioned against a trigger. */
 	side?: "top" | "bottom";
 }
+
+/**
+ * CSS cannot know the free height beside a trigger. Half the screen always
+ * fits on one side of it, so the panel still flips before it has to scroll.
+ */
+const HALF_SCREEN = "max-h-[calc(50dvh-2rem)]";
 
 const h = hex;
 const CHECKS: ParityCheck[] = [
@@ -100,7 +112,18 @@ const CHECKS: ParityCheck[] = [
 	),
 	{ slug: "checkbox", part: "input", react: () => <h.Checkbox />, reactSelector: "button", htmlSelector: "input[type=checkbox]" },
 	{ slug: "switch", part: "track", react: () => <h.Switch />, reactSelector: "button", htmlSelector: "input[role=switch]" },
-	{ slug: "switch", part: "thumb", react: () => <h.Switch />, reactSelector: "button > span", htmlSelector: "input[role=switch] + span", replaced: { "checked:translate-x-5": "peer-checked:translate-x-5" } },
+	{
+		slug: "switch",
+		part: "thumb",
+		react: () => <h.Switch />,
+		reactSelector: "button > span",
+		htmlSelector: "input[role=switch] + span",
+		replaced: {
+			"checked:translate-x-5": "peer-checked:translate-x-5",
+			"rtl:checked:-translate-x-5": "rtl:peer-checked:-translate-x-5",
+			"forced-colors:disabled:bg-[GrayText]": "forced-colors:peer-disabled:bg-[GrayText]",
+		},
+	},
 	{
 		slug: "checkbox",
 		part: "check icon",
@@ -120,8 +143,9 @@ const CHECKS: ParityCheck[] = [
 		),
 		reactSelector: "button",
 		htmlSelector: "select",
-		// A native select shows its first option, not a placeholder.
-		replaced: { "placeholder:text-muted-foreground": "has-[option[value='']:checked]:text-muted-foreground" },
+		// A native select shows its first option, not a placeholder. And unlike
+		// the React button, it makes iOS zoom in when its text is under 16px.
+		replaced: { "text-sm": "md:text-sm", "placeholder:text-muted-foreground": "has-[option[value='']:checked]:text-muted-foreground" },
 	},
 	...[
 		["item", "[data-orientation] > div", "details"],
@@ -155,7 +179,7 @@ const CHECKS: ParityCheck[] = [
 		reactSelector: "[role=dialog]",
 		htmlSelector: "[popover]",
 		side: "bottom",
-		replaced: { "slide-in-from-top-2": "open:slide-in-from-top-2" },
+		replaced: { "slide-in-from-top-2": "open:slide-in-from-top-2", "max-h-[var(--radix-popover-content-available-height)]": HALF_SCREEN },
 	},
 	{
 		slug: "dialog",
@@ -255,7 +279,7 @@ const CHECKS: ParityCheck[] = [
 			reactSelector: selector,
 			htmlSelector: selector,
 			side: "bottom",
-			replaced: { "slide-in-from-top-2": "open:slide-in-from-top-2" },
+			replaced: { "slide-in-from-top-2": "open:slide-in-from-top-2", "max-h-[var(--radix-dropdown-menu-content-available-height)]": HALF_SCREEN },
 		}),
 	),
 	{
@@ -272,6 +296,9 @@ const CHECKS: ParityCheck[] = [
 		reactSelector: "[data-side]",
 		htmlSelector: "[role=tooltip]",
 		side: "top",
+		replaced: {
+			"max-w-[min(20rem,var(--radix-tooltip-content-available-width))]": "max-w-[min(20rem,calc(100vw-1rem))]",
+		},
 	},
 ];
 

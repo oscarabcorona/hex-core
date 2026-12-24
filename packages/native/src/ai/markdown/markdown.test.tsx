@@ -1,5 +1,6 @@
-import { describe, expect, it } from "@jest/globals";
-import { render, screen } from "@testing-library/react-native";
+import { describe, expect, it, jest } from "@jest/globals";
+import { Linking } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Markdown } from "./markdown.js";
 
 describe("Markdown", () => {
@@ -80,5 +81,24 @@ describe("Markdown", () => {
 		await render(<Markdown>{"5. five\n6. six"}</Markdown>);
 		expect(screen.getByText("5.")).toBeTruthy();
 		expect(screen.getByText("6.")).toBeTruthy();
+	});
+
+	it.each(["https://hex-core.dev", "mailto:a@b.co", "tel:+123"])("opens %s", async (url) => {
+		const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+		await render(<Markdown>{`[go](${url})`}</Markdown>);
+		await fireEvent.press(screen.getByRole("link"));
+		expect(openURL).toHaveBeenCalledWith(url);
+		openURL.mockRestore();
+	});
+
+	it.each(["otherapp://pay?to=x", "", "/docs"])("shows a link to %j as text", async (url) => {
+		await render(<Markdown>{`[View](${url})`}</Markdown>);
+		expect(screen.getByText("View")).toBeTruthy();
+		expect(screen.queryByRole("link")).toBeNull();
+	});
+
+	it("gives bold words no size of their own", async () => {
+		await render(<Markdown>{"# Big **bold**"}</Markdown>);
+		expect(screen.getByText("bold").props.className).toBe("font-semibold");
 	});
 });

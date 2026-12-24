@@ -2,11 +2,14 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseGraph } from "@hex-core/payload";
 import pc from "picocolors";
-import { detectTailwind } from "../lib/detect-tailwind.js";
+import { detectTailwind, findTailwindConfig } from "../lib/detect-tailwind.js";
+import { findGlobalsCss } from "../lib/globals-css.js";
+import { readHexConfig } from "../lib/hex-config.js";
 import { HTML_STYLESHEET } from "../lib/html-template.js";
 import type { PlatformKind } from "../lib/detect-framework.js";
 import { detectSrcLayout, resolveAlias } from "../lib/resolve-alias.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
+import { detectPackageManager, installCommand } from "../lib/package-manager.js";
 import { resolvePlatform } from "../lib/resolve-platform.js";
 import { type AliasConfig, DEFAULT_ALIASES } from "../lib/rewrite-imports.js";
 import { walkSourceFiles } from "../lib/walk-sources.js";
@@ -157,7 +160,7 @@ function checkNativeDeps(ctx: DoctorContext): Check[] {
 		return {
 			name: dep,
 			status: present ? "pass" : "fail",
-			hint: present ? undefined : `Install with \`pnpm add ${dep}\` or re-run \`hex init --platform native\`.`,
+			hint: present ? undefined : `Install with \`${installCommand(detectPackageManager(ctx.cwd), [dep])}\` or re-run \`hex init --platform native\`.`,
 		};
 	});
 }
@@ -171,8 +174,7 @@ function checkNativeDeps(ctx: DoctorContext): Check[] {
  * @returns The check result
  */
 function checkNativeTailwindConfig(ctx: DoctorContext): Check {
-	const candidates = ["tailwind.config.js", "tailwind.config.ts"].map((f) => path.join(ctx.cwd, f));
-	const target = candidates.find((p) => fs.existsSync(p));
+	const target = findTailwindConfig(ctx.cwd);
 	if (!target) {
 		return {
 			name: "tailwind.config.js",
@@ -180,14 +182,14 @@ function checkNativeTailwindConfig(ctx: DoctorContext): Check {
 			hint: "Run `hex init --platform native` to scaffold tailwind.config.js.",
 		};
 	}
-	if (!fs.readFileSync(target, "utf-8").includes("nativewind/preset")) {
+	if (!fs.readFileSync(path.join(ctx.cwd, target), "utf-8").includes("nativewind/preset")) {
 		return {
-			name: "tailwind.config.js has the NativeWind preset",
+			name: `${target} has the NativeWind preset`,
 			status: "fail",
 			hint: "Add `presets: [require(\"nativewind/preset\")]` — without it the class strings compile to nothing.",
 		};
 	}
-	return { name: "tailwind.config.js", status: "pass" };
+	return { name: target, status: "pass" };
 }
 
 /**
@@ -236,7 +238,7 @@ function checkRnPrimitiveDeps(ctx: DoctorContext): Check[] {
 		return {
 			name: spec,
 			status: present ? "pass" : "fail",
-			hint: present ? undefined : `Install with \`pnpm add ${spec}\`.`,
+			hint: present ? undefined : `Install with \`${installCommand(detectPackageManager(ctx.cwd), [spec])}\`.`,
 		};
 	});
 }
@@ -269,7 +271,11 @@ function checkShadcnArtifacts(ctx: DoctorContext): Check {
 	return {
 		name: "shadcn artifacts left over",
 		status: "warn",
-		hint: `Found: ${bits.join(", ")}. Run \`hex migrate\` to finish converting.`,
+		// With a hex config and no components.json, migrate has run and kept toast on purpose.
+		hint:
+			componentsJsonAtRoot || componentsJsonAtSrc || readHexConfig(ctx.cwd).status === "missing"
+				? `Found: ${bits.join(", ")}. Run \`hex migrate\` to finish converting.`
+				: `Found: ${bits.join(", ")}. Move the files that import them to sonner, then delete them.`,
 	};
 }
 
@@ -318,16 +324,9 @@ function buildContext(cwd: string): DoctorContext {
 		}
 	}
 
-	const configPath = path.join(cwd, "hex.config.json");
-	let aliases = DEFAULT_ALIASES;
-	if (fs.existsSync(configPath)) {
-		try {
-			const raw = JSON.parse(fs.readFileSync(configPath, "utf-8")) as { aliases?: Partial<AliasConfig> };
-			aliases = { ...DEFAULT_ALIASES, ...(raw.aliases ?? {}) };
-		} catch {
-			/* fall through with defaults */
-		}
-	}
+	// A broken config is reported by checkHexConfig; the rest runs on defaults.
+	const config = readHexConfig(cwd);
+	const aliases = { ...DEFAULT_ALIASES, ...(config.status === "ok" ? config.aliases : {}) };
 
 	const tailwind = detectTailwind(cwd);
 	return {
@@ -379,11 +378,15 @@ function checkHtmlStylesheet(ctx: DoctorContext): Check {
 }
 
 function checkHexConfig(ctx: DoctorContext): Check {
-	const exists = fs.existsSync(path.join(ctx.cwd, "hex.config.json"));
+	const read = readHexConfig(ctx.cwd);
+	if (read.status === "ok") return { name: "hex.config.json", status: "pass" };
 	return {
 		name: "hex.config.json",
-		status: exists ? "pass" : "fail",
-		hint: exists ? undefined : "Run `hex init` to scaffold the project config.",
+		status: "fail",
+		hint:
+			read.status === "missing"
+				? "Run `hex init` to scaffold the project config."
+				: `It can't be used: ${read.reason}. Fix it, or \`hex add\` won't run.`,
 	};
 }
 
@@ -404,7 +407,7 @@ function checkTailwind(ctx: DoctorContext): Check {
 		return {
 			name: `tailwindcss ${ctx.tailwindVersion}`,
 			status: "fail",
-			hint: "NativeWind 4 requires Tailwind 3.4.x; the scaffolded config is the v3 shape and v4 cannot load it. Run `pnpm add -D tailwindcss@^3.4.0`.",
+			hint: "NativeWind 4 requires Tailwind 3.4.x; the scaffolded config is the v3 shape and v4 cannot load it. Run `" + installCommand(detectPackageManager(ctx.cwd), ["tailwindcss@^3.4.0"], true) + "`.",
 		};
 	}
 	// The HTML items use v4 syntax (`inset-ring-*`, `@custom-variant`).
@@ -412,7 +415,7 @@ function checkTailwind(ctx: DoctorContext): Check {
 		return {
 			name: `tailwindcss ${ctx.tailwindVersion}`,
 			status: "fail",
-			hint: "The HTML items need Tailwind v4. Run `npm install -D tailwindcss@^4`.",
+			hint: `The HTML items need Tailwind v4. Run \`${installCommand(detectPackageManager(ctx.cwd), ["tailwindcss@^4"], true)}\`.`,
 		};
 	}
 	return {
@@ -477,11 +480,7 @@ function checkAliasConsistency(ctx: DoctorContext): Check {
 }
 
 function checkGlobalsCss(ctx: DoctorContext): Check {
-	const candidates = [
-		path.join(ctx.cwd, "src", "app", "globals.css"),
-		path.join(ctx.cwd, "app", "globals.css"),
-	];
-	const target = candidates.find((p) => fs.existsSync(p));
+	const target = findGlobalsCss(ctx.cwd);
 	if (!target) {
 		return {
 			name: "globals.css",
@@ -489,7 +488,7 @@ function checkGlobalsCss(ctx: DoctorContext): Check {
 			hint: "Run `hex init` to scaffold globals.css for the detected Tailwind version.",
 		};
 	}
-	const css = fs.readFileSync(target, "utf-8");
+	const css = fs.readFileSync(path.join(ctx.cwd, target), "utf-8");
 	const isV4 = css.includes(`@import "tailwindcss"`);
 	const isV3 = css.includes("@tailwind base");
 	const expectedV4 = ctx.tailwindVersion === "v4";
@@ -522,31 +521,29 @@ function checkBaseDeps(ctx: DoctorContext): Check[] {
 		return {
 			name: dep,
 			status: present ? "pass" : "fail",
-			hint: present ? undefined : `Install with \`pnpm add ${dep}\` or re-run \`hex init\`.`,
+			hint: present ? undefined : `Install with \`${installCommand(detectPackageManager(ctx.cwd), [dep])}\` or re-run \`hex init\`.`,
 		};
 	});
 }
 
 function checkTailwindConfig(ctx: DoctorContext): Check {
-	const target = path.join(ctx.cwd, "tailwind.config.ts");
-	const targetJs = path.join(ctx.cwd, "tailwind.config.js");
-	const exists = fs.existsSync(target) || fs.existsSync(targetJs);
-	if (!exists) {
+	const target = findTailwindConfig(ctx.cwd);
+	if (!target) {
 		return {
 			name: "tailwind.config.ts",
 			status: "fail",
 			hint: "Run `hex init` to scaffold tailwind.config.ts (Tailwind v3 only).",
 		};
 	}
-	const content = fs.readFileSync(fs.existsSync(target) ? target : targetJs, "utf-8");
+	const content = fs.readFileSync(path.join(ctx.cwd, target), "utf-8");
 	if (!content.includes("tailwindcss-animate")) {
 		return {
-			name: "tailwind.config.ts has tailwindcss-animate plugin",
+			name: `${target} has tailwindcss-animate plugin`,
 			status: "warn",
 			hint: "Add `tailwindcss-animate` to your plugins array — components depend on its animate-* utilities.",
 		};
 	}
-	return { name: "tailwind.config.ts", status: "pass" };
+	return { name: target, status: "pass" };
 }
 
 function checkRadixDeps(ctx: DoctorContext): Check[] {
@@ -563,7 +560,7 @@ function checkRadixDeps(ctx: DoctorContext): Check[] {
 		return {
 			name: spec,
 			status: present ? "pass" : "fail",
-			hint: present ? undefined : `Install with \`pnpm add ${spec}\`.`,
+			hint: present ? undefined : `Install with \`${installCommand(detectPackageManager(ctx.cwd), [spec])}\`.`,
 		};
 	});
 }

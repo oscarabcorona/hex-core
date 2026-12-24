@@ -56,12 +56,12 @@ const emptyDescriptionVariants = cva("max-w-md text-muted-foreground", {
 });
 
 /** Heading element used to render the Empty title. Defaults to `h3`. */
-type EmptyTitleAs = "h2" | "h3" | "h4" | "h5" | "h6" | "p";
+type EmptyTitleAs = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p";
 
 export interface EmptyProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
 		VariantProps<typeof emptyVariants> {
-	/** Forwarded ref onto the root region element. */
+	/** Forwarded ref onto the root region element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Optional icon (typically an `<svg>`) rendered in a circular muted container. */
 	icon?: React.ReactNode;

@@ -19,7 +19,7 @@ export const EXPECTED_SKIPS: ReadonlySet<string> = new Set([
 	"message-diff/Rendered Markdown",
 	"spacer/Vertical breathing room",
 	"spacer/Horizontal flex spacer",
-	// Renders nothing until a Dialog is opened.
+	// Renders only its trigger; the dialog needs React to open.
 	"commerce-quickview/Quickview inside a Dialog",
 	// Composed from a Radix switch, slider, checkbox, radio group or menu, which do
 	// nothing without React. Each needs a hand port.

@@ -62,7 +62,8 @@ export const themes: Record<string, Theme> = {
  * @returns Theme object or `undefined` when the slug is unknown
  */
 export function getTheme(name: string): Theme | undefined {
-	return themes[name];
+	// `themes` is a plain object: "constructor" would find Object's own members.
+	return Object.hasOwn(themes, name) ? themes[name] : undefined;
 }
 
 /** Metadata row returned by {@link listThemes}. */

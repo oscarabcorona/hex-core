@@ -78,7 +78,7 @@ export const radioGroupSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["select", "checkbox", "label", "radio-card", "segmented-control", "rating"],
 		accessibilityNotes:
 			"Radix implements the WAI-ARIA radio group pattern. Arrow keys move focus+selection. Radix handles aria-checked, role='radiogroup', role='radio'.",
-		tokenBudget: 749,
+		tokenBudget: 797,
 	},
 	tags: ["radio", "radio-group", "form", "choice", "mutually-exclusive"],
 };

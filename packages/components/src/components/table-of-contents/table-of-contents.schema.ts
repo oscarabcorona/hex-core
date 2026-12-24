@@ -64,7 +64,7 @@ export const tableOfContentsSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the nav element.",
+			description: "Ref to the nav element. Needs React 19.",
 		},
 	],
 	variants: [],

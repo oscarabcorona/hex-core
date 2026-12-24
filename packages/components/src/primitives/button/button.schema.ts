@@ -161,7 +161,7 @@ export const buttonSchema: ComponentSchemaDefinition = {
 		{
 			title: "Destructive confirm in dialog",
 			description: "The canonical destructive action, paired with Cancel inside an alert-dialog footer",
-			code: '<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant="outline">Delete account</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>\n      <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction variant="destructive">Delete</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>',
+			code: '<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant="outline">Delete account</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>\n      <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>',
 			composition: ["dialog", "alert-dialog", "destructive", "confirm"],
 		},
 		{
@@ -226,7 +226,7 @@ export const buttonSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["toggle", "toggle-group", "dropdown-menu", "badge", "button-group", "copy-button", "link"],
 		accessibilityNotes:
 			"Automatically handles focus ring, disabled state, and aria attributes. Icon-only buttons MUST have aria-label. Loading state automatically sets disabled.",
-		tokenBudget: 2265,
+		tokenBudget: 2274,
 	},
 	tags: ["button", "action", "cta", "form", "interactive", "click"],
 };

@@ -54,4 +54,19 @@ describe("ScrollArea", () => {
 		);
 		expect(ref.current).toBeInstanceOf(HTMLDivElement);
 	});
+
+	it("draws the focus ring on the root, which would clip one on the viewport", () => {
+		const { container } = render(<ScrollArea data-testid="root">x</ScrollArea>);
+		expect(screen.getByTestId("root").className).toContain(":focus-visible]:ring-2");
+		expect(
+			container.querySelector("[data-radix-scroll-area-viewport]")?.className,
+		).not.toContain("ring-2");
+	});
+
+	it("outlines the root in forced colors, where the ring disappears", () => {
+		render(<ScrollArea data-testid="root">x</ScrollArea>);
+		expect(screen.getByTestId("root")).toHaveClass(
+			"forced-colors:has-[>[data-radix-scroll-area-viewport]:focus-visible]:[outline:2px_solid_CanvasText]",
+		);
+	});
 });

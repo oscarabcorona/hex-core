@@ -18,9 +18,12 @@ function setup(): { tabs: HTMLElement[]; panels: HTMLElement[] } {
 /**
  * Press a key on the focused element.
  * @param key - The key name
+ * @param init - Modifier keys
+ * @returns False when the page handled the key itself
  */
-function press(key: string): void {
-	document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+function press(key: string, init: KeyboardEventInit = {}): boolean {
+	const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+	return document.activeElement?.dispatchEvent(event) ?? true;
 }
 
 describe("tabs.js", () => {
@@ -43,6 +46,37 @@ describe("tabs.js", () => {
 		expect(document.activeElement).toBe(tabs[1]);
 		press("Home");
 		expect(document.activeElement).toBe(tabs[0]);
+	});
+
+	it("leaves shortcuts such as Alt+Left to the browser", () => {
+		const { tabs } = setup();
+		tabs[0].focus();
+		for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+			expect(press("ArrowRight", { [modifier]: true })).toBe(true);
+			expect(document.activeElement).toBe(tabs[0]);
+		}
+	});
+
+	it("follows the visual order in a right-to-left list", () => {
+		const { tabs } = setup();
+		// A third tab, because with two every arrow leads to the other one.
+		const third = document.createElement("button");
+		third.setAttribute("role", "tab");
+		tabs[1].after(third);
+		const list = tabs[0].parentElement;
+		const container = list?.closest("[data-hex-tabs]");
+		if (!list || !container) throw new Error("tabs example has no list");
+		list.style.direction = "rtl";
+		// Bind a fresh copy, with all three tabs.
+		const copy = container.cloneNode(true);
+		container.replaceWith(copy);
+		init();
+		const [first, second] = document.querySelectorAll<HTMLElement>('[role="tab"]');
+		first.focus();
+		press("ArrowLeft");
+		expect(document.activeElement).toBe(second);
+		press("ArrowRight");
+		expect(document.activeElement).toBe(first);
 	});
 
 	it("brings tabindex and panels in line with aria-selected on load", () => {

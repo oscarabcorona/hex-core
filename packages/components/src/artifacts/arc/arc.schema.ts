@@ -96,8 +96,8 @@ export const arcSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["chord", "matrix", "venn", "sankey"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing node and edge counts. Interactive nodes/edges declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel ordered list of nodes plus an adjacency table.",
-		tokenBudget: 897,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing node and edge counts. Interactive nodes/edges declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel ordered list of nodes plus an adjacency table.",
+		tokenBudget: 909,
 	},
 	tags: ["artifact", "diagram", "arc", "relational", "sequence", "ordered"],
 };

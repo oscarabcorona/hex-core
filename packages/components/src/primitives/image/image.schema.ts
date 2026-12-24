@@ -20,7 +20,7 @@ export const imageSchema: ComponentSchemaDefinition = {
 		{ name: "onError", type: "function", required: false, description: "Called when the error event fires after hydration. Signature: (event) => void." },
 		{ name: "className", type: "string", required: false, description: "Classes for the frame: size, radius, border." },
 		{ name: "imgClassName", type: "string", required: false, description: "Classes for the img element itself." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the img element; null while the fallback shows." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the img element; null while the fallback shows. Needs React 19." },
 	],
 	variants: [
 		{

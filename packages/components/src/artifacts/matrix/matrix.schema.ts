@@ -18,7 +18,7 @@ export const matrixSchema: ComponentSchemaDefinition = {
 			name: "matrix",
 			type: "object",
 			required: true,
-			description: "Square N×N matrix. matrix[i][j] = relationship from node i to node j. Renamed from `values` to avoid colliding with the SVG `values` animation attribute.",
+			description: "Square N×N matrix. matrix[i][j] = relationship from node i to node j. Missing, NaN and infinite values get the lightest shade. Renamed from `values` to avoid colliding with the SVG `values` animation attribute.",
 		},
 		{
 			name: "size",
@@ -94,12 +94,12 @@ export const matrixSchema: ComponentSchemaDefinition = {
 			"Mismatched length: `nodes.length` ≠ `matrix.length` — extra nodes get blank rows; extra rows are ignored. Validate upstream",
 			"Mutating `nodes` / `matrix` between renders — the layout pass is memoized on identity",
 			"Asymmetric values expected to render symmetrically — the component honors per-direction values exactly as given",
-			"`labelMargin` smaller than the longest node label's pixel width — labels overflow the SVG. Set `labelMargin` ≥ ~0.75× longestLabelPx, or shorten labels upstream",
+			"`labelMargin` smaller than the longest node label's pixel width — labels are shortened with the full text in a tooltip. Raise `labelMargin` to show more",
 		],
 		relatedComponents: ["chord", "arc", "venn", "sankey"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing dimensions. Interactive cells declare role=\"button\", tabIndex, and Enter/Space activation; hover/focus fire callback symmetrically. For agent outputs, also expose a parallel <table> so screen-reader users get the values without relying on color intensity.",
-		tokenBudget: 1047,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing dimensions. Interactive cells declare role=\"button\", tabIndex, and Enter/Space activation; hover/focus fire callback symmetrically. For agent outputs, also expose a parallel <table> so screen-reader users get the values without relying on color intensity.",
+		tokenBudget: 1065,
 	},
 	tags: ["artifact", "diagram", "matrix", "adjacency", "relational", "heatmap"],
 };

@@ -3,11 +3,12 @@
 import { ListboxPreview as ListboxPrimitive } from "@base-ui/react/listbox";
 import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 
 interface ListboxBaseProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
-	/** Forwarded ref onto the `role="listbox"` element. */
+	/** Forwarded ref onto the `role="listbox"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Form field name. Each selected value is submitted under it. */
 	name?: string;
@@ -86,20 +87,7 @@ export function Listbox(props: ListboxProps) {
 	const [innerValue, setInnerValue] = React.useState<string[]>(() => toList(defaultValue) ?? []);
 	const selected = toList(value) ?? innerValue;
 	const rootRef = React.useRef<HTMLDivElement | null>(null);
-	const setRoot = React.useCallback(
-		(node: HTMLDivElement | null) => {
-			rootRef.current = node;
-			const cleanup = typeof ref === "function" ? ref(node) : undefined;
-			if (ref && typeof ref !== "function") ref.current = node;
-			return () => {
-				rootRef.current = null;
-				if (typeof cleanup === "function") cleanup();
-				else if (typeof ref === "function") ref(null);
-				else if (ref) ref.current = null;
-			};
-		},
-		[ref],
-	);
+	const setRoot = useMergedRef(rootRef, ref);
 
 	// A form reset does not reach React state, so go back to the default here.
 	useFormReset(rootRef, () => setInnerValue(toList(defaultValue) ?? []));
@@ -110,8 +98,8 @@ export function Listbox(props: ListboxProps) {
 			aria-required={required || undefined}
 			className={cn(
 				"flex max-h-72 w-full gap-0.5 overflow-auto rounded-md border border-input bg-background p-[var(--space-1,0.25rem)] text-sm text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-				"aria-invalid:border-destructive data-[disabled]:opacity-50",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"aria-[invalid=true]:border-destructive data-[disabled]:opacity-50",
 				orientation === "vertical" ? "flex-col" : "flex-row",
 				className,
 			)}
@@ -160,7 +148,7 @@ export function Listbox(props: ListboxProps) {
 
 /** Props for {@link ListboxItem}. */
 export interface ListboxItemProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the `role="option"` element. */
+	/** Forwarded ref onto the `role="option"` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Value reported when this option is selected. Unique in the list. */
 	value: string;
@@ -195,6 +183,7 @@ export function ListboxItem({
 				"hover:bg-accent hover:text-accent-foreground",
 				"focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 				"data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium",
+				"forced-colors:data-[highlighted]:bg-[Highlight] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:forced-color-adjust-none",
 				"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
 				"[&_svg]:size-4 [&_svg]:shrink-0",
 				className,
@@ -222,7 +211,7 @@ export function ListboxItem({
 
 /** Props for {@link ListboxGroup}. */
 export interface ListboxGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the `role="group"` element. */
+	/** Forwarded ref onto the `role="group"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Visible heading, and the group's accessible name. */
 	label: React.ReactNode;

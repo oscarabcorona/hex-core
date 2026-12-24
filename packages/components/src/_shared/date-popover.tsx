@@ -9,7 +9,8 @@ import * as React from "react";
 import { cn } from "../lib/utils.js";
 import { buttonVariants } from "../primitives/button/button-variants.js";
 
-interface DateTriggerButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+/** What {@link useDateTrigger} needs from a picker. */
+interface DateTriggerOptions extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 	/** The value or placeholder shown on the button. */
 	text: string;
 	/** Whether `text` is a placeholder. */
@@ -19,17 +20,19 @@ interface DateTriggerButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 
 /**
  * Calendar trigger whose accessible name holds both the label and the value.
- * @returns The trigger button
+ * A hook and not a component, so PopoverTrigger gets the `<button>` itself: React
+ * 18 drops a ref handed to a function component, and the popover its anchor.
+ * @returns The trigger button element
  * @internal
  */
-export function DateTriggerButton({
+export function useDateTrigger({
 	text,
 	empty,
 	className,
 	"aria-label": ariaLabel,
 	"aria-labelledby": ariaLabelledby,
 	...props
-}: DateTriggerButtonProps) {
+}: DateTriggerOptions) {
 	const textId = React.useId();
 	return (
 		<button
@@ -39,7 +42,7 @@ export function DateTriggerButton({
 			className={cn(
 				buttonVariants({ variant: "outline" }),
 				"justify-start px-[var(--space-3,0.75rem)] text-start font-normal motion-reduce:transition-none",
-				"aria-invalid:border-destructive aria-invalid:inset-ring-destructive",
+				"aria-[invalid=true]:border-destructive aria-[invalid=true]:inset-ring-destructive",
 				empty && "text-muted-foreground",
 				className,
 			)}
@@ -103,8 +106,6 @@ export function calendarProps({ locale, min, max, previousLabel, nextLabel }: Ca
 			labelPrevious: () => previousLabel,
 			labelNext: () => nextLabel,
 		},
-		// The arrows are drawn pointing down and then turned, so a vertical flip mirrors them.
-		classNames: { chevron: "rtl:-scale-y-100" },
 		disabled: [...(min ? [{ before: min }] : []), ...(max ? [{ after: max }] : [])],
 		startMonth: min,
 		endMonth: max,

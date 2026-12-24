@@ -44,7 +44,7 @@ const TREND: Readonly<
 export interface StatProps
 	extends React.HTMLAttributes<HTMLDListElement>,
 		VariantProps<typeof statVariants> {
-	/** Forwarded ref onto the `dl`. */
+	/** Forwarded ref onto the `dl`. Needs React 19. */
 	ref?: React.Ref<HTMLDListElement>;
 }
 
@@ -58,7 +58,7 @@ export function Stat({ variant, className, ref, ...props }: StatProps) {
 
 /** Props for {@link StatLabel}, {@link StatValue} and {@link StatHelp}. */
 export interface StatPartProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the part's element. */
+	/** Forwarded ref onto the part's element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 }
 
@@ -163,7 +163,7 @@ export function StatHelp({ className, ref, ...props }: StatPartProps) {
 
 /** Props for {@link StatGroup}. */
 export interface StatGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the group. */
+	/** Forwarded ref onto the group. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 

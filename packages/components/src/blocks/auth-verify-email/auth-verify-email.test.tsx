@@ -72,7 +72,30 @@ describe("AuthVerifyEmail", () => {
 		const cooldownButton = await screen.findByRole("button", {
 			name: /resend available in/i,
 		});
-		expect(cooldownButton).toBeDisabled();
+		expect(cooldownButton).toHaveAttribute("aria-disabled", "true");
+		// A focused button still takes Enter, so the block has to ignore it.
+		cooldownButton.focus();
+		await user.keyboard("{Enter}");
+		expect(resendMagicLink).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps focus on the resend button when the cooldown starts", async () => {
+		const user = userEvent.setup();
+		let finish: (result: { ok: boolean }) => void = () => {};
+		const resendMagicLink = () =>
+			new Promise<{ ok: boolean }>((resolve) => {
+				finish = resolve;
+			});
+		render(<AuthVerifyEmail adapter={buildAdapter({ resendMagicLink })} email="ada@example.com" />);
+		const button = screen.getByRole("button", { name: /resend email/i });
+		await user.click(button);
+		// What a browser does to a focused button that becomes disabled.
+		button.blur();
+		finish({ ok: true });
+		await waitFor(() => expect(button).toHaveTextContent(/available in/i));
+		// happy-dom focuses a disabled button, which no browser does.
+		expect(button).toBeEnabled();
+		expect(button).toHaveFocus();
 	});
 
 	it("renders the adapter's error.message when resend fails", async () => {
@@ -92,5 +115,25 @@ describe("AuthVerifyEmail", () => {
 
 		const alert = await screen.findByRole("alert");
 		expect(alert).toHaveTextContent(/too many requests/i);
+	});
+
+	it("shows an error when the request fails", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const resendMagicLink = vi.fn(async () => {
+			throw new TypeError("Failed to fetch");
+		});
+		render(<AuthVerifyEmail adapter={buildAdapter({ resendMagicLink })} email="ada@example.com" />);
+
+		await user.click(screen.getByRole("button", { name: /resend email/i }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		errorSpy.mockRestore();
+	});
+
+	it("titles the page with an h1, and lets a long address wrap", () => {
+		render(<AuthVerifyEmail adapter={buildAdapter()} email="ada@example.com" />);
+		expect(screen.getByRole("heading", { level: 1, name: "Check your inbox" }).tagName).toBe("H1");
+		expect(screen.getByText("ada@example.com")).toHaveClass("[overflow-wrap:anywhere]");
 	});
 });

@@ -22,6 +22,7 @@ export const marketingCtaSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "simple",
 			description: "'simple' sits on the page background; 'panel' wraps copy in a primary-filled card.",
+			enumValues: ["simple", "panel"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -72,7 +73,7 @@ import { Button } from "@hex-core/components";
 		relatedComponents: ["button", "marketing-hero", "marketing-footer"],
 		accessibilityNotes:
 			"Renders an <h2>, keeping it below the hero's <h1>. On variant='panel', button contrast must clear WCAG against the primary fill — prefer secondary/outline buttons.",
-		tokenBudget: 833,
+		tokenBudget: 849,
 	},
 	tags: ["block", "marketing", "cta", "landing", "conversion"],
 };

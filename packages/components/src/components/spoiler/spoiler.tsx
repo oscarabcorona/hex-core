@@ -4,9 +4,13 @@ import * as React from "react";
 import { cn } from "../../lib/utils.js";
 import { Button } from "../../primitives/button/button.js";
 
+// React 18 warns about useLayoutEffect in server rendering.
+const useIsomorphicLayoutEffect =
+	typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
 /** Props for {@link Spoiler}. */
 export interface SpoilerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onToggle"> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Height in pixels the content is cut to while collapsed. */
 	maxHeight?: number;
@@ -73,6 +77,7 @@ function Spoiler({
 	...props
 }: SpoilerProps) {
 	const contentId = React.useId();
+	const boxRef = React.useRef<HTMLDivElement>(null);
 	const contentRef = React.useRef<HTMLDivElement>(null);
 	const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
 	const open = openProp ?? internalOpen;
@@ -82,7 +87,7 @@ function Spoiler({
 	const overflows = contentHeight === null || contentHeight > maxHeight;
 	const collapsed = overflows && !open;
 
-	React.useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const content = contentRef.current;
 		if (!content) return;
 		let restore = (): void => {};
@@ -105,16 +110,33 @@ function Spoiler({
 		};
 	}, [collapsed, maxHeight]);
 
+	/** The button that was pressed to collapse, until the page has moved to it. */
+	const pressedRef = React.useRef<HTMLButtonElement | null>(null);
+	useIsomorphicLayoutEffect(() => {
+		const button = pressedRef.current;
+		pressedRef.current = null;
+		if (!collapsed || !button) return;
+		let cancelled = false;
+		// The button only leaves the view as the height shrinks, so wait for the
+		// transition. There is none under reduced motion.
+		const transitions = boxRef.current?.getAnimations?.() ?? [];
+		void Promise.allSettled(transitions.map(({ finished }) => finished)).then(() => {
+			if (!cancelled) button.scrollIntoView({ block: "nearest" });
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [collapsed]);
+
 	/**
 	 * Flip the state, and keep the button in view when the page gets shorter.
 	 * @param event - The click on the toggle
 	 */
 	function toggle(event: React.MouseEvent<HTMLButtonElement>): void {
-		const button = event.currentTarget;
+		pressedRef.current = open ? event.currentTarget : null;
 		const next = !open;
 		if (openProp === undefined) setInternalOpen(next);
 		onOpenChange?.(next);
-		if (!next) requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
 	}
 
 	return (
@@ -125,12 +147,13 @@ function Spoiler({
 			{...props}
 		>
 			<div
+				ref={boxRef}
 				id={contentId}
 				// `clip` rather than `hidden`: a hidden box can still be scrolled by
 				// a script or a find-in-page match, with no way to scroll back.
 				className={cn(
 					"w-full overflow-clip transition-all duration-[var(--duration-slow,300ms)] ease-out motion-reduce:transition-none",
-					collapsed && "mask-b-from-[calc(100%-2.5rem)]",
+					collapsed && "[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)]",
 				)}
 				style={{ maxHeight: collapsed ? maxHeight : (contentHeight ?? undefined) }}
 			>

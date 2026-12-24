@@ -87,14 +87,15 @@ export const ganttSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"`end` before `start` — produces zero-or-negative width bars. Validate ranges upstream",
 			"Dependency cycles — `dependencies: ['x']` where `x` transitively depends on the current task. The component still renders bars, but the arrow paths cross awkwardly. Validate the dependency DAG upstream",
+			"A date that does not parse — the row keeps its label but has no bar or arrows",
 			"Missing dependency target — `dependencies: ['ghost']` where `ghost` isn't in `tasks`. The arrow is silently skipped",
 			"Passing dates as locale-dependent strings (`\"01/02/2025\"`) — pass ISO (`\"2025-01-02\"`), Date, or epoch ms",
 			"Mutating tasks between renders — the layout pass is memoized on identity",
 		],
 		relatedComponents: ["time-axis", "sequence", "timeline", "flowchart"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing task count and date range. Interactive task bars declare role=\"button\", tabIndex, and Enter/Space activation. The aria-label includes label, date range, and progress percent. For agent outputs, also expose a parallel ordered list of tasks with their dates.",
-		tokenBudget: 1056,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing task count and date range. Interactive task bars declare role=\"button\", tabIndex, and Enter/Space activation. The aria-label includes label, date range, and progress percent. For agent outputs, also expose a parallel ordered list of tasks with their dates.",
+		tokenBudget: 1088,
 	},
 	tags: ["artifact", "diagram", "gantt", "time", "schedule", "tasks"],
 };

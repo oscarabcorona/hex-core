@@ -50,6 +50,17 @@ const controlClasses = cn(
 	"disabled:opacity-100",
 );
 
+/**
+ * Classes of the group's text input. Put them on an Input together with
+ * `data-input-group-control` when it needs a `ref`: React 18 does not pass one
+ * through {@link InputGroupInput}.
+ */
+export const inputGroupInputClasses = cn(
+	controlClasses,
+	// Leave room for the group's border, so it lines up with a plain Input.
+	"h-[calc(var(--control-height-md,2.5rem)-2px)]",
+);
+
 /** Props for {@link InputGroupInput}. */
 export type InputGroupInputProps = React.ComponentProps<"input">;
 
@@ -62,12 +73,7 @@ export function InputGroupInput({ className, ...props }: InputGroupInputProps) {
 		<Input
 			{...props}
 			data-input-group-control=""
-			className={cn(
-				controlClasses,
-				// Leave room for the group's border, so it lines up with a plain Input.
-				"h-[calc(var(--control-height-md,2.5rem)-2px)]",
-				className,
-			)}
+			className={cn(inputGroupInputClasses, className)}
 		/>
 	);
 }
@@ -159,7 +165,7 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
 
 /** Props for {@link InputGroupButton}. */
 export interface InputGroupButtonProps extends ButtonProps {
-	/** Ref to the button. */
+	/** Ref to the button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 }
 

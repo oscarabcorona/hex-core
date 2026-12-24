@@ -63,17 +63,23 @@ export function library(config: UserConfig): UserConfig {
  * runtime.
  * @param entry - Output name → source file
  * @param shared - Options common to every build (deps, platform, JSX)
+ * @param overrides - Output name → options for that entry's JS build only
  * @returns The config array to pass to `defineConfig`
  */
-export function selfContainedEntries(entry: Record<string, string>, shared: UserConfig): UserConfig[] {
+export function selfContainedEntries(
+	entry: Record<string, string>,
+	shared: UserConfig,
+	overrides: Record<string, UserConfig> = {},
+): UserConfig[] {
 	return [
 		library({ ...shared, entry, dts: { ...tsgoDts, dtsOnly: true } }),
 		...Object.entries(entry).map(([name, file]) =>
 			library({
 				...shared,
+				...overrides[name],
 				entry: { [name]: file },
 				dts: false,
-				outputOptions: { codeSplitting: false },
+				outputOptions: { ...overrides[name]?.outputOptions, codeSplitting: false },
 			}),
 		),
 	];

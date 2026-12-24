@@ -4,7 +4,7 @@ export const formSchema: ComponentSchemaDefinition = {
 	name: "form",
 	displayName: "Form",
 	description:
-		"A form primitive built on react-hook-form + zod. Provides Form/FormField/FormItem/FormLabel/FormControl/FormDescription/FormMessage with automatic aria wiring and error display.",
+		"A form primitive built on react-hook-form + zod. Provides Form, FormField, FormItem, FormLabel, FormControl, FormDescription and FormMessage with automatic aria wiring and error display.",
 	category: "component",
 	subcategory: "forms",
 	props: [],
@@ -51,8 +51,8 @@ export const formSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["input", "textarea", "select", "checkbox", "radio-group", "switch", "field", "fieldset"],
 		accessibilityNotes:
-			"FormControl automatically wires id, aria-describedby, and aria-invalid. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
-		tokenBudget: 676,
+			"FormControl automatically wires id, aria-invalid, and aria-describedby for the FormDescription and FormMessage on the page. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
+		tokenBudget: 707,
 	},
 	tags: ["form", "react-hook-form", "zod", "validation", "field"],
 };

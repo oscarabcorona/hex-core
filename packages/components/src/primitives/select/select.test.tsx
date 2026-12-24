@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
 	Select,
 	SelectContent,
@@ -87,5 +88,49 @@ describe("Select", () => {
 			</Select>,
 		);
 		expect(ref.current).toBeInstanceOf(HTMLButtonElement);
+	});
+});
+
+describe("Select list", () => {
+	it("fits the screen and shows the active option in forced colors", () => {
+		render(
+			<Select open>
+				<SelectTrigger aria-label="Plan">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem value="free">Free</SelectItem>
+				</SelectContent>
+			</Select>,
+		);
+		const list = screen.getByRole("listbox");
+		expect(list).toHaveClass(
+			"max-h-[min(24rem,var(--radix-select-content-available-height))]",
+		);
+		expect(list).not.toHaveClass("max-h-96");
+		expect(screen.getByRole("option")).toHaveClass("forced-colors:focus:bg-[Highlight]");
+	});
+
+	it("reports an empty string, never undefined, on a form reset", async () => {
+		const onValueChange = vi.fn();
+		render(
+			<form data-testid="form">
+				<Select name="plan" onValueChange={onValueChange}>
+					<SelectTrigger aria-label="Plan">
+						<SelectValue placeholder="Pick a plan" />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value="free">Free</SelectItem>
+					</SelectContent>
+				</Select>
+			</form>,
+		);
+		act(() => screen.getByRole("combobox").focus());
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter}");
+		expect(onValueChange).toHaveBeenLastCalledWith("free");
+		act(() => screen.getByTestId<HTMLFormElement>("form").reset());
+		expect(onValueChange).toHaveBeenLastCalledWith("");
+		expect(screen.getByRole("combobox")).toHaveTextContent("Pick a plan");
 	});
 });

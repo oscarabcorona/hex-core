@@ -138,12 +138,11 @@ export default function CliPage() {
 					states that matter, a reviewer only sees one screenshot&rsquo;s worth of the product.{" "}
 					<strong className="font-medium">Viewing as</strong> re-renders every frame as{" "}
 					<InlineCode>viewer</InlineCode>, <InlineCode>member</InlineCode> or{" "}
-					<InlineCode>admin</InlineCode> — gated frames explain why they&rsquo;re unavailable
-					instead of 404ing — and <strong className="font-medium">Data</strong> flips every frame
+					<InlineCode>admin</InlineCode>, and <strong className="font-medium">Data</strong> flips every frame
 					between its populated and empty state. Both live in cookies, so a selection survives
 					clicking through the frames. The vocabulary in <InlineCode>lib/demo.ts</InlineCode> is
-					small on purpose: add roles and capabilities there, and scope real data through{" "}
-					<InlineCode>can</InlineCode> rather than the role name.
+					small on purpose: add roles and capabilities there. The frames look the same for every role until you read{" "}
+					<InlineCode>can</InlineCode> in them, so scope real data through it rather than the role name.
 				</p>
 			</DocSection>
 

@@ -9,21 +9,21 @@ export function ResizableDemo() {
 			orientation="horizontal"
 			className="min-h-[200px] max-w-md rounded-lg border"
 		>
-			<ResizablePanel defaultSize={50}>
+			<ResizablePanel defaultSize="50%">
 				<div className="flex h-full items-center justify-center p-6">
 					<span className="font-medium">One</span>
 				</div>
 			</ResizablePanel>
 			<ResizableHandle withHandle />
-			<ResizablePanel defaultSize={50}>
+			<ResizablePanel defaultSize="50%">
 				<ResizablePanelGroup orientation="vertical">
-					<ResizablePanel defaultSize={50}>
+					<ResizablePanel defaultSize="50%">
 						<div className="flex h-full items-center justify-center p-6">
 							<span className="font-medium">Two</span>
 						</div>
 					</ResizablePanel>
 					<ResizableHandle />
-					<ResizablePanel defaultSize={50}>
+					<ResizablePanel defaultSize="50%">
 						<div className="flex h-full items-center justify-center p-6">
 							<span className="font-medium">Three</span>
 						</div>

@@ -30,4 +30,39 @@ describe("CommerceStoreNav", () => {
 		await user.click(toggle);
 		expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
 	});
+
+	it("closes the mobile menu after a link is chosen", async () => {
+		const user = userEvent.setup();
+		render(<CommerceStoreNav logo={<span>Logo</span>} categories={CATEGORIES} />);
+		const toggle = screen.getByRole("button", { name: "Open menu" });
+		await user.click(toggle);
+		await user.click(screen.getAllByRole("link", { name: "Bags" })[1]);
+		expect(toggle).toHaveAttribute("aria-expanded", "false");
+	});
+
+	it("closes the mobile menu on Escape and returns focus to its button", async () => {
+		const user = userEvent.setup();
+		render(<CommerceStoreNav logo={<span>Logo</span>} categories={CATEGORIES} />);
+		const toggle = screen.getByRole("button", { name: "Open menu" });
+		await user.click(toggle);
+		await user.tab();
+		await user.keyboard("{Escape}");
+		expect(toggle).toHaveAttribute("aria-expanded", "false");
+		expect(toggle).toHaveFocus();
+	});
+
+	it("points each toggle at its own panel when used twice", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<CommerceStoreNav logo="a" categories={CATEGORIES} />
+				<CommerceStoreNav logo="b" categories={CATEGORIES} />
+			</>,
+		);
+		const toggles = screen.getAllByRole("button", { name: "Open menu" });
+		for (const toggle of toggles) await user.click(toggle);
+		const panels = toggles.map((toggle) => toggle.getAttribute("aria-controls") ?? "");
+		expect(new Set(panels).size).toBe(2);
+		for (const id of panels) expect(document.getElementById(id)).toBeInTheDocument();
+	});
 });

@@ -261,5 +261,5 @@ function renderReport(dir: string, result: PocBuildResult, written: number, skip
 	console.log(`\n${pc.bold("Follow-ups:")}`);
 	console.log(`  1. cd ${dir} && pnpm install && pnpm dev`);
 	console.log(`  2. Review hex.map.json (checklist + suggestions) inside the app.`);
-	console.log(`  3. Run ${pc.bold("npx hex doctor")} inside the app to verify the install.`);
+	console.log(`  3. Run ${pc.bold("npx @hex-core/cli@latest doctor")} inside the app to verify the install.`);
 }

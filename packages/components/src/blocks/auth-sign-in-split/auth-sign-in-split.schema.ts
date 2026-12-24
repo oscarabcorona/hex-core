@@ -49,6 +49,14 @@ export const authSignInSplitSchema: ComponentSchemaDefinition = {
 			description: "Href for the 'Forgot?' link inline with the password label.",
 		},
 		{
+			name: "titleAs",
+			type: "enum",
+			required: false,
+			default: "h1",
+			description: "Heading level of the title. Lower it when the page already has an <h1>.",
+			enumValues: ["h1", "h2", "h3", "h4", "h5", "h6"],
+		},
+		{
 			name: "className",
 			type: "string",
 			required: false,
@@ -158,12 +166,12 @@ const adapter: AuthAdapter = {
 			"Forgetting to pass the AuthAdapter — the block has no built-in fallback and will surface 'unimplemented' errors when the user submits.",
 			"Hard-coding signUpHref / forgotPasswordHref to absolute URLs — they're plain anchor hrefs, prefer in-app relative paths so the consumer's router handles navigation.",
 			"Skipping onSuccess and relying on adapter.redirect alone — the redirect is informational; the consumer's onSuccess handler is what actually navigates.",
-			"Wiring auth state inside the adapter methods instead of returning { ok, error } — the block reads the result and shows the error Alert; throwing inside the adapter loses the structured error payload.",
+			"Wiring auth state inside the adapter methods instead of returning { ok, error } — the block shows result.error.message. A method that throws only gets a generic 'Something went wrong' message, except for a Next.js redirect(), which navigates.",
 		],
 		relatedComponents: ["form", "input", "label", "checkbox", "button", "alert", "separator"],
 		accessibilityNotes:
-			"Form inputs have explicit Label htmlFor pairing, autoComplete='email' / 'current-password', and required attributes. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Marketing aside is aria-hidden so screen-reader users don't traverse decorative copy before reaching the form.",
-		tokenBudget: 1398,
+			"Form inputs have explicit Label htmlFor pairing, autoComplete='email' / 'current-password', and required attributes. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. The brand panel is a landmark named 'About', so a linked logo works and screen-reader users can skip it. Fields stay focusable (read-only) during a request. The block has no <main>: put it in the page's own.",
+		tokenBudget: 1536,
 	},
 	tags: ["block", "auth", "sign-in", "login", "form", "split-screen"],
 };

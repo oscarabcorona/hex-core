@@ -19,6 +19,8 @@ export const metadata: Metadata = {
 	title: { absolute: "About — Hex Core" },
 	description:
 		"Live showcase of the marketing section blocks composed into an About page via the about-page recipe.",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 const NAV_LINKS = [
@@ -158,97 +160,99 @@ export default function AboutShowcasePage() {
 				}
 			/>
 
-			<MarketingHero
-				eyebrow={<Badge>About us</Badge>}
-				title="A design system built for humans and agents"
-				description="Hex was founded on a simple bet: that AI assistants will assemble more UI than people will. Everything we ship — components, tokens, blocks, recipes — is built for that future."
-				actions={
-					<>
-						<Button size="lg" asChild>
-							<a href="#team">Meet the team</a>
-						</Button>
-						<Button size="lg" variant="outline" asChild>
-							<a href="#contact">Get in touch</a>
-						</Button>
-					</>
-				}
-			/>
-
-			<div id="team">
-				<MarketingTeam
-					eyebrow="Team"
-					title="The people behind Hex"
-					description="A small, opinionated team of engineers, designers, and researchers shipping the spec-driven layer."
-					members={TEAM}
-				/>
-			</div>
-
-			<MarketingStats
-				eyebrow="By the numbers"
-				title="What ships in the box"
-				description="Every Hex install gets the full catalog, addressable by your agents via MCP."
-				stats={STATS}
-			/>
-
-			<MarketingContent
-				eyebrow="Writing"
-				title="Recent posts"
-				description="Notes from the team on tokens, agents, and the protocol gluing them together."
-				posts={POSTS}
-				columns="three"
-			/>
-
-			<div id="contact">
-				<MarketingContact
-					eyebrow="Contact"
-					title="Talk to us"
-					description="Hiring, partnerships, or just curious — drop us a line."
-					details={
-						<div className="flex flex-col gap-3">
-							<div>
-								<div className="text-xs font-medium uppercase tracking-wide text-foreground">Email</div>
-								<a href="mailto:hi@hex.example" className="hover:text-foreground">
-									hi@hex.example
-								</a>
-							</div>
-							<div>
-								<div className="text-xs font-medium uppercase tracking-wide text-foreground">Press</div>
-								<a href="mailto:press@hex.example" className="hover:text-foreground">
-									press@hex.example
-								</a>
-							</div>
-							<div>
-								<div className="text-xs font-medium uppercase tracking-wide text-foreground">Office</div>
-								<p>140 New Montgomery St, San Francisco, CA</p>
-							</div>
-						</div>
-					}
-					form={
-						<form className="flex flex-col gap-5">
-							<div className="flex flex-col gap-2">
-								<Label htmlFor="name">Name</Label>
-								<Input id="name" placeholder="Ada Lovelace" />
-							</div>
-							<div className="flex flex-col gap-2">
-								<Label htmlFor="email">Email</Label>
-								<Input id="email" type="email" placeholder="you@example.com" />
-							</div>
-							<div className="flex flex-col gap-2">
-								<Label htmlFor="message">Message</Label>
-								<textarea
-									id="message"
-									rows={5}
-									className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-									placeholder="Tell us what you're building…"
-								/>
-							</div>
-							<Button type="submit" className="self-start">
-								Send message
+			<main>
+				<MarketingHero
+					eyebrow={<Badge>About us</Badge>}
+					title="A design system built for humans and agents"
+					description="Hex was founded on a simple bet: that AI assistants will assemble more UI than people will. Everything we ship — components, tokens, blocks, recipes — is built for that future."
+					actions={
+						<>
+							<Button size="lg" asChild>
+								<a href="#team">Meet the team</a>
 							</Button>
-						</form>
+							<Button size="lg" variant="outline" asChild>
+								<a href="#contact">Get in touch</a>
+							</Button>
+						</>
 					}
 				/>
-			</div>
+
+				<div id="team">
+					<MarketingTeam
+						eyebrow="Team"
+						title="The people behind Hex"
+						description="A small, opinionated team of engineers, designers, and researchers shipping the spec-driven layer."
+						members={TEAM}
+					/>
+				</div>
+
+				<MarketingStats
+					eyebrow="By the numbers"
+					title="What ships in the box"
+					description="Every Hex install gets the full catalog, addressable by your agents via MCP."
+					stats={STATS}
+				/>
+
+				<MarketingContent
+					eyebrow="Writing"
+					title="Recent posts"
+					description="Notes from the team on tokens, agents, and the protocol gluing them together."
+					posts={POSTS}
+					columns="three"
+				/>
+
+				<div id="contact">
+					<MarketingContact
+						eyebrow="Contact"
+						title="Talk to us"
+						description="Hiring, partnerships, or just curious — drop us a line."
+						details={
+							<div className="flex flex-col gap-3">
+								<div>
+									<div className="text-xs font-medium uppercase tracking-wide text-foreground">Email</div>
+									<a href="mailto:hi@hex.example" className="hover:text-foreground">
+										hi@hex.example
+									</a>
+								</div>
+								<div>
+									<div className="text-xs font-medium uppercase tracking-wide text-foreground">Press</div>
+									<a href="mailto:press@hex.example" className="hover:text-foreground">
+										press@hex.example
+									</a>
+								</div>
+								<div>
+									<div className="text-xs font-medium uppercase tracking-wide text-foreground">Office</div>
+									<p>140 New Montgomery St, San Francisco, CA</p>
+								</div>
+							</div>
+						}
+						form={
+							<form className="flex flex-col gap-5">
+								<div className="flex flex-col gap-2">
+									<Label htmlFor="name">Name</Label>
+									<Input id="name" placeholder="Ada Lovelace" />
+								</div>
+								<div className="flex flex-col gap-2">
+									<Label htmlFor="email">Email</Label>
+									<Input id="email" type="email" placeholder="you@example.com" />
+								</div>
+								<div className="flex flex-col gap-2">
+									<Label htmlFor="message">Message</Label>
+									<textarea
+										id="message"
+										rows={5}
+										className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+										placeholder="Tell us what you're building…"
+									/>
+								</div>
+								<Button type="submit" className="self-start">
+									Send message
+								</Button>
+							</form>
+						}
+					/>
+				</div>
+			</main>
 
 			<MarketingFooter
 				brand={

@@ -134,6 +134,17 @@ describe("promptHeavyPeers", () => {
 	});
 });
 
+describe("stdin after the prompt", () => {
+	it("is paused, so it doesn't keep the process alive", async () => {
+		const stdin = new PassThrough();
+		const { stream } = captureStdout();
+		const answer = promptHeavyPeers([{ name: "xterm", version: "^5", requiredBy: ["terminal"] }], { stdin, stdout: stream });
+		stdin.write("n\n");
+		expect(await answer).toBe(false);
+		expect(stdin.isPaused()).toBe(true);
+	});
+});
+
 describe("formatManualInstallCommand", () => {
 	const peers: PendingHeavyPeer[] = [
 		{ name: "xterm", version: "^5.3.0", requiredBy: ["terminal"] },
@@ -141,15 +152,15 @@ describe("formatManualInstallCommand", () => {
 	];
 
 	it("formats for pnpm", () => {
-		expect(formatManualInstallCommand("pnpm", peers)).toBe("pnpm add xterm@^5.3.0 mermaid@^11");
+		expect(formatManualInstallCommand("pnpm", peers)).toBe('pnpm add "xterm@^5.3.0" "mermaid@^11"');
 	});
 
 	it("formats for npm with 'install' verb", () => {
-		expect(formatManualInstallCommand("npm", peers)).toBe("npm install xterm@^5.3.0 mermaid@^11");
+		expect(formatManualInstallCommand("npm", peers)).toBe('npm install "xterm@^5.3.0" "mermaid@^11"');
 	});
 
 	it("formats for yarn / bun with 'add' verb", () => {
-		expect(formatManualInstallCommand("yarn", peers)).toBe("yarn add xterm@^5.3.0 mermaid@^11");
-		expect(formatManualInstallCommand("bun", peers)).toBe("bun add xterm@^5.3.0 mermaid@^11");
+		expect(formatManualInstallCommand("yarn", peers)).toBe('yarn add "xterm@^5.3.0" "mermaid@^11"');
+		expect(formatManualInstallCommand("bun", peers)).toBe('bun add "xterm@^5.3.0" "mermaid@^11"');
 	});
 });

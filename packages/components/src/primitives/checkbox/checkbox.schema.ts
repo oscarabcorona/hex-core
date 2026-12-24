@@ -41,7 +41,7 @@ export const checkboxSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["label", "switch", "form", "checkbox-group", "checkbox-card"],
 		accessibilityNotes: "Always pair with Label via htmlFor/id. Radix handles aria-checked automatically.",
-		tokenBudget: 719,
+		tokenBudget: 730,
 	},
 	tags: ["checkbox", "form", "toggle", "boolean", "check"],
 };

@@ -28,6 +28,9 @@ export interface AudioPlayerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 	onError?: (message: string) => void;
 }
 
+/** Seconds that an arrow key moves. */
+const SEEK_STEP = 5;
+
 /**
  * Renders an audio player UI driven by wavesurfer.js.
  * @param props - Audio source + playback callbacks
@@ -48,11 +51,16 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 
 	React.useEffect(() => {
 		if (!containerRef.current) return;
+		// Nothing of the previous track counts for this one.
+		setIsPlaying(false);
+		setIsReady(false);
+		setDuration(0);
+		setCurrentTime(0);
 		let disposed = false;
 		// Track Blob ObjectURLs so we can revoke on teardown — without this,
 		// each src change leaks one URL + retains the underlying Blob until
 		// page unload (a real leak for swap-heavy UIs like voicemail lists).
-		const objectUrl = src instanceof Blob ? URL.createObjectURL(src) : null;
+		const url = typeof src === "string" ? src : URL.createObjectURL(src);
 
 		void (async () => {
 			const { default: WaveSurfer } = await import("wavesurfer.js");
@@ -61,7 +69,7 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 			const ws = WaveSurfer.create({
 				container: containerRef.current,
 				waveColor: "#a3a3a3",
-				progressColor: "#171717",
+				progressColor: getComputedStyle(containerRef.current).color,
 				cursorColor: "transparent",
 				height: 32,
 				barWidth: 2,
@@ -73,7 +81,7 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 			ws.on("ready", () => {
 				setIsReady(true);
 				setDuration(ws.getDuration());
-				if (autoPlay) void ws.play();
+				if (autoPlay) ws.play().catch(reportBlocked);
 			});
 			ws.on("play", () => setIsPlaying(true));
 			ws.on("pause", () => setIsPlaying(false));
@@ -86,7 +94,8 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 				onErrorRef.current?.(err.message);
 			});
 
-			void ws.load(objectUrl ?? (src as string));
+			// A failed load fires "error" above and rejects too.
+			ws.load(url).catch(() => {});
 			wsRef.current = ws;
 		})();
 
@@ -94,22 +103,57 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 			disposed = true;
 			wsRef.current?.destroy();
 			wsRef.current = null;
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
+			if (typeof src !== "string") URL.revokeObjectURL(url);
 		};
 		// autoPlay is mount-only; src changes trigger a separate effect.
 	}, [src]);
 
+	// The waveform is drawn on a canvas, so a new text color has to be handed over.
+	React.useEffect(() => {
+		const observer = new MutationObserver(() => {
+			if (!containerRef.current) return;
+			wsRef.current?.setOptions({ progressColor: getComputedStyle(containerRef.current).color });
+		});
+		observer.observe(document.documentElement, { attributeFilter: ["class", "data-theme", "style"] });
+		return () => observer.disconnect();
+	}, []);
+
+	/** Browsers refuse to play sound before the first click or key press on a page. */
+	function reportBlocked(reason: unknown) {
+		// A pause or a new source right after the start. Nothing went wrong.
+		if (reason instanceof Error && reason.name === "AbortError") return;
+		onErrorRef.current?.(reason instanceof Error ? reason.message : String(reason));
+	}
+
+	function handleSeekKey(event: React.KeyboardEvent) {
+		// Shortcuts of the browser, such as Alt+Left to go back.
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		const targets: Record<string, number> = {
+			ArrowLeft: currentTime - SEEK_STEP,
+			ArrowDown: currentTime - SEEK_STEP,
+			ArrowRight: currentTime + SEEK_STEP,
+			ArrowUp: currentTime + SEEK_STEP,
+			Home: 0,
+			End: duration,
+		};
+		const target = targets[event.key];
+		if (target === undefined || !isReady) return;
+		event.preventDefault();
+		wsRef.current?.setTime(Math.min(Math.max(target, 0), duration));
+	}
+
 	function togglePlay() {
 		const ws = wsRef.current;
 		if (!ws || !isReady) return;
-		void ws.playPause();
+		ws.playPause().catch(reportBlocked);
 	}
 
+	const time = `${formatTime(currentTime)} / ${formatTime(duration)}`;
 	return (
 		<div
 			{...rest}
 			data-hex-audio-player
-			className={cn("flex items-center gap-3 rounded-md border bg-background p-2", className)}
+			className={cn("flex items-center gap-3 rounded-md border bg-background p-2 text-foreground", className)}
 		>
 			<button
 				type="button"
@@ -120,15 +164,28 @@ function AudioPlayer({ src, autoPlay = false, onEnded, onError, className, ...re
 					"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md",
 					"bg-foreground text-background transition-opacity",
 					"hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				)}
 			>
 				{isPlaying ? <PauseIcon /> : <PlayIcon />}
 			</button>
-			<div ref={containerRef} className="flex-1 min-w-0" />
-			<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-				{formatTime(currentTime)} / {formatTime(duration)}
-			</span>
+			<div
+				ref={containerRef}
+				role="slider"
+				tabIndex={isReady ? 0 : -1}
+				aria-label="Seek"
+				aria-disabled={!isReady}
+				aria-valuemin={0}
+				aria-valuemax={Math.round(duration)}
+				aria-valuenow={Math.round(currentTime)}
+				aria-valuetext={time}
+				onKeyDown={handleSeekKey}
+				className={cn(
+					"min-w-0 flex-1 rounded-sm",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				)}
+			/>
+			<span className="shrink-0 text-xs tabular-nums text-muted-foreground">{time}</span>
 		</div>
 	);
 }

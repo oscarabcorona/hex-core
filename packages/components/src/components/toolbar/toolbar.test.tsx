@@ -49,6 +49,22 @@ describe("Toolbar", () => {
 		expect(screen.getByRole("toolbar")).toHaveAttribute("aria-orientation", "vertical");
 	});
 
+	it("wraps when horizontal and stacks a toggle group when vertical", () => {
+		const tree = (orientation: "horizontal" | "vertical") => (
+			<Toolbar aria-label="Test" orientation={orientation}>
+				<ToolbarToggleGroup type="single" data-testid="group">
+					<ToolbarToggleItem value="a">A</ToolbarToggleItem>
+				</ToolbarToggleGroup>
+			</Toolbar>
+		);
+		const { rerender } = render(tree("horizontal"));
+		expect(screen.getByRole("toolbar")).toHaveClass("flex-wrap");
+		expect(screen.getByTestId("group")).toHaveClass("flex-wrap");
+		rerender(tree("vertical"));
+		expect(screen.getByTestId("group")).toHaveAttribute("data-orientation", "vertical");
+		expect(screen.getByTestId("group")).toHaveClass("data-[orientation=vertical]:flex-col");
+	});
+
 	it("ToolbarToggleGroup type='single' announces aria-pressed-like state on items", () => {
 		render(
 			<Toolbar aria-label="Test">

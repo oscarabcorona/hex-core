@@ -33,7 +33,7 @@ export const dateTimePickerSchema: ComponentSchemaDefinition = {
 			name: "min",
 			type: "object",
 			required: false,
-			description: "Earliest allowed moment. An earlier choice moves to it.",
+			description: "Earliest allowed moment. An earlier choice moves to it. With AM / PM, a typed hour outside the limits takes the other half of the day when that is allowed.",
 		},
 		{
 			name: "max",
@@ -146,7 +146,7 @@ export const dateTimePickerSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the trigger button.",
+			description: "Ref to the trigger button. Needs React 19.",
 		},
 		{
 			name: "aria-label",

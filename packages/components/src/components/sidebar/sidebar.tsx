@@ -3,6 +3,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 
 interface SidebarContextValue {
@@ -81,18 +82,20 @@ SidebarProvider.displayName = "SidebarProvider";
 
 const sidebarVariants = cva(
 	cn(
-		"flex h-full shrink-0 flex-col border-foreground/[0.08] border-r bg-background text-foreground",
-		"transition-[width] duration-[var(--duration-normal,200ms)] ease-out",
+		"flex h-full shrink-0 flex-col border-foreground/[0.08] border-e bg-background text-foreground",
+		// Visibility is part of the transition so the content stays in view while it closes.
+		"transition-[width,visibility] duration-[var(--duration-normal,200ms)] ease-out",
 	),
 	{
 		variants: {
 			side: {
-				left: "border-r",
-				right: "order-last border-l border-r-0",
+				left: "",
+				right: "order-last border-s border-e-0",
 			},
 			state: {
 				open: "w-64",
-				closed: "w-0 overflow-hidden border-r-0",
+				// `invisible` keeps items out of the tab order before `inert` is set.
+				closed: "invisible w-0 overflow-hidden border-s-0 border-e-0",
 			},
 		},
 		defaultVariants: {
@@ -113,12 +116,17 @@ interface SidebarProps
 const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
 	({ className, side = "left", children, ...props }, ref) => {
 		const { open } = useSidebar();
+		const asideRef = React.useRef<HTMLElement>(null);
+		const setAside = useMergedRef(asideRef, ref);
+		// Set on the element because React 18 drops a boolean `inert` prop.
+		React.useEffect(() => {
+			if (asideRef.current) asideRef.current.inert = !open;
+		}, [open]);
 		return (
 			<aside
-				ref={ref}
+				ref={setAside}
 				data-state={open ? "open" : "closed"}
 				aria-hidden={!open || undefined}
-				inert={!open}
 				className={cn(sidebarVariants({ side, state: open ? "open" : "closed" }), className)}
 				{...props}
 			>
@@ -139,7 +147,7 @@ interface SidebarTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
  * @returns A button that flips SidebarProvider state.
  */
 const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTriggerProps>(
-	({ asChild, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
+	({ asChild, className, children, onClick, "aria-label": ariaLabel, ...props }, ref) => {
 		const { open, setOpen } = useSidebar();
 		const Comp = asChild ? Slot : "button";
 		// When asChild, prefer the consumer's aria-label (or visible text) — don't force ours.
@@ -158,14 +166,17 @@ const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTriggerProps>(
 					}
 				}}
 				className={cn(
-					"inline-flex h-[var(--control-height-sm,2.25rem)] w-[var(--control-height-sm,2.25rem)] items-center justify-center rounded-md text-muted-foreground",
-					"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					// The child brings its own look; the icon-button size would squash its text.
+					!asChild && [
+						"relative inline-flex h-[var(--control-height-sm,2.25rem)] w-[var(--control-height-sm,2.25rem)] shrink-0 items-center justify-center rounded-md text-muted-foreground",
+						"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					],
 					className,
 				)}
 				{...props}
 			>
-				{asChild ? null : (
+				{asChild ? children : (
 					<>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -250,7 +261,7 @@ const SidebarItem = React.forwardRef<HTMLButtonElement, SidebarItemProps>(
 					"inline-flex w-full items-center gap-[var(--gap-sm,0.5rem)] rounded-md px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm font-medium",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:bg-accent hover:text-accent-foreground",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					"data-[active]:bg-accent data-[active]:text-accent-foreground",
 					className,
 				)}

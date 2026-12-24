@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./button.js";
@@ -65,5 +65,50 @@ describe("Button", () => {
 			</Button>,
 		);
 		expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+	});
+
+	it("keeps its styling and puts the spinner inside a loading child", () => {
+		render(
+			<Button asChild loading>
+				<a href="/go">Go</a>
+			</Button>,
+		);
+		const link = screen.getByRole("link", { name: "Go" });
+		expect(link).toHaveClass("bg-primary");
+		expect(link).toHaveAttribute("aria-busy", "true");
+		expect(link.firstElementChild?.tagName).toBe("svg");
+	});
+
+	it("blocks a disabled link, including its own handler", () => {
+		const onClick = vi.fn();
+		render(
+			<Button asChild disabled>
+				<a href="#gone" onClick={onClick}>
+					Go
+				</a>
+			</Button>,
+		);
+		const link = screen.getByRole("link");
+		expect(fireEvent.click(link)).toBe(false);
+		expect(onClick).not.toHaveBeenCalled();
+		expect(link).toHaveAttribute("aria-disabled", "true");
+		expect(link).toHaveAttribute("tabindex", "-1");
+		expect(link).toHaveClass("opacity-50");
+	});
+
+	it("keeps an outline for forced colors", () => {
+		render(<Button>Save</Button>);
+		expect(screen.getByRole("button")).toHaveClass("focus-visible:outline-hidden");
+	});
+
+	it.each([false, null, undefined, ""])("renders nothing for an asChild child of %j", (child) => {
+		for (const loading of [false, true]) {
+			const { container } = render(
+				<Button asChild loading={loading}>
+					{child}
+				</Button>,
+			);
+			expect(container).toBeEmptyDOMElement();
+		}
 	});
 });

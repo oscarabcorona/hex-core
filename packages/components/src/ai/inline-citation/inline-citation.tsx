@@ -52,11 +52,12 @@ function InlineCitation({
 	// before it reaches an `<a href>`. Markdown-path callers already pass
 	// rehype-sanitized hrefs, but direct-JSX consumers can hand us anything.
 	const url = safeUrl(rawUrl);
+	const [open, setOpen] = React.useState(false);
 	const triggerClasses = cn(
 		"inline-flex select-none items-center justify-center rounded-sm bg-primary/10 px-1 py-0.5 text-[0.7em] font-mono font-semibold text-primary leading-none",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 		"hover:bg-primary/15",
-		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+		"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 		className,
 	);
 
@@ -78,13 +79,15 @@ function InlineCitation({
 			type="button"
 			className={triggerClasses}
 			aria-label={`Source ${index}: ${title}`}
+			// A tap doesn't hover, and in Safari it doesn't focus a button either.
+			onClick={() => setOpen(true)}
 		>
 			[{index}]
 		</button>
 	);
 
 	return (
-		<HoverCardPrimitive.Root openDelay={openDelay}>
+		<HoverCardPrimitive.Root open={open} onOpenChange={setOpen} openDelay={openDelay}>
 			<HoverCardPrimitive.Trigger asChild>
 				<sup className="inline-block leading-none">{trigger}</sup>
 			</HoverCardPrimitive.Trigger>

@@ -83,3 +83,9 @@ describe("Meter", () => {
 		expect(ref.current).toHaveClass("custom");
 	});
 });
+
+it("keeps the bar visible in high contrast mode", () => {
+	const { container } = render(<Meter label="Disk" value={40} />);
+	expect(container.querySelector('[class*="forced-colors:border"]')).not.toBeNull();
+	expect(container.querySelector('[class*="forced-colors:!bg-[Highlight]"]')).not.toBeNull();
+});

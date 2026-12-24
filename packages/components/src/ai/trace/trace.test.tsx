@@ -146,4 +146,11 @@ describe("Trace", () => {
 		expect(ref.current).toHaveClass("mine");
 		expect(ref.current).toHaveAttribute("id", "t");
 	});
+
+	it("reads null children, as some backends send, as none", () => {
+		const spans: TraceSpan[] = JSON.parse('[{"id":"a","name":"Leaf","startMs":0,"children":null}]');
+		render(<Trace spans={spans} />);
+		expect(screen.getByText("Leaf")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).toBeNull();
+	});
 });

@@ -24,6 +24,7 @@ export const marketingContactSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "split",
 			description: "'split' for details left + form right on ≥lg, 'stacked' for single-column.",
+			enumValues: ["split", "stacked"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -65,8 +66,8 @@ export const marketingContactSchema: ComponentSchemaDefinition = {
   }
   form={
     <form className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2"><Label htmlFor="name">Name</Label><Input id="name" /></div>
-      <div className="flex flex-col gap-2"><Label htmlFor="message">Message</Label><Textarea id="message" /></div>
+      <div className="flex flex-col gap-2"><Label htmlFor="name">Name</Label><Input id="name" name="name" autoComplete="name" /></div>
+      <div className="flex flex-col gap-2"><Label htmlFor="message">Message</Label><Textarea id="message" name="message" /></div>
       <Button type="submit" className="self-start">Send</Button>
     </form>
   }
@@ -87,7 +88,7 @@ export const marketingContactSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["form", "input", "textarea", "label", "button", "marketing-cta"],
 		accessibilityNotes:
 			"Section title is <h2>. Details and form columns are siblings, so screen readers reach details first in source order — put the most important channel first. Form labels and submit handling are your responsibility.",
-		tokenBudget: 1141,
+		tokenBudget: 1169,
 	},
 	tags: ["block", "marketing", "contact", "form", "landing"],
 };

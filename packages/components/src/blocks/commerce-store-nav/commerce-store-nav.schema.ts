@@ -20,13 +20,13 @@ export const commerceStoreNavSchema: ComponentSchemaDefinition = {
 			name: "search",
 			type: "ReactNode",
 			required: false,
-			description: "Optional search region (an <Input> or composed search affordance).",
+			description: "Optional search region (an <Input> or composed search affordance). Rendered twice while the mobile menu is open.",
 		},
 		{
 			name: "actions",
 			type: "ReactNode",
 			required: false,
-			description: "Trailing actions — typically a cart link/button, sign-in link.",
+			description: "Trailing actions — typically a cart link/button, sign-in link. Rendered twice while the mobile menu is open.",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <header>." },
 	],
@@ -55,7 +55,7 @@ export const commerceStoreNavSchema: ComponentSchemaDefinition = {
     { label: "Bags", href: "/c/bags" },
     { label: "Accessories", href: "/c/accessories" },
   ]}
-  search={<Input type="search" placeholder="Search…" className="w-full" />}
+  search={<Input type="search" name="q" aria-label="Search products" placeholder="Search…" className="w-full" />}
   actions={<Button asChild><a href="/cart">Cart (2)</a></Button>}
 />`,
 			composition: ["commerce", "store-nav", "navigation", "storefront"],
@@ -67,14 +67,15 @@ export const commerceStoreNavSchema: ComponentSchemaDefinition = {
 		whenNotToUse:
 			"Don't use as in-app chrome (use the sidebar / navigation-menu components). Don't nest deep menus — surface only top-level categories here.",
 		commonMistakes: [
+			"Giving a control in search or actions a fixed id — both are rendered twice while the mobile menu is open. Name it with aria-label instead of <Label htmlFor>.",
 			"Including the entire category tree — keep to ~3–6 top-level categories; deeper navigation lives on the category page.",
 			"Putting raw <a> tags in actions instead of <Button asChild><a>…</a></Button>, losing button styling.",
 			"Forgetting the logo links to '/' — wrap the logo node in an anchor.",
 		],
 		relatedComponents: ["marketing-header", "commerce-category", "commerce-category-filters", "input", "button"],
 		accessibilityNotes:
-			"The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Categories are real anchors with visible focus rings. Search and cart actions live both in the desktop bar and inside the mobile panel.",
-		tokenBudget: 944,
+			"The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Escape closes the menu and returns focus to the toggle; following a link closes it too. Categories are real anchors with visible focus rings. Search and cart actions live both in the desktop bar and inside the mobile panel.",
+		tokenBudget: 1028,
 	},
 	tags: ["block", "commerce", "store-nav", "navigation", "storefront"],
 };

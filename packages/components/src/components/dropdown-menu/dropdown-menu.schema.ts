@@ -34,7 +34,7 @@ export const dropdownMenuSchema: ComponentSchemaDefinition = {
 	slots: [
 		{
 			name: "children",
-			description: "DropdownMenuTrigger + DropdownMenuContent (with Items, CheckboxItems, etc.)",
+			description: "DropdownMenuTrigger + DropdownMenuContent (with Items, CheckboxItems, etc.). For a sub-menu: DropdownMenuSub with DropdownMenuSubTrigger + DropdownMenuSubContent.",
 			required: true,
 			acceptedTypes: ["ReactNode"],
 		},
@@ -66,7 +66,7 @@ export const dropdownMenuSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["select", "context-menu", "popover"],
 		accessibilityNotes:
 			"Full keyboard navigation: arrow keys, Home, End, typeahead, Escape. Radix handles role='menu', role='menuitem', and aria-labelledby.",
-		tokenBudget: 676,
+		tokenBudget: 695,
 	},
 	tags: ["dropdown", "menu", "actions", "overflow", "contextual"],
 };

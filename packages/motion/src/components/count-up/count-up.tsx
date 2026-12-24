@@ -13,7 +13,7 @@ export interface CountUpProps {
 	duration?: number;
 	delay?: number;
 	easing?: EasingName | string;
-	/** Custom formatter for the displayed number (e.g. `Intl.NumberFormat`). */
+	/** Custom formatter for the displayed number, for example another locale. */
 	format?: (value: number) => string;
 	/** Decimal places when no `format` is supplied. Defaults to 0. */
 	decimals?: number;
@@ -22,7 +22,8 @@ export interface CountUpProps {
 	as?: "span" | "div" | "strong" | "b";
 }
 
-const integerFormat = new Intl.NumberFormat();
+// A fixed locale, so server and browser render the same text.
+const integerFormat = new Intl.NumberFormat("en-US");
 
 /**
  * Tweens a number from `from` (default 0) to `to` over `duration`. Uses
@@ -31,7 +32,7 @@ const integerFormat = new Intl.NumberFormat();
  * `prefers-reduced-motion` (snaps to `to`).
  *
  * Pass a `format` callback for currency, percent, or compact units;
- * defaults to locale-grouped integer rendering. The component renders
+ * the default is a grouped integer in `en-US`. The component renders
  * a span by default; switch via `as` for headings/strong contexts.
  */
 export function CountUp({
@@ -51,7 +52,8 @@ export function CountUp({
 	const display = format
 		? format(current)
 		: decimals === 0
-			? integerFormat.format(Math.round(current))
+			? // Adding 0 turns -0 into 0, which would print as "-0".
+				integerFormat.format(Math.round(current) + 0)
 			: current.toFixed(decimals);
 	return <Tag className={className}>{display}</Tag>;
 }

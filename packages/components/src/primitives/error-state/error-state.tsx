@@ -34,7 +34,7 @@ const errorIconWrapperVariants = cva(
 export interface ErrorStateProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
 		VariantProps<typeof errorStateVariants> {
-	/** Forwarded ref onto the alert region. */
+	/** Forwarded ref onto the alert region. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Optional icon (typically an alert / x-circle SVG). */
 	icon?: React.ReactNode;

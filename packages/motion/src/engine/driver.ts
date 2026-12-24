@@ -36,6 +36,9 @@ export interface Driver {
  */
 function fromAnimation(anim: Animation): RunningAnimation {
 	const finished: Promise<void> = (anim.finished as Promise<unknown>).then(() => undefined);
+	// Cancelling rejects `finished`. Mark it handled so an unmount is not an
+	// uncaught error; callers that await it still see the rejection.
+	finished.catch(() => undefined);
 	return {
 		finished,
 		pause: () => anim.pause(),

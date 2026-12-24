@@ -26,6 +26,9 @@ const HOST_ALLOWLIST = new Set(["hex-core.dev", "www.hex-core.dev", "localhost",
 /** Inputs we accept as the "value" half of a token override URL param. */
 const TRIPLET_PATTERN = /^[\d.]+\s+[\d.]+%\s+[\d.]+%$/;
 
+/** Token names end up in generated code, so nothing else is let through. */
+const TOKEN_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+
 export interface StudioParse {
 	/** Slug of the preset to extend (validated by caller against the registry). */
 	base: string;
@@ -101,6 +104,10 @@ export function parseStudioUrl(input: string): StudioParse {
 			continue;
 		}
 		const [, tokenName, mode] = match;
+		if (!TOKEN_NAME_PATTERN.test(tokenName)) {
+			result.warnings.push(`"${tokenName}" is not a valid token name, so it was ignored.`);
+			continue;
+		}
 		const triplet = decodeTriplet(rawValue);
 		if (!triplet) {
 			result.warnings.push(

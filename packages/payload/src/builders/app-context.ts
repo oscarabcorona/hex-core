@@ -612,11 +612,15 @@ export function buildAppContext(input: AppContextInput): string {
 			lines.push("");
 			lines.push(r.summary);
 			lines.push("");
-			lines.push("**Steps:**");
-			for (let i = 0; i < r.steps.length; i++) {
-				const s = r.steps[i];
-				lines.push(`${i + 1}. \`${s.component}\` — ${s.reason} _(${s.role})_`);
-			}
+			// A page recipe has no steps: its plan is the layout and the sections.
+			if (r.layout) lines.push(`**Layout:** ${r.layout}`, "");
+			if (r.theme) lines.push(`**Theme preset:** \`${r.theme.preset}\``, "");
+			const [heading, entries] =
+				r.kind === "page"
+					? ["**Sections:**", r.sections.map((s) => ({ slug: s.block, why: s.intent, role: s.role }))]
+					: ["**Steps:**", r.steps.map((s) => ({ slug: s.component, why: s.reason, role: s.role }))];
+			lines.push(heading);
+			entries.forEach((e, i) => lines.push(`${i + 1}. \`${e.slug}\` — ${e.why} _(${e.role})_`));
 			if (r.checklist.length > 0) {
 				lines.push("");
 				lines.push("**Checklist:**");

@@ -21,6 +21,18 @@ export const inputOTPSchema: ComponentSchemaDefinition = {
 			description: "Controlled value — the current entered string",
 		},
 		{
+			name: "defaultValue",
+			type: "string",
+			required: false,
+			description: "Initial code for uncontrolled usage. A form reset goes back to it.",
+		},
+		{
+			name: "placeholder",
+			type: "string",
+			required: false,
+			description: "One character per slot, such as 000000, shown until something is typed",
+		},
+		{
 			name: "onChange",
 			type: "function",
 			required: false,
@@ -82,8 +94,8 @@ export const inputOTPSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["input", "form"],
 		accessibilityNotes:
-			"input-otp manages a single hidden <input> so screen readers hear one field of N characters. Each slot is a visual representation. The active slot gets a focus ring via the ring token.",
-		tokenBudget: 902,
+			"input-otp manages a single hidden <input> so screen readers hear one field of N characters. Each slot is a visual representation. The active slot gets a focus ring via the ring token. Slots run left to right in right-to-left pages too.",
+		tokenBudget: 983,
 	},
 	tags: ["input-otp", "otp", "verification", "2fa", "code", "pin"],
 };

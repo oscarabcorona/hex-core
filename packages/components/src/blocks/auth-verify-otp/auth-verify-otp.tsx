@@ -1,5 +1,6 @@
 "use client";
 
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import * as React from "react";
 import { Alert, AlertDescription, AlertTitle } from "../../components/alert/alert.js";
 import {
@@ -10,6 +11,7 @@ import {
 import { Button } from "../../primitives/button/button.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter, AuthOtpIntent } from "../_shared/auth-adapter.js";
+import { sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthVerifyOtpProps {
 	adapter: AuthAdapter;
@@ -23,20 +25,25 @@ export interface AuthVerifyOtpProps {
 	onSuccess?: (redirect: string | undefined) => void;
 }
 
-const HEADINGS: Record<AuthOtpIntent, { title: string; description: string }> = {
+const HEADINGS: Record<AuthOtpIntent, { title: string; description: (length: number) => string }> = {
 	"sign-in": {
 		title: "Enter your sign-in code",
-		description: "We sent a 6-digit code to your email or phone. Enter it below to sign in.",
+		description: (length) =>
+			`We sent a ${length}-digit code to your email or phone. Enter it below to sign in.`,
 	},
 	"verify-email": {
 		title: "Verify your email",
-		description: "Enter the 6-digit code we sent to confirm your email address.",
+		description: (length) =>
+			`Enter the ${length}-digit code we sent to confirm your email address.`,
 	},
 	mfa: {
 		title: "Two-factor authentication",
-		description: "Enter the 6-digit code from your authenticator app.",
+		description: (length) => `Enter the ${length}-digit code from your authenticator app.`,
 	},
 };
+
+const VERIFY_FAILED = "Couldn’t verify code";
+const RESEND_FAILED = "Couldn’t resend the code";
 
 /**
  * One-time-code verification page. Renders an `InputOTP` of `length` slots
@@ -56,7 +63,7 @@ export function AuthVerifyOtp({
 	const [submitting, setSubmitting] = React.useState(false);
 	const [resending, setResending] = React.useState(false);
 	const [cooldownLeft, setCooldownLeft] = React.useState(0);
-	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
+	const [error, setError] = React.useState<{ title: string; message: string } | null>(null);
 	// Dedup guard for the auto-submit effect.
 	//
 	// The effect depends on `submitting` so it can short-circuit while a
@@ -67,6 +74,7 @@ export function AuthVerifyOtp({
 	// `setCode("")`) so the user can re-enter the same digits without the
 	// guard short-circuiting.
 	const lastSubmittedRef = React.useRef<string>("");
+	useKeepFocus(resending);
 
 	React.useEffect(() => {
 		if (cooldownLeft <= 0) return;
@@ -81,29 +89,28 @@ export function AuthVerifyOtp({
 					"[AuthVerifyOtp] adapter.verifyOtp is not implemented — wire it up before exposing the form.",
 				);
 				setError({
-					code: "unimplemented",
+					title: VERIFY_FAILED,
 					message: "Verification is currently unavailable. Please try again later.",
 				});
 				return;
 			}
 			setError(null);
 			setSubmitting(true);
-			try {
-				const result = await adapter.verifyOtp({ code: codeToSubmit, intent });
-				if (!result.ok) {
-					setError(
-						result.error ?? { code: "unknown", message: "Couldn't verify code." },
-					);
-					// Reset both the visible value and the dedup ref so the user can
-					// re-enter the same digits without the effect short-circuiting.
-					setCode("");
-					lastSubmittedRef.current = "";
-					return;
-				}
-				onSuccess?.(result.redirect);
-			} finally {
-				setSubmitting(false);
+			const result = await sendAuthRequest(() =>
+				adapter.verifyOtp?.({ code: codeToSubmit, intent }),
+			).finally(() => setSubmitting(false));
+			if (!result.ok) {
+				setError({
+					title: VERIFY_FAILED,
+					message: result.error?.message ?? "Check the code and try again.",
+				});
+				// Reset both the visible value and the dedup ref so the user can
+				// re-enter the same digits without the effect short-circuiting.
+				setCode("");
+				lastSubmittedRef.current = "";
+				return;
 			}
+			onSuccess?.(result.redirect);
 		},
 		[adapter, intent, onSuccess],
 	);
@@ -120,29 +127,29 @@ export function AuthVerifyOtp({
 	}, [code, length, submitting, handleSubmit]);
 
 	async function handleResend() {
+		if (cooldownLeft > 0) return;
 		if (!adapter.resendOtp) {
 			console.warn(
 				"[AuthVerifyOtp] adapter.resendOtp is not implemented — hide the resend button or wire the method.",
 			);
 			setError({
-				code: "unimplemented",
+				title: RESEND_FAILED,
 				message: "Resending is currently unavailable. Please try again later.",
 			});
 			return;
 		}
 		setError(null);
 		setResending(true);
-		try {
-			const result = await adapter.resendOtp({ intent });
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Couldn't resend code." });
-				return;
-			}
-			setCooldownLeft(resendCooldownSeconds);
-			setCode("");
-		} finally {
-			setResending(false);
+		const result = await sendAuthRequest(() => adapter.resendOtp?.({ intent })).finally(() => setResending(false));
+		if (!result.ok) {
+			setError({
+				title: RESEND_FAILED,
+				message: result.error?.message ?? "Please try again.",
+			});
+			return;
 		}
+		setCooldownLeft(resendCooldownSeconds);
+		setCode("");
 	}
 
 	const heading = HEADINGS[intent];
@@ -158,12 +165,12 @@ export function AuthVerifyOtp({
 			<div className="w-full max-w-sm space-y-6">
 				<header className="space-y-2 text-center">
 					<h1 className="text-2xl font-semibold tracking-tight">{heading.title}</h1>
-					<p className="text-sm text-muted-foreground">{heading.description}</p>
+					<p className="text-sm text-muted-foreground">{heading.description(length)}</p>
 				</header>
 
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t verify code</AlertTitle>
+						<AlertTitle>{error.title}</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}
@@ -172,8 +179,15 @@ export function AuthVerifyOtp({
 					<InputOTP
 						maxLength={length}
 						value={code}
-						onChange={setCode}
-						disabled={submitting}
+						// input-otp handles a paste itself, even in a read-only field.
+						onChange={(value) => {
+							if (!submitting) setCode(value);
+						}}
+						// Not disabled: that would drop focus, and with it the next code.
+						readOnly={submitting}
+						containerClassName={submitting ? "opacity-50" : undefined}
+						pattern={REGEXP_ONLY_DIGITS}
+						pasteTransformer={(text) => text.replace(/\D/g, "")}
 						aria-label="One-time code"
 					>
 						<InputOTPGroup>
@@ -189,8 +203,11 @@ export function AuthVerifyOtp({
 							variant="ghost"
 							size="sm"
 							onClick={handleResend}
-							disabled={resending || cooldownLeft > 0 || submitting}
+							disabled={resending || submitting}
 							loading={resending}
+							// Not `disabled`: that would drop the focus of whoever just pressed it.
+							aria-disabled={cooldownLeft > 0 || undefined}
+							className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
 						>
 							{cooldownLabel}
 						</Button>

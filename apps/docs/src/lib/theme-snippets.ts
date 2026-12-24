@@ -1,4 +1,4 @@
-import { defaultTheme, generateThemeCssV4 } from "@hex-core/tokens";
+import { defaultTheme, generateGlobalsCss, generateThemeCssV4 } from "@hex-core/tokens";
 
 /**
  * CSS snippets for the theming docs, derived from the theme itself.
@@ -53,6 +53,9 @@ const isRampEntry = (name: string): boolean =>
 /** True for the layout / motion tokens that come from `sharedTokens`. */
 const isLayoutToken = (name: string): boolean =>
 	/^(space|gap|container-prose|control-height|text|duration)-/.test(name);
+
+/** The complete Tailwind v4 `globals.css`, exactly as `hex init` writes it. */
+export const GLOBALS_CSS_SNIPPET = generateGlobalsCss(defaultTheme, { target: "v4" });
 
 /** The raw colour ramp every semantic token is drawn from. */
 export const RAMP_SNIPPET = only(block(":root"), isRampEntry);

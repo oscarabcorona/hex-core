@@ -71,12 +71,15 @@ export function authDescription(showcase: AuthShowcase): string {
 export function authMetadata(slug: string): {
 	title: { absolute: string };
 	description: string;
+	robots: { index: false };
 } {
 	const showcase = getAuthShowcase(slug);
 	if (!showcase) throw new Error(`No auth showcase registered for "${slug}"`);
 	return {
 		title: { absolute: `${showcase.title} — Hex Core` },
 		description: authDescription(showcase),
+		// Sample content, not something to find in a search engine.
+		robots: { index: false },
 	};
 }
 

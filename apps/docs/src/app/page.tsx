@@ -100,13 +100,13 @@ function Hero({ componentCount }: { componentCount: number }) {
 			<div className="mt-10 flex flex-wrap items-center justify-center gap-3">
 				<Link
 					href="/docs/getting-started"
-					className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow transition-all duration-200 ease-out hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
+					className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow transition-all duration-200 ease-out hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
 				>
 					Get started
 				</Link>
 				<Link
 					href="/docs"
-					className="inline-flex h-10 items-center justify-center rounded-md border bg-background px-5 text-sm font-medium text-foreground transition-all duration-200 ease-out hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
+					className="inline-flex h-10 items-center justify-center rounded-md border bg-background px-5 text-sm font-medium text-foreground transition-all duration-200 ease-out hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
 				>
 					Browse components
 				</Link>
@@ -147,7 +147,10 @@ function InstallCta() {
 			<p className="mt-2 text-sm text-muted-foreground">
 				Copy any component into your project. No npm dependency.
 			</p>
-			<pre className="mx-auto mt-6 inline-block rounded-lg border bg-card px-4 py-3 text-left font-mono text-sm">
+			<pre
+				tabIndex={0}
+				className="mx-auto mt-6 inline-block max-w-full overflow-x-auto rounded-lg border bg-card px-4 py-3 text-left font-mono text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+			>
 				<code>{installCommand(SAMPLE_COMPONENT_SLUG)}</code>
 			</pre>
 		</section>

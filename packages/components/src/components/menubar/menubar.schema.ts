@@ -3,7 +3,7 @@ import type { ComponentSchemaDefinition } from "@hex-core/registry";
 export const menubarSchema: ComponentSchemaDefinition = {
 	name: "menubar",
 	displayName: "Menubar",
-	description: "Desktop-app style menu bar (File / Edit / View). Horizontal menu strip with nested dropdowns.",
+	description: "Desktop-app style menu bar (File / Edit / View). Horizontal menu strip with a dropdown for each entry.",
 	category: "component",
 	subcategory: "navigation",
 	props: [
@@ -39,12 +39,12 @@ export const menubarSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Using for website navigation (user expectations don't match)",
 			"Missing shortcuts (expected affordance in menubar UX)",
-			"Deeply nested sub-menus (>2 levels feels labyrinthine)",
+			"Looking for sub-menus: there are none, use another MenubarMenu or a DropdownMenu",
 		],
 		relatedComponents: ["navigation-menu", "dropdown-menu"],
 		accessibilityNotes:
 			"Full WAI-ARIA menubar pattern: arrow keys navigate menus, Enter/Space opens, Escape closes. Radix handles roles and state.",
-		tokenBudget: 831,
+		tokenBudget: 841,
 	},
 	tags: ["menubar", "menu", "desktop", "app-shell", "navigation"],
 };

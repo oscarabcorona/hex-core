@@ -98,8 +98,8 @@ export const kanbanSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["dnd", "card", "data-table"],
 		accessibilityNotes:
-			"@dnd-kit's KeyboardSensor is wired by default — Tab to focus a card, Space/Enter to pick up, arrow keys to move (within or across columns), Space/Enter to drop, Escape to cancel. Live-region announcements describe drag state for screen readers. The drag-handle visual is the entire card; consumers can override the cursor via className.",
-		tokenBudget: 460,
+			"@dnd-kit's KeyboardSensor is wired by default — Tab to focus a card, Space/Enter to pick up, arrow keys to move (within or across columns), Space/Enter to drop, Escape to cancel. Keys pressed in controls inside a card are left alone. By touch, a short press picks a card up. Live-region announcements describe drag state for screen readers. The drag-handle visual is the entire card; consumers can override the cursor via className.",
+		tokenBudget: 1196,
 	},
 	tags: ["kanban", "board", "dnd", "sortable", "drag-and-drop", "project-management"],
 };

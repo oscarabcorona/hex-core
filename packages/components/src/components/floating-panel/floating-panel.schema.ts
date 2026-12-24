@@ -122,7 +122,7 @@ export const floatingPanelSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the panel. Null while closed.",
+			description: "Ref to the panel. Null while closed. Needs React 19.",
 		},
 	],
 	variants: [],

@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { toAsciiDigits } from "../../_shared/ascii-digits.js";
 import { useFormReset } from "../../_shared/use-form-reset.js";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group/input-group.js";
+import { cn } from "../../lib/utils.js";
+import { Input } from "../../primitives/input/input.js";
+import { InputGroup, InputGroupAddon, inputGroupInputClasses } from "../input-group/input-group.js";
 
 /** A country the {@link PhoneInput} selector offers. */
 export interface PhoneInputCountry {
@@ -70,15 +73,42 @@ export const PHONE_INPUT_COUNTRIES: readonly PhoneInputCountry[] = [
 	{ code: "AE", name: "United Arab Emirates", dialCode: "971", trunkPrefix: "0" },
 ];
 
+/** Countries where a number starting with 00 is not, or not only, dialled abroad with 00. */
+const OTHER_EXIT_CODES = new Set(["AU", "BR", "CO", "HK", "ID", "JP", "KE", "KR", "NG", "SG"]);
+
+/**
+ * Read text that carries its own calling code, after a plus sign or after 00.
+ * @param country - Selected country, which decides whether 00 means that.
+ * @param text - Text as typed.
+ * @returns The text starting with a plus sign, or undefined for a national number.
+ */
+function toInternational(country: PhoneInputCountry | undefined, text: string): string | undefined {
+	const trimmed = text.trimStart();
+	if (trimmed.startsWith("+")) return trimmed;
+	if (!trimmed.startsWith("00") || OTHER_EXIT_CODES.has(country?.code ?? "")) return undefined;
+	return `+${trimmed.slice(2)}`;
+}
+
+/**
+ * Keep the characters a phone number is written with. Arabic-Indic, Persian and
+ * full-width digits become ASCII ones.
+ * @param text - Text from the input.
+ * @returns The cleaned text.
+ */
+function cleanText(text: string): string {
+	return toAsciiDigits(text).replace(/[^\d\s()+./-]/g, "");
+}
+
 /**
  * Build the E.164 text for what is in the number input.
  * @param country - Selected country.
- * @param text - Text as typed. A leading plus means it carries its own calling code.
+ * @param text - Text as typed.
  * @returns `+` and digits, or an empty string when there is no number yet.
  */
 function toE164(country: PhoneInputCountry | undefined, text: string): string {
-	const digits = text.replace(/\D/g, "");
-	if (text.trimStart().startsWith("+")) return digits === "" ? "" : `+${digits}`;
+	const international = toInternational(country, text);
+	const digits = (international ?? text).replace(/\D/g, "");
+	if (international !== undefined) return digits === "" ? "" : `+${digits}`;
 	const trunk = country?.trunkPrefix;
 	const national = trunk && digits.startsWith(trunk) ? digits.slice(trunk.length) : digits;
 	return national === "" ? "" : `+${country?.dialCode ?? ""}${national}`;
@@ -122,7 +152,7 @@ function stripDialCode(text: string, dialCode: string): string {
 /** Props for {@link PhoneInput}. */
 export interface PhoneInputProps extends Omit<
 	React.ComponentProps<"input">,
-	"value" | "defaultValue" | "onChange" | "type" | "size"
+	"value" | "defaultValue" | "type" | "size"
 > {
 	/** Controlled number in E.164 form, such as `"+442079460958"`, or `""`. */
 	value?: string;
@@ -130,6 +160,8 @@ export interface PhoneInputProps extends Omit<
 	defaultValue?: string;
 	/** Called with the E.164 text on every change. It is not checked to be a real number. */
 	onValueChange?: (value: string) => void;
+	/** Called with the text input's own change event. Use `onValueChange` for the number. */
+	onChange?: React.ChangeEventHandler<HTMLInputElement>;
 	/** Controlled country code. */
 	country?: string;
 	/** Country selected at first, when the value does not already decide it. */
@@ -144,7 +176,7 @@ export interface PhoneInputProps extends Omit<
 	validationMessage?: string;
 	/** Extra classes for the outer group, for example a width. */
 	className?: string;
-	/** Ref to the number input. */
+	/** Ref to the number input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -174,6 +206,7 @@ export function PhoneInput({
 	disabled,
 	readOnly,
 	className,
+	onChange,
 	ref,
 	...props
 }: PhoneInputProps) {
@@ -270,9 +303,10 @@ export function PhoneInput({
 					onChange={(event) => {
 						const next = countries.find((item) => item.code === event.currentTarget.value);
 						// A number typed with its own calling code would keep the old one.
-						update(next, text.startsWith("+") ? "" : text);
+						update(next, toInternational(country, text) === undefined ? text : "");
 					}}
-					className="peer absolute inset-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
+					// 16px text on phones, or iOS zooms in when the list opens.
+					className="peer absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0 disabled:cursor-not-allowed md:text-sm"
 				>
 					{countries.map((item) => (
 						<option key={item.code} value={item.code}>
@@ -285,10 +319,11 @@ export function PhoneInput({
 					className="pointer-events-none absolute inset-0.5 rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
 				/>
 			</InputGroupAddon>
-			<InputGroupInput
+			<Input
 				autoComplete="tel"
 				{...props}
 				ref={inputRef}
+				data-input-group-control=""
 				type="tel"
 				form={form}
 				required={required}
@@ -296,13 +331,26 @@ export function PhoneInput({
 				readOnly={readOnly}
 				value={text}
 				onChange={(event) => {
-					const next = event.currentTarget.value.replace(/[^\d\s()+./-]/g, "");
-					const isInternational = next.trimStart().startsWith("+");
-					const match = isInternational ? matchCountry(countries, next, country) : undefined;
-					if (match) update(match, stripDialCode(next, match.dialCode));
+					const input = event.currentTarget;
+					const next = cleanText(input.value);
+					if (next !== input.value) {
+						// Written now, so React finds nothing to change and leaves the
+						// caret where it is put here.
+						const caret = input.selectionStart ?? input.value.length;
+						const before = cleanText(input.value.slice(0, caret)).length;
+						input.value = next;
+						input.setSelectionRange(before, before);
+					}
+					onChange?.(event);
+					const international = toInternational(country, next);
+					const match =
+						international === undefined
+							? undefined
+							: matchCountry(countries, international, country);
+					if (match) update(match, stripDialCode(international ?? "", match.dialCode));
 					else update(country, next);
 				}}
-				className="tabular-nums"
+				className={cn(inputGroupInputClasses, "tabular-nums")}
 			/>
 			{name ? (
 				<input type="hidden" name={name} form={form} value={value} disabled={disabled} />

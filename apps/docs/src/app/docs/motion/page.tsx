@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CodeBlock } from "../../../components/code-block";
 import { DocSection, InlineCode } from "../../../components/doc-section";
 import { DocsPage } from "../../../components/docs-page";
+import { ScrollRegion } from "../../../components/scroll-region";
 
 export const metadata = {
 	title: "Motion",
@@ -166,7 +167,7 @@ export default function MotionPage() {
 					<InlineCode>hex-core-motion</InlineCode> SKILL.md so AI agents reach for the
 					same answers.
 				</p>
-				<div className="overflow-hidden rounded-md border">
+				<ScrollRegion label="Decision tree">
 					<table className="w-full text-left text-sm">
 						<thead className="bg-muted text-xs font-medium">
 							<tr>
@@ -185,7 +186,7 @@ export default function MotionPage() {
 							))}
 						</tbody>
 					</table>
-				</div>
+				</ScrollRegion>
 				<p className="text-sm leading-6">
 					Imperative example using <InlineCode>useAnimate</InlineCode>:
 				</p>
@@ -202,7 +203,7 @@ export default function MotionPage() {
 					then{" "}
 					<InlineCode>{`import { FadeIn } from "@hex-core/motion"`}</InlineCode>.
 				</p>
-				<div className="overflow-hidden rounded-md border">
+				<ScrollRegion label="Catalog">
 					<table className="w-full text-left text-sm">
 						<thead className="bg-muted text-xs font-medium">
 							<tr>
@@ -228,7 +229,7 @@ export default function MotionPage() {
 							))}
 						</tbody>
 					</table>
-				</div>
+				</ScrollRegion>
 			</DocSection>
 
 			<DocSection id="tokens" title="Easing + duration tokens">
@@ -237,7 +238,7 @@ export default function MotionPage() {
 					easing string. <strong>Always prefer named tokens</strong> over inline cubic-
 					beziers so a theme swap propagates to every animation.
 				</p>
-				<div className="overflow-hidden rounded-md border">
+				<ScrollRegion label="Easing tokens">
 					<table className="w-full text-left text-sm">
 						<thead className="bg-muted text-xs font-medium">
 							<tr>
@@ -260,11 +261,11 @@ export default function MotionPage() {
 							))}
 						</tbody>
 					</table>
-				</div>
+				</ScrollRegion>
 				<p className="text-sm leading-6">
 					Durations are plain millisecond numbers. The{" "}
 					<InlineCode>@hex-core/tokens</InlineCode> design layer ships{" "}
-					<InlineCode>--duration-fast</InlineCode> (~120ms),{" "}
+					<InlineCode>--duration-fast</InlineCode> (~150ms),{" "}
 					<InlineCode>--duration-normal</InlineCode> (~200ms), and{" "}
 					<InlineCode>--duration-slow</InlineCode> (~300ms) so CSS-driven motion stays
 					consistent with JS-driven motion.

@@ -38,7 +38,7 @@ export interface MentionsProps
 		React.TextareaHTMLAttributes<HTMLTextAreaElement>,
 		"value" | "defaultValue" | "onChange" | "children"
 	> {
-	/** Forwarded ref onto the textarea. */
+	/** Forwarded ref onto the textarea. Needs React 19. */
 	ref?: React.Ref<HTMLTextAreaElement>;
 	/** What can be mentioned. Filtered by the text typed after the trigger. */
 	options: MentionOption[];
@@ -361,7 +361,8 @@ export function Mentions({
 		pickedRef.current.set(option.value, option);
 		const end = query.start + trigger.length + query.text.length;
 		const text = `${trigger}${option.label}`;
-		const gap = /^\s/.test(value.slice(end)) ? "" : " ";
+		// Not a line break: the caret goes after the gap and has to stay on this line.
+		const gap = /^[^\S\r\n]/.test(value.slice(end)) ? "" : " ";
 		updateQuery(null);
 		isPickingRef.current = true;
 		replaceText(textarea, query.start, end, text + gap);
@@ -377,7 +378,9 @@ export function Mentions({
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
 		onKeyDown?.(event);
 		// While an input method is composing, these keys belong to it.
-		if (event.defaultPrevented || !open || !active || event.nativeEvent.isComposing) return;
+		// Safari ends the composition before its last key, which then only has code 229.
+		const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+		if (event.defaultPrevented || !open || !active || isComposing) return;
 		const index = enabled.indexOf(active);
 		switch (event.key) {
 			case "ArrowDown":
@@ -434,7 +437,7 @@ export function Mentions({
 					aria-haspopup="listbox"
 					aria-controls={open ? listId : undefined}
 					aria-activedescendant={activeId}
-					className={cn("aria-invalid:border-destructive", className)}
+					className={cn("aria-[invalid=true]:border-destructive", className)}
 					onChange={(event) => {
 						change(event.target.value);
 						if (!isPickingRef.current) readQuery(event.target);
@@ -481,7 +484,8 @@ export function Mentions({
 						className={cn(
 							"flex min-h-8 cursor-pointer select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm",
 							"transition-colors duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-							option === active && "bg-accent text-accent-foreground",
+							option === active &&
+								"bg-accent text-accent-foreground forced-colors:[outline:2px_solid_CanvasText] forced-colors:-outline-offset-2",
 							option.disabled && "cursor-not-allowed opacity-50",
 						)}
 					>

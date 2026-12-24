@@ -62,4 +62,9 @@ describe("Highlight", () => {
 		expect(ref.current).toHaveClass("outer");
 		expect(screen.getByText("b")).toHaveClass("inner");
 	});
+
+	it("keeps a long match whole when a shorter one starts inside it", () => {
+		expect(marksIn("abcdef x", ["abcdef", "bc", "ef", "x"])).toEqual(["abcdef", "x"]);
+		expect(marksIn("abab", "ab")).toEqual(["abab"]);
+	});
 });

@@ -1,4 +1,5 @@
 import type { Prop } from "@hex-core/registry";
+import { ScrollRegion } from "./scroll-region";
 
 /**
  * Renders a component's prop interface as an API reference table. Required
@@ -11,7 +12,7 @@ export function PropsTable({ props }: { props: Prop[] }) {
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-lg border">
+		<ScrollRegion label="Props">
 			<table className="w-full text-sm">
 				<thead>
 					<tr className="border-b bg-muted/50">
@@ -52,7 +53,7 @@ export function PropsTable({ props }: { props: Prop[] }) {
 					))}
 				</tbody>
 			</table>
-		</div>
+		</ScrollRegion>
 	);
 }
 

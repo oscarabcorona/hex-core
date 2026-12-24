@@ -129,4 +129,12 @@ describe("Matrix", () => {
 		const { container } = render(<Matrix nodes={sampleNodes} matrix={shortValues} />);
 		expect(container.querySelectorAll("[data-hex-matrix-cell]").length).toBe(16);
 	});
+
+	it.each([Number.NaN, Number.POSITIVE_INFINITY])("keeps the other cells' shades when one value is %s", (bad) => {
+		const { container } = render(<Matrix nodes={sampleNodes.slice(0, 2)} matrix={[[1, bad], [3, 4]]} />);
+		const shades = Array.from(container.querySelectorAll("[data-hex-matrix-cell] rect"), (rect) =>
+			Number(rect.getAttribute("fill-opacity")),
+		);
+		expect(shades.map((shade) => shade.toFixed(2))).toEqual(["0.30", "0.08", "0.73", "0.95"]);
+	});
 });

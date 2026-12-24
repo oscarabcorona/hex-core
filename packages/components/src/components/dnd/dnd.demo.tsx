@@ -50,7 +50,7 @@ function SortableCard({ item }: { item: Item }) {
 			{...attributes}
 			{...listeners}
 			data-dragging={isDragging}
-			className="cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+			className="cursor-grab active:cursor-grabbing focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
 		>
 			<Card>
 				<CardHeader>

@@ -16,7 +16,7 @@ import { sharedTokens } from "./shared.js";
 const palette = {
 	// Ember — terracotta brand.
 	"ember-400": "16 65% 52%",
-	"ember-500": "16 65% 48%",
+	"ember-500": "16 65% 45%",
 
 	// Sand — warm light neutrals.
 	"sand-0": "0 0% 100%",
@@ -119,7 +119,7 @@ export const emberTheme: Theme = {
 			popover: ref("bark-925"),
 			"popover-foreground": ref("sand-100"),
 			primary: ref("ember-400"),
-			"primary-foreground": ref("sand-0"),
+			"primary-foreground": ref("bark-950"),
 			secondary: ref("bark-850"),
 			"secondary-foreground": ref("sand-100"),
 			muted: ref("bark-850"),

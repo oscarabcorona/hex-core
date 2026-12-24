@@ -3,6 +3,7 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../input/input.js";
 
@@ -10,7 +11,7 @@ const stepperClasses = cn(
 	"inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground",
 	"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 	"hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
-	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+	"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 	"active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
 	"[&_svg]:size-3.5 [&_svg]:shrink-0",
 );
@@ -48,7 +49,7 @@ export interface NumberFieldProps extends Omit<
 	hideSteppers?: boolean;
 	/** Extra classes for the outer wrapper, for example a width. */
 	className?: string;
-	/** Ref to the text input. */
+	/** Ref to the text input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -110,22 +111,7 @@ export function NumberField({
 	const refocusRef = React.useRef(false);
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	// Follows the element when a reset replaces it.
-	const attachRef = React.useCallback(
-		(node: HTMLInputElement | null) => {
-			inputRef.current = node;
-			if (typeof ref !== "function") {
-				if (ref) ref.current = node;
-				return undefined;
-			}
-			const cleanup = ref(node);
-			if (typeof cleanup !== "function") return undefined;
-			return () => {
-				inputRef.current = null;
-				cleanup();
-			};
-		},
-		[ref],
-	);
+	const attachRef = useMergedRef(inputRef, ref);
 	const isControlled = value !== undefined;
 
 	// The primitive ignores form resets. A new key makes it start over from the
@@ -182,7 +168,7 @@ export function NumberField({
 							aria-valuemax={max}
 							aria-valuetext={state.inputValue || undefined}
 							className={cn(
-								"tabular-nums aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+								"tabular-nums aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 								!hideSteppers && "pe-[4.25rem]",
 							)}
 						/>

@@ -80,13 +80,13 @@ export const quizSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Forgetting `correct: true` on any option in multi-select mode — `allCorrect` will fire as `true` only if picked-set equals correct-set, so a quiz with no correct options reports allCorrect on an empty selection",
 			"Putting the explanation on the wrong option — explanations are intentionally only shown for `correct` / `incorrect` / `missed` cells (not `unanswered`), so a learner sees the explanation for what they missed, what they got wrong, and what they got right",
-			"Re-mounting the Quiz to reset state — that works, but it's cheaper to clear the parent's options key (or pass a controlled `selectedIds` prop in a future iteration)",
+			"Reusing option ids when the question and labels are elements — the answer clears when ids or plain text change, so rich content needs `key={question.id}`",
 			"Long questions or labels exceeding ~60 characters — line-wrapping inside the option list shrinks the click target. Trim or break at a natural punctuation point",
 		],
 		relatedComponents: ["flashcard", "cloze", "image-occlusion", "deck", "spaced-repetition", "radio-group", "checkbox"],
 		accessibilityNotes:
-			"The options list declares role=\"radiogroup\" (single mode) or role=\"group\" (multi mode). Native <input type=\"radio|checkbox\"> handles keyboard navigation (arrow keys for radios, tab+space for checkboxes). The status line uses role=\"status\" + aria-live=\"polite\" so screen readers announce correctness after submit. Each option's data-state encodes correctness for theming AND offers a hook for screen-reader-only labels if a future iteration adds them.",
-		tokenBudget: 1201,
+			"The options list declares role=\"radiogroup\" (single mode) or role=\"group\" (multi mode), named by the question. Native <input type=\"radio|checkbox\"> handles keyboard navigation (arrow keys for radios, tab+space for checkboxes). The status line uses role=\"status\" + aria-live=\"polite\" so screen readers announce correctness after submit. After submit each option also shows its result as text (Correct, Incorrect, Missed), so color is not the only cue.",
+		tokenBudget: 1200,
 	},
 	tags: ["artifact", "study", "quiz", "multiple-choice", "active-recall"],
 };

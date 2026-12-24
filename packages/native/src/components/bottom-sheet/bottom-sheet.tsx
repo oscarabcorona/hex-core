@@ -56,6 +56,38 @@ export interface BottomSheetContentProps
 	portalHost?: string;
 }
 
+/** Props for {@link SlidingPanel}. */
+interface SlidingPanelProps extends ComponentProps<typeof AnimatedView> {
+	/** Where the slide starts, in points below the resting place. */
+	from: number;
+}
+
+/**
+ * The moving part of the sheet. It is its own component so it mounts inside
+ * the portal: the slide then starts on each open, not when the screen loads.
+ * @param props - {@link SlidingPanelProps}, plus what the dialog Slot passes
+ * @returns The animated panel
+ */
+function SlidingPanel({ from, style, ...props }: SlidingPanelProps) {
+	// `useState` with an initialiser, not `useRef(new Animated.Value(…))`:
+	// the latter constructs a fresh Value on every render and throws it away.
+	const [translateY] = useState(() => new Animated.Value(from));
+
+	useEffect(() => {
+		const animation = Animated.timing(translateY, {
+			toValue: 0,
+			duration: SLIDE_DURATION,
+			useNativeDriver: true,
+		});
+		animation.start();
+		return () => {
+			animation.stop();
+		};
+	}, [translateY]);
+
+	return <AnimatedView {...props} style={[{ transform: [{ translateY }] }, style]} />;
+}
+
 /**
  * The sheet panel. Slides up from the bottom edge and pads itself past the
  * home indicator.
@@ -71,21 +103,6 @@ export function BottomSheetContent({
 }: BottomSheetContentProps) {
 	const insets = useSafeAreaInsets();
 	const { height } = useWindowDimensions();
-	// `useState` with an initialiser, not `useRef(new Animated.Value(…))`:
-	// the latter constructs a fresh Value on every render and throws it away.
-	const [translateY] = useState(() => new Animated.Value(height));
-
-	useEffect(() => {
-		const animation = Animated.timing(translateY, {
-			toValue: 0,
-			duration: SLIDE_DURATION,
-			useNativeDriver: true,
-		});
-		animation.start();
-		return () => {
-			animation.stop();
-		};
-	}, [translateY]);
 
 	return (
 		<DialogPrimitive.Portal hostName={portalHost}>
@@ -99,20 +116,18 @@ export function BottomSheetContent({
 				 * dialog semantics are unchanged.
 				 */}
 				<DialogPrimitive.Content asChild {...props}>
-					<AnimatedView
+					<SlidingPanel
+						from={height}
 						className={cn(
 							"w-full gap-4 rounded-t-2xl border-t border-border bg-background px-6 pt-6",
 							className,
 						)}
 						// The consumer's style goes last so it can override the
 						// padding, while the transform is still applied.
-						style={[
-							{ transform: [{ translateY }], paddingBottom: insets.bottom + 24 },
-							style,
-						]}
+						style={[{ paddingBottom: insets.bottom + 24 }, style]}
 					>
 						{children}
-					</AnimatedView>
+					</SlidingPanel>
 				</DialogPrimitive.Content>
 			</DialogPrimitive.Overlay>
 		</DialogPrimitive.Portal>

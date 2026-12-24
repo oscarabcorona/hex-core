@@ -95,7 +95,7 @@ describe("OrgChart", () => {
 	});
 
 	it("declares role=img + non-empty title and desc for screen readers", async () => {
-		const { container } = render(<OrgChart root={sample} />);
+		const { container } = render(<OrgChart root={sample} collapsible={false} />);
 		await waitFor(() => {
 			expect(container.querySelector("[data-hex-org-chart]")).not.toBeNull();
 		});

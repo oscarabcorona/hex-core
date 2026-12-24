@@ -15,7 +15,7 @@ export const avatarGroupSchema: ComponentSchemaDefinition = {
 		{ name: "size", type: "enum", required: false, default: "md", description: "Size of every avatar and how much they overlap.", enumValues: ["sm", "md", "lg"] },
 		{ name: "children", type: "ReactNode", required: true, description: "The avatars, passed directly rather than inside a fragment." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the group." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the group. Needs React 19." },
 	],
 	variants: [
 		{

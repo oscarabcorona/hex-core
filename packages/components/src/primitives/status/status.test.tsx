@@ -33,4 +33,9 @@ describe("Status", () => {
 		expect(ref.current).toHaveClass("text-lg");
 		expect(ref.current).not.toHaveClass("text-sm");
 	});
+
+	it.each(["online", "busy"] as const)("draws the %s dot in forced colors", (status) => {
+		const { container } = render(<Status status={status} />);
+		expect(container.querySelector("[aria-hidden]")).toHaveClass("forced-colors:bg-[CanvasText]");
+	});
 });

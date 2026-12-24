@@ -45,6 +45,7 @@ export const marketingHeroSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "centered",
 			description: "'centered' for a single-column hero, 'split' for copy + media side-by-side on ≥lg.",
+			enumValues: ["centered", "split"],
 		},
 		{
 			name: "className",
@@ -122,7 +123,7 @@ import { Badge, Button } from "@hex-core/components";
 		relatedComponents: ["button", "badge", "marketing-cta", "marketing-feature-grid"],
 		accessibilityNotes:
 			"Renders a single <h1> for the page — don't place another <h1> elsewhere. Decorative media should carry an empty alt or aria-hidden. CTA focus rings come from the Button primitive.",
-		tokenBudget: 1261,
+		tokenBudget: 1277,
 	},
 	tags: ["block", "marketing", "hero", "landing", "header", "cta"],
 };

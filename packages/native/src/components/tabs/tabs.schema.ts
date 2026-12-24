@@ -4,7 +4,8 @@ import { deriveNativeSchema } from "@hex-core/registry";
 export const nativeTabsSchema = deriveNativeSchema(tabsSchema, {
 	description:
 		"A tabbed panel switcher. Controlled only on native — pass value and onValueChange — with each trigger matched to a panel by a shared value.",
-	removeProps: ["defaultValue"],
+	removeProps: ["defaultValue", "orientation"],
+	requireProps: ["value", "onValueChange"],
 	dependencies: {
 		npm: ["@rn-primitives/tabs", "clsx", "tailwind-merge"],
 		internal: ["lib/utils", "lib/text-context"],

@@ -93,7 +93,7 @@ export const comboboxSchema: ComponentSchemaDefinition = {
 			"Don't use for native-select parity on mobile (use BasicSelect). Don't use for multi-select (this component is single-value — use MultiCombobox). Don't use for free text with suggestions (use Autocomplete).",
 		commonMistakes: [
 			"Passing duplicate option values (breaks selection and filtering)",
-			"Two options with identical labels — cmdk dedupes by the Item's filter value (the label here), so one will be dropped from the list",
+			"Two options with the same label — both can be picked, but the user cannot tell them apart",
 			"Using the label as the value — fine if stable, but prefer a short stable `value` string",
 			"Forgetting to bind value + onChange — uncontrolled mode doesn't exist on this wrapper",
 			"Mixing translated labels without keying on value — label changes won't update selection",
@@ -101,8 +101,8 @@ export const comboboxSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["command", "popover", "select", "autocomplete", "multi-combobox", "basic-select"],
 		accessibilityNotes:
-			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList (a useId-stabilized listbox). Pass aria-label or aria-labelledby — combobox does not derive its name from contents.",
-		tokenBudget: 991,
+			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList while open. The current option has aria-checked, and the list opens on it; aria-selected is the highlight. Pass aria-label or aria-labelledby — combobox does not derive its name from contents.",
+		tokenBudget: 1009,
 	},
 	tags: ["combobox", "select", "search", "cmdk", "input"],
 };

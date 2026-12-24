@@ -97,7 +97,7 @@ export const inputSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["label", "textarea", "form", "number-field", "password-field", "search-field", "mask-input", "phone-input", "field", "input-group"],
 		accessibilityNotes:
 			"Always pair with a Label using htmlFor/id. Consider aria-describedby for helper text or error messages.",
-		tokenBudget: 741,
+		tokenBudget: 810,
 	},
 	tags: ["input", "text", "form", "field", "text-field"],
 };

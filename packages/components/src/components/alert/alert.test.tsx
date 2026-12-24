@@ -11,6 +11,15 @@ describe("Alert", () => {
 		expect(root).toHaveClass("text-foreground");
 	});
 
+	it("places the icon by logical side and lets long strings break", () => {
+		render(<Alert data-testid="root">x</Alert>);
+		expect(screen.getByTestId("root")).toHaveClass(
+			"[&>svg]:start-4",
+			"[&>svg~*]:ps-7",
+			"[overflow-wrap:anywhere]",
+		);
+	});
+
 	it("applies the destructive variant classes", () => {
 		render(
 			<Alert variant="destructive" data-testid="root">

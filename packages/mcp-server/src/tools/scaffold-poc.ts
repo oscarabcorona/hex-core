@@ -7,7 +7,7 @@ import {
 	parseMap,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
-import { registry, toolErrorText } from "./_shared.js";
+import { MAX_BRIEF_LENGTH, registry, toolErrorText } from "./_shared.js";
 
 /**
  * Register the `scaffold-poc` tool.
@@ -24,7 +24,7 @@ export function register(server: McpServer): void {
 				"Generate the complete file tree of a standalone runnable Next.js App Router demo app (the POC / 'demo side' of a mapped application): configs, theme globals.css, copied component sources with rewritten imports, and one generated route per page-recipe screen assembled from schema examples. Pass exactly one of brief (mapped via map_application's pipeline), map (a hex.map.json object), or recipe (a page-recipe slug). Returns JSON — no files are written; write the files yourself or run `hex poc` for the CLI equivalent.",
 			inputSchema: z
 				.object({
-					brief: z.string().min(3).optional().describe("Freeform application brief to map and scaffold"),
+					brief: z.string().min(3).max(MAX_BRIEF_LENGTH).optional().describe("Freeform application brief to map and scaffold"),
 					map: z
 						.record(z.string(), z.unknown())
 						.optional()

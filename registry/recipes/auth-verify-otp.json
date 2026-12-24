@@ -99,7 +99,7 @@
     },
     {
       "id": "auth-verify-otp-a11y",
-      "check": "[AuthVerifyOtp] A11y: InputOTP is labeled via aria-label='One-time code' so screen readers know what's being entered. Resend button uses the canonical loading prop (sets aria-busy + disabled). Cooldown countdown is reflected in the visible button label. Errors render in an Alert with role='alert'. The OTP value clears on error so users can re-enter without manually deleting digits.",
+      "check": "[AuthVerifyOtp] A11y: InputOTP is labeled via aria-label='One-time code' so screen readers know what's being entered. Resend button uses the canonical loading prop (sets aria-busy + disabled), and is aria-disabled during the cooldown, so it keeps focus. Cooldown countdown is reflected in the visible button label. Errors render in an Alert with role='alert'. The OTP value clears on error and the field keeps focus, so users can type the next code right away.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -129,7 +129,7 @@
     },
     {
       "id": "input-otp-a11y",
-      "check": "[Input OTP] A11y: input-otp manages a single hidden <input> so screen readers hear one field of N characters. Each slot is a visual representation. The active slot gets a focus ring via the ring token.",
+      "check": "[Input OTP] A11y: input-otp manages a single hidden <input> so screen readers hear one field of N characters. Each slot is a visual representation. The active slot gets a focus ring via the ring token. Slots run left to right in right-to-left pages too.",
       "severity": "warn",
       "source": "derived-a11y"
     },

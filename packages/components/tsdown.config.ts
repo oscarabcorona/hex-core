@@ -17,10 +17,9 @@ import { selfContainedEntries } from "../../tsdown.base.js";
  * directive and are RSC-safe — consumers can render `<Card>...</Card>` in a
  * Server Component without forcing the subtree client-side.
  *
- * Existing `import { Button } from "@hex-core/components"` keeps working via
- * the `index` entry (the barrel re-exports everything). New optimization-aware
- * consumers use `import { Button } from "@hex-core/components/button"` for
- * tree-shake-friendly + RSC-safe deep imports.
+ * `import { Button } from "@hex-core/components"` goes through the `index`
+ * entry, which only re-exports those files (see `mainEntryReExports`), so it
+ * loads the same modules as `@hex-core/components/button`.
  */
 
 const entryFiles = fg.sync(
@@ -37,11 +36,12 @@ const entryFiles = fg.sync(
 		// the rest of the AI Kit through the barrel.
 		"src/hooks/*/*.ts",
 		// Pure helpers — `cn`, the HSL colour utilities, the chart palette.
-		// They have no client dependency, but reaching them through the
-		// barrel does: `dist/index.js` carries a `"use client"` directive, so
-		// a Server Component calling `cn` from it fails at render. Their own
-		// entries (`@hex-core/components/utils`) stay RSC-safe.
+		// They have no client dependency, so a Server Component can call them.
 		"src/lib/*.ts",
+		// Variants kept apart from their client component, so a Server
+		// Component can call them too: `button.js` is a client file, and the
+		// server can't call a function that comes from one.
+		"src/{primitives,components}/*/*-variants.ts",
 	],
 	{
 		// Demos are colocated with their component (one folder holds the
@@ -71,6 +71,13 @@ const entry = Object.fromEntries(
 );
 
 /**
+ * The mock adapter the auth blocks' examples use. Built as a client file: a
+ * server page passes it as a prop to a client block, and React rejects plain
+ * functions there.
+ */
+const authAdapter = { "auth-adapter": "src/blocks/_shared/auth-adapter.ts" };
+
+/**
  * Packages and sibling islands that stay imports instead of being bundled.
  * Shared by the JS and the types builds so both resolve the same graph.
  */
@@ -97,6 +104,7 @@ const neverBundle: (string | RegExp)[] = [
 		// `hex add use-ai-chat` (CLI shows the bundle cost prompt). Externalizing
 		// here keeps consumers who never touch `useAIChat` from paying for it.
 		"@ai-sdk/react",
+		"ai",
 		"d3-chord",
 		"d3-hierarchy",
 		"d3-sankey",
@@ -139,6 +147,30 @@ const codeBlockCopyIsland: Rolldown.Plugin = {
 	},
 };
 
+/** Source file → the flat dist file built from it. */
+const builtFiles = new Map(
+	Object.entries({ ...entry, ...authAdapter }).map(([name, file]) => [
+		path.resolve(import.meta.dirname, file),
+		`./${name}.js`,
+	]),
+);
+
+/**
+ * Make `dist/index.js` re-export the per-component files instead of inlining
+ * the library. An app then pays only for what it uses, and a component is the
+ * same object, with the same React context, from the main entry and from its
+ * own path. The file has no directive: each re-exported file carries its own.
+ */
+const mainEntryReExports: Rolldown.Plugin = {
+	name: "hex:main-entry-re-exports",
+	async resolveId(source, importer) {
+		if (!importer || !source.startsWith(".")) return null;
+		const resolved = await this.resolve(source, importer, { skipSelf: true });
+		const id = resolved && builtFiles.get(resolved.id);
+		return id ? { id, external: true, moduleSideEffects: false } : null;
+	},
+};
+
 /*
  * Each entry builds self-contained (see `selfContainedEntries`), which is
  * load-bearing for React Server Components: with shared chunks a server-safe
@@ -154,10 +186,17 @@ const codeBlockCopyIsland: Rolldown.Plugin = {
  * `_client-patterns.mjs`), as `audit:use-client` expects.
  */
 export default defineConfig(
-	selfContainedEntries(entry, {
-		platform: "neutral",
-		checks: { moduleLevelDirective: false },
-		plugins: [codeBlockCopyIsland],
-		deps: { neverBundle },
-	}),
+	selfContainedEntries(
+		{ ...entry, ...authAdapter },
+		{
+			platform: "neutral",
+			checks: { moduleLevelDirective: false },
+			plugins: [codeBlockCopyIsland],
+			deps: { neverBundle },
+		},
+		{
+			index: { plugins: [mainEntryReExports] },
+			"auth-adapter": { outputOptions: { banner: '"use client";' } },
+		},
+	),
 );

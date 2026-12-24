@@ -221,14 +221,10 @@ describe("closeUnterminated — escapes and unicode", () => {
 });
 
 describe("closeUnterminated — combined real-world streams", () => {
-	it("closes multiple opens in one pass (fence + link)", () => {
+	it("closes only the fence when an earlier paragraph has an open link", () => {
+		// A `)` after the fence can't close a link before it. It would show as text.
 		const md = "see [docs](https://x.com\n```ts\nconst y =";
-		const out = closeUnterminated(md);
-		// Both closers append at end-of-input. The parser then recovers; we
-		// don't try to splice closers mid-stream.
-		expect(out.startsWith(md)).toBe(true);
-		expect(out).toContain("```\n");
-		expect(out.endsWith(")")).toBe(true);
+		expect(closeUnterminated(md)).toBe(`${md}\n\`\`\`\n`);
 	});
 
 	it("renders a typical mid-stream LLM chunk safely", () => {
@@ -237,4 +233,92 @@ describe("closeUnterminated — combined real-world streams", () => {
 		// Bold is closed (balanced), only the inline-code is open.
 		expect(out).toBe("## Reasoning\n\nLet me **think** about this. Then `useState`");
 	});
+});
+
+describe("closeUnterminated: finished text stays as it is", () => {
+	it.each([
+		["odd number of star bullets", "* one\n* two\n* three"],
+		["multiplication", "2 * 3 is 6"],
+		["multiplication without spaces", "a 2*3 grid"],
+		["a star in inline code", "Use `*` as a wildcard."],
+		["two stars in inline code", "The `**kwargs` argument."],
+		["a backslash in inline code", "Open `C:\\` now"],
+		["a lone underscore", "Set _ as the name"],
+		["a less-than sign in a closed fence", "```c\nif (i <n) x();\n```\n\nDone. Next text"],
+		["a closed fence at the very end", "```c\nfor (i = 0; i <n; i++) x();\n```"],
+		["a comment opener in a closed fence", "```html\n<!-- start\n```\n\nMore"],
+		["a comment opener in inline code", "Start with `<!--` and go on"],
+		["a tilde fence holding one backtick", "~~~\na ` b\n~~~\n\nMore"],
+		["a four-backtick fence around three", "````md\n```ts\nx\n```\n````\n\nMore"],
+		["an open marker in an earlier paragraph", "a **b\n\nnext one"],
+		["a star in a pattern", "every data-*-id attribute"],
+		["an underscore in a bare address", "https://x.com/a?cmd=_s-xclick"],
+		["two footnote stars", "Costs *10 or *20"],
+		["a less-than sign in a sentence", "if a <b then stop"],
+		["a horizontal rule", "text\n\n***\n"],
+		["a closed quoted fence", "> ```ts\n> x\n> ```"],
+	])("%s", (_name, md) => {
+		expect(closeUnterminated(md)).toBe(md);
+	});
+});
+
+describe("closeUnterminated: nesting", () => {
+	it.each([
+		["~~a **b", "~~a **b**~~"],
+		["**a *b", "**a *b***"],
+		["*a **b", "*a **b***"],
+		["**see [docs", "**see [docs]**"],
+		["**see [docs](https://x.com/a", "**see [docs](https://x.com/a)**"],
+		["**run `npm i", "**run `npm i`**"],
+		// Half of the closing marker has arrived.
+		["**bold*", "**bold**"],
+		// The marker must touch the word, or it shows as text.
+		["this is **bold ", "this is **bold** "],
+		["__bold", "__bold__"],
+		["_https://x.com_ and **b", "_https://x.com_ and **b**"],
+	])("%s", (md, expected) => {
+		expect(closeUnterminated(md)).toBe(expected);
+	});
+
+	it("closes a fence with its own marker", () => {
+		expect(closeUnterminated("~~~ts\nx")).toBe("~~~ts\nx\n~~~\n");
+		expect(closeUnterminated("````md\n```\nx")).toBe("````md\n```\nx\n````\n");
+	});
+
+	it("closes a fence inside its list item or quote", () => {
+		expect(closeUnterminated("- ```ts\n  x")).toBe("- ```ts\n  x\n  ```\n");
+		expect(closeUnterminated("> ```ts\n> x")).toBe("> ```ts\n> x\n> ```\n");
+	});
+});
+
+describe("closeUnterminated: unfinished slot tags", () => {
+	it.each([
+		["Hi\n\n<tool-call name=\"search\" args='{\"q\":\"au", "Hi\n\n"],
+		["Hi\n\n<tool-call args='{\"q\":\"a > b", "Hi\n\n"],
+		["Hi **there <sources data='[{", "Hi **there** "],
+	])("hides %s", (md, expected) => {
+		expect(closeUnterminated(md)).toBe(expected);
+	});
+
+	it("keeps a finished tag and one shown as code", () => {
+		const done = "<tool-call name=\"a\" args='{\"q\":\"a > b\"}' />";
+		expect(closeUnterminated(done)).toBe(done);
+		const code = "Write `<tool-call name=` first";
+		expect(closeUnterminated(code)).toBe(code);
+	});
+
+	it("closes the quote of any other open tag", () => {
+		expect(closeUnterminated('text <a href="x')).toBe('text <a href="x">');
+	});
+});
+
+describe("closeUnterminated: speed", () => {
+	it.each(["<!--", "[", "<a ", '<a ="', "`a", "``a`", "**a ", "[a](", "```\n", "* a\n"])(
+		"handles %j repeated many times",
+		(part) => {
+			const start = performance.now();
+			closeUnterminated(part.repeat(20_000));
+			expect(performance.now() - start).toBeLessThan(1500);
+		},
+	);
 });

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Dropzone } from "./dropzone.js";
+import { Dropzone, type DropzoneProps } from "./dropzone.js";
 
 /** Build a minimal `File` with the given name + payload size; used by every drop assertion. */
 function makeFile(name: string, bytes: number, type = "text/plain"): File {
@@ -203,5 +204,85 @@ describe("Dropzone", () => {
 		expect(input).toHaveAttribute("tabindex", "-1");
 		// Input must be a sibling of the button, NOT a descendant
 		expect(button.contains(input)).toBe(false);
+	});
+});
+
+describe("Dropzone events", () => {
+	/** Render and watch for the file dialog. */
+	function setup(props: Partial<DropzoneProps>) {
+		const { container } = render(<Dropzone aria-label="Upload" {...props} />);
+		const input = container.querySelector<HTMLInputElement>("input[type=file]");
+		if (!input) throw new Error("No file input");
+		return { open: vi.spyOn(input, "click"), area: screen.getByRole("button", { name: "Upload" }) };
+	}
+
+	it.each(["*/*", "*", "TEXT/plain", "Text/*"])("accepts a text file with accept=%s", (accept) => {
+		const onFilesSelected = vi.fn();
+		const { area } = setup({ accept, onFilesSelected });
+		fireEvent.drop(area, { dataTransfer: { files: [makeFile("a.txt", 5)], types: ["Files"] } });
+		expect(onFilesSelected).toHaveBeenCalledOnce();
+	});
+
+	it("runs the caller's handlers as well as its own", () => {
+		const handlers = {
+			onClick: vi.fn(),
+			onKeyDown: vi.fn(),
+			onDragEnter: vi.fn(),
+			onDragOver: vi.fn(),
+			onDragLeave: vi.fn(),
+		};
+		const { open, area } = setup(handlers);
+		fireEvent.click(area);
+		expect(open).toHaveBeenCalledTimes(1);
+		fireEvent.keyDown(area, { key: "Enter" });
+		expect(open).toHaveBeenCalledTimes(2);
+		const dataTransfer = { types: ["Files"] };
+		fireEvent.dragEnter(area, { dataTransfer });
+		expect(area).toHaveAttribute("data-drag-over");
+		fireEvent.dragOver(area, { dataTransfer });
+		fireEvent.dragLeave(area, { dataTransfer });
+		expect(area).not.toHaveAttribute("data-drag-over");
+		for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledOnce();
+	});
+
+	it("does nothing when the caller prevents the default", () => {
+		const { open, area } = setup({ onClick: (event) => event.preventDefault() });
+		fireEvent.click(area);
+		expect(open).not.toHaveBeenCalled();
+	});
+
+	it("leaves the keys of a button inside to that button", async () => {
+		const onRemove = vi.fn();
+		const { open } = setup({
+			children: (
+				<button
+					type="button"
+					onClick={(event) => {
+						event.stopPropagation();
+						onRemove();
+					}}
+				>
+					Remove
+				</button>
+			),
+		});
+		screen.getByText("Remove").focus();
+		await userEvent.keyboard("{Enter}");
+		expect(onRemove).toHaveBeenCalledOnce();
+		expect(open).not.toHaveBeenCalled();
+	});
+
+	it("opens the dialog once per click on a button that uses openFileDialog", async () => {
+		const { open, area } = setup({
+			children: ({ openFileDialog }) => (
+				<button type="button" onClick={openFileDialog}>
+					Pick
+				</button>
+			),
+		});
+		await userEvent.click(screen.getByText("Pick"));
+		expect(open).toHaveBeenCalledTimes(1);
+		await userEvent.click(area);
+		expect(open).toHaveBeenCalledTimes(2);
 	});
 });

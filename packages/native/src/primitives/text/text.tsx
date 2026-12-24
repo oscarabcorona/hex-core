@@ -36,6 +36,24 @@ type TextVariant = NonNullable<VariantProps<typeof textVariants>["variant"]>;
 /** Variants that read as headings to VoiceOver and TalkBack. */
 const HEADING_VARIANTS: ReadonlySet<TextVariant> = new Set<TextVariant>(["h1", "h2", "h3", "h4"]);
 
+/** Variants that leave the size to the surrounding text. */
+const UNSIZED_VARIANTS: ReadonlySet<TextVariant> = new Set<TextVariant>(["default", "p"]);
+
+/** A Tailwind font-size class, such as `text-base` or `text-4xl`. */
+const FONT_SIZE = /^text-(?:xs|sm|base|lg|\d*xl)$/;
+
+/**
+ * Remove the font size from inherited classes.
+ * @param classes - The classes published by the container
+ * @returns The other classes
+ */
+function withoutFontSize(classes: string | undefined): string | undefined {
+	return classes
+		?.split(/\s+/)
+		.filter((name) => !FONT_SIZE.test(name))
+		.join(" ");
+}
+
 /**
  * Props for {@link Text}. `ref` comes with the React Native `Text` props and
  * reaches the host element (React 19 — no forwardRef).
@@ -48,7 +66,8 @@ export type TextProps = ComponentProps<typeof RNText> & VariantProps<typeof text
  * React Native text does not inherit colour or size from a `View`, so
  * containers like `Button`, `Card` and `Badge` publish the classes they want
  * their labels to carry through `TextClassContext`; this component reads
- * them and lets an explicit `className` win.
+ * them and lets an explicit `className` win. A variant with its own size keeps
+ * that size.
  * @param props - {@link TextProps}
  * @returns A React Native `Text` element
  * @example
@@ -60,9 +79,14 @@ export type TextProps = ComponentProps<typeof RNText> & VariantProps<typeof text
 export function Text({ className, variant = "default", ...props }: TextProps) {
 	const inherited = useTextClass();
 	const isHeading = variant !== null && HEADING_VARIANTS.has(variant);
+	const hasSize = variant !== null && !UNSIZED_VARIANTS.has(variant);
 	return (
 		<RNText
-			className={cn(textVariants({ variant }), inherited, className)}
+			className={cn(
+				textVariants({ variant }),
+				hasSize ? withoutFontSize(inherited) : inherited,
+				className,
+			)}
 			role={isHeading ? "heading" : undefined}
 			{...props}
 		/>

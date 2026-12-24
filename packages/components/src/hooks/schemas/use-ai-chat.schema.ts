@@ -20,14 +20,14 @@ export const useAIChatSchema: ComponentSchemaDefinition = {
 			type: "object",
 			required: false,
 			description:
-				"ReadonlyArray<HexUIMessage>. Useful for restoring conversations from server-side state.",
+				"ReadonlyArray<HexUIMessage>. Restores a conversation. Only content is needed; parts wins when both are set.",
 		},
 		{
 			name: "sdkOptions",
 			type: "object",
 			required: false,
 			description:
-				"Record<string, unknown>. Escape hatch for AI SDK options not yet promoted to the public surface (onError, onFinish, body, headers, etc).",
+				"Record<string, unknown>. Other AI SDK options: onError, onFinish, and headers, body, credentials or fetch for the request. A transport or chat given here replaces api and those four.",
 		},
 	],
 	variants: [],
@@ -43,6 +43,12 @@ export const useAIChatSchema: ComponentSchemaDefinition = {
 				bundleKbGzip: 18,
 				reason:
 					"AI SDK v5 React adapter — provides the underlying useChat hook and SSE streaming transport.",
+			},
+			{
+				name: "ai",
+				version: "^6.0.0 || ^7.0.0",
+				bundleKbGzip: 0,
+				reason: "AI SDK core: the HTTP transport for api, headers and body. @ai-sdk/react already loads it.",
 			},
 		],
 	},
@@ -83,7 +89,7 @@ function Chatbot() {
 		relatedComponents: ["composer", "message", "message-list", "use-streaming-message"],
 		accessibilityNotes:
 			"No DOM output — accessibility lives in the components this hook drives. Composer manages aria-label on the textarea; MessageList renders a live region.",
-		tokenBudget: 789,
+		tokenBudget: 804,
 	},
 	tags: ["hook", "ai", "chat", "streaming", "ai-sdk", "useAIChat"],
 };

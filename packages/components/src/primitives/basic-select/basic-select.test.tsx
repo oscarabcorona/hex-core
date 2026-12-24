@@ -136,3 +136,12 @@ describe("BasicSelect", () => {
 		expect(new FormData(screen.getByTestId<HTMLFormElement>("form")).get("plan")).toBe("pro");
 	});
 });
+
+it("uses 16px text on phones, so iOS does not zoom in", () => {
+	render(
+		<BasicSelect aria-label="Plan">
+			<option value="free">Free</option>
+		</BasicSelect>,
+	);
+	expect(screen.getByRole("combobox")).toHaveClass("text-base", "md:text-sm");
+});

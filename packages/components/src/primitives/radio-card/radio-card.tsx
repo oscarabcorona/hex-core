@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 import { RadioGroup, RadioGroupItem } from "../radio-group/radio-group.js";
 
 /** Props for {@link RadioCardGroup}. */
 export interface RadioCardGroupProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "dir"> {
-	/** Forwarded ref onto the root `role="radiogroup"` element. */
+	/** Forwarded ref onto the root `role="radiogroup"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Controlled selected value. */
 	value?: string;
@@ -49,20 +50,7 @@ export function RadioCardGroup({
 	/** The latest form reset. Its phase is above 0 only while listeners run. */
 	const resetRef = React.useRef<Event | null>(null);
 	const rootRef = React.useRef<HTMLDivElement | null>(null);
-	const setRoot = React.useCallback(
-		(node: HTMLDivElement | null) => {
-			rootRef.current = node;
-			const cleanup = typeof ref === "function" ? ref(node) : undefined;
-			if (ref && typeof ref !== "function") ref.current = node;
-			return () => {
-				rootRef.current = null;
-				if (typeof cleanup === "function") cleanup();
-				else if (typeof ref === "function") ref(null);
-				else if (ref) ref.current = null;
-			};
-		},
-		[ref],
-	);
+	const setRoot = useMergedRef(rootRef, ref);
 
 	// Capture runs before the radio group's own reset listener, which would report
 	// the reset as if the user had picked a card. It only notes the event: a
@@ -104,7 +92,7 @@ export function RadioCardGroup({
 
 /** Props for {@link RadioCard}. */
 export interface RadioCardProps {
-	/** Forwarded ref onto the radio button inside the card. */
+	/** Forwarded ref onto the radio button inside the card. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Value reported when this card is selected. */
 	value: string;

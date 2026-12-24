@@ -33,6 +33,16 @@ describe("LoadingOverlay", () => {
 		expect(cover(container)).not.toBeNull();
 	});
 
+	it("sets inert on the element, since React 18 ignores a boolean prop", () => {
+		const toggle = vi.spyOn(Element.prototype, "toggleAttribute");
+		const { rerender } = render(<LoadingOverlay loading>{field}</LoadingOverlay>);
+		expect(toggle).toHaveBeenLastCalledWith("inert", true);
+		rerender(<LoadingOverlay loading={false}>{field}</LoadingOverlay>);
+		expect(toggle).toHaveBeenLastCalledWith("inert", false);
+		expect(content()).not.toHaveAttribute("inert");
+		toggle.mockRestore();
+	});
+
 	it("waits for the delay, and never shows for a shorter load", () => {
 		vi.useFakeTimers();
 		const { container, rerender } = render(

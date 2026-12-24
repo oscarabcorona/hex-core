@@ -54,9 +54,9 @@ export interface FlowchartProps extends Omit<React.SVGAttributes<SVGSVGElement>,
 	width?: number;
 	/** Pixel height of the rendered SVG. Default 480. */
 	height?: number;
-	/** Pixel width of each node. Default 140. */
+	/** Largest pixel width of each node; crowded charts shrink it. Default 140. */
 	nodeWidth?: number;
-	/** Pixel height of each node. Default 48. */
+	/** Largest pixel height of each node; crowded charts shrink it. Default 48. */
 	nodeHeight?: number;
 	/** Fired when a node is clicked. */
 	onNodeClick?: (node: FlowchartNode) => void;
@@ -81,15 +81,15 @@ function Flowchart({
 	direction = "vertical",
 	width = 720,
 	height = 480,
-	nodeWidth = 140,
-	nodeHeight = 48,
+	nodeWidth: maxNodeWidth = 140,
+	nodeHeight: maxNodeHeight = 48,
 	onNodeClick,
 	className,
 	...rest
 }: FlowchartProps) {
-	const { nodes: laidOutNodes, edges: laidOutEdges } = React.useMemo(
-		() => layout(nodes, edges, direction, width, height, nodeWidth, nodeHeight),
-		[nodes, edges, direction, width, height, nodeWidth, nodeHeight],
+	const { nodes: laidOutNodes, edges: laidOutEdges, nodeWidth, nodeHeight } = React.useMemo(
+		() => layout(nodes, edges, direction, width, height, maxNodeWidth, maxNodeHeight),
+		[nodes, edges, direction, width, height, maxNodeWidth, maxNodeHeight],
 	);
 	const desc = `Flowchart with ${nodes.length} node${nodes.length === 1 ? "" : "s"} and ${edges.length} edge${edges.length === 1 ? "" : "s"}, laid out ${direction}`;
 	const arrowId = React.useId().replace(/:/g, "-");
@@ -99,7 +99,8 @@ function Flowchart({
 			{...rest}
 			data-hex-flowchart
 			data-direction={direction}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onNodeClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -164,7 +165,7 @@ function Flowchart({
 							data-hex-flowchart-node
 							data-shape={shape}
 							data-rank={n.rank}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							transform={`translate(${n.x - nodeWidth / 2},${n.y - nodeHeight / 2})`}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
@@ -220,19 +221,22 @@ function layout(
 	direction: "vertical" | "horizontal",
 	width: number,
 	height: number,
-	nodeWidth: number,
-	nodeHeight: number,
-): { nodes: LaidOutNode[]; edges: LaidOutEdge[] } {
-	if (nodes.length === 0) return { nodes: [], edges: [] };
+	maxNodeWidth: number,
+	maxNodeHeight: number,
+): { nodes: LaidOutNode[]; edges: LaidOutEdge[]; nodeWidth: number; nodeHeight: number } {
+	if (nodes.length === 0) return { nodes: [], edges: [], nodeWidth: maxNodeWidth, nodeHeight: maxNodeHeight };
 
 	const byId = new Map(nodes.map((n) => [n.id, n]));
 	const ranks = computeRanks(nodes, edges, byId);
-	const maxRank = Math.max(...ranks.values(), 0);
+	// Explicit ranks can be negative, fractional or sparse, so rows are the
+	// distinct ranks in order.
+	const rows = new Map([...new Set(ranks.values())].sort((a, b) => a - b).map((rank, row) => [rank, row]));
+	const rowCount = rows.size;
 
-	// Group node ids by rank.
+	// Group node ids by row.
 	const rankGroups = new Map<number, string[]>();
 	for (const n of nodes) {
-		const r = ranks.get(n.id) ?? 0;
+		const r = rows.get(ranks.get(n.id) ?? 0) ?? 0;
 		const arr = rankGroups.get(r) ?? [];
 		arr.push(n.id);
 		rankGroups.set(r, arr);
@@ -249,7 +253,7 @@ function layout(
 		if (arr && byId.has(e.source)) arr.push(e.source);
 	}
 	const orderInRank = new Map<string, number>();
-	for (let r = 0; r <= maxRank; r++) {
+	for (let r = 0; r < rowCount; r++) {
 		const group = rankGroups.get(r) ?? [];
 		if (r > 0) {
 			group.sort((a, b) => meanParentIndex(a, parentsOf, orderInRank) - meanParentIndex(b, parentsOf, orderInRank));
@@ -257,24 +261,31 @@ function layout(
 		group.forEach((id, i) => orderInRank.set(id, i));
 	}
 
-	const positions = new Map<string, { x: number; y: number; rank: number }>();
-	const margin = 32;
-	const usableMain = (direction === "vertical" ? height : width) - margin * 2;
-	const usableCross = (direction === "vertical" ? width : height) - margin * 2;
-	const rankCount = maxRank + 1;
-	const mainStep = rankCount > 1 ? usableMain / (rankCount - 1) : 0;
+	const isVertical = direction === "vertical";
+	const mainSize = isVertical ? height : width;
+	const crossSize = (isVertical ? width : height) - 64;
+	const maxNodeMain = isVertical ? maxNodeHeight : maxNodeWidth;
+	const maxNodeCross = isVertical ? maxNodeWidth : maxNodeHeight;
+	const widestRow = Math.max(1, ...[...rankGroups.values()].map((g) => g.length));
+	// Shrink nodes that would otherwise overlap: 8px between neighbours, 16px
+	// between rows for the arrows.
+	const nodeMain = Math.max(16, Math.min(maxNodeMain, mainSize / rowCount - 16));
+	const nodeCross = Math.max(16, Math.min(maxNodeCross, crossSize / widestRow - 8));
+	const nodeWidth = isVertical ? nodeCross : nodeMain;
+	const nodeHeight = isVertical ? nodeMain : nodeCross;
 
-	for (let r = 0; r <= maxRank; r++) {
+	const positions = new Map<string, { x: number; y: number; rank: number }>();
+	const mainMargin = Math.max(32, nodeMain / 2 + 8);
+	const mainStep = rowCount > 1 ? (mainSize - mainMargin * 2) / (rowCount - 1) : 0;
+
+	for (let r = 0; r < rowCount; r++) {
 		const group = rankGroups.get(r) ?? [];
-		const crossStep = group.length > 0 ? usableCross / (group.length + 1) : 0;
+		const crossStep = crossSize / Math.max(1, group.length);
 		group.forEach((id, i) => {
-			const cross = margin + crossStep * (i + 1);
-			const main = margin + mainStep * r;
-			if (direction === "vertical") {
-				positions.set(id, { x: cross, y: main, rank: r });
-			} else {
-				positions.set(id, { x: main, y: cross, rank: r });
-			}
+			const cross = 32 + crossStep * (i + 0.5);
+			const main = mainMargin + mainStep * r;
+			const rank = ranks.get(id) ?? 0;
+			positions.set(id, isVertical ? { x: cross, y: main, rank } : { x: main, y: cross, rank });
 		});
 	}
 
@@ -301,7 +312,7 @@ function layout(
 		})
 		.filter((e): e is LaidOutEdge => e !== null);
 
-	return { nodes: laidOutNodes, edges: laidOutEdges };
+	return { nodes: laidOutNodes, edges: laidOutEdges, nodeWidth, nodeHeight };
 }
 
 function meanParentIndex(
@@ -324,15 +335,11 @@ function meanParentIndex(
 }
 
 /**
- * Compute the rank (0-indexed depth) of each node via topological longest-path.
- * Honors any explicit `rank` overrides on the input nodes.
+ * Rank of each node: one more than its deepest parent. An explicit `rank` wins.
  *
- * Cycles: nodes inside a cycle resolve to 0. Crucially the cycle-touched
- * value is NOT memoized — the previous version cached the placeholder under
- * the first node along the cycle and poisoned every later descendant of that
- * node, even paths that didn't touch the cycle. The schema's `commonMistakes`
- * still warns DAG-only, but the failure mode is now contained to the
- * actually-cyclic nodes rather than spreading downstream.
+ * Works through a queue, not recursion, so a very long chain cannot overflow
+ * the stack. When only cycles are left, one node of a cycle is ranked from the
+ * parents already done, which frees the nodes after it.
  */
 function computeRanks(
 	nodes: FlowchartNode[],
@@ -340,36 +347,52 @@ function computeRanks(
 	byId: Map<string, FlowchartNode>,
 ): Map<string, number> {
 	const ranks = new Map<string, number>();
-	const incoming = new Map<string, string[]>();
-	for (const n of nodes) incoming.set(n.id, []);
+	const parents = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+	const children = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+	const waiting = new Map<string, number>(nodes.map((n) => [n.id, 0]));
+	const explicitRank = (id: string) => {
+		const rank = byId.get(id)?.rank;
+		return rank != null && Number.isFinite(rank) ? rank : null;
+	};
 	for (const e of edges) {
-		const arr = incoming.get(e.target);
-		if (arr && byId.has(e.source)) arr.push(e.source);
+		if (!byId.has(e.source) || !byId.has(e.target) || explicitRank(e.target) !== null) continue;
+		parents.get(e.target)?.push(e.source);
+		children.get(e.source)?.push(e.target);
+		waiting.set(e.target, (waiting.get(e.target) ?? 0) + 1);
 	}
-	const memo = new Map<string, number>();
-	const visiting = new Set<string>();
 
-	const rankOf = (id: string): number => {
-		const cached = memo.get(id);
-		if (cached !== undefined) return cached;
-		if (visiting.has(id)) return 0; // cycle short-circuit (NOT memoized)
-		visiting.add(id);
-		try {
-			const node = byId.get(id);
-			if (node?.rank != null) {
-				memo.set(id, node.rank);
-				return node.rank;
+	const queue: string[] = [];
+	const settle = (id: string) => {
+		if (ranks.has(id)) return;
+		const parentRanks = (parents.get(id) ?? []).flatMap((p) => ranks.get(p) ?? []);
+		ranks.set(id, explicitRank(id) ?? parentRanks.reduce((max, r) => Math.max(max, r + 1), 0));
+		queue.push(id);
+	};
+	const drain = () => {
+		for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+			for (const child of children.get(id) ?? []) {
+				const left = (waiting.get(child) ?? 0) - 1;
+				waiting.set(child, left);
+				if (left === 0) settle(child);
 			}
-			const parents = incoming.get(id) ?? [];
-			const r = parents.length === 0 ? 0 : 1 + Math.max(...parents.map((p) => rankOf(p)));
-			memo.set(id, r);
-			return r;
-		} finally {
-			visiting.delete(id);
 		}
 	};
 
-	for (const n of nodes) ranks.set(n.id, rankOf(n.id));
+	for (const n of nodes) if (waiting.get(n.id) === 0) settle(n.id);
+	drain();
+	for (const n of nodes) {
+		while (!ranks.has(n.id)) {
+			// Every node left has an unranked parent. Walking up them ends in a cycle.
+			const seen = new Set<string>();
+			let id = n.id;
+			while (!seen.has(id)) {
+				seen.add(id);
+				id = parents.get(id)?.find((p) => !ranks.has(p)) ?? id;
+			}
+			settle(id);
+			drain();
+		}
+	}
 	return ranks;
 }
 

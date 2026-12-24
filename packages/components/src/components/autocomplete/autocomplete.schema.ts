@@ -126,8 +126,8 @@ export const autocompleteSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["@base-ui/react@~1.10.0", "clsx", "tailwind-merge"],
-		internal: ["primitives/input/input", "lib/utils"],
+		npm: ["@base-ui/react@~1.10.0", "@radix-ui/react-popover", "clsx", "tailwind-merge"],
+		internal: ["primitives/input/input", "components/popover/popover", "lib/utils"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: [

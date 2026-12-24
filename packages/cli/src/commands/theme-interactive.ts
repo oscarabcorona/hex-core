@@ -17,6 +17,9 @@ import {
 	sharedTokens,
 	themeToFlatJson,
 } from "@hex-core/tokens";
+import { detectTailwind } from "../lib/detect-tailwind.js";
+import { writeFileSafely } from "../lib/fs-errors.js";
+import { resolvePlatform } from "../lib/resolve-platform.js";
 import { contrastPreview, swatch, swatchGrid } from "../lib/swatch.js";
 
 /**
@@ -202,6 +205,20 @@ function shiftLightnessTo(value: string, lightness: number): string {
 }
 
 /**
+ * The name a generated theme file exports. Slugs are kebab-case and an
+ * identifier can't hold hyphens; the theme's `name` field keeps the slug.
+ * @param slug - Theme slug, such as `midnight-custom`
+ * @returns The export name, such as `midnightCustomTheme`
+ */
+export function themeExportName(slug: string): string {
+	const ident = slug
+		.split(/[-_]/)
+		.map((part, i) => (i === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+		.join("");
+	return `${ident}Theme`;
+}
+
+/**
  * Render a Theme as a self-contained TS file. Inlines `sharedTokens`
  * (rather than importing from `./shared.js`) so the output is portable
  * — runs inside the OSS repo (dogfood path: `packages/tokens/src/themes/`)
@@ -215,7 +232,7 @@ function shiftLightnessTo(value: string, lightness: number): string {
  */
 export function renderThemeAsTs(theme: Theme): string {
 	const renderTokenLine = (name: string, token: { value: string; type: string }): string => {
-		const key = /^[a-z][a-z0-9]*$/i.test(name) ? name : `"${name}"`;
+		const key = /^[a-z][a-z0-9]*$/i.test(name) ? name : JSON.stringify(name);
 		return `\t\t\t${key}: { value: ${JSON.stringify(token.value)}, type: ${JSON.stringify(token.type)} },`;
 	};
 
@@ -243,14 +260,6 @@ export function renderThemeAsTs(theme: Theme): string {
 			.map(([name, token]) => renderTokenLine(name, token))
 			.join("\n");
 
-	// Slugs are kebab-case ("midnight-custom") but TS identifiers can't
-	// contain hyphens. Convert to camelCase for the export name; the
-	// `name` field on the Theme object preserves the original slug.
-	const exportIdent = theme.name
-		.split(/[-_]/)
-		.map((part, i) => (i === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
-		.join("");
-
 	return `import type { Theme, TokenValue } from "@hex-core/registry";
 
 /**
@@ -261,7 +270,7 @@ const sharedTokens: Record<string, TokenValue> = {
 ${sharedInline}
 };
 
-export const ${exportIdent}Theme: Theme = {
+export const ${themeExportName(theme.name)}: Theme = {
 \tname: ${JSON.stringify(theme.name)},
 \tdisplayName: ${JSON.stringify(theme.displayName)},
 \tdescription: ${JSON.stringify(theme.description)},
@@ -404,14 +413,18 @@ export async function themeInitInteractive(options: InteractiveInitOptions): Pro
 		process.exit(1);
 	}
 
-	const content = renderTheme(theme, options.format);
-	fs.mkdirSync(path.dirname(outPath), { recursive: true });
-	fs.writeFileSync(outPath, content, "utf8");
+	const content = renderTheme(theme, options.format, cssTargetFor(process.cwd()));
+	// The check at the top only spares the prompts. The file can also appear
+	// while they are being answered.
+	if (!writeFileSafely(outPath, content, options.overwrite)) {
+		console.error(pc.red(`${options.out} already exists. It was created while you answered, so it was left as it is.`));
+		process.exit(1);
+	}
 
 	console.log(pc.green(`\n  ✓ Wrote ${options.out}`));
 	console.log(pc.dim(`  Tokens: ${Object.keys(light).length} light, ${Object.keys(dark).length} dark.`));
 	if (options.format === "ts") {
-		console.log(pc.dim(`  To register: import { ${name}Theme } from "${options.out.replace(/\.ts$/, ".js")}"; pass to consumers.`));
+		console.log(pc.dim(`  To register: import { ${themeExportName(name)} } from "${options.out.replace(/\.ts$/, ".js")}"; pass to consumers.`));
 	} else if (options.format === "css") {
 		console.log(pc.dim(`  Drop into your app's globals.css; each Hex Core component will reflow.`));
 	}
@@ -424,9 +437,10 @@ export async function themeInitInteractive(options: InteractiveInitOptions): Pro
  *
  * @param theme - Validated Theme
  * @param format - `"css" | "json" | "ts"`
+ * @param target - Which kind of stylesheet `css` is for
  * @returns The rendered file contents
  */
-export function renderTheme(theme: Theme, format: "css" | "json" | "ts"): string {
+export function renderTheme(theme: Theme, format: "css" | "json" | "ts", target: CssTarget = "v4"): string {
 	if (format === "ts") return renderThemeAsTs(theme);
 	if (format === "json") {
 		return JSON.stringify(
@@ -439,5 +453,18 @@ export function renderTheme(theme: Theme, format: "css" | "json" | "ts"): string
 			2,
 		);
 	}
-	return generateGlobalsCss(theme);
+	return generateGlobalsCss(theme, { target });
+}
+
+type CssTarget = "v3" | "v4" | "native";
+
+/**
+ * Which stylesheet the project needs: the NativeWind one, or the one for its
+ * Tailwind version. Without Tailwind installed yet, that is v4.
+ * @param cwd - Project root
+ * @returns The target to render
+ */
+export function cssTargetFor(cwd: string): CssTarget {
+	if (resolvePlatform(cwd).platform === "native") return "native";
+	return detectTailwind(cwd).version === "v3" ? "v3" : "v4";
 }

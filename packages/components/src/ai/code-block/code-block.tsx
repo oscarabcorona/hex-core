@@ -1,5 +1,4 @@
 import * as React from "react";
-import { cache } from "react";
 import { codeToHtml } from "shiki";
 import { cn } from "../../lib/utils.js";
 import { CodeBlockCopy } from "./code-block-copy.js";
@@ -54,20 +53,6 @@ const LABEL_TO_LANG: Record<string, SupportedLang> = {
 
 const DEFAULT_THEMES = { light: "github-light-high-contrast", dark: "github-dark" } as const;
 
-/**
- * Per-render-tree memoization of `codeToHtml`. React's `cache()` dedupes
- * identical (code, lang, theme) combos within a single RSC render pass —
- * useful when a page renders many copies of the same install snippet.
- * Shiki itself caches grammars/themes per process, so this layer only
- * eliminates duplicate parse + tokenize work within one request.
- */
-const cachedCodeToHtml = cache(
-	async (code: string, lang: SupportedLang, themesKey: string, themes: { light: string; dark: string }) => {
-		void themesKey;
-		return codeToHtml(code, { lang, themes, defaultColor: false });
-	},
-);
-
 function resolveLang(label?: string, language?: SupportedLang): SupportedLang {
 	if (language) return language;
 	if (label) {
@@ -103,25 +88,49 @@ export interface CodeBlockProps {
 	className?: string;
 }
 
+/** React 18 has no `use`, and there a component can't return a promise. */
+const CAN_AWAIT = "use" in React;
+
 /**
  * Async Server Component that highlights `code` server-side and emits the
- * resulting HTML with a header + copy island.
+ * resulting HTML with a header + copy island. In a React 18 client app it
+ * shows the code without colors.
  *
  * @param props - code, optional label/language/themes
  * @returns A bordered card wrapping the highlighted code
  */
-async function CodeBlock({
-	code,
-	label,
-	language,
-	themes = DEFAULT_THEMES,
-	className,
-}: CodeBlockProps) {
-	const lang = resolveLang(label, language);
-	const themesKey = `${themes.light}|${themes.dark}`;
-	const html = await cachedCodeToHtml(code, lang, themesKey, themes);
-	const displayLabel = label ?? lang;
+function CodeBlock(props: CodeBlockProps) {
+	return CAN_AWAIT ? highlight(props) : renderCard(props, null);
+}
 
+/**
+ * Highlight the code. Shiki keeps its grammars and themes between calls.
+ *
+ * @param props - The props of the CodeBlock
+ * @returns The card with colored code
+ */
+async function highlight(props: CodeBlockProps) {
+	const html = await codeToHtml(props.code, {
+		lang: resolveLang(props.label, props.language),
+		themes: props.themes ?? DEFAULT_THEMES,
+		defaultColor: false,
+	});
+	return renderCard(props, html);
+}
+
+/**
+ * Draw the card around the code.
+ *
+ * @param props - The props of the CodeBlock
+ * @param html - The output of Shiki, or null for plain code
+ * @returns A bordered card wrapping the code
+ */
+function renderCard({ code, label, language, className }: CodeBlockProps, html: string | null) {
+	const bodyClasses = cn(
+		"overflow-x-auto p-4 font-mono text-sm [&_pre]:!bg-transparent",
+		// Shiki writes both colors of each word as variables. These pick one.
+		"[&_span]:text-[color:var(--shiki-light)] dark:[&_span]:text-[color:var(--shiki-dark)]",
+	);
 	return (
 		<div
 			className={cn(
@@ -130,15 +139,25 @@ async function CodeBlock({
 			)}
 		>
 			<div className="flex items-center justify-between border-b bg-muted/40 px-3 py-1.5">
-				<span className="font-mono text-xs font-medium text-muted-foreground">{displayLabel}</span>
+				<span className="font-mono text-xs font-medium text-muted-foreground">
+					{label ?? resolveLang(label, language)}
+				</span>
 				<CodeBlockCopy code={code} />
 			</div>
-			<div
-				data-shiki=""
-				className="overflow-x-auto p-4 font-mono text-sm [&_pre]:!bg-transparent"
-				// biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output is trusted server-rendered HTML
-				dangerouslySetInnerHTML={{ __html: html }}
-			/>
+			{html === null ? (
+				<div className={bodyClasses}>
+					<pre tabIndex={0}>
+						<code>{code}</code>
+					</pre>
+				</div>
+			) : (
+				<div
+					data-shiki=""
+					className={bodyClasses}
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output is trusted server-rendered HTML
+					dangerouslySetInnerHTML={{ __html: html }}
+				/>
+			)}
 		</div>
 	);
 }

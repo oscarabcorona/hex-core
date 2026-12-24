@@ -6,8 +6,8 @@ import { sharedTokens } from "./shared.js";
  * declared exactly once here; the semantic tokens below reference an entry
  * by name rather than repeating its value.
  *
- * - `indigo-*` is the brand family, and is deliberately the same value in
- *   both modes — Midnight's identity does not shift with the mode.
+ * - `indigo-*` is the brand family. Dark mode uses the lighter step, because
+ *   `indigo-500` as link text on near-black falls short of WCAG AA.
  * - `slate-*` is a single cool neutral ramp spanning both modes.
  * - `red-*` is the destructive family.
  * - `chart-*` is the categorical palette, cycled by index.
@@ -113,8 +113,8 @@ export const midnightTheme: Theme = {
 			"card-foreground": ref("slate-100"),
 			popover: ref("slate-900"),
 			"popover-foreground": ref("slate-100"),
-			primary: ref("indigo-500"),
-			"primary-foreground": ref("slate-0"),
+			primary: ref("indigo-400"),
+			"primary-foreground": ref("slate-950"),
 			secondary: ref("slate-850"),
 			"secondary-foreground": ref("slate-100"),
 			muted: ref("slate-850"),
@@ -132,7 +132,7 @@ export const midnightTheme: Theme = {
 			"destructive-foreground": ref("red-950"),
 			border: ref("slate-825"),
 			input: ref("slate-825"),
-			ring: ref("indigo-500"),
+			ring: ref("indigo-400"),
 			radius: { value: "0.5rem", type: "radius" },
 			// Lifted lightness so segments stay legible against deep navy bg.
 			"chart-1": ref("chart-dark-1"),

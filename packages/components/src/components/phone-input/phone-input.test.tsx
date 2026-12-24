@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Field, FieldControl, FieldError, FieldLabel } from "../field/field.js";
 import { PHONE_INPUT_COUNTRIES, PhoneInput } from "./phone-input.js";
 
 const number = () => screen.getByRole("textbox", { name: "Mobile" });
@@ -114,6 +115,12 @@ describe("PhoneInput", () => {
 		await userEvent.clear(number());
 		expect(onValueChange).toHaveBeenLastCalledWith("");
 		expect(country()).toHaveValue("US");
+	});
+
+	it("uses 16px text on phones in both fields, so iOS does not zoom in on focus", () => {
+		render(<PhoneInput aria-label="Mobile" />);
+		expect(country()).toHaveClass("text-base", "md:text-sm");
+		expect(number()).toHaveClass("text-base", "md:text-sm");
 	});
 
 	it("offers only the countries it is given", () => {
@@ -257,5 +264,67 @@ describe("cancelled reset", () => {
 		await userEvent.type(number(), "415");
 		await userEvent.click(screen.getByRole("button", { name: "Reset" }));
 		expect(number()).toHaveValue("415");
+	});
+
+	it("reads 00 as the start of an international number", async () => {
+		const onValueChange = vi.fn();
+		render(<PhoneInput aria-label="Mobile" defaultCountry="GB" onValueChange={onValueChange} />);
+		await userEvent.click(number());
+		await userEvent.paste("0033 6 12 34 56 78");
+		expect(country()).toHaveValue("FR");
+		expect(number()).toHaveValue("6 12 34 56 78");
+		expect(onValueChange).toHaveBeenLastCalledWith("+33612345678");
+	});
+
+	it("reads 00 before a calling code that is not listed", async () => {
+		const onValueChange = vi.fn();
+		render(<PhoneInput aria-label="Mobile" defaultCountry="GB" onValueChange={onValueChange} />);
+		await userEvent.click(number());
+		await userEvent.paste("00996 312 123456");
+		expect(country()).toHaveValue("GB");
+		expect(onValueChange).toHaveBeenLastCalledWith("+996312123456");
+	});
+
+	it("does not read 0011 as a US number where 00 is not the exit code", async () => {
+		render(<PhoneInput aria-label="Mobile" defaultCountry="AU" />);
+		await userEvent.click(number());
+		await userEvent.paste("0011 44 20 7946 0958");
+		expect(country()).toHaveValue("AU");
+	});
+
+	it.each(["٠٧٩٤٦", "۰۷۹۴۶", "０７９４６"])("reads %s as 07946", async (digits) => {
+		const onValueChange = vi.fn();
+		render(<PhoneInput aria-label="Mobile" defaultCountry="GB" onValueChange={onValueChange} />);
+		await userEvent.type(number(), digits);
+		expect(number()).toHaveValue("07946");
+		expect(onValueChange).toHaveBeenLastCalledWith("+447946");
+	});
+
+	it("keeps the caret in place when a character is refused", async () => {
+		render(<PhoneInput aria-label="Mobile" defaultCountry="GB" />);
+		const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Mobile" });
+		await userEvent.type(input, "07946123456");
+		await userEvent.type(input, "x", { initialSelectionStart: 3, initialSelectionEnd: 3 });
+		expect(input).toHaveValue("07946123456");
+		expect(input.selectionStart).toBe(3);
+	});
+
+	it("tells a surrounding Field that its text changed", async () => {
+		render(
+			<Field
+				validationMode="onChange"
+				validate={(value) => (String(value).length < 3 ? "Too short" : null)}
+			>
+				<FieldLabel>Mobile</FieldLabel>
+				<FieldControl asChild>
+					<PhoneInput />
+				</FieldControl>
+				<FieldError />
+			</Field>,
+		);
+		await userEvent.type(number(), "12");
+		expect(await screen.findByRole("alert")).toHaveTextContent("Too short");
+		await userEvent.type(number(), "3");
+		await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
 	});
 });

@@ -52,7 +52,7 @@ export const gridSchema: ComponentSchemaDefinition = {
 				{ value: "3", description: "Default — three even columns." },
 				{ value: "4", description: "Four even columns." },
 				{ value: "6", description: "Six even columns — dense layouts." },
-				{ value: "auto-fit", description: "Tracks repeat to fill width, never below `minColWidth`." },
+				{ value: "auto-fit", description: "Tracks repeat to fill width, at least `minColWidth` or the container." },
 			],
 			default: "3",
 		},
@@ -103,7 +103,7 @@ export const gridSchema: ComponentSchemaDefinition = {
 		{
 			title: "Responsive auto-fit",
 			description: "Tracks fit as many 20rem columns as the viewport allows; no media queries needed.",
-			code: '<Grid cols="auto-fit" minColWidth="20rem" gap="lg">\n  {items.map(...)}\n</Grid>',
+			code: '<Grid cols="auto-fit" minColWidth="20rem" gap="lg">\n  {items.map((i) => <Card key={i.id}>{i.title}</Card>)}\n</Grid>',
 		},
 	],
 	ai: {
@@ -119,7 +119,7 @@ export const gridSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["stack", "cluster", "container", "card"],
 		accessibilityNotes:
 			"Grid is presentational. If the grid renders a list of similar items, wrap in `<ul>`/`<li>` for screen-reader semantics — Grid only handles visual layout.",
-		tokenBudget: 1374,
+		tokenBudget: 1392,
 	},
 	tags: ["grid", "layout", "css-grid", "responsive", "auto-fit", "primitive"],
 };

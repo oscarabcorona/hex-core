@@ -14,7 +14,7 @@ export const blockquoteSchema: ComponentSchemaDefinition = {
 		{ name: "variant", type: "enum", required: false, default: "default", description: "Visual style.", enumValues: ["default", "pull"] },
 		{ name: "children", type: "ReactNode", required: true, description: "The quoted words." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes for the figure." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the figure element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the figure element. Needs React 19." },
 	],
 	variants: [
 		{

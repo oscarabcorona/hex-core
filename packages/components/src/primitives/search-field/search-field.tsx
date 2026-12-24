@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isImeKey } from "../../_shared/is-ime-key.js";
 import { useFormReset } from "../../_shared/use-form-reset.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../input/input.js";
@@ -22,7 +23,7 @@ export interface SearchFieldProps extends Omit<
 	clearLabel?: string;
 	/** Extra classes for the outer wrapper, for example a width. */
 	className?: string;
-	/** Ref to the input. */
+	/** Ref to the input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -70,7 +71,7 @@ export function SearchField({
 		const view = input?.ownerDocument.defaultView;
 		if (!clearsOnEscape || !view) return;
 		const claimEscape = (event: KeyboardEvent) => {
-			if (event.key === "Escape" && event.target === input && !event.isComposing) {
+			if (event.key === "Escape" && event.target === input && !isImeKey(event)) {
 				event.preventDefault();
 			}
 		};
@@ -78,9 +79,14 @@ export function SearchField({
 		return () => view.removeEventListener("keydown", claimEscape, true);
 	}, [clearsOnEscape]);
 
-	const update = (next: string) => {
-		setInternalValue(next);
-		onValueChange?.(next);
+	// Empty the real input and let it report, so `onChange` and a surrounding
+	// Field hear about it as they would from typing.
+	const clear = () => {
+		const input = inputRef.current;
+		if (!input) return;
+		// React ignores a value written through its own patched setter.
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+		input.dispatchEvent(new Event("input", { bubbles: true }));
 	};
 
 	return (
@@ -110,7 +116,8 @@ export function SearchField({
 				readOnly={readOnly}
 				onChange={(event) => {
 					onChange?.(event);
-					update(event.currentTarget.value);
+					setInternalValue(event.currentTarget.value);
+					onValueChange?.(event.currentTarget.value);
 				}}
 				onKeyDown={(event) => {
 					// Escape arrives prevented already, so watch for the consumer's own call.
@@ -122,16 +129,16 @@ export function SearchField({
 					};
 					onKeyDown?.(event);
 					// Enter and Escape during IME composition belong to the IME.
-					if (prevented || event.nativeEvent.isComposing) return;
+					if (prevented || isImeKey(event.nativeEvent)) return;
 					if (event.key === "Enter") onSearch?.(value);
 					if (event.key === "Escape" && clearsOnEscape) {
 						event.preventDefault();
 						event.stopPropagation();
-						update("");
+						clear();
 					}
 				}}
 				className={cn(
-					"ps-9 pe-10 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+					"ps-9 pe-10 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 					// The browser's own clear button would double ours.
 					"[&::-webkit-search-cancel-button]:appearance-none",
 				)}
@@ -141,14 +148,14 @@ export function SearchField({
 					type="button"
 					aria-label={clearLabel}
 					onClick={() => {
-						update("");
+						clear();
 						inputRef.current?.focus();
 					}}
 					className={cn(
 						"absolute inset-y-0 end-1.5 my-auto inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 						"hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
-						"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"active:scale-[0.98]",
 					)}
 				>

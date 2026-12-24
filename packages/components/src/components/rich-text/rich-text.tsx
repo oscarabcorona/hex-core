@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormReset } from "../../_shared/use-form-reset.js";
 import { safeUrl } from "../../lib/safe-url.js";
 import { cn } from "../../lib/utils.js";
 import { Button } from "../../primitives/button/button.js";
@@ -80,7 +81,7 @@ export interface RichTextLabels {
 /** Props of {@link RichText}. */
 export interface RichTextProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** The document as HTML or JSON. Pass together with `onValueChange` to control it. */
 	value?: string | RichTextJSON;
@@ -90,6 +91,8 @@ export interface RichTextProps
 	 * Called after every edit with the HTML, and with the JSON and plain text.
 	 * With `value`, return `false` to refuse the edit: it is taken back. An edit
 	 * that is only ignored stays in the editor, since `value` may still be on its way.
+	 * For the same reason a `value` equal to such an edit does nothing: to restore
+	 * an older version, change `key` as well.
 	 */
 	onValueChange?: (html: string, details: RichTextDetails) => unknown;
 	/**
@@ -296,7 +299,8 @@ const toKey = (value: string | RichTextJSON) => (typeof value === "string" ? val
 const MAX_PENDING = 100;
 
 const CONTENT_CLASSES = [
-	"min-h-32 w-full whitespace-pre-wrap break-words px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] leading-relaxed outline-none",
+	// Under 16px, iOS zooms in when the editor gets focus.
+	"min-h-32 w-full text-base md:text-sm whitespace-pre-wrap break-words px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] leading-relaxed outline-none md:leading-relaxed",
 	"[&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_p]:my-2",
 	"[&_h1]:mb-2 [&_h1]:mt-4 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:leading-tight",
 	"[&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:leading-tight",
@@ -470,16 +474,11 @@ function RichText({
 	}, [editor, valueKey]);
 
 	// Reset with the form, as native fields do.
-	React.useEffect(() => {
-		const form = inputRef.current?.form;
-		if (!form || !editor || controlled) return;
-		const reset = () => {
-			replaceContent(editor, initialContent);
-			setupRef.current = { ...setupRef.current, content: initialContent };
-		};
-		form.addEventListener("reset", reset);
-		return () => form.removeEventListener("reset", reset);
-	}, [editor, controlled, initialContent, name, required, disabled]);
+	useFormReset(hostRef, () => {
+		if (!editor || controlled) return;
+		replaceContent(editor, initialContent);
+		setupRef.current = { ...setupRef.current, content: initialContent };
+	});
 
 	const failed = library === "failed";
 	const ready = editor !== null && snapshot !== null;
@@ -515,6 +514,7 @@ function RichText({
 				"relative w-full rounded-md border border-input bg-background text-sm text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"has-[[role=textbox]:focus-visible]:border-ring/50 has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-ring has-[[role=textbox]:focus-visible]:ring-offset-2",
+				"forced-colors:has-[[role=textbox]:focus-visible]:[outline:2px_solid_CanvasText]",
 				editable && "hover:border-ring/30 hover:shadow-md",
 				disabled && "cursor-not-allowed opacity-50",
 				(ariaInvalid === true || ariaInvalid === "true") && "border-destructive",
@@ -549,7 +549,7 @@ function RichText({
 					{ready && snapshot.showPlaceholder && placeholder !== undefined ? (
 						<span
 							aria-hidden="true"
-							className="pointer-events-none absolute inset-x-0 top-0 truncate px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] leading-relaxed text-muted-foreground"
+							className="pointer-events-none absolute inset-x-0 top-0 truncate px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-base leading-relaxed text-muted-foreground md:text-sm md:leading-relaxed"
 						>
 							{placeholder}
 						</span>
@@ -703,16 +703,18 @@ function LinkTool({ labels, editor, href, disabled }: LinkToolProps) {
 
 	return (
 		<Popover open={open} onOpenChange={change}>
-			<PopoverTrigger asChild>
-				<ToolbarButton
-					aria-label={href === null ? labels.addLink : labels.editLink}
-					title={href === null ? labels.addLink : labels.editLink}
-					disabled={disabled}
-					className={cn(TOOL_CLASSES, href !== null && "bg-foreground/10 text-foreground")}
-				>
+			{/* The trigger goes inside: it needs a ref, and ToolbarButton can't take one on React 18. */}
+			<ToolbarButton
+				asChild
+				aria-label={href === null ? labels.addLink : labels.editLink}
+				title={href === null ? labels.addLink : labels.editLink}
+				disabled={disabled}
+				className={cn(TOOL_CLASSES, href !== null && "bg-foreground/10 text-foreground")}
+			>
+				<PopoverTrigger>
 					<Icon path="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-				</ToolbarButton>
-			</PopoverTrigger>
+				</PopoverTrigger>
+			</ToolbarButton>
 			<PopoverContent
 				align="start"
 				aria-label={labels.link}

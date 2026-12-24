@@ -109,7 +109,7 @@ export const dateFieldSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the field frame.",
+			description: "Ref to the field frame. Needs React 19.",
 		},
 		{
 			name: "aria-label",
@@ -194,7 +194,7 @@ export const dateFieldSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["date-picker", "date-time-picker", "date-range-picker", "month-picker", "input", "form"],
 		accessibilityNotes:
-			"A role=group holds three role=spinbutton inputs named by the locale (month, day, year) with aria-valuenow, min and max. Up and Down step by 1, Page Up and Page Down by more, Home and End go to the limits, Left and Right move between segments, a two-digit year is completed on leaving it (up to 20 years ahead, otherwise in the past, and inside min and max), Backspace on an empty segment goes back. Name the group with aria-labelledby or aria-label; a label with htmlFor equal to id also focuses the first segment.",
+			"A role=group holds three role=spinbutton inputs named by the locale (month, day, year) with aria-valuenow, min and max. Up and Down step by 1, Page Up and Page Down by more, Home and End go to the limits, Left and Right move between segments, a two-digit year is completed on leaving it (up to 20 years ahead, otherwise in the past, and inside min and max), Backspace on an empty segment goes back. Pasting a whole date, year first or in the locale order, fills every segment. Name the group with aria-labelledby or aria-label; a label with htmlFor equal to id also focuses the first segment.",
 	},
 	tags: ["date", "input", "form", "segmented", "spinbutton", "locale", "birthday", "keyboard"],
 };

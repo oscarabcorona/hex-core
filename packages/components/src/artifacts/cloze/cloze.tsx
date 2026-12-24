@@ -58,35 +58,32 @@ function normalize(parts: ClozePart[]): { fragments: Array<string | NormalizedBl
 function Cloze({ parts, revealMode = "click", onReveal, className, ...rest }: ClozeProps) {
 	const { fragments, total } = React.useMemo(() => normalize(parts), [parts]);
 	const [revealed, setRevealed] = React.useState<Set<string>>(() => new Set());
-	const onRevealRef = React.useRef(onReveal);
-	onRevealRef.current = onReveal;
+	// A new sentence starts hidden. Compared by content, because an inline
+	// `parts` array is new on every parent render.
+	const partsKey = JSON.stringify(parts);
+	const [activeKey, setActiveKey] = React.useState(partsKey);
+	if (activeKey !== partsKey) {
+		setActiveKey(partsKey);
+		setRevealed(new Set());
+	}
 
-	const update = React.useCallback((next: Set<string>) => {
+	const update = (next: Set<string>) => {
 		setRevealed(next);
-		onRevealRef.current?.(Array.from(next));
-	}, []);
+		onReveal?.(Array.from(next));
+	};
 
-	const toggleBlank = React.useCallback(
-		(id: string) => {
-			const next = new Set(revealed);
-			if (next.has(id)) next.delete(id);
-			else next.add(id);
-			update(next);
-		},
-		[revealed, update],
-	);
+	const toggleBlank = (id: string) => {
+		const next = new Set(revealed);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		update(next);
+	};
 
-	const allRevealed = total > 0 && revealed.size === total;
+	const allRevealed = total > 0 && fragments.every((f) => typeof f === "string" || revealed.has(f.id));
 
-	const toggleAll = React.useCallback(() => {
-		if (allRevealed) {
-			update(new Set());
-		} else {
-			const next = new Set<string>();
-			for (const f of fragments) if (typeof f !== "string") next.add(f.id);
-			update(next);
-		}
-	}, [allRevealed, fragments, update]);
+	const toggleAll = () => {
+		update(new Set(allRevealed ? [] : fragments.flatMap((f) => (typeof f === "string" ? [] : f.id))));
+	};
 
 	return (
 		<div
@@ -114,15 +111,15 @@ function Cloze({ parts, revealMode = "click", onReveal, className, ...rest }: Cl
 							}
 							onClick={() => toggleBlank(f.id)}
 							className={cn(
-								"mx-0.5 inline-block rounded px-1.5 py-0 align-baseline transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+								"mx-0.5 inline-block rounded px-1.5 py-0 align-baseline transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring forced-colors:border",
 								isRevealed
 									? "bg-primary/10 text-foreground underline decoration-primary decoration-dotted underline-offset-4"
-									: "select-none bg-muted text-transparent",
+									: "select-none bg-muted",
 							)}
 						>
-							{/* Always render the hidden text so the visual width matches
-							    once revealed; transparent text when hidden. */}
-							{f.hidden}
+							{/* The hidden text keeps its width. Transparent text would show in
+							    forced colors mode, so hide it with visibility. */}
+							<span className={isRevealed ? undefined : "invisible"}>{f.hidden}</span>
 						</button>
 					);
 				})}
@@ -134,7 +131,7 @@ function Cloze({ parts, revealMode = "click", onReveal, className, ...rest }: Cl
 						data-hex-cloze-toggle-all
 						aria-label={allRevealed ? "Hide all blanks" : "Reveal all blanks"}
 						onClick={toggleAll}
-						className="rounded-md border bg-background px-3 py-1 text-xs font-medium text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className="rounded-md border bg-background px-3 py-1 text-xs font-medium text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 					>
 						{allRevealed ? "Hide all" : "Reveal all"}
 					</button>

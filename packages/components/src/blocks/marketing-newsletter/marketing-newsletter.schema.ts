@@ -23,6 +23,7 @@ export const marketingNewsletterSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "centered",
 			description: "'centered' for a hero-style band, 'split' for copy + form side-by-side on ≥lg.",
+			enumValues: ["centered", "split"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -55,7 +56,7 @@ export const marketingNewsletterSchema: ComponentSchemaDefinition = {
   description="One short email a month — what's new, no spam."
   form={
     <form className="flex gap-2">
-      <Input type="email" placeholder="you@example.com" required />
+      <Input type="email" name="email" aria-label="Email address" autoComplete="email" placeholder="you@example.com" required />
       <Button type="submit">Subscribe</Button>
     </form>
   }
@@ -77,7 +78,7 @@ export const marketingNewsletterSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["input", "button", "form", "marketing-cta", "marketing-footer"],
 		accessibilityNotes:
 			"The block is layout; the form's labels and accessible names depend on the form you pass. Use <Label htmlFor> or aria-label on the email Input. The disclaimer is plain text positioned after the form so screen readers reach it in source order.",
-		tokenBudget: 949,
+		tokenBudget: 980,
 	},
 	tags: ["block", "marketing", "newsletter", "signup", "landing"],
 };

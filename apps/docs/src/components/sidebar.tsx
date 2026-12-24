@@ -101,6 +101,7 @@ function NavGroup({
 							)}
 							<Link
 								href={item.href}
+								aria-current={isActive ? "page" : undefined}
 								className={cn(
 									"block py-1.5 pl-4 pr-3 text-sm transition-all duration-200 ease-out",
 									isActive

@@ -29,7 +29,7 @@ export const nativeComposerSchema = deriveNativeSchema(composerSchema, {
 	],
 	dependencies: {
 		npm: ["clsx", "tailwind-merge"],
-		internal: ["lib/utils"],
+		internal: ["lib/utils", "primitives/text/text"],
 		peer: ["react", "react-native", "nativewind"],
 	},
 	examples: [

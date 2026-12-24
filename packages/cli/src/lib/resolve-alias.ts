@@ -7,9 +7,9 @@ import * as path from "node:path";
  *
  * Resolution order:
  * 1. `./foo` and `/abs/foo` are returned literally (no tsconfig involved).
- * 2. `@/<rest>` consults `tsconfig.json#compilerOptions.paths["@/*"]` and
- *    follows any `extends` chain. The first non-wildcard segment of the
- *    target (e.g. `["./src/*"]` → `src`) becomes the project subdirectory.
+ * 2. `@/<rest>`, `~/<rest>` or any other prefix uses the matching
+ *    `<prefix>/*` key of `tsconfig.json#compilerOptions.paths`, following
+ *    `extends` and, when there are no paths, `references`.
  * 3. If tsconfig has no `@/*` mapping, fall back to a `src/` heuristic:
  *    if `<cwd>/src/app` or `<cwd>/src/components` exists, treat `@/` as
  *    `src/`. Otherwise treat `@/` as the project root.
@@ -24,7 +24,8 @@ interface CompilerOptions {
 }
 
 interface RawTsconfig {
-	extends?: string;
+	extends?: string | string[];
+	references?: { path?: string }[];
 	compilerOptions?: CompilerOptions;
 }
 
@@ -96,60 +97,59 @@ interface ResolvedPath {
 	baseDir: string;
 }
 
-/** Walk the `extends` chain (DAG-safe, capped at 16 hops) and merge each
- * node's `compilerOptions.paths` left-to-right — child wins on conflict,
- * matching the TypeScript compiler's behavior. */
-function resolveTsconfigPaths(start: string): Record<string, ResolvedPath[]> | null {
-	if (!fs.existsSync(start)) return null;
-	const visited = new Set<string>();
-	const chain: { file: string; cfg: RawTsconfig }[] = [];
-	let current: string | null = start;
-	while (current && !visited.has(current) && chain.length < 16) {
-		visited.add(current);
-		const cfg = readTsconfig(current);
-		if (!cfg) break;
-		chain.push({ file: current, cfg });
-		if (!cfg.extends) break;
-		const ext = cfg.extends;
-		// Bare specifiers like `next/tsconfig.json` or `@vercel/style-guide/typescript`
-		// would require resolving from node_modules; out of scope here.
-		// Only follow relative or absolute paths, which is what 99% of projects use.
-		if (!ext.startsWith(".") && !path.isAbsolute(ext)) break;
-		const resolved = path.resolve(path.dirname(current), ext);
-		current = resolved.endsWith(".json") ? resolved : `${resolved}.json`;
-	}
-	if (chain.length === 0) return null;
-	// Merge nearest-first wins: walk children → roots and keep the first
-	// definition encountered for each pattern. Each entry remembers the
-	// baseDir of the file that DEFINED it so `../src/*` in a parent
-	// resolves relative to the parent's directory, not the child's.
-	const merged: Record<string, ResolvedPath[]> = {};
-	for (const node of chain) {
-		const p = node.cfg.compilerOptions?.paths;
-		if (!p) continue;
-		const baseUrlRaw = node.cfg.compilerOptions?.baseUrl ?? ".";
-		const baseDir = path.resolve(path.dirname(node.file), baseUrlRaw);
-		for (const [k, v] of Object.entries(p)) {
-			if (!(k in merged)) merged[k] = v.map((target) => ({ target, baseDir }));
+/**
+ * A tsconfig and everything it extends, nearest first: the file itself, then
+ * its `extends` entries from last to first, since a later entry wins in
+ * TypeScript. Bare specifiers like `next/tsconfig.json` are not followed.
+ * @param file - Absolute path of the tsconfig
+ * @param visited - Files already read, which also stops cycles
+ * @returns Each readable config with its path
+ */
+function tsconfigChain(file: string, visited: Set<string> = new Set()): { file: string; cfg: RawTsconfig }[] {
+	if (visited.has(file)) return [];
+	visited.add(file);
+	const cfg = readTsconfig(file);
+	if (!cfg) return [];
+	const parents = [cfg.extends ?? []]
+		.flat()
+		.filter((entry) => entry.startsWith(".") || path.isAbsolute(entry))
+		.reverse();
+	return [
+		{ file, cfg },
+		...parents.flatMap((entry) => {
+			const resolved = path.resolve(path.dirname(file), entry);
+			return tsconfigChain(resolved.endsWith(".json") ? resolved : `${resolved}.json`, visited);
+		}),
+	];
+}
+
+/** Merge the `paths` of a tsconfig and its parents; the nearest definition
+ * of a key wins. Each entry keeps the folder of the file that defined it, so
+ * `../src/*` in a parent resolves from the parent. */
+function pathsOf(file: string): Map<string, ResolvedPath[]> {
+	const merged = new Map<string, ResolvedPath[]>();
+	for (const node of tsconfigChain(file)) {
+		const baseDir = path.resolve(path.dirname(node.file), node.cfg.compilerOptions?.baseUrl ?? ".");
+		for (const [key, targets] of Object.entries(node.cfg.compilerOptions?.paths ?? {})) {
+			if (!merged.has(key)) merged.set(key, targets.map((target) => ({ target, baseDir })));
 		}
 	}
-	if (Object.keys(merged).length === 0) return null;
 	return merged;
 }
 
-/** Pick the project subdirectory implied by tsconfig's `@/*` mapping.
- * `["./src/*"]` → `src`. `["./*"]` → `""`. Anything weirder → null. */
-function projectSubdirFromTsconfigTarget(target: string, baseDir: string, cwd: string): string | null {
-	// Strip the leading `./` and trailing `/*`/`*` to get the directory.
-	const trimmed = target.replace(/^\.\//, "").replace(/\/\*$|\*$/g, "");
-	if (trimmed === "") {
-		// Mapped to baseDir itself. Express as a path relative to cwd.
-		return path.relative(cwd, baseDir) || "";
+/** The project's `paths`. A new Vite app has none in tsconfig.json, only in
+ * the files it references. */
+function projectPaths(cwd: string): Map<string, ResolvedPath[]> {
+	const root = path.join(cwd, "tsconfig.json");
+	const own = pathsOf(root);
+	if (own.size > 0) return own;
+	for (const { path: reference } of readTsconfig(root)?.references ?? []) {
+		if (!reference) continue;
+		const target = path.resolve(cwd, reference);
+		const found = pathsOf(target.endsWith(".json") ? target : path.join(target, "tsconfig.json"));
+		if (found.size > 0) return found;
 	}
-	const abs = path.resolve(baseDir, trimmed);
-	const rel = path.relative(cwd, abs);
-	if (rel.startsWith("..")) return null;
-	return rel;
+	return own;
 }
 
 /** Detect the implicit `src/` layout used by `pnpm create next-app --src-dir`
@@ -165,55 +165,51 @@ export function detectSrcLayout(cwd: string): boolean {
 /**
  * Resolve a `hex.config.json` alias to an absolute filesystem path.
  *
+ * The result can be outside `cwd` when that is where the alias points, for
+ * example to another package of a monorepo. Callers that write must check.
+ *
  * @param cwd - Project root.
  * @param alias - Raw alias string from `hex.config.json#aliases.*`
- *                (e.g. `"@/components"`, `"./components"`, `"src/components"`).
+ *                (e.g. `"@/components"`, `"~/components"`, `"src/components"`).
  * @returns Absolute path the alias resolves to on disk.
  */
 export function resolveAlias(cwd: string, alias: string): string {
 	if (alias.startsWith("/")) return alias;
-	if (alias.startsWith("./")) return path.resolve(cwd, alias.slice(2));
-	if (!alias.startsWith("@/")) return path.resolve(cwd, alias);
+	if (alias.startsWith(".")) return path.resolve(cwd, alias);
 
 	const cacheKey = `${cwd}::${alias}`;
 	const cached = aliasRootCache.get(cacheKey);
 	if (cached) return cached;
 
-	const rest = alias.slice(2);
-	const resolved = path.resolve(cwd, resolveAtPrefix(cwd), rest);
+	const resolved = resolveThroughPaths(cwd, alias) ?? resolveWithoutPaths(cwd, alias);
 	aliasRootCache.set(cacheKey, resolved);
 	return resolved;
 }
 
-/** Determine what `@/` itself maps to for this project. Cached internally.
+/** Resolve an alias with the longest `<prefix>/*` key that matches it.
  *
  * tsconfig allows multi-target paths like `"@/*": ["./src/*", "./*"]` —
- * walk them in order and pick the first that resolves to a subdir under
- * cwd. This handles the common "prefer src/, fall back to root" pattern
- * teams use during migrations. */
-function resolveAtPrefix(cwd: string): string {
-	const tsconfigPath = path.join(cwd, "tsconfig.json");
-	const tsResolved = resolveTsconfigPaths(tsconfigPath);
-	if (tsResolved) {
-		const entries = tsResolved["@/*"] ?? tsResolved["@/"] ?? [];
-		// Pass 1: prefer a non-cwd target whose directory exists. `./*` (cwd)
-		// is almost always listed last as a catch-all in monorepo configs;
-		// skipping it here gives `./src/*` priority when src/ is real.
-		for (const entry of entries) {
-			const subdir = projectSubdirFromTsconfigTarget(entry.target, entry.baseDir, cwd);
-			if (subdir === null || subdir === "") continue;
-			if (fs.existsSync(path.join(cwd, subdir))) return subdir;
-		}
-		// Pass 2: nothing matched on disk yet (first-run project, or all
-		// targets are non-existent dirs). Fall back to the first valid
-		// mapping, preserving user-stated preference order.
-		for (const entry of entries) {
-			const subdir = projectSubdirFromTsconfigTarget(entry.target, entry.baseDir, cwd);
-			if (subdir !== null) return subdir;
-		}
-	}
-	if (detectSrcLayout(cwd)) return "src";
-	return "";
+ * prefer the first target under cwd that exists, skipping cwd itself, which
+ * is almost always a catch-all listed last. If nothing exists yet, take the
+ * first target inside the project, and one outside only as the last resort. */
+function resolveThroughPaths(cwd: string, alias: string): string | null {
+	const paths = projectPaths(cwd);
+	const key = [...paths.keys()]
+		.filter((k) => k.length > 2 && k.endsWith("/*") && `${alias}/`.startsWith(k.slice(0, -1)))
+		.sort((a, b) => b.length - a.length)[0];
+	if (key === undefined) return null;
+
+	const roots = (paths.get(key) ?? []).map(({ target, baseDir }) => path.resolve(baseDir, target.replace(/\*$/, "")));
+	const inside = roots.filter((root) => root === cwd || root.startsWith(cwd + path.sep));
+	const root = inside.find((dir) => dir !== cwd && fs.existsSync(dir)) ?? inside[0] ?? roots[0];
+	return root === undefined ? null : path.join(root, alias.slice(key.length - 1));
+}
+
+/** What an alias means when tsconfig doesn't say: `@/` is `src/` or the
+ * project root, and anything else is a plain path. */
+function resolveWithoutPaths(cwd: string, alias: string): string {
+	if (!alias.startsWith("@/")) return path.resolve(cwd, alias);
+	return path.resolve(cwd, detectSrcLayout(cwd) ? "src" : "", alias.slice(2));
 }
 
 /** Test-only: clear the per-process caches. Tests that simulate multiple

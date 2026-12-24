@@ -156,19 +156,19 @@ describe("Lightbox", () => {
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 	});
 
-	it("pages on a long swipe but not a short one", () => {
+	it("pages on a long sideways swipe, not on a short or vertical one", () => {
 		setup({ defaultOpen: true });
 		const image = within(screen.getByRole("dialog")).getByRole("img");
-		const swipe = (from: number, to: number): void => {
-			fireEvent.touchStart(image, {
-				touches: [{ clientX: from }],
-				changedTouches: [{ clientX: from }],
-			});
-			fireEvent.touchEnd(image, { changedTouches: [{ clientX: to }] });
+		const swipe = (from: number, to: number, down = 0): void => {
+			const start = { clientX: from, clientY: 100 };
+			fireEvent.touchStart(image, { touches: [start], changedTouches: [start] });
+			fireEvent.touchEnd(image, { changedTouches: [{ clientX: to, clientY: 100 + down }] });
 		};
 		swipe(200, 170);
 		expect(shown()).toBe("Harbor");
-		swipe(200, 100);
+		swipe(200, 140, 280);
+		expect(shown()).toBe("Harbor");
+		swipe(200, 100, 30);
 		expect(shown()).toBe("Market");
 	});
 

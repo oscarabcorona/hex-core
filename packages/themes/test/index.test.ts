@@ -6,7 +6,7 @@
  * shapes as the catalog grows.
  */
 import { strictThemeSchema } from "@hex-core/registry";
-import { contrastRatio } from "@hex-core/tokens";
+import { contrastRatio, defaultTheme, themeToCss, tokenLuminance } from "@hex-core/tokens";
 import { describe, expect, it } from "vitest";
 import {
 	emberTheme,
@@ -120,35 +120,53 @@ describe("strictThemeSchema validation across the catalog", () => {
 	}
 });
 
-describe("WCAG AA contrast for every required fg/bg pair (voltagent presets)", () => {
-	const PAIRS: Array<[bg: string, fg: string]> = [
-		["background", "foreground"],
-		["card", "card-foreground"],
-		["popover", "popover-foreground"],
-		["primary", "primary-foreground"],
-		["secondary", "secondary-foreground"],
-		["muted", "muted-foreground"],
-		["accent", "accent-foreground"],
-		["destructive", "destructive-foreground"],
+describe("WCAG contrast for every pair the components draw (voltagent presets)", () => {
+	const TEXT = 4.5;
+	const NON_TEXT = 3;
+	// A hairline is meant to be quiet, but it must not melt into the surface.
+	const LINE = 1.18;
+	const PAIRS: Array<[bg: string, fg: string, min: number]> = [
+		["background", "foreground", TEXT],
+		["card", "card-foreground", TEXT],
+		["popover", "popover-foreground", TEXT],
+		["primary", "primary-foreground", TEXT],
+		["secondary", "secondary-foreground", TEXT],
+		["muted", "muted-foreground", TEXT],
+		["accent", "accent-foreground", TEXT],
+		["destructive", "destructive-foreground", TEXT],
+		// Helper text sits on the page and on cards, not only on `muted`.
+		["background", "muted-foreground", TEXT],
+		["card", "muted-foreground", TEXT],
+		["muted", "foreground", TEXT],
+		// `text-destructive` is error text.
+		["background", "destructive", TEXT],
+		["card", "destructive", TEXT],
+		// Button fills and focus rings only have to be visible.
+		["background", "primary", NON_TEXT],
+		["background", "ring", NON_TEXT],
+		["background", "border", LINE],
+		["card", "border", LINE],
+		["popover", "border", LINE],
+		["background", "input", LINE],
+		["card", "input", LINE],
 	];
 
-	const MIN_RATIO = 4.5;
-
-	// AA gate is enforced on voltagent presets only — they're the new
-	// surface this PR adds and the import script's `aaPatch` step
-	// guarantees every required pair clears the threshold. The first-
-	// party `midnight` / `ember` themes pre-date this gate; auditing
-	// them is tracked in a separate finding.
+	// `midnight` and `ember` live in @hex-core/tokens and are checked there.
 	for (const theme of Object.values(voltagentPresets)) {
+		it(`${theme.name}: the light canvas is lighter than the dark one`, () => {
+			const light = theme.tokens.light.background?.value ?? "";
+			const dark = theme.tokens.dark.background?.value ?? "";
+			expect(tokenLuminance(light)).toBeGreaterThan(tokenLuminance(dark));
+		});
+
 		for (const mode of ["light", "dark"] as const) {
-			for (const [bgKey, fgKey] of PAIRS) {
-				it(`${theme.name} ${mode}: ${fgKey} on ${bgKey} ≥ ${MIN_RATIO}:1`, () => {
+			for (const [bgKey, fgKey, min] of PAIRS) {
+				it(`${theme.name} ${mode}: ${fgKey} on ${bgKey} ≥ ${min}:1`, () => {
 					const set = theme.tokens[mode];
 					const bg = set[bgKey];
 					const fg = set[fgKey];
 					if (!bg || !fg) throw new Error(`Missing ${bgKey}/${fgKey} in ${theme.name}.${mode}`);
-					const ratio = contrastRatio(fg.value, bg.value);
-					expect(ratio).toBeGreaterThanOrEqual(MIN_RATIO);
+					expect(contrastRatio(fg.value, bg.value)).toBeGreaterThanOrEqual(min);
 				});
 			}
 		}
@@ -219,6 +237,18 @@ describe("extendTheme override pattern", () => {
 		// Other tokens fall through from base
 		expect(myTesla.tokens.light.background?.value).toBe(teslaTheme.tokens.light.background?.value);
 		expect(myTesla.tokens.dark.background?.value).toBe(teslaTheme.tokens.dark.background?.value);
+	});
+
+	it("keeps the palette, so every var() in the generated CSS is declared", () => {
+		for (const base of [midnightTheme, emberTheme, defaultTheme]) {
+			const extended = extendTheme(base, { name: "mine" });
+			const css = themeToCss(extended);
+			const declared = new Set([...css.matchAll(/^\s*--([\w-]+):/gm)].map((m) => m[1]));
+			const used = [...css.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1]);
+			expect(used.length).toBeGreaterThan(0);
+			expect(used.filter((name) => !declared.has(name))).toEqual([]);
+			expect(extended.palette).not.toBe(base.palette);
+		}
 	});
 
 	it("re-validates the merged theme via strictThemeSchema", () => {

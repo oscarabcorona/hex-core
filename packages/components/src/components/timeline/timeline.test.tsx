@@ -58,9 +58,25 @@ describe("Timeline", () => {
 		const { container } = render(
 			<Timeline aria-label="Activity" events={baseEvents} />,
 		);
-		// Indicator wrapper carries aria-hidden via its dot child; connector carries aria-hidden directly
 		container
 			.querySelectorAll(".w-px")
 			.forEach((el) => expect(el).toHaveAttribute("aria-hidden", "true"));
+	});
+
+	it("hides a custom icon from assistive technology", () => {
+		render(
+			<Timeline
+				aria-label="Releases"
+				events={[{ id: "1", title: "v1.0", icon: <span data-testid="icon">⚡</span> }]}
+			/>,
+		);
+		expect(screen.getByTestId("icon").closest("[aria-hidden='true']")).not.toBeNull();
+	});
+
+	it("lets a long URL or hash break", () => {
+		render(<Timeline aria-label="Deploys" events={[{ id: "1", title: "https://example.com" }]} />);
+		expect(
+			screen.getByText("https://example.com").closest(".\\[overflow-wrap\\:anywhere\\]"),
+		).not.toBeNull();
 	});
 });

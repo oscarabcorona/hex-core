@@ -42,6 +42,8 @@ export interface NativeSchemaOverrides {
 	description?: string;
 	/** Web prop names that do not exist on native (`asChild`, `onClick`). Each must exist on the web schema. */
 	removeProps?: readonly string[];
+	/** Optional web props that are required on native, where the primitive has no uncontrolled mode (`checked`, `value`). */
+	requireProps?: readonly string[];
 	/** Props that only exist on native (`onPress`). Must not collide with a kept web prop. */
 	addProps?: readonly PropInput[];
 	/** Replaces the web variants wholesale; inherits when omitted. */
@@ -149,8 +151,15 @@ export function deriveNativeSchema(
 			throw new Error(`deriveNativeSchema: "${web.name}" has no prop "${name}" to remove`);
 		}
 	}
+	const requireProps = overrides.requireProps ?? [];
+	for (const name of requireProps) {
+		if (removeProps.includes(name) || !webProps.some((p) => p.name === name)) {
+			throw new Error(`deriveNativeSchema: "${web.name}" has no prop "${name}" to require`);
+		}
+	}
 	const keptProps = webProps
 		.filter((p) => !removeProps.includes(p.name))
+		.map((p) => (requireProps.includes(p.name) ? { ...p, required: true } : p))
 		// `className` is on almost every component, and every web schema
 		// describes it as "Additional CSS classes …". React Native has no CSS,
 		// and 16 derived items inherited that wording verbatim. It is the one

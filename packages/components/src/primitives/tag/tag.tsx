@@ -6,7 +6,7 @@ const tagVariants = cva(
 	[
 		"inline-flex items-center gap-[var(--gap-xs,0.25rem)] rounded-full border px-2.5 py-0.5 text-xs font-medium",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+		"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 	].join(" "),
 	{
 		variants: {
@@ -25,7 +25,7 @@ const tagVariants = cva(
 export interface TagProps
 	extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onRemove">,
 		VariantProps<typeof tagVariants> {
-	/** Forwarded ref onto the root span element. */
+	/** Forwarded ref onto the root span element. Needs React 19. */
 	ref?: React.Ref<HTMLSpanElement>;
 	/** Optional leading icon (`<svg>` or component). Sized 12×12. */
 	icon?: React.ReactNode;
@@ -122,9 +122,10 @@ function Tag({
 					onClick={onRemove}
 					aria-label={ariaLabel}
 					className={cn(
-						"-mr-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+						// `after` widens the target to 24px and keeps the 16px look.
+						"relative -mr-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full after:absolute after:-inset-1",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-						"hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"hover:bg-foreground/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"active:scale-[0.98]",
 					)}
 				>

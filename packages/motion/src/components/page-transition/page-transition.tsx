@@ -32,9 +32,9 @@ const DEFAULT_EXIT: AnimateProps = { opacity: 0, y: -8 };
  * old vs new routes apart.
  *
  * Designed for any router that re-renders the page tree on navigation
- * (Next.js App Router, React Router, TanStack Router). The Presence
- * wrapper ensures the leaving page's exit animation fully runs before
- * the new one mounts.
+ * (Next.js App Router, React Router, TanStack Router). Presence
+ * keeps the leaving page on screen, above the new one, until its exit
+ * animation ends.
  *
  * The wrapper is unconditional — every render wraps `children` in a
  * keyed `<Motion.div>`. We deliberately don't try to detect a pre-wrapped

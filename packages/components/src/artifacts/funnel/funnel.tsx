@@ -71,7 +71,8 @@ function Funnel({
 		<svg
 			{...rest}
 			data-hex-funnel
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onStageClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -88,7 +89,7 @@ function Funnel({
 						key={s.stage.id}
 						data-hex-funnel-stage
 						data-depth={s.depth}
-						className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+						className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 						role={interactive ? "button" : undefined}
 						tabIndex={interactive ? 0 : undefined}
 						aria-label={interactive ? `${s.stage.label}: ${s.stage.value}` : undefined}
@@ -124,7 +125,7 @@ function Funnel({
 								strokeWidth: 2,
 							}}
 						>
-							{`${s.stage.label} · ${s.stage.value.toLocaleString()}`}
+							{`${s.stage.label} · ${s.stage.value.toLocaleString("en-US")}`}
 						</text>
 					</g>
 					);

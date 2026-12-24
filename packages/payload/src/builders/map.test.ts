@@ -107,7 +107,7 @@ if (stableStringifyMap(saas) !== stableStringifyMap(buildApplicationMap(saasBrie
 // builder legitimately changes, and it moves on a machine with a different
 // ICU locale if a locale-sensitive sort ever creeps back in.
 const saasDigest = createHash("sha256").update(stableStringifyMap(saas)).digest("hex");
-const EXPECTED_SAAS_DIGEST = "cb1e79feee1a2ed91057a0ee06ee3006b357bce1defb18c5784202c5acd93d09";
+const EXPECTED_SAAS_DIGEST = "73e57fd7ef3c75e1388e229546ba6490dedb4c1d885b533e36decdbfa5a187bc";
 if (saasDigest !== EXPECTED_SAAS_DIGEST) {
 	fail(
 		"determinism digest",

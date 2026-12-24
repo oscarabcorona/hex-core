@@ -98,3 +98,29 @@ describe("Slider thumbLabels length validation", () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 });
+
+describe("Slider layout", () => {
+	it("draws a column when vertical", () => {
+		render(<Slider aria-label="Volume" orientation="vertical" defaultValue={[40]} data-testid="root" />);
+		const root = screen.getByTestId("root");
+		expect(root).toHaveClass("h-40", "flex-col");
+		expect(root).not.toHaveClass("w-full");
+		expect(root.firstElementChild).toHaveClass("w-2");
+		expect(root.firstElementChild).not.toHaveClass("h-2");
+	});
+
+	it("lets className set the vertical height", () => {
+		render(
+			<Slider aria-label="Volume" orientation="vertical" className="h-24" data-testid="root" />,
+		);
+		expect(screen.getByTestId("root")).toHaveClass("h-24");
+		expect(screen.getByTestId("root")).not.toHaveClass("h-40");
+	});
+
+	it("dims the whole slider when disabled", () => {
+		render(<Slider aria-label="Volume" disabled data-testid="root" />);
+		const root = screen.getByTestId("root");
+		expect(root).toHaveAttribute("data-disabled");
+		expect(root).toHaveClass("data-[disabled]:opacity-50");
+	});
+});

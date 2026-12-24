@@ -20,7 +20,7 @@ export interface CascaderOption {
 
 /** Props for {@link Cascader}. */
 export interface CascaderProps {
-	/** Forwarded ref onto the trigger button. */
+	/** Forwarded ref onto the trigger button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Options of the first column. */
 	options: CascaderOption[];
@@ -205,6 +205,7 @@ export function Cascader({
 
 	const handleOpenChange = (next: boolean) => {
 		if (next) {
+			typedRef.current.text = "";
 			setCursor(matched.map((option) => option.value));
 			setFieldLabel(readFieldLabel(wrapperRef.current?.querySelector("button")));
 		}
@@ -234,19 +235,27 @@ export function Cascader({
 		const current = cursor.at(-1);
 		if (!column || current === undefined) return;
 		const enabled = column.filter((option) => !option.disabled);
-		const index = enabled.findIndex((option) => option.value === current);
+		// Looked up in the whole column, because the current option can be disabled.
+		const index = column.findIndex((option) => option.value === current);
+		// Every available option from a position on, going round to the ones before it.
+		const enabledFrom = (start: number) =>
+			[...column.slice(start), ...column.slice(0, start)].filter((option) => !option.disabled);
 		const focusOption = (option: CascaderOption | undefined) => {
 			if (option) setCursor([...parentPath, option.value]);
 		};
 		const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-		const option = enabled[index];
+		const option = column[index];
 
-		switch (event.key) {
+		const typed = typedRef.current;
+		const isTyping = typed.text !== "" && event.timeStamp - typed.at < 500;
+
+		// A space inside a typed name belongs to the search, so it does not select.
+		switch (event.key === " " && isTyping ? "" : event.key) {
 			case "ArrowDown":
-				focusOption(enabled[(index + 1) % enabled.length]);
+				focusOption(enabledFrom(index + 1)[0]);
 				break;
 			case "ArrowUp":
-				focusOption(enabled.at(index - 1));
+				focusOption(enabledFrom(index).at(-1));
 				break;
 			case "Home":
 				focusOption(enabled[0]);
@@ -263,28 +272,30 @@ export function Cascader({
 			case "Enter":
 			case " ":
 				select(cursor);
-				if (option && hasChildren(option)) enterChildren(cursor);
+				if (option && !option.disabled && hasChildren(option)) enterChildren(cursor);
 				break;
 			default: {
 				if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
 				// Letters typed within half a second build one search text.
-				const typed = typedRef.current;
-				typed.text = event.timeStamp - typed.at < 500 ? typed.text + event.key : event.key;
+				typed.text = isTyping ? typed.text + event.key : event.key;
 				typed.at = event.timeStamp;
 				const query = typed.text.toLowerCase();
 				// A single letter moves on from the current option; more letters may stay on it.
 				const from = query.length === 1 ? index + 1 : index;
-				const ordered = [...enabled.slice(from), ...enabled.slice(0, from)];
-				focusOption(ordered.find((item) => item.label.toLowerCase().startsWith(query)));
+				focusOption(
+					enabledFrom(from).find((item) => item.label.toLowerCase().startsWith(query)),
+				);
 			}
 		}
+		// Any other key, such as an arrow, ends the search text.
+		if (event.key.length > 1) typed.text = "";
 		event.preventDefault();
 	};
 
 	const popupLabel = ariaLabel ?? (ariaLabelledBy ? undefined : (fieldLabel ?? placeholder));
 
 	return (
-		<span ref={wrapperRef} className="relative inline-flex">
+		<span ref={wrapperRef} className="relative inline-flex max-w-full has-[>button.w-full]:w-full">
 			<Popover open={open} onOpenChange={handleOpenChange}>
 				<PopoverTrigger asChild>
 					<button
@@ -307,11 +318,11 @@ export function Cascader({
 							handleOpenChange(true);
 						}}
 						className={cn(
-							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 min-w-0 max-w-full items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 							"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 							"hover:border-ring/30 hover:shadow-md",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-							"disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
+							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+							"disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive",
 							selected.length === 0 && "text-muted-foreground",
 							className,
 						)}
@@ -357,7 +368,7 @@ export function Cascader({
 										key={columnPath.join("\u0000")}
 										role="group"
 										aria-label={cursorOptions[depth - 1]?.label}
-										className="relative max-h-72 min-w-40 shrink-0 overflow-y-auto border-foreground/[0.08] p-[var(--space-1,0.25rem)] not-first:border-s"
+										className="relative max-h-72 min-w-40 shrink-0 overflow-y-auto border-foreground/[0.08] p-[var(--space-1,0.25rem)] [&:not(:first-child)]:border-s"
 									>
 										{column.map((option, position) => {
 											const branch = hasChildren(option);
@@ -389,6 +400,7 @@ export function Cascader({
 														"flex min-h-8 cursor-pointer select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none",
 														"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 														"hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+														"forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:-outline-offset-2",
 														isOnPath && "bg-accent text-accent-foreground",
 														isSelected && "font-medium",
 														option.disabled &&

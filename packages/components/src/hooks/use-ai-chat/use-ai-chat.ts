@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useChat as useSDKChat } from "@ai-sdk/react";
+import { type UIMessage, useChat as useSDKChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type HttpChatTransportInitOptions } from "ai";
 import type { Role } from "../../ai/types.js";
-import type {
-	ChatComposerSlice,
-	ChatStatus,
-	HexUIMessage,
-	UseAIChatOptions,
-	UseAIChatReturn,
-} from "../types.js";
+import type { ChatComposerSlice, HexUIMessage, UseAIChatOptions, UseAIChatReturn } from "../types.js";
+
+/** Options of the AI SDK's HTTP transport, which `useChat` itself does not accept. */
+type TransportOptions = Pick<
+	HttpChatTransportInitOptions<UIMessage>,
+	"headers" | "body" | "credentials" | "fetch"
+>;
 
 /**
  * Options accepted by {@link useAIChat}. Extends the shared {@link UseAIChatOptions}
@@ -19,39 +20,39 @@ import type {
 export interface UseAIChatHookOptions extends UseAIChatOptions {
 	/** Chat endpoint URL. Defaults to `/api/chat` per AI SDK convention. */
 	api?: string;
-	/** Escape hatch for AI SDK options not yet promoted to the public surface. */
-	sdkOptions?: Record<string, unknown>;
+	/**
+	 * Escape hatch for AI SDK options not yet promoted to the public surface:
+	 * `onError`, `onFinish`, and `headers`, `body`, `credentials` or `fetch` for
+	 * the request. A `transport` or `chat` given here replaces `api` and those four.
+	 */
+	sdkOptions?: Record<string, unknown> & TransportOptions;
 }
 
-const COMPATIBLE_ROLES: ReadonlySet<Role> = new Set([
-	"user",
-	"assistant",
-	"system",
-	"tool",
-]);
+type SDKPart = UIMessage["parts"][number];
 
-/** Narrow an unknown SDK role to Hex's {@link Role} enum, falling back to `assistant`. */
-function narrowRole(role: unknown): Role {
-	return typeof role === "string" && COMPATIBLE_ROLES.has(role as Role)
-		? (role as Role)
-		: "assistant";
+/** Whether an unknown value has the one thing every SDK part has: a type. */
+function isSDKPart(part: unknown): part is SDKPart {
+	return typeof part === "object" && part !== null && "type" in part && typeof part.type === "string";
+}
+
+/** Turn a restored message into the SDK's shape, which has `parts` and no `content`. */
+function toSDKMessage({ id, role, content, parts }: HexUIMessage): UIMessage {
+	return {
+		id,
+		// The SDK has no tool role: tool calls are parts of an assistant message.
+		role: role === "tool" ? "assistant" : role,
+		parts: parts ? parts.filter(isSDKPart) : [{ type: "text", text: content }],
+	};
+}
+
+/** Narrow an SDK role to Hex's {@link Role} enum, falling back to `assistant`. */
+function narrowRole(role: string): Role {
+	return role === "user" || role === "system" || role === "tool" ? role : "assistant";
 }
 
 /** Extract concatenated text from AI SDK v5 `UIMessage.parts`. */
-function extractText(parts: unknown): string {
-	if (!Array.isArray(parts)) return "";
-	let out = "";
-	for (const part of parts) {
-		if (
-			typeof part === "object" &&
-			part !== null &&
-			(part as { type?: unknown }).type === "text" &&
-			typeof (part as { text?: unknown }).text === "string"
-		) {
-			out += (part as { text: string }).text;
-		}
-	}
-	return out;
+function extractText(parts: readonly SDKPart[] | undefined): string {
+	return (parts ?? []).map((part) => (part.type === "text" ? part.text : "")).join("");
 }
 
 /**
@@ -69,48 +70,33 @@ function extractText(parts: unknown): string {
  * the same {@link UseAIChatReturn} contract — `chat.composer` always works.
  */
 export function useAIChat(options: UseAIChatHookOptions = {}): UseAIChatReturn {
+	const { api, initialMessages, sdkOptions = {} } = options;
 	const [value, setValue] = React.useState("");
 
-	// AI SDK v5's `useChat` accepts either `{ chat }` or inline `ChatInit`. We
-	// pass only `api` from inline init for V1; consumers needing onError /
-	// onFinish / messages will wire those through `sdkOptions` until we
-	// promote them.
-	const sdkOptions = options.sdkOptions ?? {};
+	// The SDK reads the endpoint and request options from the transport only.
+	const { headers, body, credentials, fetch } = sdkOptions;
+	const transport = React.useMemo(
+		() => new DefaultChatTransport<UIMessage>({ api, headers, body, credentials, fetch }),
+		[api, headers, body, credentials, fetch],
+	);
 	const sdk = useSDKChat({
+		transport,
 		...sdkOptions,
-		...(options.api ? { api: options.api } : {}),
-		...(options.initialMessages
-			? { messages: options.initialMessages }
-			: {}),
-	} as never);
+		...(initialMessages ? { messages: initialMessages.map(toSDKMessage) } : {}),
+	});
 
-	const status: ChatStatus = (() => {
-		const s = (sdk as { status?: unknown }).status;
-		if (s === "submitted" || s === "streaming" || s === "error" || s === "ready") {
-			return s;
-		}
-		return "ready";
-	})();
+	const { messages: sdkMessages, status, error, sendMessage, stop, regenerate } = sdk;
 
-	const sdkMessages = (sdk as { messages?: ReadonlyArray<unknown> }).messages;
-
-	const messages: ReadonlyArray<HexUIMessage> = React.useMemo(() => {
-		if (!Array.isArray(sdkMessages)) return [];
-		return sdkMessages.map((m) => {
-			const msg = m as { id?: unknown; role?: unknown; parts?: unknown };
-			return {
-				id: typeof msg.id === "string" ? msg.id : "",
-				role: narrowRole(msg.role),
-				content: extractText(msg.parts),
-				parts: Array.isArray(msg.parts) ? (msg.parts as ReadonlyArray<unknown>) : undefined,
-			};
-		});
-	}, [sdkMessages]);
-
-	const sendMessage = (sdk as { sendMessage?: (msg: unknown) => unknown }).sendMessage;
-	const stop = (sdk as { stop?: () => void }).stop;
-	const regenerate = (sdk as { regenerate?: () => void }).regenerate;
-	const error = (sdk as { error?: Error | undefined }).error;
+	const messages: ReadonlyArray<HexUIMessage> = React.useMemo(
+		() =>
+			sdkMessages.map(({ id, role, parts }) => ({
+				id,
+				role: narrowRole(role),
+				content: extractText(parts),
+				parts,
+			})),
+		[sdkMessages],
+	);
 
 	const composer: ChatComposerSlice = React.useMemo(
 		() => ({
@@ -119,7 +105,7 @@ export function useAIChat(options: UseAIChatHookOptions = {}): UseAIChatReturn {
 			onSubmit: (next: string) => {
 				const trimmed = next.trim();
 				if (!trimmed) return;
-				sendMessage?.({ text: trimmed });
+				void sendMessage({ text: trimmed });
 				setValue("");
 			},
 			disabled: status === "submitted" || status === "streaming",
@@ -131,8 +117,8 @@ export function useAIChat(options: UseAIChatHookOptions = {}): UseAIChatReturn {
 		messages,
 		status,
 		composer,
-		stop: () => stop?.(),
-		reload: () => regenerate?.(),
+		stop: () => void stop(),
+		reload: () => void regenerate(),
 		error,
 	};
 }

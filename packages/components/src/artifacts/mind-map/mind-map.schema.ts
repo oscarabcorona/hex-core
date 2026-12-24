@@ -52,7 +52,7 @@ export const mindMapSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-hierarchy@^3.1.7"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -93,8 +93,8 @@ export const mindMapSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["tree-map", "org-chart", "sunburst", "dendrogram", "canvas", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing the node count and root label. For agent outputs, also expose a parallel text representation (a nested <ul> of node labels in a <details>) so screen-reader users get the structure.",
-		tokenBudget: 945,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing the node count and root label. With `onNodeClick`, nodes are keyboard buttons. For agent outputs, also expose a parallel text representation (a nested <ul> of node labels in a <details>) so screen-reader users get the structure.",
+		tokenBudget: 968,
 	},
 	tags: ["artifact", "diagram", "mind-map", "hierarchy", "tree", "radial"],
 };

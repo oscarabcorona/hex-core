@@ -33,7 +33,7 @@ export const visuallyHiddenSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the rendered element.",
+			description: "Ref to the rendered element. Needs React 19.",
 		},
 	],
 	variants: [],

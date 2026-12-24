@@ -19,7 +19,7 @@ export const countUpSchema: ComponentSchemaDefinition = {
 			description: "Named easing or CSS easing string.",
 			enumValues: ["linear", "standard", "emphasized", "decelerate", "accelerate", "bounce"],
 		},
-		{ name: "format", type: "function", required: false, description: "Custom formatter (value: number) => string." },
+		{ name: "format", type: "function", required: false, description: "Formatter (value: number) => string. Default: en-US grouping." },
 		{ name: "decimals", type: "number", required: false, default: 0, description: "Decimal places when no formatter." },
 		{ name: "as", type: "enum", required: false, default: "span", description: "Render-as tag.", enumValues: ["span", "div", "strong", "b"] },
 		{ name: "className", type: "string", required: false, description: "Element class name." },
@@ -51,7 +51,7 @@ export const countUpSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["motion", "reveal-on-scroll"],
 		accessibilityNotes:
 			"Reduced-motion snaps to the final value immediately. Wrap in role='status' aria-live='polite' if the value updates dynamically.",
-		tokenBudget: 730,
+		tokenBudget: 735,
 	},
 	tags: ["motion", "count-up", "wrapper", "tween", "numeric"],
 };

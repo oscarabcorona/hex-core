@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Combobox } from "./combobox.js";
 
 const options = [
@@ -65,10 +65,61 @@ describe("Combobox a11y wiring", () => {
 
 		await userEvent.click(trigger);
 
-		// Open: aria-controls is now set; the live a11y audit verifies the
-		// referenced listbox actually exists in the rendered DOM (the test DOM +
-		// Radix portal interaction is unreliable for that assertion here).
 		expect(trigger).toHaveAttribute("aria-expanded", "true");
-		expect(trigger.getAttribute("aria-controls")).toBeTruthy();
+		expect(trigger).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+	});
+});
+
+const sameLabel = [
+	{ value: "il", label: "Springfield" },
+	{ value: "ma", label: "Springfield" },
+	{ value: "", label: "Shelbyville" },
+];
+const open = async () => {
+	await userEvent.click(screen.getByRole("combobox", { name: "City" }));
+	return screen.getByRole("dialog", { name: "City" });
+};
+
+describe("Combobox list", () => {
+	it("tells options with the same label apart", async () => {
+		const onChange = vi.fn();
+		render(<Combobox options={sameLabel} onChange={onChange} aria-label="City" />);
+		await open();
+		expect(screen.getAllByRole("option", { selected: true })).toHaveLength(1);
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("ma");
+		await open();
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("");
+	});
+
+	it("searches labels, not values", async () => {
+		render(<Combobox options={sameLabel} aria-label="City" />);
+		await open();
+		await userEvent.keyboard("shelby");
+		expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+			"Shelbyville",
+		]);
+		await userEvent.clear(screen.getByPlaceholderText("Search…"));
+		await userEvent.keyboard("ma");
+		expect(screen.queryByRole("option")).not.toBeInTheDocument();
+	});
+
+	it("opens on the current option and marks it as checked", async () => {
+		render(<Combobox options={sameLabel} value="ma" aria-label="City" />);
+		await open();
+		const checked = screen.getByRole("option", { checked: true });
+		expect(checked).toBe(screen.getAllByRole("option")[1]);
+		expect(checked).toHaveAttribute("aria-selected", "true");
+	});
+
+	it("names the popup after a visible label", async () => {
+		render(
+			<>
+				<span id="city">City</span>
+				<Combobox options={sameLabel} aria-labelledby="city" />
+			</>,
+		);
+		expect(await open()).toBeInTheDocument();
 	});
 });

@@ -47,7 +47,7 @@ export interface TagsInputProps
 		React.InputHTMLAttributes<HTMLInputElement>,
 		"value" | "defaultValue" | "onChange" | "type" | "children" | "max"
 	> {
-	/** Forwarded ref onto the text input. */
+	/** Forwarded ref onto the text input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 	/** Controlled list of tags. */
 	value?: string[];
@@ -122,6 +122,8 @@ export function TagsInput({
 	onKeyDown,
 	onPaste,
 	onBlur,
+	onCompositionStart,
+	onCompositionEnd,
 	"aria-invalid": ariaInvalid,
 	"aria-describedby": ariaDescribedBy,
 	...props
@@ -138,6 +140,8 @@ export function TagsInput({
 	/** Stop to focus once the current removal has rendered. */
 	const pendingFocusRef = React.useRef<number | null>(null);
 
+	/** Text from before an input method started composing, or `null` when none is. */
+	const composedFromRef = React.useRef<string | null>(null);
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	React.useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
 		ref,
@@ -148,6 +152,7 @@ export function TagsInput({
 	// A form reset does not reach React state, so go back to the default here.
 	useFormReset(inputRef, () => {
 		pendingFocusRef.current = null;
+		composedFromRef.current = null;
 		setInnerValue(defaultValue ?? []);
 		setDraft("");
 		setError(null);
@@ -225,6 +230,22 @@ export function TagsInput({
 		setDraft(refused.join(`${delimiters[0] ?? ","} `));
 	};
 
+	/** Take the new text of the input, and add it when a delimiter was typed. */
+	const readText = (text: string, previous: string) => {
+		// Read delimiters from the text and not the key: touch keyboards send no usable key.
+		// Refused text can hold some already, so only a new one splits.
+		const added = delimiters.some(
+			(delimiter) =>
+				delimiter !== "" && text.split(delimiter).length > previous.split(delimiter).length,
+		);
+		if (added) {
+			addDraft(text);
+			return;
+		}
+		setError(null);
+		setDraft(text);
+	};
+
 	/** Remove a tag, then focus the stop at `focusIndex` of the shorter list. */
 	const removeAt = (index: number, focusIndex: number) => {
 		const tag = tags[index];
@@ -277,8 +298,9 @@ export function TagsInput({
 
 	const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
 		onKeyDown?.(event);
-		// While an input method is composing, Enter confirms the candidate.
-		if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+		// While an input method is composing, Enter confirms the candidate. Safari ends
+		// the composition before that key, which then only has code 229.
+		if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
 		if (event.key === "Enter") {
 			// With nothing typed, Enter keeps its native meaning: submit the form.
 			if (draft.trim() === "") return;
@@ -312,6 +334,7 @@ export function TagsInput({
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 					"hover:border-ring/30 hover:shadow-md",
 					"has-[[data-tag-draft]:focus-visible]:border-ring/50 has-[[data-tag-draft]:focus-visible]:ring-2 has-[[data-tag-draft]:focus-visible]:ring-ring has-[[data-tag-draft]:focus-visible]:ring-offset-2",
+					"forced-colors:has-[[data-tag-draft]:focus-visible]:[outline:2px_solid_CanvasText]",
 					"data-[invalid]:border-destructive",
 					disabled && "cursor-not-allowed bg-muted/40 text-muted-foreground shadow-none hover:border-input hover:shadow-none",
 					className,
@@ -339,7 +362,7 @@ export function TagsInput({
 											data-tag-remove=""
 											tabIndex={-1}
 											aria-label={labels.remove(tag)}
-											className="-me-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-foreground/10 active:scale-[0.98] motion-reduce:transition-none"
+											className="-me-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-foreground/10 active:scale-[0.98] motion-reduce:transition-none"
 											onKeyDown={(event) => handleTagKeyDown(event, index)}
 											onClick={() => removeAt(index, tags.length - 1)}
 										>
@@ -375,21 +398,21 @@ export function TagsInput({
 					aria-invalid={error !== null ? true : ariaInvalid}
 					aria-describedby={cn(ariaDescribedBy, error !== null && errorId) || undefined}
 					placeholder={tags.length === 0 ? placeholder : undefined}
-					className="h-6 min-w-24 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+					className="h-6 min-w-24 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-sm disabled:cursor-not-allowed"
 					onChange={(event) => {
-						const text = event.target.value;
-						// Read delimiters from the text and not the key: touch keyboards send no usable key.
-						// Refused text can hold some already, so only a new one splits.
-						const added = delimiters.some(
-							(delimiter) =>
-								delimiter !== "" && text.split(delimiter).length > draft.split(delimiter).length,
-						);
-						if (added) {
-							addDraft(text);
-							return;
-						}
-						setError(null);
-						setDraft(text);
+						// Unfinished text of an input method can hold a delimiter, such as a space.
+						if (composedFromRef.current === null) readText(event.target.value, draft);
+						else setDraft(event.target.value);
+					}}
+					onCompositionStart={(event) => {
+						onCompositionStart?.(event);
+						composedFromRef.current = draft;
+					}}
+					onCompositionEnd={(event) => {
+						onCompositionEnd?.(event);
+						const previous = composedFromRef.current ?? draft;
+						composedFromRef.current = null;
+						readText(event.currentTarget.value, previous);
 					}}
 					onKeyDown={handleInputKeyDown}
 					onPaste={(event) => {
@@ -399,7 +422,10 @@ export function TagsInput({
 						// A text input drops line breaks, so split multi-line text before it does.
 						if (!/[\r\n]/.test(text)) return;
 						event.preventDefault();
-						addDraft(draft + text);
+						// Replace the selected text, as a normal paste does.
+						const { selectionStart, selectionEnd } = event.currentTarget;
+						const before = draft.slice(0, selectionStart ?? draft.length);
+						addDraft(before + text + draft.slice(selectionEnd ?? draft.length));
 					}}
 					onBlur={(event) => {
 						onBlur?.(event);

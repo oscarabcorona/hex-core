@@ -47,4 +47,13 @@ describe("parseStudioUrl", () => {
 		const out = parseStudioUrl("https://hex-core.dev/studio?base=midnight&radius=12px");
 		expect(out.light.radius).toEqual({ value: "12px", type: "radius" });
 	});
+
+	it("ignores token names that aren't plain identifiers", () => {
+		const url = new URL("https://hex-core.dev/studio?base=default");
+		url.searchParams.set('x": evil(), "y_light', "1 2% 3%");
+		url.searchParams.set("chart-1_light", "1 2% 3%");
+		const out = parseStudioUrl(url.href);
+		expect(Object.keys(out.light)).toEqual(["chart-1"]);
+		expect(out.warnings).toHaveLength(1);
+	});
 });

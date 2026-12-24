@@ -100,7 +100,7 @@ export function MarketingContent({
 							<a
 								key={index}
 								href={post.href}
-								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							>
 								<ContentCardBody post={post} />
 							</a>

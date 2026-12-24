@@ -52,19 +52,19 @@ export const taskSchema: ComponentSchemaDefinition = {
 		{
 			title: "Refactor task in progress",
 			description: "Three steps — first is done, second is running, third is pending.",
-			code: 'const steps = [\n  { id: "read", label: "Read existing auth", state: "result" },\n  { id: "write", label: "Apply changes", state: "running" },\n  { id: "test", label: "Run tests", state: "pending" },\n];\n<Task label="Refactoring auth" steps={steps} />',
+			code: 'const steps: TaskStep[] = [\n  { id: "read", label: "Read existing auth", state: "result" },\n  { id: "write", label: "Apply changes", state: "running" },\n  { id: "test", label: "Run tests", state: "pending" },\n];\n<Task label="Refactoring auth" steps={steps} />',
 			composition: ["agent", "task", "progress"],
 		},
 		{
 			title: "Completed task with duration",
 			description: "All steps done; header shows total time.",
-			code: 'const steps = [\n  { id: "a", label: "Plan", state: "result" },\n  { id: "b", label: "Apply", state: "result" },\n  { id: "c", label: "Verify", state: "result" },\n];\n<Task label="Migrate users table" steps={steps} durationMs={12_400} />',
+			code: 'const steps: TaskStep[] = [\n  { id: "a", label: "Plan", state: "result" },\n  { id: "b", label: "Apply", state: "result" },\n  { id: "c", label: "Verify", state: "result" },\n];\n<Task label="Migrate users table" steps={steps} durationMs={12_400} />',
 			composition: ["agent", "task", "complete"],
 		},
 		{
 			title: "Compose with Reasoning per step",
 			description: "Wrap a step's detail prop with Reasoning when the model wants to expose a thinking trace inline.",
-			code: 'const steps = [\n  { id: "plan", label: "Plan migration", state: "result", detail: "Identified 4 tables, 2 with existing indexes." },\n];\n<Task steps={steps} />',
+			code: 'const steps: TaskStep[] = [\n  { id: "plan", label: "Plan migration", state: "result", detail: "Identified 4 tables, 2 with existing indexes." },\n];\n<Task steps={steps} />',
 			composition: ["agent", "task", "reasoning"],
 		},
 	],
@@ -82,7 +82,7 @@ export const taskSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["tool-call", "reasoning", "stepper", "message"],
 		accessibilityNotes:
 			"Wraps Radix Collapsible — trigger is a real <button> with aria-expanded; content gets aria-hidden when closed. Each step icon carries an aria-label so screen readers announce status (e.g. 'Done', 'Running', 'Error', 'Pending'). The 'running' spinner is gated on `motion-safe:` — users with `prefers-reduced-motion: reduce` see a static circle.",
-		tokenBudget: 1115,
+		tokenBudget: 1127,
 	},
 	tags: ["ai", "agent", "task", "progress", "collapsible", "tool-use"],
 };

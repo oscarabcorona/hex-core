@@ -20,7 +20,19 @@ describe("CommerceReviews", () => {
 
 	it("renders without a summary header when averageRating is omitted", () => {
 		render(<CommerceReviews reviews={REVIEWS} />);
-		expect(screen.queryByText(/out of 5/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/out of 5$|out of 5 ·/)).not.toBeInTheDocument();
 		expect(screen.getByText("Great quality, runs large.")).toBeInTheDocument();
+	});
+
+	it("gives each review's rating as text", () => {
+		render(<CommerceReviews reviews={REVIEWS} />);
+		const [first, second] = screen.getAllByRole("listitem");
+		expect(first).toHaveTextContent("5 out of 5 stars");
+		expect(second).toHaveTextContent("4 out of 5 stars");
+	});
+
+	it("counts one review in the singular", () => {
+		render(<CommerceReviews averageRating={5} totalCount={1} reviews={REVIEWS} />);
+		expect(screen.getByText(/1 review$/)).toBeInTheDocument();
 	});
 });

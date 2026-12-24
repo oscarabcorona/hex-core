@@ -2,7 +2,7 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfm } from "micromark-extension-gfm";
 import { Fragment, type ReactNode, useMemo } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Text as RNText, View } from "react-native";
 import { cn } from "../../lib/utils.js";
 import { Text } from "../../primitives/text/text.js";
 
@@ -68,12 +68,14 @@ const INLINE_TYPES = new Set([
 const HEADING_VARIANT = ["h1", "h2", "h3", "h4", "h4", "h4"] as const;
 
 /**
- * Open a link, ignoring failures.
- *
- * A markdown link in a model reply can be anything, including a scheme the
- * device has no handler for. Failing silently is better than crashing a
- * transcript on a bad URL.
- * @param url - The link target
+ * Schemes a link in a reply may open, the same as on the web. Any other one
+ * could be another app's deep link, and a relative URL means nothing here.
+ */
+const SAFE_LINK = /^(?:https?|mailto|tel):/i;
+
+/**
+ * Open a link, ignoring failures: the device may have no handler for it.
+ * @param url - A link target that matches {@link SAFE_LINK}
  */
 function openLink(url: string): void {
 	void Linking.openURL(url).catch(() => undefined);
@@ -83,7 +85,8 @@ function openLink(url: string): void {
  * Render the inline children of a block node into a single `Text` run.
  *
  * Inline formatting has to stay inside one `Text` so it wraps as prose;
- * nesting a `View` here would break the line.
+ * nesting a `View` here would break the line. Emphasis and links use the bare
+ * React Native `Text`, which takes size and color from the text around it.
  * @param nodes - Inline mdast nodes
  * @param keyPrefix - Key namespace for this run
  * @returns The rendered inline nodes
@@ -97,21 +100,21 @@ function renderInline(nodes: readonly MdastNode[] | undefined, keyPrefix: string
 				return <Fragment key={key}>{node.value}</Fragment>;
 			case "strong":
 				return (
-					<Text key={key} className="font-semibold">
+					<RNText key={key} className="font-semibold">
 						{renderInline(node.children, key)}
-					</Text>
+					</RNText>
 				);
 			case "emphasis":
 				return (
-					<Text key={key} className="italic">
+					<RNText key={key} className="italic">
 						{renderInline(node.children, key)}
-					</Text>
+					</RNText>
 				);
 			case "delete":
 				return (
-					<Text key={key} className="line-through">
+					<RNText key={key} className="line-through">
 						{renderInline(node.children, key)}
-					</Text>
+					</RNText>
 				);
 			case "inlineCode":
 				return (
@@ -133,8 +136,11 @@ function renderInline(nodes: readonly MdastNode[] | undefined, keyPrefix: string
 				) : null;
 			case "link": {
 				const url = node.url ?? "";
+				if (!SAFE_LINK.test(url)) {
+					return <Fragment key={key}>{renderInline(node.children, key)}</Fragment>;
+				}
 				return (
-					<Text
+					<RNText
 						key={key}
 						role="link"
 						className="text-primary underline"
@@ -143,7 +149,7 @@ function renderInline(nodes: readonly MdastNode[] | undefined, keyPrefix: string
 						}}
 					>
 						{renderInline(node.children, key)}
-					</Text>
+					</RNText>
 				);
 			}
 			default:

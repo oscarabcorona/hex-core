@@ -90,8 +90,8 @@ export const funnelSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["sankey", "pyramid", "flowchart", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing stage count and peak value. For agent outputs, also expose a parallel <table> of label/value/conversion-rate triples so screen-reader users get the magnitudes.",
-		tokenBudget: 887,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing stage count and peak value. For agent outputs, also expose a parallel <table> of label/value/conversion-rate triples so screen-reader users get the magnitudes.",
+		tokenBudget: 899,
 	},
 	tags: ["artifact", "diagram", "funnel", "conversion", "flow"],
 };

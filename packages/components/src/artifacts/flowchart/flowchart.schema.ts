@@ -47,14 +47,14 @@ export const flowchartSchema: ComponentSchemaDefinition = {
 			type: "number",
 			required: false,
 			default: 140,
-			description: "Pixel width of each node.",
+			description: "Largest pixel width of each node; crowded charts shrink it.",
 		},
 		{
 			name: "nodeHeight",
 			type: "number",
 			required: false,
 			default: 48,
-			description: "Pixel height of each node.",
+			description: "Largest pixel height of each node; crowded charts shrink it.",
 		},
 		{
 			name: "onNodeClick",
@@ -99,15 +99,15 @@ export const flowchartSchema: ComponentSchemaDefinition = {
 		whenNotToUse:
 			"Don't use for cyclic graphs (use Canvas — Flowchart's topological layout assumes a DAG). Don't use when consumers want to drag nodes around (use Canvas). Don't use when the diagram source is a Mermaid string from an LLM (use Diagram).",
 		commonMistakes: [
-			"Cycles in the edge graph — `computeRanks` short-circuits cycles to rank 0, which produces a degenerate layout. Validate the DAG upstream",
+			"Cycles in the edge graph — a loop has no first step, so one of its nodes is placed first and some arrows point backwards. Validate the DAG upstream",
 			"An edge whose source or target id is missing from `nodes` — the edge is silently skipped. Validate ids upstream",
-			"Too many nodes at the same rank — the cross-axis spacing collapses. Either provide explicit `rank` overrides to balance the layout, or grow the SVG width",
+			"Too many nodes at the same rank — nodes shrink to fit and labels are shortened. Either provide explicit `rank` overrides to balance the layout, or grow the SVG width",
 			"Mutating nodes/edges in place between renders — the layout pass treats inputs as immutable and re-runs on identity change",
 		],
 		relatedComponents: ["sankey", "funnel", "diagram", "canvas", "mind-map"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing node and edge counts. For agent outputs, also expose a parallel ordered list (or tree) of nodes-by-rank so screen-reader users get the flow without relying on visual position.",
-		tokenBudget: 1188,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing node and edge counts. For agent outputs, also expose a parallel ordered list (or tree) of nodes-by-rank so screen-reader users get the flow without relying on visual position.",
+		tokenBudget: 1215,
 	},
 	tags: ["artifact", "diagram", "flowchart", "flow", "dag", "process"],
 };

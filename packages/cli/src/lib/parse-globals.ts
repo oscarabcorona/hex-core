@@ -1,3 +1,5 @@
+import { type ThemeMode, themeBlocks } from "./theme-css.js";
+
 /**
  * Parse a globals.css produced by `hex theme init` into a typed
  * `{ light, dark }` map of token name → raw value string.
@@ -8,8 +10,7 @@
  * with `applyTokenOverride` is the contract: every key returned here
  * must be writable by that function.
  *
- * Naive but precise — same regex shape as `applyTokenOverride` so the
- * two stay in lockstep. Whitespace inside values is preserved
+ * Both read the blocks through `theme-css.ts`, so the two stay in lockstep. Whitespace inside values is preserved
  * (HSL-triplet values like `"240 50% 50%"` round-trip exactly).
  */
 
@@ -29,14 +30,14 @@ export interface ParsedTokens {
  * @returns Token records for the light (`:root`) and dark (`.dark`) blocks.
  */
 export function parseGlobalsCss(css: string): ParsedTokens {
-	const light = extractBlockTokens(css, ":root");
-	const darkRaw = extractBlockTokens(css, "\\.dark");
+	const light = extractBlockTokens(css, "light");
+	const darkRaw = extractBlockTokens(css, "dark");
 	// The ramp is declared in `:root` for both modes, so light is the lookup
 	// table either way.
 	return {
 		light: resolveReferences(light, light),
 		dark: resolveReferences(darkRaw, light),
-		hasDarkBlock: hasBlock(css, "\\.dark"),
+		hasDarkBlock: themeBlocks(css, "dark").length > 0,
 	};
 }
 
@@ -79,38 +80,17 @@ function resolveReferences(
 	return resolved;
 }
 
-function hasBlock(css: string, blockSelector: string): boolean {
-	const re = new RegExp(`${blockSelector}\\s*\\{`, "m");
-	return re.test(css);
-}
-
 /**
- * Pull `--key: value;` lines out of a single block. Returns an empty
- * record when the block isn't present — callers distinguish "block
- * missing" from "block empty" via {@link hasBlock} / `hasDarkBlock`.
+ * Pull `--key: value;` lines out of the blocks of one mode. The first block
+ * to declare a token wins, the one an edit changes. Returns an empty record when there is no block;
+ * `hasDarkBlock` tells "missing" from "empty".
  */
-function extractBlockTokens(css: string, blockSelector: string): Record<string, string> {
-	// Capture the body up to the first `}`. `[^}]*` is greedy within non-brace
-	// chars, so it absorbs everything until the block's own closing brace —
-	// robust whether the closer is column-0 (`\n}`) or indented (`\n  }`),
-	// which is the format @hex-core/tokens emits inside @layer base wrappers.
-	// Token values don't contain `{` or `}`, so this stays safe.
-	const blockRe = new RegExp(`${blockSelector}\\s*\\{([^}]*)\\}`, "m");
-	const match = css.match(blockRe);
-	if (!match) return {};
-
-	const body = match[1] ?? "";
+function extractBlockTokens(css: string, mode: ThemeMode): Record<string, string> {
 	const tokens: Record<string, string> = {};
-	// Match `--key: value;` per line. Token names allow letters, digits, dashes
-	// — Tailwind / CSS custom-property convention. Values run up to the `;`.
-	const declRe = /--([a-zA-Z0-9-]+)\s*:\s*([^;]+);/g;
-	let m: RegExpExecArray | null;
-	// biome-ignore lint/suspicious/noAssignInExpressions: standard regex iteration pattern
-	while ((m = declRe.exec(body)) !== null) {
-		const key = m[1];
-		const value = m[2]?.trim();
-		if (key && value !== undefined) {
-			tokens[key] = value;
+	for (const body of themeBlocks(css, mode).reverse()) {
+		// Token names allow letters, digits and dashes. Values run up to the `;`.
+		for (const [, key, value] of body.matchAll(/--([a-zA-Z0-9-]+)\s*:\s*([^;]+);/g)) {
+			if (key && value !== undefined) tokens[key] = value.trim();
 		}
 	}
 	return tokens;

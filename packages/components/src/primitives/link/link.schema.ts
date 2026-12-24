@@ -15,7 +15,7 @@ export const linkSchema: ComponentSchemaDefinition = {
 		{ name: "variant", type: "enum", required: false, default: "default", description: "Visual style.", enumValues: ["default", "subtle", "muted"] },
 		{ name: "children", type: "ReactNode", required: true, description: "Link text, or the router link when asChild is set." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the anchor." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the anchor. Needs React 19." },
 	],
 	variants: [
 		{

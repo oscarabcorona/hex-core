@@ -19,6 +19,7 @@ export const commercePromoSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "image-right",
 			description: "'image-right' (default), 'image-left' (flipped), or 'overlay' (copy layered over media full-bleed).",
+			enumValues: ["image-right", "image-left", "overlay"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -73,7 +74,7 @@ export const commercePromoSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["marketing-cta", "marketing-hero", "commerce-product-grid", "button"],
 		accessibilityNotes:
 			"Section title is <h2>. Media images need alt text describing the promo, even in overlay variant. Overlay copy uses primary-foreground; check contrast against your photo via a manual audit.",
-		tokenBudget: 1081,
+		tokenBudget: 1102,
 	},
 	tags: ["block", "commerce", "promo", "campaign", "storefront"],
 };

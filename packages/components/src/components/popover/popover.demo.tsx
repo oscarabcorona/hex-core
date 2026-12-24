@@ -20,7 +20,7 @@ export function PopoverDemo() {
 					<PopoverTrigger asChild>
 						<Button variant="outline">Dimensions</Button>
 					</PopoverTrigger>
-					<PopoverContent className="w-80">
+					<PopoverContent className="w-80" aria-label="Dimensions">
 						<div className="grid gap-4">
 							<div className="space-y-1">
 								<h4 className="font-medium leading-none">Dimensions</h4>
@@ -55,7 +55,7 @@ export function PopoverDemo() {
 							What&apos;s this?
 						</Button>
 					</PopoverTrigger>
-					<PopoverContent align="start">
+					<PopoverContent align="start" aria-label="API key">
 						<div className="space-y-2 text-sm">
 							<p className="font-medium leading-none">API key</p>
 							<p className="text-muted-foreground">
@@ -77,7 +77,7 @@ export function PopoverDemo() {
 								Filters
 							</Button>
 						</PopoverTrigger>
-						<PopoverContent align="end">
+						<PopoverContent align="end" aria-label="Filter results">
 							<div className="space-y-2 text-sm">
 								<p className="font-medium leading-none">Filter results</p>
 								<p className="text-muted-foreground">

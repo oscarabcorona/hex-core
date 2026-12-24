@@ -33,6 +33,7 @@ export async function generateMetadata({
 			description: item.description,
 			url: `/docs/components/${slug}`,
 			type: "article",
+			images: ["/opengraph-image"],
 		},
 	};
 }

@@ -26,7 +26,7 @@ export const navigationMenuSchema: ComponentSchemaDefinition = {
 		{
 			title: "Simple nav",
 			description: "Top-level link + mega-menu trigger",
-			code: '<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem>\n      <NavigationMenuTrigger>Products</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <ul className="grid w-[400px] gap-3 p-4">\n          <li><NavigationMenuLink href="/docs">Docs</NavigationMenuLink></li>\n          <li><NavigationMenuLink href="/pricing">Pricing</NavigationMenuLink></li>\n        </ul>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem>\n      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="/about">About</NavigationMenuLink>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>',
+			code: '<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem>\n      <NavigationMenuTrigger>Products</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <ul className="grid w-[min(400px,70vw)] gap-3 p-4">\n          <li><NavigationMenuLink href="/docs">Docs</NavigationMenuLink></li>\n          <li><NavigationMenuLink href="/pricing">Pricing</NavigationMenuLink></li>\n        </ul>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem>\n      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="/about">About</NavigationMenuLink>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>',
 		},
 	],
 	ai: {
@@ -37,12 +37,12 @@ export const navigationMenuSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Mixing regular <a> with NavigationMenuLink — must use NavigationMenuLink for keyboard/roving focus",
 			"Forgetting the viewport — handled automatically when using the composed NavigationMenu root",
-			"Too many top-level items overflow on mobile",
+			"Too many top-level items, or a fixed panel width, overflow on mobile",
 		],
 		relatedComponents: ["menubar", "dropdown-menu"],
 		accessibilityNotes:
 			"Radix implements the WAI-ARIA menu-button pattern with hover-intent delays and focus trapping in content. Links inside NavigationMenuLink get roving tabindex.",
-		tokenBudget: 698,
+		tokenBudget: 711,
 	},
 	tags: ["navigation-menu", "mega-menu", "nav", "header", "site"],
 };

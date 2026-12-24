@@ -14,6 +14,11 @@ describe("Empty", () => {
 		expect(screen.getByRole("heading", { name: "No items", level: 2 })).toBeInTheDocument();
 	});
 
+	it("can title a whole page with an h1", () => {
+		render(<Empty title="Check your inbox" titleAs="h1" />);
+		expect(screen.getByRole("heading", { name: "Check your inbox", level: 1 })).toBeInTheDocument();
+	});
+
 	it("wraps in a region landmark labeled by the title", () => {
 		render(<Empty title="No items" />);
 		const region = screen.getByRole("region", { name: "No items" });

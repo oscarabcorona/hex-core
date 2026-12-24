@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMotionContext } from "./MotionConfig.js";
 import { useMotionValue, type MotionValue } from "./useMotionValue.js";
-import type { Transition } from "../engine/keyframes.js";
+import { mergeTransitions, type Transition } from "../engine/keyframes.js";
 import { tokenEasing } from "../engine/easing.js";
 import { shouldReduceMotion } from "../engine/reduced-motion.js";
 
@@ -28,35 +28,32 @@ function parseCubicBezier(easing: string): [number, number, number, number] | nu
 	];
 }
 
+/** Halvings used to invert x(s); 24 leave an error far below one pixel. */
+const BISECTION_STEPS = 24;
+
 /**
- * Evaluate a cubic-bezier easing at progress `t` ∈ [0, 1]. Newton's method
- * inverts the parametric x(t) curve to find the t for the requested x,
- * then returns y(t). Six iterations are enough for visual fidelity.
+ * Evaluate a cubic-bezier easing at progress `t` in [0, 1]. x(s) only rises,
+ * so bisection always finds the `s` for the requested x. Newton's method does
+ * not: it diverges on curves with a flat start, such as `decelerate`.
  */
 function bezierEasing([x1, y1, x2, y2]: [number, number, number, number], t: number): number {
-	const cx = 3 * x1;
-	const bx = 3 * (x2 - x1) - cx;
-	const ax = 1 - cx - bx;
-	const cy = 3 * y1;
-	const by = 3 * (y2 - y1) - cy;
-	const ay = 1 - cy - by;
-	const sampleX = (s: number) => ((ax * s + bx) * s + cx) * s;
-	const sampleY = (s: number) => ((ay * s + by) * s + cy) * s;
-	const sampleDX = (s: number) => (3 * ax * s + 2 * bx) * s + cx;
-	let s = t;
-	for (let i = 0; i < 6; i++) {
-		const x = sampleX(s) - t;
-		const dx = sampleDX(s);
-		if (Math.abs(dx) < 1e-6) break;
-		s -= x / dx;
+	const sample = (p1: number, p2: number, s: number) =>
+		((1 + 3 * p1 - 3 * p2) * s + 3 * p2 - 6 * p1) * s * s + 3 * p1 * s;
+	let low = 0;
+	let high = 1;
+	for (let i = 0; i < BISECTION_STEPS; i++) {
+		const middle = (low + high) / 2;
+		if (sample(x1, x2, middle) < t) low = middle;
+		else high = middle;
 	}
-	return sampleY(Math.max(0, Math.min(1, s)));
+	return sample(y1, y2, high);
 }
 
 /**
  * Numeric interpolator driven by the active `MotionConfig` clock. Returns
  * a `MotionValue<number>` that starts at `from`, eases toward `to` over
- * `transition.duration` (ms), and stays pinned at `to` once finished.
+ * `transition.duration` (ms), and stays pinned at `to` once finished. When
+ * only `to` changes, it moves on from the current value, not from `from`.
  *
  * Honors `prefers-reduced-motion` (snaps directly to `to`) and respects
  * the configured easing token. Subscribers re-render only when the value
@@ -79,6 +76,7 @@ export function useTween(
 	const fromRef = useRef(from);
 	const toRef = useRef(to);
 	const txnRef = useRef(transition);
+	const startedFromRef = useRef(from);
 	fromRef.current = from;
 	toRef.current = to;
 	txnRef.current = transition;
@@ -95,17 +93,19 @@ export function useTween(
 
 	useEffect(() => {
 		const reduce = shouldReduceMotion(ctx.reducedMotion);
-		const merged: Transition = { ...ctx.defaults, ...txnRef.current };
+		const merged = mergeTransitions(ctx.defaults, txnRef.current);
 		const duration = merged.duration ?? 200;
 		const delay = merged.delay ?? 0;
 		const easing = tokenEasing(merged.easing);
 		const bezier = parseCubicBezier(easing);
+		const fromChanged = startedFromRef.current !== fromRef.current;
+		startedFromRef.current = fromRef.current;
 		if (reduce || duration <= 0) {
 			value.set(toRef.current);
 			return;
 		}
 		const start = ctx.clock.now() + delay;
-		const fromV = fromRef.current;
+		const fromV = fromChanged ? fromRef.current : value.get();
 		const toV = toRef.current;
 		let cancelled = false;
 		const tick = (now: number) => {
@@ -116,9 +116,13 @@ export function useTween(
 				return;
 			}
 			const t = Math.min(1, elapsed / duration);
+			if (t === 1) {
+				value.set(toV);
+				return;
+			}
 			const eased = bezier ? bezierEasing(bezier, t) : t;
 			value.set(fromV + (toV - fromV) * eased);
-			if (t < 1) ctx.clock.schedule(tick);
+			ctx.clock.schedule(tick);
 		};
 		const cancel = ctx.clock.schedule(tick);
 		return () => {

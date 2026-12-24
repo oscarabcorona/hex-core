@@ -47,34 +47,15 @@ describe("Flashcard", () => {
 		expect(onFlipChange).toHaveBeenCalledWith(false);
 	});
 
-	it("activates via Enter and Space keys", () => {
+	it("flips through a real button, which brings Enter and Space with it", () => {
 		const onFlipChange = vi.fn();
-		const { container } = render(<Flashcard front="Q" back="A" onFlipChange={onFlipChange} />);
-		const card = container.querySelector("[data-hex-flashcard]") as HTMLDivElement;
-		fireEvent.keyDown(card, { key: "Enter" });
+		const { getByRole } = render(<Flashcard front="Q" back="A" onFlipChange={onFlipChange} />);
+		const button = getByRole("button", { name: "Q" });
+		expect(button.tagName).toBe("BUTTON");
+		// Browsers turn Enter and Space on a button into a click.
+		fireEvent.click(button);
 		expect(onFlipChange).toHaveBeenCalledTimes(1);
-		fireEvent.keyDown(card, { key: " " });
-		expect(onFlipChange).toHaveBeenCalledTimes(2);
-	});
-
-	it("calls preventDefault on Space so the page doesn't scroll", () => {
-		const { container } = render(<Flashcard front="Q" back="A" />);
-		const card = container.querySelector("[data-hex-flashcard]") as HTMLDivElement;
-		const event = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
-		card.dispatchEvent(event);
-		expect(event.defaultPrevented).toBe(true);
-	});
-
-	it("declares role=button and tabIndex=0 with an aria-label that reflects state", () => {
-		const { container } = render(<Flashcard front="Q" back="A" />);
-		const card = container.querySelector("[data-hex-flashcard]") as HTMLDivElement;
-		expect(card.getAttribute("role")).toBe("button");
-		expect(card.getAttribute("tabindex")).toBe("0");
-		expect(card.getAttribute("aria-pressed")).toBe("false");
-		expect(card.getAttribute("aria-label")).toContain("front side");
-		fireEvent.click(card);
-		expect(card.getAttribute("aria-pressed")).toBe("true");
-		expect(card.getAttribute("aria-label")).toContain("back side");
+		expect(onFlipChange).toHaveBeenCalledWith(true);
 	});
 
 	it("merges className onto the container", () => {
@@ -98,5 +79,23 @@ describe("Flashcard", () => {
 		const { container } = render(<Flashcard front="Q" back="A" flipDurationMs={120} />);
 		const inner = container.querySelector("[data-hex-flashcard-inner]") as HTMLDivElement;
 		expect(inner.style.transitionDuration).toBe("120ms");
+	});
+
+	it("takes focus on a click on a face, so Space flips it back", () => {
+		const { container } = render(<Flashcard front="Q" back="A" />);
+		const face = container.querySelector('[data-hex-flashcard-face][data-side="front"]');
+		if (!face) throw new Error("no front face");
+		fireEvent.click(face);
+		expect(container.querySelector("[data-hex-flashcard-button]")).toHaveFocus();
+	});
+
+	it("leaves focus on a control clicked inside a face", () => {
+		const { getByRole } = render(
+			<Flashcard flipped={false} front={<input aria-label="Guess" />} back="A" />,
+		);
+		const input = getByRole("textbox", { name: "Guess" });
+		input.focus();
+		fireEvent.click(input);
+		expect(input).toHaveFocus();
 	});
 });

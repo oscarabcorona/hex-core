@@ -1,12 +1,20 @@
 "use client";
 
 import { Field as FieldPrimitive } from "@base-ui/react/field";
+import { mergeProps } from "@base-ui/react/merge-props";
 import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { type PossibleRef, useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../../primitives/input/input.js";
 
 const FieldInvalidContext = React.createContext(false);
+
+/** React 18 drops a ref given to a function component, so FieldControl looks its element up. */
+const LOSES_REFS = Number.parseInt(React.version, 10) < 19;
+
+// React 18 warns about layout effects on the server.
+const useIsoLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** Finds the control a user types in or operates, skipping hidden form inputs. */
 const CONTROL_SELECTOR = "input:not([type=hidden], [aria-hidden=true]), textarea, select, button";
@@ -59,22 +67,7 @@ export function Field({
 	const refocusRef = React.useRef(false);
 	const rootRef = React.useRef<HTMLDivElement>(null);
 	// Follows the element when a reset replaces it.
-	const attachRef = React.useCallback(
-		(node: HTMLDivElement | null) => {
-			rootRef.current = node;
-			if (typeof ref !== "function") {
-				if (ref) ref.current = node;
-				return undefined;
-			}
-			const cleanup = ref(node);
-			if (typeof cleanup !== "function") return undefined;
-			return () => {
-				rootRef.current = null;
-				cleanup();
-			};
-		},
-		[ref],
-	);
+	const attachRef = useMergedRef(rootRef, ref);
 
 	// The primitive keeps its error and edited state through a form reset, and
 	// only a new key clears them. An untouched field is left mounted.
@@ -150,9 +143,32 @@ export function FieldLabel({ className, ...props }: FieldLabelProps) {
 	return (
 		<FieldPrimitive.Label
 			{...props}
-			className={cn("text-sm font-medium leading-none data-disabled:opacity-70", className)}
+			className={cn("text-sm font-medium leading-none data-[disabled]:opacity-70", className)}
 		/>
 	);
+}
+
+interface LookedUpControlProps {
+	/** The control to render. */
+	child: React.ReactElement<React.ComponentPropsWithoutRef<"input">>;
+	/** What the primitive wants on the control. */
+	controlProps: Omit<React.ComponentProps<"input">, "ref"> & { ref?: PossibleRef<HTMLElement> };
+}
+
+/**
+ * Renders a control that cannot take a ref, and hands the primitive its element
+ * after mount. Without it a required error would never show.
+ * @returns The child with the control props merged in.
+ */
+function LookedUpControl({ child, controlProps }: LookedUpControlProps) {
+	const { ref, ...props } = controlProps;
+	const { id } = props;
+	const attach = useMergedRef(ref, undefined);
+	useIsoLayoutEffect(() => {
+		attach(id ? document.getElementById(id) : null);
+		return () => attach(null);
+	}, [attach, id]);
+	return React.cloneElement(child, mergeProps<"input">(props, child.props));
 }
 
 /** Props for {@link FieldControl}. */
@@ -178,17 +194,25 @@ export function FieldControl({
 	children,
 	...props
 }: FieldControlProps) {
-	const child = asChild && React.isValidElement(children) ? children : <Input />;
+	const child =
+		asChild && React.isValidElement<React.ComponentPropsWithoutRef<"input">>(children)
+			? children
+			: <Input />;
+	const needsLookup = LOSES_REFS && typeof child.type === "function";
 	return (
 		<FieldPrimitive.Control
 			{...props}
 			data-field-control=""
 			onValueChange={(next) => onValueChange?.(next)}
 			className={cn(
-				"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+				"aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 				className,
 			)}
-			render={child}
+			render={
+				needsLookup
+					? (controlProps) => <LookedUpControl child={child} controlProps={controlProps} />
+					: child
+			}
 		/>
 	);
 }

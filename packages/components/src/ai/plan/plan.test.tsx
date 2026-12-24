@@ -84,4 +84,9 @@ describe("Plan — approval gate", () => {
 		expect(screen.getByRole("button", { name: "Run it" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
 	});
+
+	it("wraps long unbroken text, which the card would cut off", () => {
+		const { container } = render(<Plan steps={STEPS} />);
+		expect(container.firstChild).toHaveClass("break-words");
+	});
 });

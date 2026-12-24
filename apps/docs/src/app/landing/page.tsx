@@ -18,6 +18,8 @@ export const metadata: Metadata = {
 	title: { absolute: "Landing — Hex Core" },
 	description:
 		"Live showcase of the marketing section blocks composed into a full landing page via the landing-page recipe.",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 const NAV_LINKS = [
@@ -157,61 +159,63 @@ export default function LandingShowcasePage() {
 				}
 			/>
 
-			<MarketingHero
-				eyebrow={<Badge>v2 is here</Badge>}
-				title="Ship spec-driven UI in minutes"
-				description="AI-native components, tokens, and blocks your agents can discover and assemble end to end — over MCP."
-				actions={
-					<>
-						<Button size="lg" asChild>
-							<a href="#features">Get started</a>
-						</Button>
-						<Button size="lg" variant="outline" asChild>
-							<a href="/docs">Read the docs</a>
-						</Button>
-					</>
-				}
-			/>
-
-			<MarketingLogoCloud
-				title="Trusted by teams everywhere"
-				logos={WORDMARKS.map((name) => (
-					<span key={name} className="text-lg font-semibold tracking-tight">
-						{name}
-					</span>
-				))}
-			/>
-
-			<div id="features">
-				<MarketingFeatureGrid
-					eyebrow="Why Hex"
-					title="Everything your agents need"
-					description="One source of truth for components, tokens, and blocks — readable by humans and LLMs alike."
-					features={FEATURES}
+			<main>
+				<MarketingHero
+					eyebrow={<Badge>v2 is here</Badge>}
+					title="Ship spec-driven UI in minutes"
+					description="AI-native components, tokens, and blocks your agents can discover and assemble end to end — over MCP."
+					actions={
+						<>
+							<Button size="lg" asChild>
+								<a href="#features">Get started</a>
+							</Button>
+							<Button size="lg" variant="outline" asChild>
+								<a href="/docs">Read the docs</a>
+							</Button>
+						</>
+					}
 				/>
-			</div>
 
-			<div id="pricing">
-				<MarketingPricing
-					eyebrow="Pricing"
-					title="Pricing that scales with you"
-					description="Start free, upgrade when you grow. Every plan includes the full component catalog."
-					tiers={TIERS}
+				<MarketingLogoCloud
+					title="Trusted by teams everywhere"
+					logos={WORDMARKS.map((name) => (
+						<span key={name} className="text-lg font-semibold tracking-tight">
+							{name}
+						</span>
+					))}
 				/>
-			</div>
 
-			<MarketingTestimonial layout="grid" eyebrow="Testimonials" title="Loved by builders" testimonials={TESTIMONIALS} />
+				<div id="features">
+					<MarketingFeatureGrid
+						eyebrow="Why Hex"
+						title="Everything your agents need"
+						description="One source of truth for components, tokens, and blocks — readable by humans and LLMs alike."
+						features={FEATURES}
+					/>
+				</div>
 
-			<MarketingCta
-				variant="panel"
-				title="Start building today"
-				description="Install the MCP server and scaffold your first page in a single prompt."
-				actions={
-					<Button size="lg" variant="secondary" asChild>
-						<a href="/sign-up">Get started free</a>
-					</Button>
-				}
-			/>
+				<div id="pricing">
+					<MarketingPricing
+						eyebrow="Pricing"
+						title="Pricing that scales with you"
+						description="Start free, upgrade when you grow. Every plan includes the full component catalog."
+						tiers={TIERS}
+					/>
+				</div>
+
+				<MarketingTestimonial layout="grid" eyebrow="Testimonials" title="Loved by builders" testimonials={TESTIMONIALS} />
+
+				<MarketingCta
+					variant="panel"
+					title="Start building today"
+					description="Install the MCP server and scaffold your first page in a single prompt."
+					actions={
+						<Button size="lg" variant="secondary" asChild>
+							<a href="/sign-up">Get started free</a>
+						</Button>
+					}
+				/>
+			</main>
 
 			<MarketingFooter
 				brand={

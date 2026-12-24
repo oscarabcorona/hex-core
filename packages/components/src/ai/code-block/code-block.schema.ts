@@ -70,13 +70,13 @@ export const codeBlockSchema: ComponentSchemaDefinition = {
 			"Don't use for streaming chat where the code grows mid-render — async Server Components can't update token-by-token. Use Streamdown's built-in client CodeBlock for that.",
 		commonMistakes: [
 			"Passing markdown-fenced code (with ```) — strip the fences first",
-			"Forgetting that this is async — must be awaited or rendered as RSC",
+			"Forgetting that this is async — must be awaited or rendered as RSC. A React 18 client app gets plain code without colors",
 			"Using a Shiki theme that isn't bundled — fails with a runtime fetch error",
 		],
 		relatedComponents: ["markdown", "message"],
 		accessibilityNotes:
 			"Highlighted output is plain text inside a `<pre>` — screen readers read it normally. The copy button has its own `aria-label`. Add a meaningful `aria-label` on the wrapper if the label alone isn't descriptive.",
-		tokenBudget: 749,
+		tokenBudget: 762,
 	},
 	tags: ["ai", "code", "shiki", "highlight", "copy", "rsc"],
 };

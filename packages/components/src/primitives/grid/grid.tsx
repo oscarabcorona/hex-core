@@ -37,7 +37,7 @@ export interface GridProps
 		VariantProps<typeof gridVariants> {
 	/**
 	 * Minimum column width for `cols="auto-fit"`. Tracks repeat to fill the container,
-	 * never shrinking below this value. Ignored when `cols` is a fixed integer.
+	 * and only a narrower container shrinks one below this value. Ignored when `cols` is a fixed integer.
 	 * @default "16rem"
 	 */
 	minColWidth?: string;
@@ -68,7 +68,7 @@ function Grid({ className, cols, gap, align, minColWidth = "16rem", style, ...pr
 	// overrides our auto-fit default. That's the right precedence: explicit wins.
 	const inlineStyle =
 		cols === "auto-fit"
-			? { gridTemplateColumns: `repeat(auto-fit, minmax(${minColWidth}, 1fr))`, ...style }
+			? { gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${minColWidth}), 1fr))`, ...style }
 			: style;
 	return (
 		<div

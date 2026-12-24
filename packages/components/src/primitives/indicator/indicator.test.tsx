@@ -47,4 +47,11 @@ describe("Indicator", () => {
 		render(<Indicator ref={ref} label="New" className="m-2">x</Indicator>);
 		expect(ref.current).toHaveClass("m-2");
 	});
+
+	it("draws the dot in forced colors, but not over a count", () => {
+		const { container, rerender } = render(<Indicator label="New">x</Indicator>);
+		expect(container.querySelector("[class*='CanvasText']")).toBeInTheDocument();
+		rerender(<Indicator count={3} label="New">x</Indicator>);
+		expect(container.querySelector("[class*='CanvasText']")).toBeNull();
+	});
 });

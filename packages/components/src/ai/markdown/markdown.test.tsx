@@ -4,7 +4,7 @@
  * recovery via closeUnterminated.
  */
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Markdown } from "./markdown.js";
 
 describe("Markdown — plain markdown semantics", () => {
@@ -245,5 +245,111 @@ describe("Markdown — streaming recovery", () => {
 		const code = container.querySelector("code.language-ts, code[class*='language-ts']");
 		expect(code).not.toBeNull();
 		expect(code?.textContent ?? "").toContain("const x =");
+	});
+});
+
+describe("Markdown: content around slot tags", () => {
+	const sources = `<sources data='[{"title":"Spec"}]' />`;
+
+	it.each([
+		["tool-call", '<tool-call name="search" state="result" />'],
+		["sources", sources],
+	])("keeps what follows a self-closing %s", (_name, tag) => {
+		const { container } = render(<Markdown>{`Before\n\n${tag}\n\nAfter it.\n\n- item`}</Markdown>);
+		expect(screen.getByText("Before")).toBeInTheDocument();
+		expect(screen.getByText("After it.").parentElement).toBe(container.firstElementChild);
+		expect(screen.getByRole("listitem")).toHaveTextContent("item");
+	});
+
+	it("splits a paragraph around a tag inside a sentence", () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const { container } = render(
+			<Markdown>{'Hi <tool-call name="search" state="result" /> trailing *text*'}</Markdown>,
+		);
+		expect(container.querySelector("p div")).toBeNull();
+		expect([...container.querySelectorAll("p")].map((p) => p.textContent?.trim())).toEqual(["Hi", "trailing text"]);
+		expect(error).not.toHaveBeenCalled();
+		error.mockRestore();
+	});
+
+	it("does not put a card in a paragraph when the tag sits in bold text", () => {
+		const { container } = render(<Markdown>{'Hi **<tool-call name="search" />** there'}</Markdown>);
+		expect(screen.getByText("search")).toBeInTheDocument();
+		expect(container.querySelector("p div")).toBeNull();
+	});
+
+	it("leaves a tag in a code fence alone", () => {
+		const { container } = render(<Markdown>{'```html\n<tool-call name="a" />\n```'}</Markdown>);
+		expect(container.querySelector("code")?.textContent).toBe('<tool-call name="a" />\n');
+	});
+
+	it("shows the tool name without the sanitizer prefix", () => {
+		render(<Markdown>{'<tool-call name="searchDocs" />'}</Markdown>);
+		expect(screen.getByText("searchDocs")).toBeInTheDocument();
+	});
+
+	it("falls back to the result state for an unknown one", () => {
+		render(<Markdown>{'<tool-call name="x" state="toString" />'}</Markdown>);
+		expect(screen.getByText("Done")).toBeInTheDocument();
+	});
+
+	it("never shows raw markup while a tag streams in", () => {
+		const full = `Hi\n\n<tool-call name="search" state="result" args='{"q":"a > b"}'></tool-call>\n\nDone.`;
+		const { container, rerender } = render(<Markdown>{""}</Markdown>);
+		for (let end = 1; end <= full.length; end++) {
+			rerender(<Markdown>{full.slice(0, end)}</Markdown>);
+			expect(container.textContent).not.toMatch(/tool-call|state=|args=/);
+		}
+		expect(screen.getByText("Done.")).toBeInTheDocument();
+	});
+});
+
+describe("Markdown: footnotes and page links", () => {
+	it("links the marker and the note to each other", () => {
+		const { container } = render(
+			<>
+				<Markdown>{"Claim[^1].\n\n[^1]: The source."}</Markdown>
+				<Markdown>{"Other[^1].\n\n[^1]: Another source."}</Markdown>
+			</>,
+		);
+		const links = [...container.querySelectorAll("a")];
+		expect(links).toHaveLength(4);
+		for (const link of links) {
+			expect(link).not.toHaveAttribute("target");
+			const target = document.getElementById(link.getAttribute("href")?.slice(1) ?? "");
+			expect(target).not.toBeNull();
+			// Each message keeps its own notes.
+			expect(link.closest(".prose")?.contains(target)).toBe(true);
+		}
+		expect(container.querySelector("sup sup")).toBeNull();
+	});
+
+	it("keeps [1](#sec) in the page", () => {
+		render(<Markdown>{"see [1](#sec)"}</Markdown>);
+		const link = screen.getByRole("link", { name: "1" });
+		expect(link).toHaveAttribute("href", "#sec");
+		expect(link).not.toHaveAttribute("target");
+	});
+});
+
+describe("Markdown: wide content", () => {
+	it("lets the keyboard scroll code and tables", () => {
+		const { container } = render(<Markdown>{"```\nx\n```\n\n| a |\n| - |\n| 1 |"}</Markdown>);
+		expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
+		expect(screen.getByRole("table").parentElement).toHaveClass("overflow-x-auto");
+	});
+});
+
+describe("Markdown: basic styles", () => {
+	it("weigh as much as one element selector, so they beat the Tailwind 3 reset and lose to Typography", () => {
+		const { container } = render(<Markdown>{"# Title"}</Markdown>);
+		const classes = container.firstElementChild?.className.split(" ") ?? [];
+		const selectors = classes.flatMap((name) => /^\[(.*:where.*)\]:/.exec(name)?.[1] ?? []);
+		expect(selectors).not.toHaveLength(0);
+		for (const selector of selectors) {
+			// `:where()` weighs nothing. One element name, or a list of them, has to stay outside it.
+			const counted = selector.replaceAll(":where(:not([class]))", "").replace(":where(&)", "");
+			expect(counted).toMatch(/^_(?:[a-z][a-z0-9]*|:is\([a-z0-9,]+\))$/);
+		}
 	});
 });

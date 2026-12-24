@@ -2,6 +2,7 @@
 
 import { type VariantProps, cva } from "class-variance-authority";
 import * as React from "react";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 
 const imageVariants = cva("relative block", {
@@ -23,7 +24,7 @@ type ImageStatus = "loading" | "loaded" | "error";
 export interface ImageProps
 	extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "alt" | "placeholder">,
 		VariantProps<typeof imageVariants> {
-	/** Forwarded ref onto the `img` element; null while the fallback shows. */
+	/** Forwarded ref onto the `img` element; null while the fallback shows. Needs React 19. */
 	ref?: React.Ref<HTMLImageElement>;
 	/** Text alternative. Pass an empty string only for a decorative image. */
 	alt: string;
@@ -130,22 +131,7 @@ export function Image({
 	const source = [src, srcSet].filter(Boolean).join(" ");
 	const { status, settle, elementRef } = useImageStatus(source);
 
-	const setRef = React.useCallback(
-		(node: HTMLImageElement | null) => {
-			elementRef.current = node;
-			if (typeof ref === "function") {
-				const cleanup = ref(node);
-				if (typeof cleanup !== "function") return undefined;
-				return () => {
-					elementRef.current = null;
-					cleanup();
-				};
-			}
-			if (ref) ref.current = node;
-			return undefined;
-		},
-		[ref, elementRef],
-	);
+	const setRef = useMergedRef(elementRef, ref);
 
 	return (
 		<span

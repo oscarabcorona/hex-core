@@ -21,7 +21,7 @@ const ratingSymbolVariants = cva("relative inline-flex shrink-0 rounded-sm [&_sv
 export interface RatingProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "children">,
 		VariantProps<typeof ratingSymbolVariants> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Controlled rating. `0` means no rating. */
 	value?: number;
@@ -101,6 +101,9 @@ function RatingSymbol({
 			className={cn(
 				ratingSymbolVariants({ size }),
 				"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+				// High contrast mode removes the ring, which is a shadow. In Tailwind 3
+				// `outline-2` sets no style, so the outline is written in full.
+				"forced-colors:has-[:focus-visible]:[outline:2px_solid_CanvasText] forced-colors:has-[:focus-visible]:outline-offset-2",
 			)}
 		>
 			<span aria-hidden="true" className="relative block size-full">
@@ -177,7 +180,7 @@ export function Rating({
 	});
 
 	const commit = (next: number) => {
-		setInnerValue(next);
+		if (valueProp === undefined) setInnerValue(next);
 		onValueChange?.(next);
 	};
 
@@ -218,7 +221,7 @@ export function Rating({
 			aria-describedby={cn(ariaDescribedBy, canClear && hintId) || undefined}
 			className={cn(
 				"inline-flex w-fit items-center rounded-md",
-				"aria-invalid:ring-1 aria-invalid:ring-destructive",
+				"aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive",
 				disabled && "opacity-50",
 				className,
 			)}

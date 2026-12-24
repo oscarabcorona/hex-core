@@ -17,6 +17,7 @@ import {
 	linePath,
 	linearScale,
 	niceTicks,
+	placeLabels,
 	pieSlices,
 	polarPoint,
 	stackValues,
@@ -47,7 +48,7 @@ export interface ChartSeries<T extends object> {
 
 /** Props shared by every chart. */
 export interface ChartBaseProps extends Omit<React.HTMLAttributes<HTMLElement>, "children" | "title"> {
-	/** Forwarded ref onto the figure element. */
+	/** Forwarded ref onto the figure element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Accessible name of the chart and caption of its data table. */
 	label: string;
@@ -153,7 +154,8 @@ interface ChartFrameProps {
 	base: ChartBaseProps;
 	width: number;
 	height: number;
-	plotRef: React.RefObject<HTMLDivElement | null>;
+	// Derived, because the React 18 and 19 types of a ref differ.
+	plotRef: ReturnType<typeof usePlotWidth>[0];
 	/** Number of points the arrow keys step through; 0 shows the empty state. */
 	count: number;
 	legend: LegendEntry[];
@@ -198,7 +200,7 @@ function readNumber<T extends object>(row: T, key: Extract<keyof T, string>): nu
  * Track the rendered width of the plot.
  * @returns A ref for the plot element and its width in pixels
  */
-function usePlotWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+function usePlotWidth() {
 	const plotRef = React.useRef<HTMLDivElement>(null);
 	const [width, setWidth] = React.useState(FALLBACK_WIDTH);
 
@@ -215,7 +217,7 @@ function usePlotWidth(): [React.RefObject<HTMLDivElement | null>, number] {
 		return () => observer.disconnect();
 	}, []);
 
-	return [plotRef, width];
+	return [plotRef, width] as const;
 }
 
 /**
@@ -415,7 +417,7 @@ function ChartFrame({
 							aria-roledescription="chart"
 							aria-label={`${label}. ${keyboardHint}`}
 							tabIndex={0}
-							className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+							className="rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							onKeyDown={handleKeyDown}
 							onFocus={() => setActive((point) => point ?? { index: 0, source: "keyboard" })}
 							onBlur={() => setActive(null)}
@@ -609,13 +611,15 @@ function ChartAxes({
 	const { scale, toValue, plot, bands, tickText } = layout;
 	const longest = horizontal ? plot.left - 10 : Math.min(120, plot.right - plot.left);
 	const names = categories.map((name) => fitText(name, longest, FONT_SIZE));
+	const widths = names.map((name) => estimateTextWidth(name, FONT_SIZE));
 	const interval = labelInterval(
-		horizontal
-			? FONT_SIZE
-			: names.reduce((most, name) => Math.max(most, estimateTextWidth(name, FONT_SIZE)), 0),
+		horizontal ? FONT_SIZE : widths.reduce((most, size) => Math.max(most, size), 0),
 		bands.step,
 		horizontal ? 4 : 8,
 	);
+	const labels = widths
+		.map((size, index) => ({ index, at: bands.center(index), width: size }))
+		.filter(({ index }) => index % interval === 0);
 
 	return (
 		<g fontSize={FONT_SIZE} className="fill-muted-foreground">
@@ -646,31 +650,26 @@ function ChartAxes({
 					</g>
 				);
 			})}
-			{names.map((name, index) => {
-				if (index % interval !== 0) return null;
-				const at = bands.center(index);
-				const key = `${index}-${name}`;
-				if (horizontal) {
-					return (
-						<text key={key} x={plot.left - 8} y={at} dy="0.35em" textAnchor="end">
-							{name}
+			{horizontal
+				? labels.map(({ index, at }) => (
+						<text key={index} x={plot.left - 8} y={at} dy="0.35em" textAnchor="end">
+							{names[index]}
 						</text>
-					);
-				}
-				// A label at the edge turns inward rather than being cut off.
-				const half = estimateTextWidth(name, FONT_SIZE) / 2;
-				const overEnd = at + half > width;
-				return (
-					<text
-						key={key}
-						x={overEnd ? width : Math.max(half, at)}
-						y={plot.bottom + 18}
-						textAnchor={overEnd ? "end" : "middle"}
-					>
-						{name}
-					</text>
-				);
-			})}
+					))
+				: placeLabels(labels, width).map(({ index, at, left, width: size }) => {
+						// The width is an estimate, so a label at the end is anchored there.
+						const atEnd = at + size / 2 > width;
+						return (
+							<text
+								key={index}
+								x={atEnd ? width : left + size / 2}
+								y={plot.bottom + 18}
+								textAnchor={atEnd ? "end" : "middle"}
+							>
+								{names[index]}
+							</text>
+						);
+					})}
 		</g>
 	);
 }

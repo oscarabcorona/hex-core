@@ -25,7 +25,7 @@ export const marketingHeaderSchema: ComponentSchemaDefinition = {
 			name: "actions",
 			type: "ReactNode",
 			required: false,
-			description: "Trailing actions (sign-in / CTA buttons).",
+			description: "Trailing actions (sign-in / CTA buttons). Rendered twice while the mobile menu is open, so give nothing in it a fixed id.",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <header>." },
 	],
@@ -76,8 +76,8 @@ import { Button } from "@hex-core/components";
 		],
 		relatedComponents: ["button", "navigation-menu", "marketing-hero", "marketing-footer"],
 		accessibilityNotes:
-			"The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Links are real anchors, keyboard-focusable, with visible focus rings.",
-		tokenBudget: 833,
+			"The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Escape closes the menu and returns focus to the toggle; following a link closes it too. Links are real anchors, keyboard-focusable, with visible focus rings.",
+		tokenBudget: 870,
 	},
 	tags: ["block", "marketing", "header", "navigation", "landing"],
 };

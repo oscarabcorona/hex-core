@@ -7,6 +7,8 @@ export interface RunInstallOptions {
 	dryRun?: boolean;
 	/** Inject for unit testing — defaults to node:child_process spawn. */
 	spawnImpl?: typeof spawn;
+	/** Inject for unit testing — defaults to the current platform. */
+	platform?: NodeJS.Platform;
 }
 
 export interface RunInstallResult {
@@ -45,11 +47,16 @@ export async function runInstall(packages: string[], options: RunInstallOptions 
 
 	const args = installArgv(manager, missing);
 	const spawnFn = options.spawnImpl ?? spawn;
-	const spawnOptions: SpawnOptions = { cwd, stdio: "inherit", shell: false };
+	// On Windows npm, pnpm and yarn are `.cmd` files, which only start through
+	// a shell. The shell gets one line, with every spec quoted because `^`, `>`
+	// and `||` in a range are special to it.
+	const windows = (options.platform ?? process.platform) === "win32";
+	const spawnOptions: SpawnOptions = { cwd, stdio: "inherit", shell: windows };
+	const command = windows ? [manager, ...installArgv(manager, missing.map((spec) => `"${spec}"`))].join(" ") : manager;
 
 	console.log(`\n> ${manager} ${args.join(" ")}`);
 	const exitCode = await new Promise<number>((resolve) => {
-		const child = spawnFn(manager, args, spawnOptions);
+		const child = spawnFn(command, windows ? [] : args, spawnOptions);
 		child.on("close", (code) => resolve(code ?? 1));
 		child.on("error", () => resolve(1));
 	});

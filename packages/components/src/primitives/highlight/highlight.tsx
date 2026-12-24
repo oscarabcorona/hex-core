@@ -30,14 +30,12 @@ function splitMatches(text: string, terms: readonly string[], caseSensitive: boo
 
 	const segments: TextSegment[] = [];
 	let cursor = 0;
-	let index = 0;
-	while (index < ranges.length) {
-		const { start } = ranges[index];
-		let { end } = ranges[index];
-		index += 1;
-		while (index < ranges.length && ranges[index].start <= end) {
-			end = Math.max(end, ranges[index].end);
-			index += 1;
+	for (const { start, end } of ranges) {
+		const last = segments.at(-1);
+		if (last?.match && start <= cursor) {
+			if (end > cursor) last.text += text.slice(cursor, end);
+			cursor = Math.max(cursor, end);
+			continue;
 		}
 		if (start > cursor) segments.push({ text: text.slice(cursor, start), match: false });
 		segments.push({ text: text.slice(start, end), match: true });
@@ -49,7 +47,7 @@ function splitMatches(text: string, terms: readonly string[], caseSensitive: boo
 
 /** Props for {@link Highlight}. */
 export interface HighlightProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
-	/** Forwarded ref onto the wrapping span. */
+	/** Forwarded ref onto the wrapping span. Needs React 19. */
 	ref?: React.Ref<HTMLSpanElement>;
 	/** The plain text to search in. */
 	children: string;

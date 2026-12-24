@@ -2,6 +2,7 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import * as React from "react";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 import { Button, type ButtonProps } from "../../primitives/button/button.js";
 
@@ -10,7 +11,7 @@ export type CarouselOrientation = "horizontal" | "vertical";
 
 /** Props for {@link Carousel}. */
 export interface CarouselProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the section element. */
+	/** Forwarded ref onto the section element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Accessible name. Leave out the word "carousel", which is announced anyway. */
 	"aria-label"?: string;
@@ -305,7 +306,7 @@ function Carousel({
 
 /** Props for {@link CarouselContent}. */
 export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the visible window around the slides. */
+	/** Forwarded ref onto the visible window around the slides. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** CarouselItem elements, as direct children. */
 	children?: React.ReactNode;
@@ -334,14 +335,7 @@ function CarouselContent({
 	});
 	if (count > 0 && announced.last !== selected) setAnnounced({ last: selected, moved: true });
 
-	const setViewport = React.useCallback(
-		(node: HTMLDivElement | null) => {
-			viewportRef(node);
-			if (typeof ref === "function") ref(node);
-			else if (ref) ref.current = node;
-		},
-		[viewportRef, ref],
-	);
+	const setViewport = useMergedRef(viewportRef, ref);
 
 	return (
 		<>
@@ -373,7 +367,7 @@ function CarouselContent({
 
 /** Props for {@link CarouselItem}. */
 export interface CarouselItemProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the slide element. */
+	/** Forwarded ref onto the slide element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -402,7 +396,7 @@ function CarouselItem({ className, ref, ...props }: CarouselItemProps) {
 
 /** Props for {@link CarouselPrevious} and {@link CarouselNext}. */
 export interface CarouselArrowProps extends Omit<ButtonProps, "asChild" | "loading" | "ref"> {
-	/** Forwarded ref onto the button element. */
+	/** Forwarded ref onto the button element. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Accessible name of the button. */
 	label?: string;
@@ -480,7 +474,7 @@ function CarouselNext({ label = "Next slide", ...props }: CarouselArrowProps) {
 
 /** Props for {@link CarouselDots}. */
 export interface CarouselDotsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-	/** Forwarded ref onto the group element. */
+	/** Forwarded ref onto the group element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Accessible name of the group. */
 	label?: string;
@@ -519,12 +513,12 @@ function CarouselDots({
 					className={cn(
 						"group flex size-6 items-center justify-center rounded-full",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-						"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]",
 					)}
 				>
 					<span
 						className={cn(
-							"h-2 rounded-full transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
+							"h-2 rounded-full forced-colors:bg-[ButtonText] transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 							// Width as well as color marks the current dot.
 							index === selected
 								? "w-4 bg-foreground"
@@ -539,7 +533,7 @@ function CarouselDots({
 
 /** Props for {@link CarouselPlayPause}. */
 export interface CarouselPlayPauseProps extends Omit<ButtonProps, "asChild" | "loading" | "ref"> {
-	/** Forwarded ref onto the button element. */
+	/** Forwarded ref onto the button element. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Accessible name while the slides are set to move. */
 	pauseLabel?: string;

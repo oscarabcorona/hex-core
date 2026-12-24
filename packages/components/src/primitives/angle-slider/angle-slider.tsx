@@ -11,8 +11,8 @@ const angleSliderVariants = cva(
 		"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 		"hover:border-ring/50 hover:shadow-md active:cursor-grabbing",
-		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-		"aria-invalid:border-destructive",
+		"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+		"aria-[invalid=true]:border-destructive",
 		"aria-disabled:pointer-events-none aria-disabled:opacity-50",
 	].join(" "),
 	{
@@ -28,6 +28,14 @@ const angleSliderVariants = cva(
 );
 
 /**
+ * Drop floating point noise, such as 0.30000000000000004.
+ * @returns The number with at most 10 decimals
+ */
+function trim(value: number): number {
+	return Number(value.toFixed(10));
+}
+
+/**
  * Snap an angle to a step and wrap it into the range 0 to 359.
  * @param angle - Any angle in degrees, negative or above 360 included
  * @param step - Step size in degrees
@@ -35,7 +43,7 @@ const angleSliderVariants = cva(
  */
 function normalizeAngle(angle: number, step: number): number {
 	const wrapped = ((angle % 360) + 360) % 360;
-	const snapped = Math.round(wrapped / step) * step;
+	const snapped = trim(Math.round(wrapped / step) * step);
 	return snapped >= 360 ? 0 : snapped;
 }
 
@@ -43,7 +51,7 @@ function normalizeAngle(angle: number, step: number): number {
 export interface AngleSliderProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "role">,
 		VariantProps<typeof angleSliderVariants> {
-	/** Forwarded ref onto the root `role="slider"` element. */
+	/** Forwarded ref onto the root `role="slider"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Controlled angle in degrees, 0 to 359. 0 is at the top and angles grow clockwise. */
 	value?: number;
@@ -110,7 +118,8 @@ export function AngleSlider({
 	/** The last angle of the drag in progress, or null when not dragging. */
 	const dragRef = React.useRef<number | null>(null);
 	const centerRef = React.useRef<HTMLSpanElement>(null);
-	const max = Math.floor(359 / step) * step;
+	// The last step before the top.
+	const max = trim((Math.ceil(trim(360 / step)) - 1) * step);
 
 	// A form reset does not reach React state, so go back to the default here.
 	useFormReset(centerRef, () => {
@@ -120,7 +129,7 @@ export function AngleSlider({
 
 	const change = (next: number, previous = value) => {
 		if (next === previous) return;
-		setInnerValue(next);
+		if (valueProp === undefined) setInnerValue(next);
 		onValueChange?.(next);
 	};
 
@@ -139,33 +148,40 @@ export function AngleSlider({
 		// A large step below `step` would snap straight back to the current angle.
 		const pageStep = Math.max(largeStep, step);
 		const arrowStep = event.shiftKey ? pageStep : step;
-		let next: number;
+		let angle: number;
+		const move = (delta: number) => {
+			const next = trim(value + delta);
+			// One step past either end lands on the other end, even when `step`
+			// does not divide 360. A value below the first step stops at 0 first.
+			if (Math.abs(delta) === step && next > max) return 0;
+			if (Math.abs(delta) === step && next < 0) return value > 0 ? 0 : max;
+			return normalizeAngle(next, step);
+		};
 		switch (event.key) {
 			case "ArrowUp":
 			case "ArrowRight":
-				next = value + arrowStep;
+				angle = move(arrowStep);
 				break;
 			case "ArrowDown":
 			case "ArrowLeft":
-				next = value - arrowStep;
+				angle = move(-arrowStep);
 				break;
 			case "PageUp":
-				next = value + pageStep;
+				angle = move(pageStep);
 				break;
 			case "PageDown":
-				next = value - pageStep;
+				angle = move(-pageStep);
 				break;
 			case "Home":
-				next = 0;
+				angle = 0;
 				break;
 			case "End":
-				next = max;
+				angle = max;
 				break;
 			default:
 				return;
 		}
 		event.preventDefault();
-		const angle = normalizeAngle(next, step);
 		change(angle);
 		if (angle !== value) onValueCommit?.(angle);
 	};

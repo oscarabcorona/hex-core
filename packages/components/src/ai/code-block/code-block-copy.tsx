@@ -59,7 +59,7 @@ function CodeBlockCopy({ code, className, ...props }: CodeBlockCopyProps) {
 				"inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 				"hover:bg-foreground/10 hover:text-foreground",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				className,
 			)}
 			{...props}

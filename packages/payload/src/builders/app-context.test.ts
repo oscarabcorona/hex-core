@@ -102,6 +102,24 @@ const fakeRecipe: Recipe = {
 	sections: [],
 };
 
+/** A page recipe carries its plan in layout, theme and sections; steps is empty. */
+const fakePageRecipe: Recipe = {
+	slug: "landing-page",
+	kind: "page",
+	title: "Landing page",
+	summary: "A full marketing page.",
+	tags: ["landing"],
+	brief: "landing",
+	steps: [],
+	theme: { preset: "ember" },
+	layout: "Stack the sections in order.",
+	sections: [
+		{ id: "hero", block: "marketing-hero", intent: "The pitch.", role: "primary" },
+		{ id: "logos", block: "marketing-logo-cloud", intent: "Social proof.", role: "optional" },
+	],
+	checklist: [],
+};
+
 const fakeTheme = {
 	name: "default",
 	displayName: "Default",
@@ -483,6 +501,21 @@ const CASES: Case[] = [
 				recipes: [{ slug: "ghost-recipe", recipe: null }],
 			}),
 		expected: EXPECTED_RECIPES_ALL_MISSING,
+	},
+	{
+		name: "a page recipe lists its layout, theme and sections instead of empty steps",
+		build: () =>
+			buildAppContext({
+				theme: { requested: "default", resolved: fakeTheme },
+				components: [],
+				recipes: [{ slug: "landing-page", recipe: fakePageRecipe }],
+			}),
+		contains: [
+			"**Layout:** Stack the sections in order.",
+			"**Theme preset:** `ember`",
+			"**Sections:**\n1. `marketing-hero` — The pitch. _(primary)_\n2. `marketing-logo-cloud` — Social proof. _(optional)_",
+		],
+		excludes: ["**Steps:**"],
 	},
 	{
 		name: "native item resolves its internal deps to the native catalog",

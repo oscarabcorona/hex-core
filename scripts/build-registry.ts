@@ -20,6 +20,7 @@ import {
 	type RecipeChecklistItem,
 } from "@hex-core/registry";
 import { collectHtmlItems } from "../packages/html/src/build/index.js";
+import { createBuildErrors } from "./lib/build-errors.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -657,6 +658,8 @@ interface CompiledComponent {
 
 const componentsBySlug = new Map<string, CompiledComponent>();
 
+const errors = createBuildErrors();
+
 /** Every web schema, by name: the HTML items are derived from them. */
 const webSchemas = new Map<string, ComponentSchemaDefinition>();
 
@@ -677,6 +680,12 @@ function emitItem(schema: ComponentSchemaDefinition, itemFiles: RegistryFile[], 
 	// a missing field as "web"; the Zod schema fills the default on parse.
 	const platformField = platform === "web" ? {} : { platform };
 
+	// `lib/utils.ts` imports both, and a project may not have them yet.
+	const shipsUtils = platform !== "html" && itemFiles.some((file) => file.path === "lib/utils.ts");
+	const dependencies = shipsUtils
+		? { ...schema.dependencies, npm: [...new Set([...schema.dependencies.npm, "clsx", "tailwind-merge"])] }
+		: schema.dependencies;
+
 	const registryItem = {
 		$schema: "https://hex-core.dev/schema/registry-item.json",
 		name: schema.name,
@@ -692,7 +701,7 @@ function emitItem(schema: ComponentSchemaDefinition, itemFiles: RegistryFile[], 
 		variants: schema.variants,
 		slots: schema.slots,
 		files: itemFiles,
-		dependencies: schema.dependencies,
+		dependencies,
 		// Native items derive this from their own source; see deriveTokensUsed.
 		tokensUsed: platform === "native" && itemFiles.length > 0 ? deriveTokensUsed(itemFiles) : schema.tokensUsed,
 		examples: schema.examples,
@@ -732,14 +741,13 @@ for (const sf of schemaFiles) {
 
 	const raw = await loadDefinition(sf.schemaPath, "Schema");
 	if (!raw) {
-		console.error(`  ERROR: Failed to load schema for ${sf.name}`);
+		errors.report(`Failed to load schema for ${sf.name}`);
 		continue;
 	}
 
 	const parsed = componentSchemaDefinition.safeParse(raw);
 	if (!parsed.success) {
-		console.error(`  ERROR: Schema validation failed for ${sf.name}`);
-		console.error(`  ${parsed.error.message}`);
+		errors.report(`Schema validation failed for ${sf.name}\n  ${parsed.error.message}`);
 		continue;
 	}
 	const schema: ComponentSchemaDefinition = parsed.data;
@@ -750,16 +758,16 @@ for (const sf of schemaFiles) {
 	// or platform updated, which would silently overwrite the web item.
 	const expectedName = sf.platform === "native" ? toNativeSlug(sf.name) : sf.name;
 	if (schema.name !== expectedName) {
-		console.error(
-			`  ERROR: ${path.relative(ROOT, sf.schemaPath)} exports name "${schema.name}" but its folder requires "${expectedName}"`,
+		errors.report(
+			`${path.relative(ROOT, sf.schemaPath)} exports name "${schema.name}" but its folder requires "${expectedName}"`,
 		);
 		continue;
 	}
 	// Absent means web — the same rule the emitted JSON follows.
 	const declaredPlatform: Platform = schema.platform ?? "web";
 	if (declaredPlatform !== sf.platform) {
-		console.error(
-			`  ERROR: ${path.relative(ROOT, sf.schemaPath)} declares platform "${declaredPlatform}" but lives in a "${sf.platform}" root`,
+		errors.report(
+			`${path.relative(ROOT, sf.schemaPath)} declares platform "${declaredPlatform}" but lives in a "${sf.platform}" root`,
 		);
 		continue;
 	}
@@ -830,6 +838,7 @@ interface RecipeIndexEntry {
 	tags: string[];
 	components: string[];
 	tokenBudget?: number;
+	platform?: "native";
 }
 
 /**
@@ -863,14 +872,13 @@ if (fs.existsSync(RECIPES_SRC)) {
 		const fullPath = path.join(RECIPES_SRC, file);
 		const raw = await loadDefinition(fullPath, "Recipe");
 		if (!raw) {
-			console.error(`  ERROR: Failed to load recipe ${file}`);
+			errors.report(`Failed to load recipe ${file}`);
 			continue;
 		}
 
 		const parsed = recipeSchemaDefinition.safeParse(raw);
 		if (!parsed.success) {
-			console.error(`  ERROR: Recipe validation failed for ${file}`);
-			console.error(`  ${parsed.error.message}`);
+			errors.report(`Recipe validation failed for ${file}\n  ${parsed.error.message}`);
 			continue;
 		}
 		const recipe = parsed.data;
@@ -885,8 +893,8 @@ if (fs.existsSync(RECIPES_SRC)) {
 				: recipe.steps.map((s) => s.component);
 		const unknownSlugs = referencedSlugs.filter((slug) => !componentsBySlug.has(slug));
 		if (unknownSlugs.length > 0) {
-			console.error(
-				`  ERROR: Recipe "${recipe.slug}" references unknown components: ${unknownSlugs.join(", ")}`,
+			errors.report(
+				`Recipe "${recipe.slug}" references unknown components: ${unknownSlugs.join(", ")}`,
 			);
 			continue;
 		}
@@ -989,3 +997,5 @@ fs.writeFileSync(
 
 console.log(`\n✓ Recipes built: ${recipeIndex.length} recipes`);
 console.log(`  Index: ${path.relative(ROOT, recipesIndexPath)}`);
+
+errors.finish();

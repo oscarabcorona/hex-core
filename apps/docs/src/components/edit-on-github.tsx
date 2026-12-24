@@ -15,7 +15,7 @@ export function EditOnGithub({ repoRelativePath }: { repoRelativePath: string })
 			href={editUrl(repoRelativePath)}
 			target="_blank"
 			rel="noopener noreferrer"
-			className="inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-all duration-200 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+			className="inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-all duration-200 ease-out hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"

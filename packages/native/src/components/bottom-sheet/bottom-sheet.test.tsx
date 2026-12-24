@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Animated } from "react-native";
 import { PortalHost } from "@rn-primitives/portal";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Button } from "../../primitives/button/button.js";
@@ -65,7 +66,7 @@ describe("BottomSheet", () => {
 	// the bottom safe-area inset rather than sitting flush with the edge.
 	it("pads its bottom past the safe-area inset", async () => {
 		await render(fixture(true, () => undefined));
-		const style: Array<Record<string, unknown>> = [screen.getByTestId("sheet").props.style].flat();
+		const style: Array<Record<string, unknown>> = [screen.getByTestId("sheet").props.style].flat(Infinity);
 		const paddingBottom = style.find((s) => s && "paddingBottom" in s)?.paddingBottom;
 		expect(paddingBottom).toBe(INSETS.bottom + 24);
 	});
@@ -73,5 +74,17 @@ describe("BottomSheet", () => {
 	it("anchors the panel to the bottom edge", async () => {
 		await render(fixture(true, () => undefined));
 		expect(screen.getByTestId("sheet").props.className).toContain("rounded-t-2xl");
+	});
+
+	it("starts the slide on each open, not while closed", async () => {
+		const timing = jest.spyOn(Animated, "timing");
+		const view = await render(fixture(false, () => undefined));
+		expect(timing).not.toHaveBeenCalled();
+		await view.rerender(fixture(true, () => undefined));
+		expect(timing).toHaveBeenCalledTimes(1);
+		await view.rerender(fixture(false, () => undefined));
+		await view.rerender(fixture(true, () => undefined));
+		expect(timing).toHaveBeenCalledTimes(2);
+		timing.mockRestore();
 	});
 });

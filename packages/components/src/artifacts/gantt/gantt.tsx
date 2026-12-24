@@ -55,6 +55,8 @@ interface LaidOutTask {
 	w: number;
 	h: number;
 	progressW: number;
+	/** False when a date does not parse. Such a task keeps its row label but has no bar. */
+	hasBar: boolean;
 }
 
 interface DepArrow {
@@ -88,6 +90,8 @@ function Gantt({
 
 	const totalHeight = HEADER_HEIGHT + tasks.length * rowHeight + ROW_PADDING;
 	const desc = `Gantt with ${tasks.length} task${tasks.length === 1 ? "" : "s"}, range ${laidOut.startLabel} to ${laidOut.endLabel}`;
+	// About 5.8px per character at this font size.
+	const labelChars = Math.floor((labelMargin - 12) / 5.8);
 	// Per-instance arrowhead marker id keeps two <Gantt> on a page
 	// from sharing a <defs> id.
 	const arrowId = React.useId().replace(/:/g, "-");
@@ -96,7 +100,8 @@ function Gantt({
 		<svg
 			{...rest}
 			data-hex-gantt
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onTaskClick ? "group" : "img"}
 			width={width}
 			height={totalHeight}
 			viewBox={`0 0 ${width} ${totalHeight}`}
@@ -162,7 +167,8 @@ function Gantt({
 						fontSize={11}
 						fill="hsl(var(--foreground))"
 					>
-						{t.task.label}
+						{truncate(t.task.label, labelChars) !== t.task.label ? <title>{t.task.label}</title> : null}
+						{truncate(t.task.label, labelChars)}
 					</text>
 				))}
 			</g>
@@ -192,14 +198,14 @@ function Gantt({
 			{/* Task bars */}
 			<g data-hex-gantt-tasks>
 				{laidOut.tasks.map((t) => {
-					const interactive = Boolean(onTaskClick);
+					const interactive = Boolean(onTaskClick) && t.hasBar;
 					const handleActivate = () => onTaskClick?.(t.task);
 					return (
 						<g
 							key={t.task.id}
 							data-hex-gantt-task
 							data-row={t.rowIndex}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={
@@ -211,18 +217,20 @@ function Gantt({
 							onClick={interactive ? handleActivate : undefined}
 							onKeyDown={interactive ? (e) => activateOnKey(e, handleActivate) : undefined}
 						>
-							<rect
-								x={t.x}
-								y={t.y}
-								width={Math.max(2, t.w)}
-								height={t.h}
-								rx={4}
-								ry={4}
-								fill="hsl(var(--primary))"
-								fillOpacity={0.25}
-								stroke="hsl(var(--primary))"
-								strokeWidth={1}
-							/>
+							{t.hasBar ? (
+								<rect
+									x={t.x}
+									y={t.y}
+									width={Math.max(2, t.w)}
+									height={t.h}
+									rx={4}
+									ry={4}
+									fill="hsl(var(--primary))"
+									fillOpacity={0.25}
+									stroke="hsl(var(--primary))"
+									strokeWidth={1}
+								/>
+							) : null}
 							{t.progressW > 0 ? (
 								<>
 									<rect
@@ -279,16 +287,10 @@ function layout(
 	const axisRight = width - 16;
 	const usable = axisRight - axisLeft;
 
-	// Drop NaN-bearing endpoints so the axis range stays finite. Tasks with
-	// either bound un-parseable get rendered with their own zero-width
-	// fallback below; we still want them in the row layout, just clipped to
-	// the axis edges.
+	// Dates that do not parse would turn the whole axis into NaN.
 	const allTimes = tasks
 		.flatMap((t) => [toDate(t.start).getTime(), toDate(t.end).getTime()])
 		.filter((t) => Number.isFinite(t));
-	if (allTimes.length === 0) {
-		return { tasks: [], deps: [], ticks: [], startLabel: "—", endLabel: "—" };
-	}
 	const minTs = Math.min(...allTimes);
 	const maxTs = Math.max(...allTimes);
 	const span = Math.max(1, maxTs - minTs);
@@ -298,8 +300,9 @@ function layout(
 	const laidOutTasks: LaidOutTask[] = tasks.map((task, i) => {
 		const startTs = toDate(task.start).getTime();
 		const endTs = toDate(task.end).getTime();
-		const x = tToX(startTs);
-		const w = Math.max(0, tToX(endTs) - x);
+		const hasBar = Number.isFinite(startTs) && Number.isFinite(endTs);
+		const x = hasBar ? tToX(startTs) : axisLeft;
+		const w = hasBar ? Math.max(0, tToX(endTs) - x) : 0;
 		const y = HEADER_HEIGHT + i * rowHeight + ROW_PADDING / 2;
 		const h = rowHeight - ROW_PADDING;
 		const progress = clamp01(task.progress ?? 0);
@@ -311,6 +314,7 @@ function layout(
 			w,
 			h,
 			progressW: w * progress,
+			hasBar,
 		};
 	});
 
@@ -319,7 +323,7 @@ function layout(
 	laidOutTasks.forEach((t) => {
 		(t.task.dependencies ?? []).forEach((depId, k) => {
 			const from = byId.get(depId);
-			if (!from) return;
+			if (!from?.hasBar || !t.hasBar) return;
 			deps.push({
 				from: { x: from.x + from.w, y: from.y + from.h / 2 },
 				to: { x: t.x, y: t.y + t.h / 2 },
@@ -333,7 +337,7 @@ function layout(
 	// (e.g. two ticks both inside January render as "2025-01"). Blanking the
 	// duplicate keeps the gridline but drops the noisy repeated text.
 	const rawTicks: AxisTick[] = [];
-	for (let i = 0; i < tickCount; i++) {
+	for (let i = 0; i < tickCount && allTimes.length > 0; i++) {
 		const ts = minTs + (i / Math.max(1, tickCount - 1)) * span;
 		rawTicks.push({ x: tToX(ts), label: formatTick(new Date(ts), span) });
 	}
@@ -382,6 +386,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { Gantt };

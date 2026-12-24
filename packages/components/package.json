@@ -30,16 +30,16 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js"
+			"default": "./dist/index.js"
 		},
 		"./schemas": {
 			"types": "./dist/schemas.d.ts",
-			"import": "./dist/schemas.js"
+			"default": "./dist/schemas.js"
 		},
 		"./tailwind.css": "./tailwind.css",
 		"./*": {
 			"types": "./dist/*.d.ts",
-			"import": "./dist/*.js"
+			"default": "./dist/*.js"
 		}
 	},
 	"files": [
@@ -117,10 +117,10 @@
 		"@types/d3-hierarchy": "^3.1.7",
 		"@types/d3-sankey": "^0.12.5",
 		"@types/d3-shape": "^3.2.0",
-		"@types/mdast": "^4.0.4",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
 		"@xterm/xterm": "^6.0.0",
+		"ai": "^7.1.18",
 		"cmdk": "^1.1.1",
 		"d3-chord": "^3.0.2",
 		"d3-hierarchy": "^3.1.3",
@@ -155,19 +155,20 @@
 		"@tiptap/react": "^3.0.0",
 		"@tiptap/starter-kit": "^3.0.0",
 		"@xterm/xterm": "^5.5.0 || ^6.0.0",
+		"ai": "^6.0.0 || ^7.0.0",
 		"cmdk": "^1.0.0",
 		"d3-chord": "^3.0.1",
 		"d3-hierarchy": "^3.1.2",
 		"d3-sankey": "^0.12.3",
 		"d3-shape": "^3.2.0",
 		"date-fns": "^3.0.0 || ^4.0.0",
-		"input-otp": "^1.0.0",
+		"input-otp": "^1.3.0",
 		"mermaid": "^11.0.0 || ^12.0.0 || ^13.0.0",
 		"react": "^18.0.0 || ^19.0.0",
 		"react-day-picker": "^8.0.0 || ^9.0.0 || ^10.0.0",
 		"react-dom": "^18.0.0 || ^19.0.0",
 		"react-hook-form": "^7.0.0",
-		"react-resizable-panels": "^2.0.0 || ^3.0.0 || ^4.0.0",
+		"react-resizable-panels": "^4.0.0",
 		"reactflow": "^11.11.0",
 		"sonner": "^1.0.0 || ^2.0.0",
 		"vaul": "^1.0.0",
@@ -205,6 +206,9 @@
 			"optional": true
 		},
 		"@xterm/xterm": {
+			"optional": true
+		},
+		"ai": {
 			"optional": true
 		},
 		"cmdk": {

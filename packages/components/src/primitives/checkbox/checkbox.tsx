@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import { useResetAwareState } from "../../_shared/use-reset-aware-state.js";
 import { cn } from "../../lib/utils.js";
 
 /**
@@ -13,21 +14,26 @@ export type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimit
 const Checkbox = React.forwardRef<
 	React.ComponentRef<typeof CheckboxPrimitive.Root>,
 	CheckboxProps
->(({ className, ...props }, ref) => (
+>(({ className, checked: checkedProp, defaultChecked, onCheckedChange, ...props }, ref) => {
+	const [checked, setChecked] = useResetAwareState(checkedProp, defaultChecked ?? false, onCheckedChange);
+	return (
 	<CheckboxPrimitive.Root
 		ref={ref}
 		className={cn(
-			"group h-4 w-4 shrink-0 rounded-sm border border-input",
+			"group relative h-4 w-4 shrink-0 rounded-sm border border-input after:absolute after:-inset-[5px]",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 			"hover:border-ring/50 hover:shadow-md",
-			"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			"disabled:cursor-not-allowed disabled:opacity-50",
 			"data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:text-primary-foreground",
 			"data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:text-primary-foreground",
 			className,
 		)}
 		{...props}
+		checked={checked}
+		defaultChecked={defaultChecked}
+		onCheckedChange={setChecked}
 	>
 		<CheckboxPrimitive.Indicator className={cn("flex items-center justify-center text-current")}>
 			{/* ✓ when checked; dash when indeterminate. The Root has `group`, so each icon
@@ -60,7 +66,8 @@ const Checkbox = React.forwardRef<
 			</svg>
 		</CheckboxPrimitive.Indicator>
 	</CheckboxPrimitive.Root>
-));
+	);
+});
 Checkbox.displayName = "Checkbox";
 
 export { Checkbox };

@@ -33,7 +33,7 @@ export const nativeSelectSchema = deriveNativeSchema(selectSchema, {
 			name: "portalHost",
 			type: "string",
 			required: false,
-			description: "Name of the PortalHost to render into. Only needed when the app mounts more than one.",
+			description: "SelectContent only. Name of the PortalHost to render into. Only needed when the app mounts more than one.",
 		},
 	],
 	dependencies: {

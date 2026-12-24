@@ -35,12 +35,29 @@ const pkgRoot = path.resolve(here, "..");
 const distDir = path.join(pkgRoot, "dist");
 const srcDir = path.join(pkgRoot, "src");
 
+/**
+ * Prepend the directive to a dist file that lacks it. Reads and writes one
+ * descriptor, so the file cannot change identity between check and write.
+ * @param {string} distFile - Absolute path to the built file
+ * @returns {"missing" | "already" | "injected"} What was done
+ */
 function injectDirective(distFile) {
-	if (!fs.existsSync(distFile)) return "missing";
-	const distContent = fs.readFileSync(distFile, "utf8");
-	if (hasUseClientDirective(distContent)) return "already";
-	fs.writeFileSync(distFile, `"use client";\n${distContent}`);
-	return "injected";
+	let fd;
+	try {
+		fd = fs.openSync(distFile, "r+");
+	} catch (err) {
+		if (err.code === "ENOENT") return "missing";
+		throw err;
+	}
+	try {
+		const distContent = fs.readFileSync(fd, "utf8");
+		if (hasUseClientDirective(distContent)) return "already";
+		// From position 0 and always longer than before, so nothing is left over.
+		fs.writeSync(fd, `"use client";\n${distContent}`, 0);
+		return "injected";
+	} finally {
+		fs.closeSync(fd);
+	}
 }
 
 let injected = 0;
@@ -64,27 +81,16 @@ for (const sourceFile of walkEntrySources(srcDir)) {
 	else injected++;
 }
 
-// Barrel `dist/index.js` re-exports both server-safe and client-only modules.
-// Since its entry builds self-contained (`codeSplitting: false`, see
-// `selfContainedEntries`), all of them are inlined into one file, so it must
-// be marked client — a server import would crash at first Radix call. Deep
-// imports (`@hex-core/components/<name>`) remain the RSC-safe path.
-const barrelResult = injectDirective(path.join(distDir, "index.js"));
-const barrelStatus =
-	barrelResult === "injected"
-		? "barrel=injected"
-		: barrelResult === "already"
-		  ? "barrel=already"
-		  : "barrel=MISSING";
-
+// `dist/index.js` only re-exports the files above and gets no directive: with
+// one, server-safe components would turn into client components again.
 console.error(
-	`[inject-use-client] injected=${injected} alreadyMarked=${alreadyMarked} server-safe=${serverSafe} missing-dist=${missingDist} ${barrelStatus}`,
+	`[inject-use-client] injected=${injected} alreadyMarked=${alreadyMarked} server-safe=${serverSafe} missing-dist=${missingDist}`,
 );
 
 // Hard-fail when a source file expected a dist counterpart that didn't
 // land. Otherwise an entry-name regression silently publishes
 // unmarked client bundles — bundle.test.ts would catch it but plain
 // `pnpm build` would not, and `publish-local.sh` runs build directly.
-if (missingDist > 0 || barrelResult === "missing") {
+if (missingDist > 0) {
 	process.exit(1);
 }

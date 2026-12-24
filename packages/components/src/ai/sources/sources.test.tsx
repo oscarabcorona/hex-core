@@ -75,3 +75,10 @@ describe("Sources — Citation composition", () => {
 		expect(screen.getByText(/p\.3/)).toBeInTheDocument();
 	});
 });
+
+describe("Sources: focus", () => {
+	it("draws the focus ring inside the card, which clips anything outside it", () => {
+		render(<Sources sources={SAMPLE} />);
+		expect(screen.getByRole("button", { name: /2 sources/i })).toHaveClass("focus-visible:ring-inset");
+	});
+});

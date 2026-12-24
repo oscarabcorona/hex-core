@@ -32,7 +32,7 @@ export interface ContextMeterLabels {
 
 /** Props of {@link ContextMeter}. */
 export interface ContextMeterProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Tokens in the context now. May go over `max`: the real number is still shown. */
 	used: number;

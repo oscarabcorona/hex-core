@@ -64,7 +64,7 @@ export const sourcesSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["citation", "inline-citation", "markdown", "message"],
 		accessibilityNotes:
 			"Wraps Radix Collapsible — the trigger is a real <button> with aria-expanded; content gets aria-hidden when closed. Each Citation chip is keyboard-focusable when its url is set.",
-		tokenBudget: 763,
+		tokenBudget: 764,
 	},
 	tags: ["ai", "rag", "citations", "sources", "collapsible"],
 };

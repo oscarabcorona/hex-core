@@ -18,7 +18,7 @@ export const citationSchema: ComponentSchemaDefinition = {
 			name: "url",
 			type: "string",
 			required: false,
-			description: "If provided, the chip becomes an anchor opening in a new tab.",
+			description: "Makes the chip a link in a new tab. Only http, https, mailto, tel and relative addresses; any other stays plain text.",
 		},
 		{
 			name: "page",
@@ -56,7 +56,7 @@ export const citationSchema: ComponentSchemaDefinition = {
 	],
 	dependencies: {
 		npm: ["clsx", "tailwind-merge"],
-		internal: ["lib/utils"],
+		internal: ["lib/safe-url", "lib/utils"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: ["card", "secondary", "ring", "foreground", "muted-foreground"],
@@ -80,7 +80,7 @@ export const citationSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["message", "cluster"],
 		accessibilityNotes:
 			"With `url`, renders a real anchor (`rel=\"noreferrer noopener\"`). Without `url`, renders a static span. Add `aria-label` on the wrapper if title alone lacks context.",
-		tokenBudget: 682,
+		tokenBudget: 697,
 	},
 	tags: ["ai", "rag", "citation", "source", "footnote", "chip"],
 };

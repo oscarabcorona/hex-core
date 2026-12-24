@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
 	AuthForgotPassword,
@@ -55,6 +55,16 @@ const MARKETING = (
  * @returns The rendered block, or null for an unknown block name
  */
 export function AuthShowcase({ block }: AuthShowcaseProps) {
+	const content = authBlock(block);
+	return content ? <main>{content}</main> : null;
+}
+
+/**
+ * Picks the auth block to render.
+ * @param block - Registry name of the block
+ * @returns The rendered block, or null for an unknown name
+ */
+function authBlock(block: string): ReactNode {
 	if (block === "auth-reset-password") {
 		// `useSearchParams` suspends during prerender; the boundary lets the
 		// rest of the route stay statically generated.
@@ -76,7 +86,15 @@ export function AuthShowcase({ block }: AuthShowcaseProps) {
 				/>
 			);
 		case "auth-sign-up-card":
-			return <AuthSignUpCard adapter={mockAuthAdapter} socialProviders={SOCIAL_PROVIDERS} />;
+			// No legal pages exist on this site, so the sample links go nowhere on purpose.
+			return (
+				<AuthSignUpCard
+					adapter={mockAuthAdapter}
+					socialProviders={SOCIAL_PROVIDERS}
+					termsHref="#terms"
+					privacyHref="#privacy"
+				/>
+			);
 		case "auth-forgot-password":
 			return <AuthForgotPassword adapter={mockAuthAdapter} />;
 		case "auth-verify-email":

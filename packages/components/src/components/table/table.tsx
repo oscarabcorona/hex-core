@@ -65,7 +65,7 @@ const TableRow = React.forwardRef<
 ));
 TableRow.displayName = "TableRow";
 
-/** `<th>` with left-aligned muted text. */
+/** `<th>` with start-aligned muted text. */
 const TableHead = React.forwardRef<
 	HTMLTableCellElement,
 	React.ThHTMLAttributes<HTMLTableCellElement>
@@ -73,7 +73,7 @@ const TableHead = React.forwardRef<
 	<th
 		ref={ref}
 		className={cn(
-			"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+			"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] text-start align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pe-0",
 			className,
 		)}
 		{...props}
@@ -88,7 +88,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
 	<td
 		ref={ref}
-		className={cn("p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pr-0", className)}
+		className={cn("p-[var(--space-4,1rem)] align-middle [&:has([role=checkbox])]:pe-0", className)}
 		{...props}
 	/>
 ));

@@ -10,6 +10,7 @@ export const tabsSchema: ComponentSchemaDefinition = {
 		{ name: "defaultValue", type: "string", required: false, description: "Default active tab value (uncontrolled)" },
 		{ name: "value", type: "string", required: false, description: "Controlled active tab value" },
 		{ name: "onValueChange", type: "function", required: false, description: "Callback: (value: string) => void" },
+		{ name: "orientation", type: "enum", required: false, default: "horizontal", enumValues: ["horizontal", "vertical"], description: "Row or column of tabs; also sets which arrow keys move" },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
 	],
 	variants: [],
@@ -35,7 +36,7 @@ export const tabsSchema: ComponentSchemaDefinition = {
 		commonMistakes: ["Missing defaultValue causing no tab selected initially", "TabsTrigger value not matching TabsContent value", "Using for page navigation instead of in-page content switching"],
 		relatedComponents: ["card", "separator"],
 		accessibilityNotes: "Full keyboard navigation built-in (arrow keys, Home, End). Radix handles aria-selected, role='tabpanel', etc.",
-		tokenBudget: 529,
+		tokenBudget: 594,
 	},
 	tags: ["tabs", "navigation", "panel", "tabbed", "sections"],
 };

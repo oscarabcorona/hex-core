@@ -11,6 +11,7 @@ import {
 import { TimelineContext, type ClipDescriptor, type TimelineContextValue } from "./context.js";
 import { useMotionContext } from "../react/MotionConfig.js";
 import { shouldReduceMotion } from "../engine/reduced-motion.js";
+import { ANIMATE_KEYS, TRANSFORM_KEYS } from "../engine/keyframes.js";
 import type { RunningAnimation } from "../engine/driver.js";
 
 export interface TimelineProps {
@@ -22,8 +23,19 @@ export interface TimelineProps {
 }
 
 /**
+ * List the CSS properties a clip animates.
+ * @param clip - The clip to inspect.
+ * @returns Property names, with every transform key as `transform`.
+ */
+function clipProperties(clip: ClipDescriptor): string[] {
+	return ANIMATE_KEYS.filter(
+		(key) => clip.from[key] !== undefined || clip.to[key] !== undefined,
+	).map((key) => (TRANSFORM_KEYS.includes(key) ? "transform" : key));
+}
+
+/**
  * Drives a deterministic seekable timeline. Children register themselves
- * via `useTimeline().register(...)`; on play/seek we (re)issue WAAPI
+ * via `useTimeline().register(...)`; on play, seek and loop we issue WAAPI
  * animations on each clip's target with `delay = clip.t0 - currentT`,
  * so a fresh play and a play-then-seek both render identically at any
  * given t.
@@ -45,39 +57,52 @@ export function Timeline({
 	const motion = useMotionContext();
 	const [isPlaying, setPlaying] = useState(autoPlay);
 	const [t, setT] = useState(0);
+	const [lateClips, setLateClips] = useState(0);
 	const tRef = useRef(0);
-	tRef.current = t;
+	// The clock reading at which the timeline stood at `t`. Seek and loop move it.
+	const originRef = useRef({ clock: 0, t: 0 });
+	const mountedRef = useRef(false);
 	const clipsRef = useRef<Map<string, ClipDescriptor>>(new Map());
 	const runningRef = useRef<Map<string, RunningAnimation>>(new Map());
 
 	const reduce = shouldReduceMotion(motion.reducedMotion);
 
-	const cancelAll = useCallback(() => {
-		for (const anim of runningRef.current.values()) anim.cancel();
-		runningRef.current.clear();
+	const moveTo = useCallback((next: number) => {
+		tRef.current = next;
+		setT(next);
 	}, []);
 
 	const issueClips = useCallback(
 		(currentT: number, playing: boolean) => {
-			cancelAll();
-			for (const clip of clipsRef.current.values()) {
+			for (const anim of runningRef.current.values()) anim.cancel();
+			runningRef.current.clear();
+			const claimed = new Map<Element, Set<string>>();
+			// Later animations win, so start the clips in timeline order.
+			for (const clip of [...clipsRef.current.values()].sort((a, b) => a.t0 - b.t0)) {
 				const el = document.querySelector(clip.target);
 				if (!el) continue;
-				const localOffset = currentT - clip.t0;
+				const properties = clipProperties(clip);
+				const earlier = claimed.get(el);
+				const follows = properties.some((property) => earlier?.has(property));
+				claimed.set(el, new Set([...(earlier ?? []), ...properties]));
 				if (currentT >= clip.t1) {
-					motion.driver.animate(el, clip.to, clip.to, { duration: 0 }, { reduce });
+					runningRef.current.set(
+						clip.id,
+						motion.driver.animate(el, clip.to, clip.to, { duration: 0 }, { reduce }),
+					);
 					continue;
 				}
-				const delay = -Math.max(0, localOffset);
 				const anim = motion.driver.animate(
 					el,
 					clip.from,
 					clip.to,
 					{
 						duration: clip.transition.duration,
-						delay,
+						delay: clip.t0 - currentT,
 						easing: clip.transition.easing,
-						fill: "both",
+						// The first clip of a property shows its `from` while it
+						// waits. A later one would cover the first if it did too.
+						fill: follows ? "forwards" : "both",
 					},
 					{ reduce },
 				);
@@ -85,15 +110,14 @@ export function Timeline({
 				runningRef.current.set(clip.id, anim);
 			}
 		},
-		[cancelAll, motion.driver, reduce],
+		[motion.driver, reduce],
 	);
 
 	// Live ref over closure values the effects below read. The play loop
 	// re-fires on play/pause/duration/loop changes only — driver / clock /
 	// onTick swaps mid-flight read through this ref so the loop's `tick`
 	// closure stays valid without forcing re-fires that would break rAF
-	// scheduling. The mount effect reads issueClips/isPlaying via the
-	// same ref so its deps array stays empty.
+	// scheduling.
 	const liveRef = useRef({ issueClips, motionClock: motion.clock, onTick, isPlaying });
 	liveRef.current = { issueClips, motionClock: motion.clock, onTick, isPlaying };
 
@@ -102,39 +126,56 @@ export function Timeline({
 			for (const anim of runningRef.current.values()) anim.pause();
 			return;
 		}
-		for (const anim of runningRef.current.values()) anim.play();
-		let cancelled = false;
 		const motionClock = liveRef.current.motionClock;
-		const start = motionClock.now();
-		const startT = tRef.current;
+		let stopped = false;
+		const restartAt = (next: number, now: number) => {
+			originRef.current = { clock: now, t: next };
+			liveRef.current.issueClips(next, true);
+		};
+		// Issue rather than resume: `play()` would rewind the finished clips.
+		restartAt(tRef.current, motionClock.now());
 		const tick = (now: number) => {
-			if (cancelled) return;
-			const elapsed = now - start;
-			let next = startT + elapsed;
+			if (stopped) return;
+			const origin = originRef.current;
+			let next = origin.t + Math.max(0, now - origin.clock);
 			if (next >= duration) {
-				if (loop) {
-					next = next % duration;
-					liveRef.current.issueClips(next, true);
+				if (loop && duration > 0) {
+					next %= duration;
+					restartAt(next, now);
 				} else {
 					next = duration;
+					stopped = true;
+					// Pin the last frame, which the pause below could cut short.
+					liveRef.current.issueClips(next, false);
 					setPlaying(false);
 				}
 			}
-			setT(next);
+			moveTo(next);
 			liveRef.current.onTick?.(next);
-			motionClock.schedule(tick);
+			if (!stopped) cancel = motionClock.schedule(tick);
 		};
-		const cancel = motionClock.schedule(tick);
+		let cancel = motionClock.schedule(tick);
 		return () => {
-			cancelled = true;
+			stopped = true;
 			cancel();
 		};
-	}, [isPlaying, duration, loop]);
+	}, [isPlaying, duration, loop, moveTo]);
 
 	useEffect(() => {
+		mountedRef.current = true;
 		const { issueClips, isPlaying } = liveRef.current;
-		issueClips(tRef.current, isPlaying);
+		if (!isPlaying) issueClips(tRef.current, false);
+		return () => {
+			mountedRef.current = false;
+		};
 	}, []);
+
+	useEffect(() => {
+		if (lateClips === 0) return;
+		const { issueClips, isPlaying, motionClock } = liveRef.current;
+		const { clock, t } = originRef.current;
+		issueClips(isPlaying ? t + Math.max(0, motionClock.now() - clock) : tRef.current, isPlaying);
+	}, [lateClips]);
 
 	const value = useMemo<TimelineContextValue>(
 		() => ({
@@ -142,16 +183,21 @@ export function Timeline({
 			t,
 			duration,
 			isPlaying,
-			play: () => setPlaying(true),
+			play: () => {
+				if (!isPlaying && tRef.current >= duration) moveTo(0);
+				setPlaying(true);
+			},
 			pause: () => setPlaying(false),
 			seek: (next: number) => {
 				const clamped = Math.max(0, Math.min(duration, next));
-				setT(clamped);
-				tRef.current = clamped;
+				moveTo(clamped);
+				originRef.current = { clock: motion.clock.now(), t: clamped };
 				issueClips(clamped, isPlaying);
 			},
 			register(clip) {
 				clipsRef.current.set(clip.id, clip);
+				// On mount one pass issues every clip; a later one needs its own.
+				if (mountedRef.current) setLateClips((count) => count + 1);
 				return () => {
 					clipsRef.current.delete(clip.id);
 					const running = runningRef.current.get(clip.id);
@@ -160,7 +206,7 @@ export function Timeline({
 				};
 			},
 		}),
-		[motion.clock, t, duration, isPlaying, issueClips],
+		[motion.clock, t, duration, isPlaying, issueClips, moveTo],
 	);
 
 	return <TimelineContext.Provider value={value}>{children}</TimelineContext.Provider>;

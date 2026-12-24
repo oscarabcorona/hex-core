@@ -1,4 +1,5 @@
 import * as React from "react";
+import { safeUrl } from "../../lib/safe-url.js";
 import { cn } from "../../lib/utils.js";
 
 /**
@@ -34,6 +35,8 @@ export interface CitationProps {
  * @returns An anchor or span styled as a chip
  */
 function Citation({ title, url, page, index, className, children }: CitationProps) {
+	// Sources often come from a model or a search result, so the address is untrusted.
+	const href = safeUrl(url);
 	const baseClasses = cn(
 		"inline-flex items-center gap-1.5 rounded-md border border-foreground/15 bg-card px-2 py-0.5 text-xs",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out",
@@ -55,16 +58,16 @@ function Citation({ title, url, page, index, className, children }: CitationProp
 		</>
 	);
 
-	if (url) {
+	if (href) {
 		return (
 			<a
-				href={url}
+				href={href}
 				target="_blank"
 				rel="noreferrer noopener"
 				className={cn(
 					baseClasses,
 					"hover:border-foreground/30 hover:bg-secondary/40 hover:shadow-sm",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				)}
 			>
 				{body}

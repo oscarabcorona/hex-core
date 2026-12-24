@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils.js";
 
 /** Props for {@link InlineCode}. */
 export interface InlineCodeProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the `code` element. */
+	/** Forwarded ref onto the `code` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 }
 

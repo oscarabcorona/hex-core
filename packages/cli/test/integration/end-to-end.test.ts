@@ -78,7 +78,7 @@ describe("CLI binary end-to-end (built dist/index.js)", () => {
 		expect(css).toContain(`@import "tailwindcss";`);
 		expect(css).toContain("@theme inline {");
 		expect(css).toMatch(/--color-background: hsl\(var\(--background\)\);/);
-		expect(css).toMatch(/:root \{[\s\S]+?--background: [\d.]+ [\d.]+% [\d.]+%;/);
+		expect(css).toMatch(/:root \{[\s\S]+?--background: (?:[\d.]+ [\d.]+% [\d.]+%|var\(--[\w-]+\));/);
 	});
 
 	it("add writes components with @/ alias imports and silently skips lib files on second run", () => {
@@ -117,7 +117,7 @@ describe("CLI binary end-to-end (built dist/index.js)", () => {
 		const cssPath = path.join(tmpDir, "app/globals.css");
 		const before = fs.readFileSync(cssPath, "utf8");
 		// Confirm the raw triplet is there for the regex to find
-		expect(before).toMatch(/:root \{[\s\S]+?--primary: [\d.]+ [\d.]+% [\d.]+%;/);
+		expect(before).toMatch(/:root \{[\s\S]+?--primary: (?:[\d.]+ [\d.]+% [\d.]+%|var\(--[\w-]+\));/);
 
 		const edit = runCli([
 			"theme",

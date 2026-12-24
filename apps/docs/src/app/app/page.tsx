@@ -19,6 +19,8 @@ export const metadata: Metadata = {
 	title: { absolute: "App — Hex Core" },
 	description:
 		"Live showcase of the application section blocks composed into a dashboard via the app-page recipe.",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 const NAV_GROUPS = [
@@ -86,7 +88,7 @@ export default function AppShowcasePage() {
 					description="Manage who has access to this workspace."
 					toolbar={
 						<>
-							<Input placeholder="Search members…" className="w-56" />
+							<Input placeholder="Search members…" className="w-56 min-w-0" />
 							<Button size="sm">Add member</Button>
 						</>
 					}

@@ -59,7 +59,7 @@
     },
     {
       "id": "marketing-header-a11y",
-      "check": "[MarketingHeader] A11y: The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Links are real anchors, keyboard-focusable, with visible focus rings.",
+      "check": "[MarketingHeader] A11y: The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Escape closes the menu and returns focus to the toggle; following a link closes it too. Links are real anchors, keyboard-focusable, with visible focus rings.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -83,7 +83,7 @@
     },
     {
       "id": "commerce-checkout-a11y",
-      "check": "[CommerceCheckout] A11y: The summary column is an <aside> labelled 'Order summary'. The optional title is the page <h1>. Accessible names depend on the Label/control pairing and fieldset/legend grouping in the form you supply.",
+      "check": "[CommerceCheckout] A11y: The summary column is an <aside> labelled 'Order summary'. The optional title is the page <h1> unless titleAs says otherwise. Accessible names depend on the Label/control pairing and fieldset/legend grouping in the form you supply.",
       "severity": "warn",
       "source": "derived-a11y"
     },

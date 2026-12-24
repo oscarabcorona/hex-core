@@ -10,11 +10,13 @@ import {
 	type PendingHeavyPeer,
 } from "../lib/heavy-peer-prompt.js";
 import type { PlatformKind } from "../lib/detect-framework.js";
-import { detectPackageManager, findOutOfRangeDeps, installArgv } from "../lib/package-manager.js";
+import { detectTailwind, type TailwindVersion } from "../lib/detect-tailwind.js";
+import { detectPackageManager, findOutOfRangeDeps, installCommand } from "../lib/package-manager.js";
 import { printSkillsHint } from "../lib/post-install.js";
 import { resolvePlatform, resolveSlugForPlatform } from "../lib/resolve-platform.js";
+import { requireAliases } from "../lib/hex-config.js";
 import { resolveAlias } from "../lib/resolve-alias.js";
-import { type AliasConfig, DEFAULT_ALIASES, rewriteRegistryImports } from "../lib/rewrite-imports.js";
+import { type AliasConfig, DEFAULT_ALIASES, renderRegistrySource } from "../lib/rewrite-imports.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
 import { runInstall } from "../lib/run-install.js";
 import { withSpinner } from "../lib/spinner.js";
@@ -112,6 +114,40 @@ function readItem(itemsDir: string, slug: string): RegistryItem | null {
 		itemReadCache.set(key, null);
 		return null;
 	}
+}
+
+/**
+ * Find which files of an item belong to its dependencies. An item carries
+ * copies of the components it imports, so `date-picker` also ships
+ * `popover.tsx`, which is the user's own file once they edit it.
+ * @param itemsDir - Absolute path to the registry's `items/` directory
+ * @param item - The item to inspect
+ * @param owners - Owner slug by file path, filled in by the walk
+ * @param seen - Slugs already walked
+ * @returns The slug of the owning dependency, by file path
+ */
+function dependencyFileOwners(
+	itemsDir: string,
+	item: RegistryItem,
+	owners = new Map<string, string>(),
+	seen = new Set<string>([item.name]),
+): Map<string, string> {
+	for (const dep of item.dependencies.internal ?? []) {
+		const slug = resolveInternalDepForPlatform(
+			dep,
+			item.platform ?? "web",
+			(name) => readItem(itemsDir, name) !== null,
+		);
+		const depItem = slug && !seen.has(slug) ? readItem(itemsDir, slug) : null;
+		if (!slug || !depItem) continue;
+		seen.add(slug);
+		// Deepest first: button.tsx belongs to `button`, not to an item between them.
+		dependencyFileOwners(itemsDir, depItem, owners, seen);
+		for (const file of depItem.files) {
+			if (file.path.startsWith("components/ui/") && !owners.has(file.path)) owners.set(file.path, slug);
+		}
+	}
+	return owners;
 }
 
 /** How each platform is named in the CLI's messages. */
@@ -242,7 +278,11 @@ interface Context {
 	registryDir: string;
 	cwd: string;
 	options: AddOptions;
+	/** Items the user named. Only their component files obey `--overwrite`. */
+	named: ReadonlySet<string>;
 	aliases: AliasConfig;
+	/** Tailwind version of the project, which decides a few class names. */
+	tailwind: TailwindVersion;
 	/** Slugs already processed in this invocation — prevents duplicate writes and infinite loops on future cyclic data. */
 	visited: Set<string>;
 	/** Aggregate npm peer deps collected across every item the queue installs. Deduped + auto-installed once at the end. */
@@ -257,6 +297,8 @@ interface Context {
 	htmlScripts: string[];
 	/** Render target for this run; items of the other platform are refused. */
 	platform: PlatformKind;
+	/** True once an item was refused because a file would land outside the project. */
+	escaped: boolean;
 }
 
 /**
@@ -329,11 +371,11 @@ function printOutOfRangeDeps(cwd: string, specs: string[]): void {
 	for (const dep of outOfRange) {
 		console.log(`  ${dep.name}: you have ${dep.installed}, needed ${dep.required}`);
 	}
-	const command = installArgv(
+	const command = installCommand(
 		manager,
-		outOfRange.map((dep) => `"${dep.name}@${dep.required}"`),
+		outOfRange.map((dep) => `${dep.name}@${dep.required}`),
 	);
-	console.log(`  It was left as it is. To change it: ${manager} ${command.join(" ")}`);
+	console.log(`  It was left as it is. To change it: ${command}`);
 }
 
 /**
@@ -349,25 +391,10 @@ function isSharedLibFile(file: { path: string; type?: string }): boolean {
 }
 
 /**
- * Load aliases from `hex.config.json` if present; fall back to the defaults
- * `hex init` would have written. Missing or partial fields are filled in.
- */
-function loadAliases(cwd: string): AliasConfig {
-	const configPath = path.join(cwd, "hex.config.json");
-	if (!fs.existsSync(configPath)) return DEFAULT_ALIASES;
-	try {
-		const raw = JSON.parse(fs.readFileSync(configPath, "utf-8")) as {
-			aliases?: Partial<AliasConfig>;
-		};
-		return { ...DEFAULT_ALIASES, ...(raw.aliases ?? {}) };
-	} catch {
-		return DEFAULT_ALIASES;
-	}
-}
-
-/**
  * Copy a single registry item's files into the project. Writes are path-safe
- * (no escape from cwd) and skip existing files unless `--overwrite`. Returns
+ * (no escape from cwd) and skip existing files. `--overwrite` replaces the
+ * component files of items the user named, never shared lib files or
+ * dependencies, which may hold the user's own edits. Returns
  * the slugs of internal component deps the item imports — the caller uses
  * this to walk the dependency graph.
  * @param name - Component slug to install
@@ -408,18 +435,35 @@ function installOne(name: string, ctx: Context): string[] | null {
 	console.log(`\nAdding ${pc.bold(item.displayName)}...`);
 
 	const cwdPrefix = ctx.cwd.endsWith(path.sep) ? ctx.cwd : ctx.cwd + path.sep;
-	for (const file of item.files) {
-		const targetPath = resolveWritePath(ctx.cwd, ctx.aliases, file.path);
-		// Path-traversal guard: require the resolved target to live strictly under
-		// cwd. A bare `startsWith(ctx.cwd)` would accept "/Users/project-evil/x" as
-		// if it lived under "/Users/project" because the prefix matches without a
-		// separator. Appending the separator (or allowing equality) blocks that.
-		if (targetPath !== ctx.cwd && !targetPath.startsWith(cwdPrefix)) {
-			console.error(`  Skip: ${file.path} (path escapes project directory)`);
-			continue;
+	const targets = item.files.map((file) => ({ file, targetPath: resolveWritePath(ctx.cwd, ctx.aliases, file.path) }));
+	// Path-traversal guard: every target must live strictly under cwd. A bare
+	// `startsWith(ctx.cwd)` would accept "/Users/project-evil/x" as if it lived
+	// under "/Users/project", so the prefix ends in the separator. One file
+	// outside fails the whole item, since half of it wouldn't work.
+	const outside = targets.filter(({ targetPath }) => targetPath !== ctx.cwd && !targetPath.startsWith(cwdPrefix));
+	if (outside.length > 0) {
+		for (const { file, targetPath } of outside) {
+			console.error(`  Skip: ${file.path} (path escapes project directory: ${targetPath})`);
 		}
+		if (!ctx.escaped) {
+			console.error("  Your aliases point outside this project. Run the command in the package that owns that folder.");
+		}
+		ctx.escaped = true;
+		return null;
+	}
+
+	const owners = dependencyFileOwners(path.join(ctx.registryDir, "items"), item);
+	for (const { file, targetPath } of targets) {
+		const owner = owners.get(file.path) ?? name;
+		const overwrite = ctx.options.overwrite && ctx.named.has(owner) && !isSharedLibFile(file);
+		const skipHint =
+			ctx.options.overwrite && !ctx.named.has(owner)
+				? `kept, add ${owner} by name to overwrite it`
+				: "already exists, use --overwrite";
 		const targetDir = path.dirname(targetPath);
 		const display = displayPath(ctx.cwd, targetPath);
+		// Another item of this run already brought the same file.
+		if (ctx.plannedWrites.includes(display)) continue;
 
 		// Registry items ship with monorepo-source-style imports
 		// (e.g. `../command/command.js`). Rewrite to the consumer's alias
@@ -428,7 +472,7 @@ function installOne(name: string, ctx: Context): string[] | null {
 		const rewritten =
 			itemPlatform !== "html" &&
 			(file.type === "registry:component" || file.type === "registry:lib" || /\.(?:tsx?|jsx?)$/.test(file.path))
-				? rewriteRegistryImports(file.content, ctx.aliases)
+				? renderRegistrySource(file.content, ctx.aliases, ctx.tailwind)
 				: file.content;
 
 		if (ctx.options.dryRun) {
@@ -436,9 +480,9 @@ function installOne(name: string, ctx: Context): string[] | null {
 			// announce a write or a skip. Disk state can change between this
 			// check and any real future invocation, but that's outside dry-run's
 			// contract — we're just reporting on intent.
-			if (fs.existsSync(targetPath) && !ctx.options.overwrite) {
+			if (fs.existsSync(targetPath) && !overwrite) {
 				if (isSharedLibFile(file)) continue;
-				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim("(already exists, use --overwrite)")}`);
+				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim(`(${skipHint})`)}`);
 				continue;
 			}
 			ctx.plannedWrites.push(display);
@@ -451,7 +495,7 @@ function installOne(name: string, ctx: Context): string[] | null {
 		// fs operation. Closes the TOCTOU race CodeQL flagged on the prior
 		// existsSync-then-writeFileSync pattern.
 		fs.mkdirSync(targetDir, { recursive: true });
-		const writeFlag = ctx.options.overwrite ? "w" : "wx";
+		const writeFlag = overwrite ? "w" : "wx";
 		try {
 			fs.writeFileSync(targetPath, rewritten, { flag: writeFlag });
 		} catch (err) {
@@ -465,7 +509,7 @@ function installOne(name: string, ctx: Context): string[] | null {
 				// Component files keep the loud hint since "I want to refresh my
 				// Button source" is the common case.
 				if (isSharedLibFile(file)) continue;
-				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim("(already exists, use --overwrite)")}`);
+				console.log(`  ${pc.dim("Skip:")} ${display} ${pc.dim(`(${skipHint})`)}`);
 				continue;
 			}
 			throw err;
@@ -544,7 +588,10 @@ function installOne(name: string, ctx: Context): string[] | null {
 			// resolve — exempt the whole prefix and keep the warning signal.
 			// The same goes for `ai/types`, a shared module with no item.
 			const shipped = item.files.some((file) => path.parse(file.path).name === path.basename(dep));
-			if (dep && !dep.startsWith("lib/") && !shipped) {
+			// An item without files gets its code from a package, and a bare item
+			// name is a note about a related item, not something to install.
+			const known = item.files.length === 0 || readItem(itemsDir, dep) !== null;
+			if (dep && !dep.startsWith("lib/") && !shipped && !known) {
 				console.warn(
 					`  Warning: ignoring unrecognized internal dep "${dep}" — expected "<folder>/<slug>/<slug>", such as "primitives/button/button".`,
 				);
@@ -566,7 +613,7 @@ function installOne(name: string, ctx: Context): string[] | null {
  * @param components - Array of component names to add
  * @param options - Configuration flags for the add operation
  * @param options.yes - Skip confirmation prompts
- * @param options.overwrite - Overwrite existing files instead of skipping
+ * @param options.overwrite - Replace the files of the named components; dependencies and shared lib files are kept
  * @param options.deps - Install internal component dependencies recursively (default true)
  */
 export async function addComponents(components: string[], options: AddOptions): Promise<void> {
@@ -591,6 +638,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 	// means `native-button`. Internal deps are declared as *source paths*
 	// (`primitives/text/text`), which resolve to the unprefixed slug, so the
 	// same mapping has to run again on every transitive dep below.
+	const aliases = requireAliases(cwd) ?? DEFAULT_ALIASES;
 	const { platform, source, label } = resolvePlatform(cwd, options.platform);
 	const itemsDir = path.join(registryDir, "items");
 	const itemExists = (name: string): boolean => readItem(itemsDir, name) !== null;
@@ -614,13 +662,13 @@ export async function addComponents(components: string[], options: AddOptions): 
 	// asked for (after platform resolution), not the dep graph.
 	const directAsks = new Set(queue);
 
-
-
 	const ctx: Context = {
 		registryDir,
 		cwd,
 		options,
-		aliases: loadAliases(cwd),
+		named: directAsks,
+		aliases,
+		tailwind: detectTailwind(cwd).version,
 		visited: new Set(),
 		pendingNpmDeps: new Set(),
 		postInstallHints: new Set(),
@@ -628,6 +676,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 		plannedWrites: [],
 		htmlScripts: [],
 		platform,
+		escaped: false,
 	};
 
 	const pendingDeps: string[] = [];
@@ -690,14 +739,15 @@ export async function addComponents(components: string[], options: AddOptions): 
 			console.log(`\n${pc.cyan("Would install:")} ${all.join(", ")}`);
 		} else if (!options.install) {
 			console.log(`\nSkipping auto-install (--no-install). Run yourself:`);
-			console.log(`  pnpm add ${all.join(" ")}`);
+			console.log(`  ${installCommand(detectPackageManager(cwd), all)}`);
 		} else {
 			const result = await withSpinner(`Resolving ${all.length} peer dep${all.length === 1 ? "" : "s"}…`, () =>
 				runInstall(all, { cwd }),
 			);
 			if (result.installed.length > 0 && result.exitCode !== 0) {
 				console.log(`\nPeer-dep install via ${result.manager} exited with code ${result.exitCode}.`);
-				console.log(`Run yourself: ${result.manager} ${result.manager === "npm" ? "install" : "add"} ${result.installed.join(" ")}`);
+				console.log(`Run yourself: ${installCommand(result.manager, result.installed)}`);
+				process.exitCode = 1;
 			}
 		}
 	}
@@ -727,6 +777,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 				if (result.installed.length > 0 && result.exitCode !== 0) {
 					console.log(`\nHeavy-peer install via ${result.manager} exited with code ${result.exitCode}.`);
 					console.log(`  Run yourself: ${formatManualInstallCommand(result.manager, peers)}`);
+					process.exitCode = 1;
 				}
 			} else {
 				const manager = detectPackageManager(cwd);
@@ -764,7 +815,7 @@ export async function addComponents(components: string[], options: AddOptions): 
 	// Exit non-zero when something the user named could not be installed.
 	// Deliberately last, so the hints above still print and the user sees
 	// what to do next rather than a bare failure.
-	if (failedAsks.length > 0) {
+	if (failedAsks.length > 0 || ctx.escaped) {
 		process.exit(1);
 	}
 }

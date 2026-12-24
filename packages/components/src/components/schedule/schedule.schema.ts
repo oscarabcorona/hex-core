@@ -25,7 +25,7 @@ export const scheduleSchema: ComponentSchemaDefinition = {
 			name: "defaultDate",
 			type: "object",
 			required: false,
-			description: "Starting day when uncontrolled. Today when omitted: server HTML is then an empty frame that fills in the browser, since the two can disagree on today. Set this, `date` or `now` to render the calendar on the server.",
+			description: "Starting day when uncontrolled. Today when omitted: server HTML is then an empty frame that fills in the browser. Set this, `date` or `now` to render the calendar on the server; the browser redraws it in its own time zone.",
 		},
 		{
 			name: "onDateChange",
@@ -136,7 +136,7 @@ export const scheduleSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the frame.",
+			description: "Ref to the frame. Needs React 19.",
 		},
 		{
 			name: "aria-label",

@@ -3,7 +3,7 @@
 	<div
 		role="tablist"
 		aria-label="Account settings"
-		class="inline-flex h-[var(--control-height-md,2.5rem)] items-center justify-center rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] text-muted-foreground"
+		class="inline-flex h-[var(--control-height-md,2.5rem)] items-center [:where(&)]:[justify-content:safe_center] auto-rows-fr max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] aria-[orientation=vertical]:h-auto aria-[orientation=vertical]:flex-col aria-[orientation=vertical]:items-stretch rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] text-muted-foreground"
 	>
 		<button
 			type="button"
@@ -11,7 +11,7 @@
 			id="hex-tab-account"
 			aria-controls="hex-panel-account"
 			aria-selected="true"
-			class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+			class="inline-flex max-h-full items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
 		>
 			Account
 		</button>
@@ -22,7 +22,7 @@
 			aria-controls="hex-panel-password"
 			aria-selected="false"
 			tabindex="-1"
-			class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+			class="inline-flex max-h-full items-center justify-center whitespace-nowrap rounded-sm px-[var(--space-3,0.75rem)] py-1.5 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out ring-offset-background hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
 		>
 			Password
 		</button>
@@ -32,7 +32,7 @@
 		id="hex-panel-account"
 		aria-labelledby="hex-tab-account"
 		tabindex="0"
-		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 	>
 		<p class="text-sm text-muted-foreground">Change your name and email here.</p>
 	</div>
@@ -42,7 +42,7 @@
 		aria-labelledby="hex-tab-password"
 		tabindex="0"
 		hidden
-		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+		class="mt-[var(--space-2,0.5rem)] ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 	>
 		<p class="text-sm text-muted-foreground">Change your password here.</p>
 	</div>

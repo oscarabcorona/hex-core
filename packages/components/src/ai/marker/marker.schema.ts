@@ -39,7 +39,7 @@ export const markerSchema: ComponentSchemaDefinition = {
 		},
 		{ name: "children", type: "ReactNode", required: true, description: "The text of the marker. Keep it to one sentence." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the root." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root div." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root div. Needs React 19." },
 	],
 	variants: [
 		{

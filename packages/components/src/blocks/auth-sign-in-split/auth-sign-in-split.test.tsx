@@ -151,4 +151,77 @@ describe("AuthSignInSplit", () => {
 		resolveSignIn({ ok: true });
 		await waitFor(() => expect(signInWithPassword).toHaveBeenCalledTimes(1));
 	});
+
+	it("shows an error when a request fails, for the form and for a social button", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const rejects = vi.fn(async () => {
+			throw new TypeError("Failed to fetch");
+		});
+		render(
+			<AuthSignInSplit
+				adapter={buildAdapter({ signInWithPassword: rejects, signInWithSocial: rejects })}
+				socialProviders={SOCIAL_PROVIDERS}
+			/>,
+		);
+
+		await user.click(screen.getByRole("button", { name: /continue with github/i }));
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		await user.type(screen.getByLabelText(/email/i), "ada@example.com");
+		await user.type(screen.getByLabelText(/password/i), "hunter2{Enter}");
+
+		await waitFor(() => expect(rejects).toHaveBeenCalledTimes(2));
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		errorSpy.mockRestore();
+	});
+
+	it("asks for the email and the password before calling the adapter", async () => {
+		const user = userEvent.setup();
+		const signInWithPassword = vi.fn(async () => ({ ok: true }));
+		render(<AuthSignInSplit adapter={buildAdapter({ signInWithPassword })} />);
+
+		await user.click(screen.getByRole("button", { name: /^sign in$/i }));
+		expect(await screen.findByRole("alert")).toHaveTextContent(/enter a valid email address/i);
+		await user.type(screen.getByLabelText(/email/i), "ada@example.com{Enter}");
+		expect(await screen.findByRole("alert")).toHaveTextContent(/enter your password/i);
+		expect(signInWithPassword).not.toHaveBeenCalled();
+	});
+
+	it("keeps the fields enabled during a request, so they keep focus", async () => {
+		const user = userEvent.setup();
+		const signInWithPassword = vi.fn(() => new Promise<{ ok: boolean }>(() => {}));
+		render(<AuthSignInSplit adapter={buildAdapter({ signInWithPassword })} />);
+
+		await user.type(screen.getByLabelText(/email/i), "ada@example.com");
+		await user.type(screen.getByLabelText(/password/i), "hunter2{Enter}");
+
+		expect(screen.getByRole("button", { name: /signing in/i })).toBeDisabled();
+		expect(screen.getByLabelText(/password/i)).toBeEnabled();
+		expect(screen.getByLabelText(/password/i)).toHaveAttribute("readonly");
+		expect(screen.getByLabelText(/email/i)).toHaveAttribute("readonly");
+	});
+
+	it("gives each copy on a page its own ids", () => {
+		render(
+			<>
+				<AuthSignInSplit adapter={buildAdapter()} />
+				<AuthSignInSplit adapter={buildAdapter()} />
+			</>,
+		);
+		const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+		expect(new Set(ids).size).toBe(ids.length);
+	});
+
+	it("does not hide the brand panel, which may hold a link", () => {
+		render(<AuthSignInSplit adapter={buildAdapter()} brand={<a href="/">Acme</a>} />);
+		expect(screen.getByRole("link", { name: "Acme" }).closest("[aria-hidden]")).toBeNull();
+	});
+
+	it("leaves <main> to the page, and takes a heading level", () => {
+		const { rerender } = render(<AuthSignInSplit adapter={buildAdapter()} />);
+		expect(screen.queryByRole("main")).toBeNull();
+		expect(screen.getByRole("heading", { level: 1, name: "Welcome back" })).toBeInTheDocument();
+		rerender(<AuthSignInSplit adapter={buildAdapter()} titleAs="h2" />);
+		expect(screen.getByRole("heading", { level: 2, name: "Welcome back" })).toBeInTheDocument();
+	});
 });

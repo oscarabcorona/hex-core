@@ -222,3 +222,33 @@ describe("tokenLuminance", () => {
 		expect(lightL).toBeGreaterThan(darkL);
 	});
 });
+
+describe("colorInputToTokenValue with colours a token cannot hold as typed", () => {
+	const triplet = /^(\d+) (\d+(?:\.\d+)?)% (\d+(?:\.\d+)?)%$/;
+
+	it.each(["oklch(0.7 0.4 150)", "color(display-p3 0 1 0)"])("maps %s into sRGB", (input) => {
+		const value = colorInputToTokenValue(input) ?? "";
+		const [, , s, l] = triplet.exec(value) ?? [];
+		expect(value).toMatch(triplet);
+		expect(Number(s)).toBeLessThanOrEqual(100);
+		// Both are bright greens; clamping the raw conversion made them near black.
+		expect(Number(l)).toBeGreaterThan(30);
+		expect(() => deriveForegroundFor(value)).not.toThrow();
+	});
+
+	it("wraps a negative hue", () => {
+		expect(colorInputToTokenValue("hsl(-20 50% 50%)")).toBe("340 50% 50%");
+	});
+
+	it("never prints hue 360", () => {
+		expect(colorInputToTokenValue("hsl(359.8 50% 50%)")).toBe("0 50% 50%");
+	});
+
+	it.each(["transparent", "#ff000080", "rgb(0 0 0 / 0.5)"])("rejects %s", (input) => {
+		expect(colorInputToTokenValue(input)).toBeNull();
+	});
+
+	it("still accepts explicit full opacity", () => {
+		expect(colorInputToTokenValue("#ff0000ff")).toBe("0 100% 50%");
+	});
+});

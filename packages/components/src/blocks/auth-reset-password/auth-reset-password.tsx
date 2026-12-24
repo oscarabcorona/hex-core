@@ -7,6 +7,7 @@ import { Input } from "../../primitives/input/input.js";
 import { Label } from "../../primitives/label/label.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter } from "../_shared/auth-adapter.js";
+import { sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthResetPasswordProps {
 	adapter: AuthAdapter;
@@ -36,6 +37,8 @@ export function AuthResetPassword({
 	const [confirmPassword, setConfirmPassword] = React.useState("");
 	const [submitting, setSubmitting] = React.useState(false);
 	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
+	const id = React.useId();
+	useKeepFocus(submitting);
 
 	function validate(): { code: string; message: string } | null {
 		if (password.length < passwordMinLength) {
@@ -58,6 +61,7 @@ export function AuthResetPassword({
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
+		if (submitting) return;
 		const validation = validate();
 		if (validation) {
 			setError(validation);
@@ -75,16 +79,12 @@ export function AuthResetPassword({
 		}
 		setError(null);
 		setSubmitting(true);
-		try {
-			const result = await adapter.resetPassword({ token, password });
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Couldn't update password." });
-				return;
-			}
-			onSuccess?.(result.redirect);
-		} finally {
-			setSubmitting(false);
+		const result = await sendAuthRequest(() => adapter.resetPassword?.({ token, password })).finally(() => setSubmitting(false));
+		if (!result.ok) {
+			setError(result.error ?? { code: "unknown", message: "Couldn't update password." });
+			return;
 		}
+		onSuccess?.(result.redirect);
 	}
 
 	return (
@@ -107,35 +107,35 @@ export function AuthResetPassword({
 
 				<form onSubmit={handleSubmit} className="space-y-4" noValidate>
 					<div className="space-y-2">
-						<Label htmlFor="auth-reset-password">New password</Label>
+						<Label htmlFor={`${id}-password`}>New password</Label>
 						<Input
-							id="auth-reset-password"
+							id={`${id}-password`}
 							type="password"
 							autoComplete="new-password"
 							required
 							minLength={passwordMinLength}
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
-							disabled={submitting}
-							aria-describedby="auth-reset-password-hint"
+							readOnly={submitting}
+							aria-describedby={`${id}-hint`}
 						/>
 						<p
-							id="auth-reset-password-hint"
+							id={`${id}-hint`}
 							className="text-xs text-muted-foreground"
 						>
 							At least {passwordMinLength} characters.
 						</p>
 					</div>
 					<div className="space-y-2">
-						<Label htmlFor="auth-reset-confirm">Confirm new password</Label>
+						<Label htmlFor={`${id}-confirm`}>Confirm new password</Label>
 						<Input
-							id="auth-reset-confirm"
+							id={`${id}-confirm`}
 							type="password"
 							autoComplete="new-password"
 							required
 							value={confirmPassword}
 							onChange={(e) => setConfirmPassword(e.target.value)}
-							disabled={submitting}
+							readOnly={submitting}
 						/>
 					</div>
 					<Button
@@ -151,7 +151,7 @@ export function AuthResetPassword({
 				<p className="text-center text-sm text-muted-foreground">
 					<a
 						href={signInHref}
-						className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+						className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 					>
 						Back to sign in
 					</a>

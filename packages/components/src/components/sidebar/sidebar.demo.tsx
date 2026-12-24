@@ -117,7 +117,7 @@ export function SidebarDemo() {
 						</div>
 					</SidebarFooter>
 				</Sidebar>
-				<main className="flex flex-1 flex-col gap-3 p-4">
+				<main className="flex min-w-0 flex-1 flex-col gap-3 p-4">
 					<div className="flex items-center gap-2">
 						<SidebarTrigger />
 						<span className="text-sm font-medium">Toggle the sidebar</span>

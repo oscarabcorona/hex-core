@@ -70,6 +70,7 @@ describe("findInertWidgets", () => {
 		expect(findInertWidgets('<input type="checkbox" role="switch">')).toEqual([]);
 		expect(findInertWidgets('<button class="[&>svg]:size-4" role="switch">')).toHaveLength(1);
 		expect(findInertWidgets('<div data-radix-collection-item="">')).toHaveLength(1);
+		expect(findInertWidgets('<button aria-haspopup="dialog" aria-expanded="false">')).toHaveLength(1);
 	});
 });
 

@@ -61,6 +61,8 @@ interface LaidOutArc {
 	node: ChordNode;
 	depth: number;
 	d: string;
+	/** The label, shortened to the margin around the ring. */
+	label: string;
 	labelX: number;
 	labelY: number;
 	labelAngle: number;
@@ -122,12 +124,12 @@ function Chord({
 				data-hex-chord-error
 				role="alert"
 				className={cn(
-					"inline-flex items-center justify-center rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive",
+					"inline-flex items-center justify-center rounded-md border border-destructive/40 bg-destructive/5 p-3 text-center text-sm text-destructive",
 					className,
 				)}
-				style={{ width: size, height: size }}
+				style={{ width: size, height: size, maxWidth: "100%" }}
 			>
-				Install <code className="mx-1">d3-chord</code> to view this chord diagram.
+				This chart could not load. It needs d3-chord and d3-shape.
 			</div>
 		);
 	}
@@ -139,7 +141,7 @@ function Chord({
 				aria-busy="true"
 				aria-label="Loading chord diagram"
 				className={cn("inline-block bg-muted/20", className)}
-				style={{ width: size, height: size }}
+				style={{ width: size, height: size, maxWidth: "100%" }}
 			/>
 		);
 	}
@@ -152,7 +154,8 @@ function Chord({
 		<svg
 			{...rest}
 			data-hex-chord
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onChordHover || onNodeClick ? "group" : "img"}
 			width={size}
 			height={size}
 			viewBox={`${-radius} ${-radius} ${size} ${size}`}
@@ -175,7 +178,7 @@ function Chord({
 							key={`${c.source.id}-${c.target.id}-${i}`}
 							data-hex-chord-ribbon
 							d={c.d}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							fill={pickChartHue(c.sourceIdx)}
 							fillOpacity={0.55}
 							stroke="hsl(var(--background))"
@@ -203,13 +206,14 @@ function Chord({
 				{arcs.map((a) => {
 					const interactive = Boolean(onNodeClick);
 					const handleActivate = () => onNodeClick?.(a.node);
-					const flip = a.labelAngle > Math.PI / 2 && a.labelAngle < (3 * Math.PI) / 2;
+					// Angles run clockwise from 12 o'clock, so the left half needs flipping.
+					const flip = a.labelAngle > Math.PI;
 					return (
 						<g
 							key={a.node.id}
 							data-hex-chord-arc
 							data-depth={a.depth}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? a.node.label : undefined}
@@ -217,6 +221,7 @@ function Chord({
 							onClick={interactive ? handleActivate : undefined}
 							onKeyDown={interactive ? (e) => activateOnKey(e, handleActivate) : undefined}
 						>
+							{a.label !== a.node.label ? <title>{a.node.label}</title> : null}
 							<path
 								d={a.d}
 								fill={pickChartHue(a.depth)}
@@ -237,7 +242,7 @@ function Chord({
 								fill="hsl(var(--foreground))"
 								style={{ pointerEvents: "none" }}
 							>
-								{a.node.label}
+								{a.label}
 							</text>
 						</g>
 					);
@@ -259,9 +264,11 @@ function layout(
 	// like "Americas" / "Manufacturing" don't clip against the SVG edge.
 	// 6 px/char + 16 px slack — empirically fits 12-char labels at fontSize 11.
 	const longestLabel = nodes.reduce((m, n) => Math.max(m, n.label.length), 0);
-	const labelMargin = Math.max(40, longestLabel * 6 + 16);
+	// Capped so a long label cannot squeeze the ring away.
+	const labelMargin = Math.min(Math.max(40, longestLabel * 6 + 16), size * 0.225);
+	const maxLabelChars = Math.floor((labelMargin - 6) / 6);
 	const radius = size / 2 - labelMargin;
-	const innerRadius = radius - 12;
+	const innerRadius = Math.max(0, radius - 12);
 	const outerRadius = radius;
 
 	// d3.descending lives in d3-array — inline the comparator to avoid pulling
@@ -284,6 +291,7 @@ function layout(
 			node,
 			depth: g.index,
 			d: arc({ startAngle: g.startAngle, endAngle: g.endAngle, innerRadius, outerRadius }) ?? "",
+			label: truncate(node.label, maxLabelChars),
 			labelX: labelRadius * Math.sin(midAngle),
 			labelY: -labelRadius * Math.cos(midAngle),
 			labelAngle: midAngle,
@@ -320,6 +328,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { Chord };

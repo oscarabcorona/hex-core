@@ -49,7 +49,7 @@ export const popoverSchema: ComponentSchemaDefinition = {
 		{
 			title: "Basic popover",
 			description: "Quick settings anchored to a button",
-			code: '<Popover>\n  <PopoverTrigger asChild>\n    <Button variant="outline">Open</Button>\n  </PopoverTrigger>\n  <PopoverContent>\n    <div className="space-y-2">\n      <h4 className="font-medium">Dimensions</h4>\n      <p className="text-sm text-muted-foreground">Set the dimensions for the layer.</p>\n    </div>\n  </PopoverContent>\n</Popover>',
+			code: '<Popover>\n  <PopoverTrigger asChild>\n    <Button variant="outline">Open</Button>\n  </PopoverTrigger>\n  <PopoverContent aria-label="Dimensions">\n    <div className="space-y-2">\n      <h4 className="font-medium">Dimensions</h4>\n      <p className="text-sm text-muted-foreground">Set the dimensions for the layer.</p>\n    </div>\n  </PopoverContent>\n</Popover>',
 		},
 	],
 	ai: {
@@ -60,12 +60,13 @@ export const popoverSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Using Popover when the user must address the content (should be Dialog)",
 			"Missing asChild on PopoverTrigger when using a styled Button",
+			"Leaving PopoverContent without an aria-label or aria-labelledby (it is a dialog and needs a name)",
 			"Popover content too wide — keep it focused and compact",
 		],
 		relatedComponents: ["tooltip", "hover-card", "dialog", "dropdown-menu"],
 		accessibilityNotes:
 			"Radix manages focus, aria-expanded on the trigger, and closes on Escape. Content is portalled to body so stacking contexts don't clip it.",
-		tokenBudget: 625,
+		tokenBudget: 653,
 	},
 	tags: ["popover", "overlay", "floating", "inline", "anchored"],
 };

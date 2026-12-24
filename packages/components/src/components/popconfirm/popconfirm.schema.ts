@@ -122,7 +122,7 @@ export const popconfirmSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the popover panel.",
+			description: "Ref to the popover panel. Needs React 19.",
 		},
 	],
 	variants: [

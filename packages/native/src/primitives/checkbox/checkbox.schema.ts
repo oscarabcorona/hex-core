@@ -5,6 +5,7 @@ export const nativeCheckboxSchema = deriveNativeSchema(checkboxSchema, {
 	description:
 		"A square box the user ticks. Controlled only on native — pass checked and onCheckedChange together — and it extends its own touch target beyond the 16pt box.",
 	removeProps: ["defaultChecked", "required"],
+	requireProps: ["checked", "onCheckedChange"],
 	addProps: [
 		{
 			name: "hitSlop",

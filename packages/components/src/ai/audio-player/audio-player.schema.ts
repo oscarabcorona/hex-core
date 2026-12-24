@@ -31,7 +31,7 @@ export const audioPlayerSchema: ComponentSchemaDefinition = {
 			name: "onError",
 			type: "function",
 			required: false,
-			description: "Called on engine error (network, decode, codec unsupported).",
+			description: "Called on engine error (network, decode, codec unsupported) and when the browser blocks playback.",
 		},
 		{
 			name: "className",
@@ -78,13 +78,13 @@ export const audioPlayerSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Passing a fresh `new Blob()` reference on every render — the src effect re-loads on identity change, which restarts playback. Memoize with useMemo",
 			"Forgetting that wavesurfer.js needs the audio file to be CORS-accessible — same-origin or correct Access-Control-Allow-Origin",
-			"Setting autoPlay={true} for unmuted audio — most browsers block this; first interaction is required",
+			"Setting autoPlay={true} for unmuted audio — most browsers block this until the first interaction. onError gets the reason and the button stays on Play",
 			"Forgetting to handle onError — a 404 or codec failure leaves the play button disabled forever with no user feedback",
 		],
 		relatedComponents: ["audio-waveform", "speech-recognition"],
 		accessibilityNotes:
-			"The play button has aria-label that flips between Play/Pause. The waveform is decorative; screen readers get current/total duration via the visible time text. For agent voice messages, also set an aria-label on the wrapper describing the message context.",
-		tokenBudget: 756,
+			"The play button has aria-label that flips between Play/Pause. The waveform is a slider named \"Seek\": arrow keys move 5 seconds, Home and End go to the ends. For agent voice messages, also set an aria-label on the wrapper describing the message context.",
+		tokenBudget: 779,
 	},
 	tags: ["ai", "audio", "voice", "playback", "wavesurfer", "podcast", "tts"],
 };

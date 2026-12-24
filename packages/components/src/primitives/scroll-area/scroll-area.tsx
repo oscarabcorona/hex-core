@@ -22,15 +22,23 @@ const ScrollArea = React.forwardRef<
 >(({ className, children, viewportTabIndex = 0, ...props }, ref) => (
 	<ScrollAreaPrimitive.Root
 		ref={ref}
-		className={cn("relative overflow-hidden", className)}
+		className={cn(
+			"relative overflow-hidden",
+			// On the root, because the root would clip a ring drawn on the viewport.
+			viewportTabIndex >= 0 &&
+				"has-[>[data-radix-scroll-area-viewport]:focus-visible]:ring-2 has-[>[data-radix-scroll-area-viewport]:focus-visible]:ring-ring has-[>[data-radix-scroll-area-viewport]:focus-visible]:ring-offset-2",
+			// High contrast mode removes the ring, which is a shadow.
+			viewportTabIndex >= 0 &&
+				"forced-colors:has-[>[data-radix-scroll-area-viewport]:focus-visible]:[outline:2px_solid_CanvasText]",
+			className,
+		)}
 		{...props}
 	>
 		<ScrollAreaPrimitive.Viewport
 			tabIndex={viewportTabIndex}
 			className={cn(
 				"h-full w-full rounded-[inherit]",
-				viewportTabIndex >= 0 &&
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				viewportTabIndex >= 0 && "focus-visible:outline-hidden",
 			)}
 		>
 			{children}

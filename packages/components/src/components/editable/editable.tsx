@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { isImeKey } from "../../_shared/is-ime-key.js";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../../primitives/input/input.js";
 
@@ -57,7 +59,7 @@ function EditableEditor({
 		const view = input?.ownerDocument.defaultView;
 		if (!view) return;
 		const claimEscape = (event: KeyboardEvent) => {
-			if (event.key === "Escape" && event.target === input && !event.isComposing) {
+			if (event.key === "Escape" && event.target === input && !isImeKey(event)) {
 				event.preventDefault();
 			}
 		};
@@ -82,9 +84,13 @@ function EditableEditor({
 			aria-required={required || undefined}
 			aria-invalid={missing || undefined}
 			maxLength={maxLength}
-			onChange={(event) => setDraft(event.currentTarget.value)}
+			onChange={(event) => {
+				// The owner may have kept the editor open after a commit.
+				finishedRef.current = false;
+				setDraft(event.currentTarget.value);
+			}}
 			onKeyDown={(event) => {
-				if (event.nativeEvent.isComposing) return;
+				if (isImeKey(event.nativeEvent)) return;
 				if (event.key === "Enter") {
 					// Enter finishes this edit; it must not submit the form around it.
 					event.preventDefault();
@@ -102,7 +108,7 @@ function EditableEditor({
 				else commit("blur");
 			}}
 			className={cn(
-				"px-[var(--space-2,0.5rem)] aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+				"px-[var(--space-2,0.5rem)] aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 				className,
 			)}
 		/>
@@ -179,11 +185,7 @@ export function Editable({
 	const [internalEditing, setInternalEditing] = React.useState(defaultEditing);
 	const [resetCount, setResetCount] = React.useState(0);
 	const rootRef = React.useRef<HTMLDivElement>(null);
-	React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
-		ref,
-		() => rootRef.current,
-		[],
-	);
+	const attachRef = useMergedRef(rootRef, ref);
 	const previewRef = React.useRef<HTMLButtonElement>(null);
 	const returnFocusRef = React.useRef(false);
 
@@ -214,7 +216,7 @@ export function Editable({
 	};
 
 	return (
-		<div {...props} ref={rootRef} className={cn("w-full", className)}>
+		<div {...props} ref={attachRef} className={cn("w-full", className)}>
 			{editing ? (
 				<EditableEditor
 					key={resetCount}
@@ -243,7 +245,7 @@ export function Editable({
 						"group flex min-h-[var(--control-height-md,2.5rem)] w-full cursor-text items-center gap-[var(--gap-sm,0.5rem)] rounded-md border border-transparent px-[var(--space-2,0.5rem)] text-start text-sm",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 						"hover:border-input hover:bg-accent/50 hover:shadow-sm",
-						"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"disabled:cursor-not-allowed disabled:opacity-50",
 						textClassName,
 					)}

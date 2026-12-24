@@ -5,7 +5,7 @@ import { DayPicker } from "react-day-picker";
 import { cn } from "../../lib/utils.js";
 
 /*
- * react-day-picker v9 renders each caption-layout dropdown as:
+ * react-day-picker renders each caption-layout dropdown as:
  *   <span class="rdp-dropdown_root">
  *     <select class="rdp-dropdown">…</select>
  *     <span aria-hidden="true">{label}<chevron/></span>
@@ -15,7 +15,7 @@ import { cn } from "../../lib/utils.js";
  * elements paint side-by-side and the month/year labels duplicate. We use a
  * plain <style> block (rather than Tailwind arbitrary variants) because the
  * `_` in the rdp class names trips up Tailwind's underscore-as-space rule and
- * RDP v9's ClassNames merger doesn't run user classes for these keys.
+ * RDP's ClassNames merger doesn't run user classes for these keys.
  */
 const RDP_DROPDOWN_OVERLAY_CSS = `
 .rdp-dropdowns {
@@ -54,16 +54,37 @@ const RDP_DROPDOWN_OVERLAY_CSS = `
 	border: 0;
 	opacity: 0;
 }
+/* iOS zooms the page when a control with smaller text takes focus. */
+@media (max-width: 767.98px) {
+	.rdp-dropdown {
+		font-size: 1rem;
+	}
+}
 .rdp-dropdown:disabled {
 	cursor: not-allowed;
 }
 `;
 
+const subscribeToNothing = () => () => {};
+
 /**
- * Calendar date grid built on react-day-picker v9. Forwards all DayPicker
+ * Stand-in for "today" while hydrating, because the server's day can differ from
+ * the browser's. A year after the shown month, so no day on screen is marked and
+ * the year list still reaches the month.
+ * @returns The stand-in day
+ */
+function placeholderToday(month: Date | undefined): Date {
+	return month ? new Date(month.getFullYear() + 1, month.getMonth(), 1) : new Date(2000, 0, 1);
+}
+
+/**
+ * Calendar date grid built on react-day-picker. Forwards all DayPicker
  * props. Pair `mode` + `selected` + `onSelect` for selection control;
  * pass `captionLayout="dropdown"` with `startMonth`/`endMonth` for
  * native year-dropdown navigation.
+ *
+ * Server markup has no today marker, and stays invisible until hydrated when no
+ * `month`, `defaultMonth` or `today` says which month to show.
  * @returns A themed react-day-picker instance with our dropdown overlay CSS.
  */
 function Calendar({
@@ -72,6 +93,13 @@ function Calendar({
 	showOutsideDays = true,
 	...props
 }: React.ComponentProps<typeof DayPicker>) {
+	const hydrated = React.useSyncExternalStore(
+		subscribeToNothing,
+		() => true,
+		() => false,
+	);
+	const month = props.month ?? props.defaultMonth;
+	const showsToday = hydrated || props.today !== undefined;
 	return (
 		<>
 			<style
@@ -80,19 +108,25 @@ function Calendar({
 				dangerouslySetInnerHTML={{ __html: RDP_DROPDOWN_OVERLAY_CSS }}
 			/>
 		<DayPicker
+			// A new key: the first month is only read on mount.
+			key={showsToday ? "today" : "hydrating"}
 			showOutsideDays={showOutsideDays}
-			className={cn("relative p-[var(--space-3,0.75rem)]", className)}
+			className={cn(
+				"relative w-fit p-[var(--space-3,0.75rem)]",
+				!showsToday && !month && "invisible",
+				className,
+			)}
 			classNames={{
 				months: "flex flex-col sm:flex-row gap-[var(--gap-md,1rem)]",
 				month: "flex flex-col gap-[var(--gap-md,1rem)]",
 				month_caption: "flex h-7 items-center justify-center",
-				caption_label: "text-sm font-medium",
+				caption_label: "inline-flex items-center gap-1 text-sm font-medium",
 				nav: "absolute inset-x-3 top-3 z-10 flex items-center justify-between pointer-events-none [&>button]:pointer-events-auto",
 				button_previous: cn(
-					"inline-flex h-7 w-7 items-center justify-center rounded-md border border-foreground/[0.08] bg-transparent p-0 opacity-60 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-100 disabled:pointer-events-none disabled:opacity-50",
+					"inline-flex h-7 w-7 items-center justify-center rounded-md border border-foreground/[0.08] bg-transparent p-0 opacity-60 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-100 disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:hover:opacity-30",
 				),
 				button_next: cn(
-					"inline-flex h-7 w-7 items-center justify-center rounded-md border border-foreground/[0.08] bg-transparent p-0 opacity-60 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-100 disabled:pointer-events-none disabled:opacity-50",
+					"inline-flex h-7 w-7 items-center justify-center rounded-md border border-foreground/[0.08] bg-transparent p-0 opacity-60 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:opacity-100 disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:hover:opacity-30",
 				),
 				month_grid: "w-full border-collapse space-y-1",
 				weekdays: "flex",
@@ -101,9 +135,9 @@ function Calendar({
 				// The width keeps a hidden day, which renders no button, in its weekday column.
 				day: "relative w-[var(--control-height-sm,2.25rem)] p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent [&:has([aria-selected].range-end)]:rounded-r-md [&:has([aria-selected].range-start)]:rounded-l-md first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md",
 				day_button:
-					"inline-flex h-[var(--control-height-sm,2.25rem)] w-[var(--control-height-sm,2.25rem)] items-center justify-center rounded-md p-0 text-sm font-normal transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-selected:opacity-100",
+					"inline-flex h-[var(--control-height-sm,2.25rem)] w-[var(--control-height-sm,2.25rem)] items-center justify-center rounded-md p-0 text-sm font-normal transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-selected:opacity-100",
 				selected:
-					"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground [&>button:hover]:bg-transparent [&>button:hover]:text-inherit",
+					"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground [&>button:hover]:bg-transparent [&>button:hover]:text-inherit forced-colors:forced-color-adjust-none forced-colors:!bg-[Highlight] forced-colors:!text-[HighlightText]",
 				today: "bg-accent text-accent-foreground",
 				outside:
 					"day-outside text-muted-foreground aria-selected:bg-accent/50 aria-selected:text-muted-foreground",
@@ -117,11 +151,13 @@ function Calendar({
 			}}
 			components={{
 				Chevron: ({ orientation, className: chevronClassName }) => {
+					// Drawn pointing down and then turned, so a vertical flip mirrors the
+					// arrows in right-to-left pages.
 					const rotation =
 						orientation === "left"
-							? "rotate-90"
+							? "rotate-90 rtl:-scale-y-100"
 							: orientation === "right"
-								? "-rotate-90"
+								? "-rotate-90 rtl:-scale-y-100"
 								: orientation === "up"
 									? "rotate-180"
 									: "";
@@ -143,6 +179,7 @@ function Calendar({
 				},
 			}}
 			{...props}
+			{...(showsToday ? {} : { today: placeholderToday(month) })}
 		/>
 		</>
 	);

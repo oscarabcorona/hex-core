@@ -43,13 +43,13 @@ export const presenceSchema: ComponentSchemaDefinition = {
 		whenNotToUse:
 			"Don't use for static or always-present children — Presence does nothing useful there and adds reconciliation work.",
 		commonMistakes: [
-			"Forgetting `key` on children — without keys Presence can't tell adds from removes.",
+			"Forgetting `key` on list children: without it a child is known only by its position.",
 			"Using <Presence> around a wrapper that itself never changes; the conditional must be at the direct child level.",
 		],
 		relatedComponents: ["motion", "transition"],
 		accessibilityNotes:
 			"Exit animations honor `prefers-reduced-motion` and collapse to instant removal when reduce is active.",
-		tokenBudget: 436,
+		tokenBudget: 438,
 	},
 	tags: ["motion", "animation", "presence", "exit", "unmount"],
 };

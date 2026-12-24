@@ -11,6 +11,7 @@ import {
 } from "@tanstack/table-core";
 import {
 	DndProvider,
+	arrayMove,
 	useSortableItem,
 } from "../dnd/dnd.js";
 import {
@@ -153,15 +154,12 @@ export function DataTable<TData extends RowData>({
 			const oldIndex = rowIds.indexOf(String(active.id));
 			const newIndex = rowIds.indexOf(String(over.id));
 			if (oldIndex === -1 || newIndex === -1) return;
-			const next = [...rowIds];
-			const [moved] = next.splice(oldIndex, 1);
-			next.splice(newIndex, 0, moved);
-			onRowReorderRef.current?.(next);
+			onRowReorderRef.current?.(arrayMove(rowIds, oldIndex, newIndex));
 		},
 		[rowIds],
 	);
 
-	const headerColCount = reorderableRows ? columns.length + 1 : columns.length;
+	const columnCount = table.getVisibleLeafColumns().length + (reorderableRows ? 1 : 0);
 
 	const tableInner = (
 		<Table aria-label={ariaLabel}>
@@ -171,7 +169,7 @@ export function DataTable<TData extends RowData>({
 					<TableRow key={headerGroup.id}>
 						{reorderableRows ? <TableHead className="w-8" aria-hidden /> : null}
 						{headerGroup.headers.map((header) => (
-							<TableHead key={header.id}>
+							<TableHead key={header.id} colSpan={header.colSpan}>
 								{header.isPlaceholder
 									? null
 									: flexRender(header.column.columnDef.header, header.getContext())}
@@ -207,7 +205,7 @@ export function DataTable<TData extends RowData>({
 					)
 				) : (
 					<TableRow>
-						<TableCell colSpan={headerColCount} className="h-24 text-center">
+						<TableCell colSpan={columnCount} className="h-24 text-center">
 							No results.
 						</TableCell>
 					</TableRow>
@@ -219,7 +217,7 @@ export function DataTable<TData extends RowData>({
 	return (
 		<div className="rounded-md border border-foreground/[0.08]">
 			{reorderableRows ? (
-				<DndProvider onDragEnd={handleDragEnd}>{tableInner}</DndProvider>
+				<DndProvider touchActivation="move" onDragEnd={handleDragEnd}>{tableInner}</DndProvider>
 			) : (
 				tableInner
 			)}
@@ -271,7 +269,7 @@ function SortableDataRow({
 				<button
 					type="button"
 					aria-label="Drag to reorder row"
-					className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="inline-flex h-6 w-6 touch-none items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 					{...listeners}
 				>
 					<svg aria-hidden viewBox="0 0 16 16" width="12" height="12" fill="currentColor">

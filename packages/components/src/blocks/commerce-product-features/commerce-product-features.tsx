@@ -96,7 +96,7 @@ export function CommerceProductFeatures({
 							<div
 								key={index}
 								className={cn(
-									"grid items-center gap-10 lg:grid-cols-2 lg:gap-16",
+									"grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16",
 								)}
 							>
 								<div

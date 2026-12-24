@@ -112,7 +112,7 @@ export function formatNumber(value: number | bigint, options: FormatNumberOption
 export interface NumberFormatterProps
 	extends Omit<React.HTMLAttributes<HTMLDataElement>, "children">,
 		FormatNumberOptions {
-	/** Forwarded ref onto the `data` element. */
+	/** Forwarded ref onto the `data` element. Needs React 19. */
 	ref?: React.Ref<HTMLDataElement>;
 	/** The number to show. For `percent`, 0.25 is 25%. */
 	value: number | bigint | null | undefined;

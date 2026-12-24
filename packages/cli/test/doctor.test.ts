@@ -349,3 +349,38 @@ describe("doctor — catalog graph", () => {
 		expect(findCheck(checks, /catalog graph/)?.status).toBe("pass");
 	});
 });
+
+describe("doctor — config files", () => {
+	it.each([
+		['{"aliases":{"components":"@/ui",}}', /./],
+		['{"aliases":{"components":null}}', /"aliases\.components" must be a string/],
+		["[]", /JSON object/],
+	])("fails on an unusable hex.config.json: %s", async (content, reason) => {
+		writePkg({ dependencies: { tailwindcss: "^4" } });
+		writeFile("hex.config.json", content);
+		const check = findCheck(await runDoctor(tmpDir), /hex\.config\.json/);
+		expect(check?.status).toBe("fail");
+		expect(check?.hint).toMatch(reason);
+	});
+
+	it.each(["tailwind.config.cjs", "tailwind.config.mjs"])("reads %s on Tailwind v3", async (file) => {
+		writePkg({ dependencies: { tailwindcss: "^3" } });
+		writeFile(file, 'module.exports = { plugins: [require("tailwindcss-animate")] };');
+		expect(findCheck(await runDoctor(tmpDir), /tailwind\.config/)).toEqual({ name: file, status: "pass" });
+	});
+
+	it("reads tailwind.config.cjs in an ES module native project", async () => {
+		writePkg({ type: "module", dependencies: { expo: "^54", tailwindcss: "^3.4.0" } });
+		writeFile("tailwind.config.cjs", 'module.exports = { presets: [require("nativewind/preset")] };');
+		expect(findCheck(await runDoctor(tmpDir), /tailwind\.config/)).toEqual({
+			name: "tailwind.config.cjs",
+			status: "pass",
+		});
+	});
+
+	it("finds globals.css next to a Vite entry", async () => {
+		writePkg({ dependencies: { tailwindcss: "^4", react: "^19", vite: "^8" } });
+		writeFile("src/globals.css", '@import "tailwindcss";');
+		expect(findCheck(await runDoctor(tmpDir), /globals\.css/)?.status).toBe("pass");
+	});
+});

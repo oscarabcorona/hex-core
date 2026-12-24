@@ -30,7 +30,7 @@ const QUESTIONS: readonly FaqEntry[] = [
 		id: "react-version",
 		label: "React 18 support",
 		q: "Does it work with React 18?",
-		a: "Everything ships targeting React 19. Most components work on 18 (ref-as-prop is the main v19-only affordance), but no guarantee — we don't test against 18.",
+		a: "Yes, with one limit: many of the newer components take ref as a plain prop, and React 18 never passes it to them. The ref stays empty there. Their ref prop is marked \"Needs React 19\". Everything else works on 18.",
 	},
 	{
 		id: "license",

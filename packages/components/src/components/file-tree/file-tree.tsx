@@ -188,8 +188,10 @@ function TreeItem({
 				className={cn(
 					"flex items-center gap-[var(--space-2,0.5rem)] rounded-md px-[var(--space-2,0.5rem)] py-[var(--space-1,0.25rem)] text-sm cursor-pointer select-none transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:bg-accent hover:text-accent-foreground",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-					isSelected && "bg-accent text-accent-foreground",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					isSelected &&
+						// High contrast mode drops the background, so an outline marks the row.
+						"bg-accent text-accent-foreground forced-colors:[outline:2px_solid_Highlight] forced-colors:-outline-offset-2",
 					node.disabled && "opacity-50 cursor-not-allowed pointer-events-none",
 				)}
 				style={{ paddingInlineStart: `calc(${level - 1} * 1rem + var(--space-2, 0.5rem))` }}
@@ -209,7 +211,8 @@ function TreeItem({
 							if (node.disabled) return;
 							onToggle(node.id);
 						}}
-						className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm hover:bg-accent-foreground/10"
+						// The pseudo-element makes the button easier to tap without moving the row.
+						className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm after:absolute after:-inset-1.5 after:content-[''] hover:bg-accent-foreground/10"
 					>
 						<Chevron expanded={isExpanded} />
 					</button>
@@ -346,7 +349,8 @@ function FileTree({
 		const findEnabled = (start: number, dir: 1 | -1) => {
 			let i = start;
 			while (i >= 0 && i < flatNodes.length) {
-				if (!flatNodes[i].disabled) return flatNodes[i];
+				const candidate = flatNodes[i];
+				if (candidate && !candidate.disabled) return candidate;
 				i += dir;
 			}
 			return null;

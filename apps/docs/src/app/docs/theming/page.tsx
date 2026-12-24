@@ -82,8 +82,8 @@ export default function ThemingPage() {
 		>
 			<DocSection id="philosophy" title="Philosophy">
 				<p className="text-sm leading-6">
-					Every Hex Core component reads its padding, height, gap, color, radius, and motion
-					from CSS variables. The tokens are the single source of truth — override one and the
+					Every Hex Core component reads its padding, height, gap, color, and motion from CSS
+					variables. The tokens are the single source of truth — override one and the
 					whole library reflows. This is what makes a Hex Core app <em>not</em> look like every
 					other shadcn app out of the box.
 				</p>
@@ -92,8 +92,11 @@ export default function ThemingPage() {
 					<strong>color</strong> (background, primary, destructive, …),{" "}
 					<strong>layout</strong> (space-*, gap-*, container-prose-*, control-height-*),{" "}
 					<strong>typography</strong> (text-*),{" "}
-					<strong>motion</strong> (duration-*), and{" "}
-					<strong>radius</strong>. Fallback values on every component match Tailwind
+					and <strong>motion</strong> (duration-*). Corners are the exception: components use
+					Tailwind&apos;s <InlineCode>rounded-*</InlineCode> scale, so set{" "}
+					<InlineCode>--radius-sm</InlineCode>, <InlineCode>--radius-md</InlineCode> and{" "}
+					<InlineCode>--radius-lg</InlineCode> in your <InlineCode>@theme</InlineCode> block to
+					change them. Fallback values on every component match Tailwind
 					defaults — consumers who don&apos;t load a theme see zero visual change.
 				</p>
 			</DocSection>
@@ -128,7 +131,7 @@ export default function ThemingPage() {
 					notice in its header comment, and the source MIT license is preserved
 					at <InlineCode>LICENSES/voltagent-MIT.md</InlineCode> in the repo.
 				</aside>
-				<h4 className="text-sm font-semibold mt-4">Initialize a theme file</h4>
+				<h3 className="text-sm font-semibold mt-4">Initialize a theme file</h3>
 				<CodeBlock label="bash" code={CLI_INIT_SNIPPET} />
 				<p className="text-sm leading-6 mt-4">
 					<InlineCode>init</InlineCode> writes the full token block — colors + spacing +
@@ -136,7 +139,7 @@ export default function ThemingPage() {
 					(light) and <InlineCode>.dark</InlineCode>. Pass <InlineCode>--overwrite</InlineCode>{" "}
 					to replace an existing file.
 				</p>
-				<h4 className="text-sm font-semibold mt-4">Override individual tokens</h4>
+				<h3 className="text-sm font-semibold mt-4">Override individual tokens</h3>
 				<CodeBlock label="bash" code={CLI_EDIT_SNIPPET} />
 				<p className="text-sm leading-6 mt-4">
 					<InlineCode>edit</InlineCode> rewrites the specific CSS variable declaration and

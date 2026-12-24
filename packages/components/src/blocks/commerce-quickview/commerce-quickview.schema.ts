@@ -40,10 +40,12 @@ export const commerceQuickviewSchema: ComponentSchemaDefinition = {
 		{
 			title: "Quickview inside a Dialog",
 			description: "Composed into a Dialog from a product card.",
-			code: `import { CommerceQuickview, Dialog, DialogContent, Button } from "@hex-core/components";
+			code: `import { Button, CommerceQuickview, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@hex-core/components";
 
 <Dialog>
+  <DialogTrigger asChild><Button variant="outline">Quick view</Button></DialogTrigger>
   <DialogContent className="sm:max-w-3xl">
+    <DialogTitle className="sr-only">Canvas Tote</DialogTitle>
     <CommerceQuickview
       name="Canvas Tote"
       price="$48"
@@ -70,8 +72,8 @@ export const commerceQuickviewSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["commerce-product-detail", "commerce-product-grid", "dialog", "sheet", "button"],
 		accessibilityNotes:
-			"Renders an <h2> for the product name — inside a Dialog the dialog's own aria-labelledby should point at this <h2> (Radix Dialog handles this when you set DialogTitle, OR you label the dialog separately). Media image needs alt text.",
-		tokenBudget: 1124,
+			"Renders an <h2> for the product name — inside a Dialog also render a <DialogTitle className='sr-only'> with the same name, because the <h2> does not name the dialog. Media image needs alt text.",
+		tokenBudget: 1159,
 	},
 	tags: ["block", "commerce", "quickview", "modal", "storefront"],
 };

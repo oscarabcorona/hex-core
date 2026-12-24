@@ -58,7 +58,13 @@ export function CommerceOrderHistory({
 					</div>
 				)
 			) : (
-				<div className="overflow-hidden rounded-xl border border-border bg-card">
+				<div
+					role="region"
+					aria-label="Orders"
+					tabIndex={0}
+					// `relative` keeps the sr-only text in here, or it would widen the page.
+					className="relative overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+				>
 					<table className="w-full text-sm text-card-foreground">
 						<thead className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
 							<tr>
@@ -82,7 +88,7 @@ export function CommerceOrderHistory({
 										{order.href ? (
 											<a
 												href={order.href}
-												className="text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+												className="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 											>
 												View<span className="sr-only"> order {order.id}</span>
 											</a>

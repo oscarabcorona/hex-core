@@ -249,3 +249,14 @@ describe("cell names", () => {
 		}
 	});
 });
+
+describe("MonthPicker high contrast", () => {
+	it("keeps the selected month visible", () => {
+		render(<MonthPicker aria-label="Month" value={new Date(2026, 4, 1)} />);
+		expect(screen.getByRole("button", { name: "May 2026" })).toHaveClass(
+			"forced-colors:!bg-[Highlight]",
+			"forced-colors:!text-[HighlightText]",
+			"forced-colors:forced-color-adjust-none",
+		);
+	});
+});

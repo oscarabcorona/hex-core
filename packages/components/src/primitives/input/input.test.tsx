@@ -44,4 +44,14 @@ describe("Input", () => {
 		render(<Input placeholder="t" ref={ref} />);
 		expect(ref.current).toBeInstanceOf(HTMLInputElement);
 	});
+
+	it("uses 16px text on phones, unless the caller sets a size", () => {
+		const { rerender } = render(<Input aria-label="x" className="w-40" />);
+		const field = screen.getByLabelText("x");
+		expect(field).toHaveClass("text-base", "md:text-sm");
+		rerender(<Input aria-label="x" className="text-2xl" />);
+		expect(field).toHaveClass("text-2xl");
+		expect(field).not.toHaveClass("text-base");
+		expect(field).not.toHaveClass("md:text-sm");
+	});
 });

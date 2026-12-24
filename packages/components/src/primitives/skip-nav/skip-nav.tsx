@@ -11,13 +11,13 @@ export interface SkipNavLinkProps extends Omit<
 > {
 	/** Id of the element to jump to. Must match the `id` of the target. */
 	targetId?: string;
-	/** Ref to the link. */
+	/** Ref to the link. Needs React 19. */
 	ref?: React.Ref<HTMLAnchorElement>;
 }
 
 /** Props for {@link SkipNavTarget}. */
 export interface SkipNavTargetProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Ref to the target element. */
+	/** Ref to the target element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -43,7 +43,7 @@ function SkipNavLink({
 				"fixed start-4 top-4 z-50 inline-flex min-h-[var(--control-height-md,2.5rem)] -translate-y-[200%] items-center rounded-md border border-input bg-background px-[var(--space-4,1rem)] text-sm font-medium text-foreground shadow-md",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"hover:bg-accent hover:text-accent-foreground hover:shadow-lg active:scale-[0.98]",
-				"focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus:translate-y-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				className,
 			)}
 		>

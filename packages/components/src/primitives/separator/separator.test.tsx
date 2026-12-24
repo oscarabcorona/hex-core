@@ -40,4 +40,9 @@ describe("Separator", () => {
 		render(<Separator ref={ref} />);
 		expect(ref.current).toBeInstanceOf(HTMLDivElement);
 	});
+
+	it("draws its line in forced colors", () => {
+		render(<Separator data-testid="sep" />);
+		expect(screen.getByTestId("sep")).toHaveClass("forced-colors:bg-[CanvasText]");
+	});
 });

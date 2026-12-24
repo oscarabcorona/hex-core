@@ -109,7 +109,7 @@ export const monthPickerSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the panel.",
+			description: "Ref to the panel. Needs React 19.",
 		},
 		{
 			name: "aria-label",

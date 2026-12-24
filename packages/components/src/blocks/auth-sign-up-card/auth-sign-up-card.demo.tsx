@@ -12,7 +12,12 @@ export function AuthSignUpCardDemo() {
 	return (
 		<div className="overflow-hidden rounded-lg border bg-background">
 			<div className="aspect-[4/5] sm:aspect-[16/12]">
-				<AuthSignUpCard adapter={mockAuthAdapter} socialProviders={SOCIAL_PROVIDERS} />
+				<AuthSignUpCard
+					adapter={mockAuthAdapter}
+					socialProviders={SOCIAL_PROVIDERS}
+					termsHref="#terms"
+					privacyHref="#privacy"
+				/>
 			</div>
 		</div>
 	);

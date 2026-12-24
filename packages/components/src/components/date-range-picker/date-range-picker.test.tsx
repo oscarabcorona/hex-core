@@ -4,6 +4,20 @@ import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DateRangePicker } from "./date-range-picker.js";
 
+// React 18 drops a ref handed to a function component, and the popover then has
+// nothing to sit next to. So the trigger's child has to be a DOM element.
+const triggerChildren = vi.hoisted((): unknown[] => []);
+vi.mock("../popover/popover.js", async (importOriginal) => {
+	const original = await importOriginal<typeof import("../popover/popover.js")>();
+	return {
+		...original,
+		PopoverTrigger: (props: React.ComponentProps<typeof original.PopoverTrigger>) => {
+			triggerChildren.push(React.isValidElement(props.children) ? props.children.type : null);
+			return <original.PopoverTrigger {...props} />;
+		},
+	};
+});
+
 const RANGE = { from: new Date(2026, 11, 3), to: new Date(2026, 11, 9) };
 const day = (name: RegExp | string) => screen.getByRole("button", { name });
 const open = async () => userEvent.click(screen.getByRole("button"));
@@ -301,5 +315,14 @@ describe("DateRangePicker popup name", () => {
 		);
 		await userEvent.click(screen.getByLabelText("Time off"));
 		expect(screen.getByRole("dialog", { name: "Time off" })).toBeInTheDocument();
+	});
+});
+
+describe("DateRangePicker on React 18", () => {
+	it("hands the popover a DOM element as its trigger", () => {
+		triggerChildren.length = 0;
+		render(<DateRangePicker />);
+		expect(triggerChildren.length).toBeGreaterThan(0);
+		expect(new Set(triggerChildren)).toEqual(new Set(["button"]));
 	});
 });

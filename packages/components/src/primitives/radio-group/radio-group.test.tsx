@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup, RadioGroupItem } from "./radio-group.js";
@@ -85,4 +85,32 @@ describe("RadioGroupItem", () => {
 		expect(item).toHaveClass("custom-class");
 		expect(item).toHaveClass("border-input");
 	});
+});
+
+describe("RadioGroup form reset", () => {
+	it("reports an empty string, never null, when nothing was selected at first", async () => {
+		const onValueChange = vi.fn();
+		render(
+			<form data-testid="form">
+				<RadioGroup aria-label="Plan" name="plan" onValueChange={onValueChange}>
+					<RadioGroupItem value="free" aria-label="Free" />
+				</RadioGroup>
+			</form>,
+		);
+		await userEvent.click(screen.getByRole("radio", { name: "Free" }));
+		act(() => screen.getByTestId<HTMLFormElement>("form").reset());
+		expect(onValueChange.mock.calls).toEqual([["free"], [""]]);
+		expect(screen.getByRole("radio", { name: "Free" })).toHaveAttribute("aria-checked", "false");
+	});
+});
+
+it("keeps the dot visible in forced colors", () => {
+	render(
+		<RadioGroup aria-label="Plan" defaultValue="free">
+			<RadioGroupItem value="free" aria-label="Free" />
+		</RadioGroup>,
+	);
+	expect(screen.getByRole("radio").querySelector("svg")).toHaveClass(
+		"forced-colors:text-[CanvasText]",
+	);
 });

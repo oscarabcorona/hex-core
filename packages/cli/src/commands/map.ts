@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { buildApplicationMap, segmentBrief, stableStringifyMap, type ApplicationMap } from "@hex-core/payload";
 import pc from "picocolors";
+import { writeFileSafely } from "../lib/fs-errors.js";
 import { loadCatalog } from "../lib/load-catalog.js";
 
 export interface MapOptions {
@@ -42,14 +43,9 @@ export async function mapApplication(brief: string | undefined, options: MapOpti
 
 	if (options.out) {
 		const target = path.resolve(process.cwd(), options.out);
-		try {
-			fs.writeFileSync(target, `${stableStringifyMap(map)}\n`, { flag: options.yes ? "w" : "wx" });
-		} catch (err) {
-			if ((err as NodeJS.ErrnoException).code === "EEXIST") {
-				console.error(`\n${options.out} already exists — re-run with ${pc.bold("--yes")} to overwrite.`);
-				process.exit(1);
-			}
-			throw err;
+		if (!writeFileSafely(target, `${stableStringifyMap(map)}\n`, options.yes)) {
+			console.error(`\n${options.out} already exists — re-run with ${pc.bold("--yes")} to overwrite.`);
+			process.exit(1);
 		}
 		// In --json mode the confirmation goes to stderr so stdout stays pipeable.
 		const wrote = `Wrote ${path.relative(process.cwd(), target)}`;

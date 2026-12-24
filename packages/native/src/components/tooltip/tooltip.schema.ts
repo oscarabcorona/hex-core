@@ -10,7 +10,7 @@ export const nativeTooltipSchema = deriveNativeSchema(tooltipSchema, {
 			name: "portalHost",
 			type: "string",
 			required: false,
-			description: "Name of the PortalHost to render into. Only needed when the app mounts more than one.",
+			description: "TooltipContent only. Name of the PortalHost to render into. Only needed when the app mounts more than one.",
 		},
 	],
 	// The web tags carry "hover", the one interaction this component does not

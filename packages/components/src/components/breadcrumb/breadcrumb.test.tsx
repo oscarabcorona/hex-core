@@ -34,6 +34,14 @@ describe("BreadcrumbList", () => {
 		expect(list).toHaveClass("flex-wrap");
 	});
 
+	it("widens the gap on larger screens and lets a long crumb break", () => {
+		render(<BreadcrumbList data-testid="list" />);
+		expect(screen.getByTestId("list")).toHaveClass(
+			"sm:gap-[var(--gap-sm,0.5rem)]",
+			"[overflow-wrap:anywhere]",
+		);
+	});
+
 	it("merges consumer className", () => {
 		render(<BreadcrumbList className="custom-class" data-testid="list" />);
 		expect(screen.getByTestId("list")).toHaveClass("custom-class");
@@ -98,7 +106,8 @@ describe("BreadcrumbSeparator", () => {
 
 	it("renders a default chevron svg when no children are passed", () => {
 		render(<BreadcrumbSeparator data-testid="sep" />);
-		expect(screen.getByTestId("sep").querySelector("svg")).not.toBeNull();
+		// The trail runs the other way in right-to-left pages, so the chevron flips.
+		expect(screen.getByTestId("sep").querySelector("svg")).toHaveClass("rtl:-scale-x-100");
 	});
 
 	it("renders consumer-provided children instead of the default chevron", () => {

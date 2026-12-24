@@ -45,7 +45,7 @@ export function CascaderDemo() {
 					options={PLACES}
 					value={path}
 					onValueChange={setPath}
-					className="w-80"
+					className="w-full max-w-80"
 				/>
 				<p className="text-xs text-muted-foreground">Path: {path.join(" > ")}</p>
 			</div>
@@ -56,7 +56,7 @@ export function CascaderDemo() {
 					options={PLACES}
 					selectParents
 					placeholder="Any level"
-					className="w-80"
+					className="w-full max-w-80"
 				/>
 			</div>
 			<div className="grid gap-2">
@@ -66,7 +66,7 @@ export function CascaderDemo() {
 					options={PLACES}
 					defaultValue={["gt", "sac", "ant"]}
 					disabled
-					className="w-80"
+					className="w-full max-w-80"
 				/>
 			</div>
 		</div>

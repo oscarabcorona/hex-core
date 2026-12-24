@@ -4,6 +4,10 @@ import * as React from "react";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
+// Local ambient: bundlers replace `process.env.NODE_ENV` at build time. Avoids
+// pulling @types/node in for one development warning.
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+
 /**
  * Ranked-tier pyramid. Tiers stack top-to-bottom; each tier's width can
  * either grow toward the base ("widening" — Maslow's hierarchy, fewer
@@ -81,10 +85,9 @@ function Pyramid({
 	// `@types/node` into the components package — bundlers inline the value
 	// in browser builds; in tests vitest/Node provides `process` at runtime.
 	const warnedRef = React.useRef(false);
-	const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV;
-	if (nodeEnv !== "production" && !warnedRef.current && tiers.length > 7) {
+	const isDev = typeof process !== "undefined" && process.env.NODE_ENV !== "production";
+	if (isDev && !warnedRef.current && tiers.length > 7) {
 		warnedRef.current = true;
-		// eslint-disable-next-line no-console
 		console.warn(
 			`[hex-core/Pyramid] ${tiers.length} tiers — labels become unreadable past ~7. Group adjacent tiers or switch to TreeMap / OrgChart.`,
 		);
@@ -95,7 +98,8 @@ function Pyramid({
 			{...rest}
 			data-hex-pyramid
 			data-shape={shape}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onTierClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -106,7 +110,7 @@ function Pyramid({
 			<g data-hex-pyramid-tiers>
 				{laidOut.map((t) => {
 					const valueText =
-						showValues && t.tier.value != null ? ` · ${t.tier.value.toLocaleString()}` : "";
+						showValues && t.tier.value != null ? ` · ${t.tier.value.toLocaleString("en-US")}` : "";
 					const interactive = Boolean(onTierClick);
 					const handleActivate = () => onTierClick?.(t.tier);
 					return (
@@ -114,7 +118,7 @@ function Pyramid({
 							key={t.tier.id}
 							data-hex-pyramid-tier
 							data-depth={t.depth}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? `${t.tier.label}${valueText}` : undefined}

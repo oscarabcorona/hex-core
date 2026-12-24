@@ -123,4 +123,33 @@ describe("AuthResetPassword", () => {
 		expect(alert).toHaveTextContent(/currently unavailable/i);
 		expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("[AuthResetPassword]"));
 	});
+
+	it("shows an error when the request fails, and keeps the fields usable", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		let fail: (reason: Error) => void = () => {};
+		const resetPassword = vi.fn(() => new Promise<{ ok: boolean }>((_resolve, reject) => (fail = reject)));
+		render(<AuthResetPassword adapter={buildAdapter({ resetPassword })} token="t" />);
+
+		await user.type(screen.getByLabelText(/^new password$/i), "hunter2pw");
+		await user.type(screen.getByLabelText(/confirm new password/i), "hunter2pw{Enter}");
+		expect(screen.getByLabelText(/confirm new password/i)).toBeEnabled();
+		expect(screen.getByLabelText(/confirm new password/i)).toHaveAttribute("readonly");
+		fail(new TypeError("Failed to fetch"));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		expect(screen.getByLabelText(/confirm new password/i)).not.toHaveAttribute("readonly");
+		errorSpy.mockRestore();
+	});
+
+	it("gives each copy on a page its own ids", () => {
+		render(
+			<>
+				<AuthResetPassword adapter={buildAdapter()} token="t" />
+				<AuthResetPassword adapter={buildAdapter()} token="t" />
+			</>,
+		);
+		const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+		expect(new Set(ids).size).toBe(ids.length);
+	});
 });

@@ -42,7 +42,7 @@ const AlertDialogContent = React.forwardRef<
 			ref={ref}
 			className={cn(
 				"fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-[var(--gap-md,1rem)]",
-				"border border-foreground/[0.08] bg-background p-[var(--space-6,1.5rem)] shadow-lg rounded-lg",
+				"max-h-[calc(100dvh-2rem)] overflow-y-auto border border-foreground/[0.08] bg-background p-[var(--space-6,1.5rem)] shadow-lg rounded-lg",
 				"duration-[var(--duration-normal,200ms)] data-[state=open]:animate-in data-[state=closed]:animate-out",
 				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 				"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -121,7 +121,7 @@ const AlertDialogAction = React.forwardRef<
 			"bg-destructive text-destructive-foreground shadow-sm",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-destructive/90 hover:shadow-md",
-			"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			"disabled:pointer-events-none disabled:opacity-50",
 			"active:scale-[0.98]",
 			className,
@@ -143,7 +143,7 @@ const AlertDialogCancel = React.forwardRef<
 			"border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12",
-			"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			"mt-[var(--space-2,0.5rem)] sm:mt-0",
 			"active:scale-[0.98]",
 			className,

@@ -6,7 +6,8 @@ import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { DndProvider, useSortableItem } from "../dnd/dnd.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
+import { DndProvider, arrayMove, useSortableItem } from "../dnd/dnd.js";
 import { cn } from "../../lib/utils.js";
 
 /**
@@ -30,7 +31,7 @@ export interface TreeNode {
 }
 
 export interface TreeProps {
-	/** Forwarded ref onto the root `<ul role="tree">`. */
+	/** Forwarded ref onto the root `<ul role="tree">`. Needs React 19. */
 	ref?: React.Ref<HTMLUListElement>;
 	/** Root nodes. */
 	data: TreeNode[];
@@ -128,10 +129,7 @@ function Tree({
 			const oldIndex = ids.indexOf(String(active.id));
 			const newIndex = ids.indexOf(String(over.id));
 			if (oldIndex === -1 || newIndex === -1) return;
-			const next = [...data];
-			const [moved] = next.splice(oldIndex, 1);
-			next.splice(newIndex, 0, moved);
-			onNodeReorderRef.current?.(next);
+			onNodeReorderRef.current?.(arrayMove(data, oldIndex, newIndex));
 		},
 		[data],
 	);
@@ -149,16 +147,22 @@ function Tree({
 
 		const visible = React.useMemo(() => flattenVisible(data, expanded), [data, expanded]);
 
-		const [focusedId, setFocusedId] = React.useState<string | null>(
-			() => visible[0]?.node.id ?? null,
-		);
+		const [lastFocusedId, setFocusedId] = React.useState<string | null>(null);
+		// The tab stop. Resolved on every render, so that data which arrives later
+		// or a collapsed parent never leaves the tree without one.
+		const focusedId = visible.some((row) => row.node.id === lastFocusedId)
+			? lastFocusedId
+			: (visible[0]?.node.id ?? null);
 
-		// If the focused node disappeared (parent collapsed), retarget to the parent.
-		React.useEffect(() => {
-			if (focusedId && !visible.some((row) => row.node.id === focusedId)) {
-				setFocusedId(visible[0]?.node.id ?? null);
-			}
-		}, [visible, focusedId]);
+		const itemRefs = React.useRef(new Map<string, HTMLLIElement>());
+		const registerItem = React.useCallback((id: string, element: HTMLLIElement | null) => {
+			if (element) itemRefs.current.set(id, element);
+			else itemRefs.current.delete(id);
+		}, []);
+		const focusItem = React.useCallback((id: string) => {
+			setFocusedId(id);
+			itemRefs.current.get(id)?.focus();
+		}, []);
 
 		const setExpandedSet = React.useCallback(
 			(next: Set<string>) => {
@@ -192,9 +196,9 @@ function Tree({
 
 		const handleKeyDown = React.useCallback(
 			(e: React.KeyboardEvent<HTMLUListElement>) => {
-				if (!focusedId) return;
-				const idx = visible.findIndex((row) => row.node.id === focusedId);
-				if (idx < 0) return;
+				// Keys pressed in a control inside a row, such as the drag handle, are
+				// not for the tree.
+				const idx = visible.findIndex((row) => itemRefs.current.get(row.node.id) === e.target);
 				const row = visible[idx];
 				if (!row) return;
 				const node = row.node;
@@ -205,13 +209,13 @@ function Tree({
 					case "ArrowDown": {
 						e.preventDefault();
 						const next = visible[idx + 1];
-						if (next) setFocusedId(next.node.id);
+						if (next) focusItem(next.node.id);
 						break;
 					}
 					case "ArrowUp": {
 						e.preventDefault();
 						const prev = visible[idx - 1];
-						if (prev) setFocusedId(prev.node.id);
+						if (prev) focusItem(prev.node.id);
 						break;
 					}
 					case "ArrowRight": {
@@ -219,7 +223,7 @@ function Tree({
 						if (isParent && !isExpanded) toggleExpand(node.id);
 						else if (isParent && isExpanded) {
 							const next = visible[idx + 1];
-							if (next) setFocusedId(next.node.id);
+							if (next) focusItem(next.node.id);
 						}
 						break;
 					}
@@ -227,19 +231,19 @@ function Tree({
 						e.preventDefault();
 						if (isParent && isExpanded) toggleExpand(node.id);
 						else if (row.parentId) {
-							setFocusedId(row.parentId);
+							focusItem(row.parentId);
 						}
 						break;
 					}
 					case "Home": {
 						e.preventDefault();
-						if (visible[0]) setFocusedId(visible[0].node.id);
+						if (visible[0]) focusItem(visible[0].node.id);
 						break;
 					}
 					case "End": {
 						e.preventDefault();
 						const last = visible[visible.length - 1];
-						if (last) setFocusedId(last.node.id);
+						if (last) focusItem(last.node.id);
 						break;
 					}
 					case "Enter":
@@ -254,7 +258,7 @@ function Tree({
 						return;
 				}
 			},
-			[focusedId, visible, expanded, toggleExpand, activate],
+			[visible, expanded, toggleExpand, activate, focusItem],
 		);
 
 	// H3: emit boolean aria-selected when selection is wired (so AT can
@@ -279,6 +283,7 @@ function Tree({
 						selected={selected}
 						isSelectable={isSelectable}
 						focusedId={focusedId}
+						registerItem={registerItem}
 						onFocus={setFocusedId}
 						onToggleExpand={toggleExpand}
 						onActivate={activate}
@@ -292,6 +297,7 @@ function Tree({
 						selected={selected}
 						isSelectable={isSelectable}
 						focusedId={focusedId}
+						registerItem={registerItem}
 						onFocus={setFocusedId}
 						onToggleExpand={toggleExpand}
 						onActivate={activate}
@@ -303,7 +309,7 @@ function Tree({
 
 	if (!reorderable) return tree;
 	return (
-		<DndProvider onDragEnd={handleDragEnd}>
+		<DndProvider touchActivation="move" onDragEnd={handleDragEnd}>
 			<SortableContext items={rootIds} strategy={verticalListSortingStrategy}>
 				{tree}
 			</SortableContext>
@@ -349,6 +355,7 @@ interface TreeItemProps {
 	selected: string | null;
 	isSelectable: boolean;
 	focusedId: string | null;
+	registerItem: (id: string, element: HTMLLIElement | null) => void;
 	onFocus: (id: string) => void;
 	onToggleExpand: (id: string) => void;
 	onActivate: (id: string) => void;
@@ -369,6 +376,7 @@ function TreeItem({
 	selected,
 	isSelectable,
 	focusedId,
+	registerItem,
 	onFocus,
 	onToggleExpand,
 	onActivate,
@@ -387,6 +395,11 @@ function TreeItem({
 		onActivate(node.id);
 	};
 
+	const register = React.useCallback(
+		(element: HTMLLIElement | null) => registerItem(node.id, element),
+		[registerItem, node.id],
+	);
+	const setItem = useMergedRef(register, outerProps?.ref);
 	const labelId = React.useId();
 	const liStyle = outerProps?.style;
 	// dnd-kit's `attributes` ship `role="button"` + `tabIndex=0` +
@@ -416,7 +429,7 @@ function TreeItem({
 		<li
 			{...(safeDndAttrs ?? {})}
 			role="treeitem"
-			ref={outerProps?.ref}
+			ref={setItem}
 			style={liStyle}
 			aria-labelledby={labelId}
 			aria-level={depth + 1}
@@ -447,10 +460,10 @@ function TreeItem({
 				if (!node.disabled) onFocus(node.id);
 			}}
 			className={cn(
-				"outline-none rounded-sm",
+				"rounded-sm",
 				// H1: focus-visible-driven ring (NOT state-driven) — the ring
 				// only shows on keyboard focus, not on mouse clicks.
-				"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			)}
 		>
 			{/*
@@ -464,17 +477,20 @@ function TreeItem({
 					"flex cursor-pointer select-none items-center gap-[var(--gap-xs,0.25rem)] rounded-sm px-[var(--space-2,0.5rem)] py-[var(--space-1,0.25rem)]",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:bg-accent hover:text-accent-foreground",
-					isSelected && "bg-accent text-accent-foreground font-medium",
+					isSelected &&
+						// High contrast mode drops the background, so an outline marks the row.
+						"bg-accent text-accent-foreground font-medium forced-colors:[outline:2px_solid_Highlight] forced-colors:-outline-offset-2",
 					node.disabled && "cursor-not-allowed opacity-50",
 				)}
-				style={{ paddingLeft: `calc(${depth} * var(--space-4, 1rem) + var(--space-2, 0.5rem))` }}
+				style={{ paddingInlineStart: `calc(${depth} * var(--space-4, 1rem) + var(--space-2, 0.5rem))` }}
 			>
 				{outerProps ? (
 					<button
 						type="button"
 						aria-label={`Drag to reorder ${typeof node.label === "string" ? node.label : "row"}`}
 						onClick={(e) => e.stopPropagation()}
-						className="inline-flex h-4 w-4 shrink-0 cursor-grab items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						// The pseudo-element enlarges the target to 24px without moving the row.
+						className="relative inline-flex h-4 w-4 shrink-0 cursor-grab touch-none items-center justify-center after:absolute after:-inset-1 after:content-[''] text-muted-foreground hover:text-foreground active:cursor-grabbing focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 						{...(outerProps.listeners ?? {})}
 					>
 						<svg aria-hidden viewBox="0 0 16 16" width="10" height="10" fill="currentColor">
@@ -528,6 +544,7 @@ function TreeItem({
 							selected={selected}
 							isSelectable={isSelectable}
 							focusedId={focusedId}
+							registerItem={registerItem}
 							onFocus={onFocus}
 							onToggleExpand={onToggleExpand}
 							onActivate={onActivate}

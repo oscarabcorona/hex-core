@@ -1,5 +1,15 @@
-import type { Blockquote, Paragraph, Root, Text } from "mdast";
 import { visit } from "unist-util-visit";
+
+/**
+ * The part of a markdown tree node used here. Written out instead of imported
+ * from "mdast": those types aren't installed in an app that copies this file.
+ */
+interface MarkdownNode {
+	type: string;
+	value?: string;
+	children?: MarkdownNode[];
+	data?: { hProperties?: Record<string, unknown> };
+}
 
 const SUPPORTED = new Set(["think"]);
 
@@ -21,74 +31,29 @@ const SUPPORTED = new Set(["think"]);
  * @returns A unified plugin transformer.
  */
 export function remarkAdmonitions() {
-	return (tree: Root) => {
-		visit(tree, "blockquote", (node: Blockquote) => {
-			const marker = extractMarker(node);
-			if (!marker || !SUPPORTED.has(marker.type)) return;
-			stripMarkerText(node, marker.length);
-			node.data = node.data ?? {};
-			node.data.hProperties = {
-				...(node.data.hProperties ?? {}),
-				dataAdmonition: marker.type,
+	return (tree: MarkdownNode) => {
+		visit(tree, (node) => {
+			if (node.type !== "blockquote") return;
+			const text = leadingText(node);
+			const match = /^\[!([a-z]+)\]\s*\n?/.exec(text?.value ?? "");
+			if (!text || !match?.[1] || !SUPPORTED.has(match[1])) return;
+			text.value = text.value?.slice(match[0].length);
+			node.data = {
+				...node.data,
+				hProperties: { ...node.data?.hProperties, dataAdmonition: match[1] },
 			};
 		});
 	};
 }
 
-interface MarkerHit {
-	type: string;
-	/** Number of characters to strip from the leading text node. */
-	length: number;
-}
-
 /**
- * Read the leading text of the first paragraph and detect a `[!type]`
- * marker. Returns null when the blockquote doesn't start with one.
+ * Find the text that a blockquote starts with.
  *
- * @param bq - The blockquote node to inspect.
- * @returns The matched admonition type + the marker length, or null.
+ * @param quote - The blockquote node to inspect.
+ * @returns The first text node of its first paragraph, if it has one.
  */
-function extractMarker(bq: Blockquote): MarkerHit | null {
-	const firstChild = bq.children[0];
-	if (!firstChild || firstChild.type !== "paragraph") return null;
-	const firstText = firstChild.children[0];
-	if (!firstText || firstText.type !== "text") return null;
-	const match = /^\[!([a-z]+)\]\s*\n?/.exec(firstText.value);
-	if (!match) return null;
-	const type = match[1];
-	if (!type) return null;
-	return { type, length: match[0].length };
-}
-
-/**
- * Remove the marker text from the leading text node so the rendered
- * blockquote shows only the body. If the text node becomes empty after
- * stripping, drop it.
- *
- * @param bq - The blockquote whose leading text needs trimming.
- * @param length - Number of characters to strip from the leading text.
- */
-function stripMarkerText(bq: Blockquote, length: number): void {
-	const firstChild: Paragraph | undefined = isParagraph(bq.children[0])
-		? bq.children[0]
-		: undefined;
-	if (!firstChild) return;
-	const firstText: Text | undefined = isText(firstChild.children[0])
-		? firstChild.children[0]
-		: undefined;
-	if (!firstText) return;
-	const stripped: Text = { ...firstText, value: firstText.value.slice(length) };
-	if (stripped.value.length === 0) {
-		firstChild.children.shift();
-	} else {
-		firstChild.children[0] = stripped;
-	}
-}
-
-function isParagraph(node: Blockquote["children"][number] | undefined): node is Paragraph {
-	return node?.type === "paragraph";
-}
-
-function isText(node: Paragraph["children"][number] | undefined): node is Text {
-	return node?.type === "text";
+function leadingText(quote: MarkdownNode): MarkdownNode | undefined {
+	const paragraph = quote.children?.[0];
+	const text = paragraph?.type === "paragraph" ? paragraph.children?.[0] : undefined;
+	return text?.type === "text" ? text : undefined;
 }

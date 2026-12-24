@@ -180,7 +180,7 @@ interface LightboxViewerProps {
 	loop: boolean;
 	showThumbnails: boolean;
 	labels: LightboxLabels;
-	returnFocusRef: React.RefObject<HTMLElement | null>;
+	returnFocusRef: { current: HTMLElement | null };
 }
 
 /**
@@ -200,7 +200,7 @@ function LightboxViewer({
 	const [zoomState, setZoomState] = React.useState({ index, zoom: 1 });
 	const zoom = zoomState.index === index ? zoomState.zoom : 1;
 	const stageRef = React.useRef<HTMLDivElement>(null);
-	const swipeStart = React.useRef<number | null>(null);
+	const swipeStart = React.useRef<{ x: number; y: number } | null>(null);
 
 	const image = images[index];
 	const total = images.length;
@@ -340,22 +340,26 @@ function LightboxViewer({
 						tabIndex={zoom > 1 ? 0 : -1}
 						{...(zoom > 1 ? { role: "region", "aria-label": labels.zoomedImage } : {})}
 						onTouchStart={(event) => {
+							const touch = event.touches[0];
 							swipeStart.current =
-								zoom === 1 && event.touches.length === 1 ? (event.touches[0]?.clientX ?? null) : null;
+								zoom === 1 && event.touches.length === 1 && touch
+									? { x: touch.clientX, y: touch.clientY }
+									: null;
 						}}
 						onTouchEnd={(event) => {
 							const start = swipeStart.current;
-							const end = event.changedTouches[0]?.clientX;
+							const end = event.changedTouches[0];
 							swipeStart.current = null;
-							if (start === null || end === undefined) return;
-							const travel = end - start;
-							if (Math.abs(travel) < SWIPE_DISTANCE) return;
+							if (!start || !end) return;
+							const travel = end.clientX - start.x;
+							const drift = end.clientY - start.y;
+							if (Math.abs(travel) < SWIPE_DISTANCE || Math.abs(drift) >= Math.abs(travel)) return;
 							const mirrored = getComputedStyle(event.currentTarget).direction === "rtl";
 							if (travel < 0 !== mirrored) next();
 							else previous();
 						}}
 						className={cn(
-							"size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+							"size-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 							zoom > 1 ? "overflow-auto" : "overflow-hidden",
 						)}
 					>
@@ -430,7 +434,7 @@ function LightboxViewer({
 										aria-current={position === index ? "true" : undefined}
 										onClick={() => onIndexChange(position)}
 										className={cn(
-											"block size-14 overflow-hidden rounded-md outline-2",
+											"block size-14 overflow-hidden rounded-md outline-2 [outline-style:solid]",
 											"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 											"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]",
 											position === index
@@ -469,7 +473,7 @@ function LightboxViewer({
 
 /** Props for {@link LightboxTrigger}. */
 export interface LightboxTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-	/** Forwarded ref onto the button element. */
+	/** Forwarded ref onto the button element. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Position of the image to open, counted from zero. */
 	index: number;
@@ -500,7 +504,7 @@ function LightboxTrigger({
 			className={cn(
 				"block overflow-hidden rounded-md",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:shadow-md active:scale-[0.98]",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				className,
 			)}
 			{...props}

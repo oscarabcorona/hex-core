@@ -29,6 +29,13 @@ export const phoneInputSchema: ComponentSchemaDefinition = {
 				"Called with the E.164 text on every change. It is not checked to be a real number: (value: string) => void",
 		},
 		{
+			name: "onChange",
+			type: "function",
+			required: false,
+			description:
+				"The text input's own change event. Use onValueChange for the number: (event: ChangeEvent<HTMLInputElement>) => void",
+		},
+		{
 			name: "country",
 			type: "string",
 			required: false,
@@ -146,6 +153,7 @@ export const phoneInputSchema: ComponentSchemaDefinition = {
 			"Trusting the value without a check. Validate it on the server, or send a code to it",
 			"Passing a national number as value. value must start with + and the calling code",
 			"Assuming the built-in list covers every country. Pass countries when yours is missing; an unlisted number can still be typed with its + code",
+			"Spreading a form library's field onto it. Its onChange gets the typed text, so pass value and onValueChange instead",
 			"Reading the country from onCountryChange to build the number. The E.164 value already contains the calling code",
 			"Leaving out trunkPrefix in a custom list. The 0 dialled inside the country then stays in the E.164 value",
 		],

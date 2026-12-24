@@ -128,16 +128,15 @@ describe("Gantt", () => {
 		expect(Number(rect.getAttribute("width"))).toBe(2);
 	});
 
-	it("silently drops tasks whose dates don't parse", () => {
+	it("draws no bar for tasks whose dates don't parse", () => {
 		const mixed: GanttTask[] = [
 			{ id: "good", label: "Good", start: "2025-01-01", end: "2025-01-15" },
 			{ id: "bad", label: "Bad", start: "definitely-not-a-date", end: "also-bad" },
 		];
 		const { container } = render(<Gantt tasks={mixed} />);
-		// Both tasks render rows (we keep them in display order), but the
-		// bad task's bar collapses to the minimum width because its NaN
-		// endpoints clip to the axis edges.
-		expect(container.querySelectorAll("[data-hex-gantt-task]").length).toBe(2);
+		// Both tasks keep their row and label, but only the good one has a bar.
+		const rows = Array.from(container.querySelectorAll("[data-hex-gantt-task]"));
+		expect(rows.map((row) => row.querySelectorAll("rect").length)).toEqual([1, 0]);
 	});
 
 	it("calls preventDefault on Space activation", () => {

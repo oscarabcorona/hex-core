@@ -38,7 +38,7 @@ export const emptySchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "h3",
 			description: "Heading level for the title. Pick to match surrounding heading hierarchy.",
-			enumValues: ["h2", "h3", "h4", "h5", "h6", "p"],
+			enumValues: ["h1", "h2", "h3", "h4", "h5", "h6", "p"],
 		},
 		{
 			name: "size",
@@ -109,7 +109,7 @@ export const emptySchema: ComponentSchemaDefinition = {
 		{
 			title: "Onboarding",
 			description: "Full-page first-run state",
-			code: '<Empty\n  icon={<SparklesIcon />}\n  title="Welcome to your dashboard"\n  description="Create your first project to get started."\n  action={<Button size="lg">Create project</Button>}\n  size="lg"\n  titleAs="h1"\n/>',
+			code: '<Empty\n  icon={<SparklesIcon />}\n  title="Welcome to your dashboard"\n  description="Create your first project to get started."\n  action={<Button size="lg">Create project</Button>}\n  size="lg"\n  titleAs="h2"\n/>',
 			composition: ["zero-state", "onboarding", "first-run"],
 		},
 	],
@@ -143,7 +143,7 @@ export const emptySchema: ComponentSchemaDefinition = {
 		relatedComponents: ["loading", "error-state", "alert", "card", "skeleton"],
 		accessibilityNotes:
 			"Wrapped in a region landmark labeled by the title (aria-labelledby + auto-generated id). Icon is decorative (aria-hidden). Pair the action with a Button that has a visible label.",
-		tokenBudget: 1501,
+		tokenBudget: 1506,
 	},
 	tags: ["empty", "zero-state", "feedback", "list", "dashboard"],
 };

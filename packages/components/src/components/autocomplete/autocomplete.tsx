@@ -5,6 +5,7 @@ import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../../primitives/input/input.js";
+import { Popover, PopoverAnchor, PopoverContent } from "../popover/popover.js";
 
 /** One entry in the {@link Autocomplete} list. */
 export interface AutocompleteSuggestion {
@@ -43,7 +44,7 @@ export interface AutocompleteProps extends Omit<
 	clearLabel?: string;
 	/** Extra classes for the outer wrapper, for example a width. */
 	className?: string;
-	/** Ref to the input. */
+	/** Ref to the input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -74,12 +75,14 @@ export function Autocomplete({
 	readOnly,
 	required,
 	className,
+	onKeyDown,
 	ref,
 	...props
 }: AutocompleteProps) {
 	const [internalValue, setInternalValue] = React.useState(defaultValue);
 	const [open, setOpen] = React.useState(false);
 	const inputRef = React.useRef<HTMLInputElement>(null);
+	const boxRef = React.useRef<HTMLDivElement>(null);
 	React.useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
 		ref,
 		() => inputRef.current,
@@ -102,7 +105,12 @@ export function Autocomplete({
 		filter === "none" || query === ""
 			? items
 			: items.filter((item) => matcher[filter](item.value, query));
-	const hasPopup = matches.length > 0 || emptyText !== undefined;
+	const isOpen = open && (matches.length > 0 || emptyText !== undefined);
+
+	const change = (next: string) => {
+		setInternalValue(next);
+		onValueChange?.(next);
+	};
 
 	return (
 		<AutocompletePrimitive.Root
@@ -110,11 +118,8 @@ export function Autocomplete({
 			filteredItems={matches}
 			itemToStringValue={(item: AutocompleteSuggestion) => item.value}
 			value={value}
-			onValueChange={(next) => {
-				setInternalValue(next);
-				onValueChange?.(next);
-			}}
-			open={open && hasPopup}
+			onValueChange={change}
+			open={isOpen}
 			onOpenChange={(next) => setOpen(next)}
 			openOnInputClick={openOnClick}
 			autoHighlight={autoHighlight}
@@ -125,86 +130,108 @@ export function Autocomplete({
 			readOnly={readOnly}
 			required={required}
 		>
-			<div className={cn("relative w-full", className)}>
-				<AutocompletePrimitive.Input
-					{...props}
-					ref={inputRef}
-					form={form}
-					render={
-						<Input className="pe-10 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive" />
-					}
-				/>
-				{readOnly ? null : (
-					<AutocompletePrimitive.Clear
-						aria-label={clearLabel}
-						// The open list hides everything around it from screen readers, and a
-						// hidden button must not take focus.
-						tabIndex={open && hasPopup ? -1 : 0}
-						className={cn(
-							"absolute inset-y-0 end-1.5 my-auto inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground",
-							"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-							"hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-							"active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
-						)}
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							className="size-3.5"
-							aria-hidden="true"
-						>
-							<line x1="18" y1="6" x2="6" y2="18" />
-							<line x1="6" y1="6" x2="18" y2="18" />
-						</svg>
-					</AutocompletePrimitive.Clear>
-				)}
-			</div>
-			<AutocompletePrimitive.Portal>
-				<AutocompletePrimitive.Positioner
-					sideOffset={4}
-					align="start"
-					className="z-50 outline-none"
-				>
-					<AutocompletePrimitive.Popup
-						className={cn(
-							"max-h-[min(18rem,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-md border border-foreground/[0.08] bg-popover p-1 text-popover-foreground shadow-md",
-							"transition-all duration-[var(--duration-fast,150ms)] ease-out motion-reduce:transition-none",
-							"data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
-						)}
-					>
-						{emptyText === undefined ? null : (
-							<AutocompletePrimitive.Empty className="text-sm text-muted-foreground not-empty:px-[var(--space-2,0.5rem)] not-empty:py-1.5">
-								{emptyText}
-							</AutocompletePrimitive.Empty>
-						)}
-						<AutocompletePrimitive.List className="outline-none">
-							{(item: AutocompleteSuggestion) => (
-								<AutocompletePrimitive.Item
-									key={item.value}
-									value={item}
-									disabled={item.disabled}
-									onClick={() => onSuggestionSelect?.(item)}
-									className={cn(
-										"flex cursor-default select-none flex-col rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none",
-										"data-highlighted:bg-accent data-highlighted:text-accent-foreground",
-										"data-disabled:pointer-events-none data-disabled:opacity-50",
-									)}
+			{/* Our Popover and not Base UI's popup: inside a Dialog, Radix has to know
+			    the list is a layer above it, for the pointer, the wheel and Escape. */}
+			<Popover
+				open={isOpen}
+				onOpenChange={(next) => {
+					if (!next) setOpen(false);
+				}}
+			>
+				<PopoverAnchor asChild>
+					<div ref={boxRef} className={cn("relative w-full", className)}>
+						<AutocompletePrimitive.Input
+							{...props}
+							ref={inputRef}
+							form={form}
+							onKeyDown={(event) => {
+								onKeyDown?.(event);
+								// The popover already used this Escape to close the list. Base UI
+								// would take it as a second one and clear the text.
+								if (event.key === "Escape" && event.nativeEvent.defaultPrevented) {
+									event.preventBaseUIHandler();
+								}
+							}}
+							render={
+								<Input className="pe-10 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive" />
+							}
+						/>
+						{readOnly ? null : (
+							<AutocompletePrimitive.Clear
+								aria-label={clearLabel}
+								// While the list is open, Tab leaves the field and closes it.
+								tabIndex={isOpen ? -1 : 0}
+								className={cn(
+									"absolute inset-y-0 end-1.5 my-auto inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground",
+									"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
+									"hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
+									"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+									"active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+								)}
+							>
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									className="size-3.5"
+									aria-hidden="true"
 								>
-									<span>{item.value}</span>
-									{item.description ? (
-										<span className="text-xs text-muted-foreground">{item.description}</span>
-									) : null}
-								</AutocompletePrimitive.Item>
-							)}
-						</AutocompletePrimitive.List>
-					</AutocompletePrimitive.Popup>
-				</AutocompletePrimitive.Positioner>
-			</AutocompletePrimitive.Portal>
+									<line x1="18" y1="6" x2="6" y2="18" />
+									<line x1="6" y1="6" x2="18" y2="18" />
+								</svg>
+							</AutocompletePrimitive.Clear>
+						)}
+					</div>
+				</PopoverAnchor>
+				<PopoverContent
+					role="presentation"
+					align="start"
+					className="max-h-[min(18rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1"
+					// Focus stays in the input the whole time.
+					onOpenAutoFocus={(event) => event.preventDefault()}
+					onCloseAutoFocus={(event) => event.preventDefault()}
+					onInteractOutside={(event) => {
+						if (event.target instanceof Node && boxRef.current?.contains(event.target)) {
+							event.preventDefault();
+						}
+					}}
+				>
+					{emptyText === undefined ? null : (
+						<AutocompletePrimitive.Empty className="text-sm text-muted-foreground [&:not(:empty)]:px-[var(--space-2,0.5rem)] [&:not(:empty)]:py-1.5">
+							{emptyText}
+						</AutocompletePrimitive.Empty>
+					)}
+					<AutocompletePrimitive.List className="outline-none">
+						{(item: AutocompleteSuggestion) => (
+							<AutocompletePrimitive.Item
+								key={item.value}
+								value={item}
+								disabled={item.disabled}
+								onClick={() => {
+									if (readOnly) return;
+									// Base UI only fills the input from its own popup part.
+									change(item.value);
+									onSuggestionSelect?.(item);
+								}}
+								className={cn(
+									"flex cursor-default select-none flex-col rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none",
+									"data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+									"forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2",
+									"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+								)}
+							>
+								<span>{item.value}</span>
+								{item.description ? (
+									<span className="text-xs text-muted-foreground">{item.description}</span>
+								) : null}
+							</AutocompletePrimitive.Item>
+						)}
+					</AutocompletePrimitive.List>
+				</PopoverContent>
+			</Popover>
 		</AutocompletePrimitive.Root>
 	);
 }

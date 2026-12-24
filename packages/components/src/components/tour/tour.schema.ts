@@ -91,7 +91,7 @@ export const tourSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the card. Null while closed.",
+			description: "Ref to the card. Null while closed. Needs React 19.",
 		},
 	],
 	variants: [],

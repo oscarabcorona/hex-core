@@ -18,7 +18,7 @@ export const compareTableSchema: ComponentSchemaDefinition = {
 			name: "attributes",
 			type: "object",
 			required: true,
-			description: "Array of { id, label, values }. Renders as rows; `values` is a subjectId → ReactNode map. Missing keys render as \"—\".",
+			description: "Array of { id, label, values }. Renders as rows; `values` is a subjectId → ReactNode map. Missing keys render as \"—\", booleans as Yes / No.",
 		},
 		{
 			name: "highlightDifferences",
@@ -77,8 +77,8 @@ export const compareTableSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["flashcard", "quiz", "cloze", "data-table", "table"],
 		accessibilityNotes:
-			"Renders a real <table> with semantic <thead>/<tbody>/<th scope=\"col|row\">/<td>. The first column is sticky so attribute labels stay visible during horizontal scroll on narrow viewports. Each cell carries data-subject-id and data-attribute-id for any consumer-driven aria-label or selection behavior. The diff-highlighted cells rely on color alone today — pair with a per-row screen-reader-only summary for AA-strict consumers.",
-		tokenBudget: 1170,
+			"Renders a real <table> with semantic <thead>/<tbody>/<th scope=\"col|row\">/<td>. The first column is sticky so attribute labels stay visible during horizontal scroll on narrow viewports. Each cell carries data-subject-id and data-attribute-id for any consumer-driven aria-label or selection behavior. The table scrolls inside a focusable region named \"Comparison table\" (override with aria-label). Differing cells also carry screen-reader text, and `onCellClick` puts a named button in each cell.",
+		tokenBudget: 1193,
 	},
 	tags: ["artifact", "study", "compare-table", "comparison", "matrix"],
 };

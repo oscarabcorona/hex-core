@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 	title: { absolute: "Product — Hex Core" },
 	description:
 		"Live showcase of the commerce-product-detail + features + reviews blocks composed into a product detail page via the product-page recipe.",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 function Swatch({ from, to }: { from: string; to: string }) {
@@ -98,85 +100,87 @@ export default function ProductShowcasePage() {
 				}
 			/>
 
-			<CommerceProductDetail
-				eyebrow="Bags"
-				name="Canvas Tote"
-				price="$48"
-				description="A roomy everyday tote in heavyweight natural canvas with reinforced leather handles. Holds a laptop, a notebook, and lunch — at the same time."
-				media={
-					<div className="aspect-square">
-						<Swatch from="from-amber-200" to="to-amber-400" />
-					</div>
-				}
-				options={
-					<div className="flex flex-col gap-5">
-						<div className="flex flex-col gap-2">
-							<Label>Color</Label>
-							<div className="flex gap-2">
-								<Button variant="default" size="sm">
-									Natural
-								</Button>
-								<Button variant="outline" size="sm">
-									Black
-								</Button>
-								<Button variant="outline" size="sm">
-									Olive
-								</Button>
+			<main>
+				<CommerceProductDetail
+					eyebrow="Bags"
+					name="Canvas Tote"
+					price="$48"
+					description="A roomy everyday tote in heavyweight natural canvas with reinforced leather handles. Holds a laptop, a notebook, and lunch — at the same time."
+					media={
+						<div className="aspect-square">
+							<Swatch from="from-amber-200" to="to-amber-400" />
+						</div>
+					}
+					options={
+						<div className="flex flex-col gap-5">
+							<div className="flex flex-col gap-2">
+								<Label>Color</Label>
+								<div className="flex gap-2">
+									<Button variant="default" size="sm">
+										Natural
+									</Button>
+									<Button variant="outline" size="sm">
+										Black
+									</Button>
+									<Button variant="outline" size="sm">
+										Olive
+									</Button>
+								</div>
+							</div>
+							<div className="flex flex-col gap-2">
+								<Label>Size</Label>
+								<div className="flex gap-2">
+									<Button variant="outline" size="sm">
+										Small
+									</Button>
+									<Button variant="default" size="sm">
+										Standard
+									</Button>
+									<Button variant="outline" size="sm">
+										Tall
+									</Button>
+								</div>
+							</div>
+							<div className="flex items-center gap-2">
+								<Badge variant="secondary">In stock</Badge>
+								<span className="text-sm text-muted-foreground">Ships in 1–2 business days</span>
 							</div>
 						</div>
-						<div className="flex flex-col gap-2">
-							<Label>Size</Label>
-							<div className="flex gap-2">
-								<Button variant="outline" size="sm">
-									Small
-								</Button>
-								<Button variant="default" size="sm">
-									Standard
-								</Button>
-								<Button variant="outline" size="sm">
-									Tall
-								</Button>
-							</div>
-						</div>
-						<div className="flex items-center gap-2">
-							<Badge variant="secondary">In stock</Badge>
-							<span className="text-sm text-muted-foreground">Ships in 1–2 business days</span>
-						</div>
-					</div>
-				}
-				actions={
-					<>
-						<Button size="lg">Add to cart</Button>
-						<Button size="lg" variant="outline">
-							Save for later
+					}
+					actions={
+						<>
+							<Button size="lg">Add to cart</Button>
+							<Button size="lg" variant="outline">
+								Save for later
+							</Button>
+						</>
+					}
+				/>
+
+				<CommerceProductFeatures
+					eyebrow="Built to last"
+					title="Why this bag holds up"
+					description="Three details that explain why the Canvas Tote is the last everyday bag you'll buy this decade."
+					features={FEATURES}
+				/>
+
+				<CommerceReviews
+					averageRating={4.7}
+					totalCount={284}
+					reviews={REVIEWS}
+				/>
+
+				<MarketingCta
+					variant="panel"
+					title="Free shipping over $50"
+					description="Plus easy 30-day returns on everything in the shop."
+					actions={
+						<Button size="lg" variant="secondary" asChild>
+							<a href="/store">Shop more</a>
 						</Button>
-					</>
-				}
-			/>
-
-			<CommerceProductFeatures
-				eyebrow="Built to last"
-				title="Why this bag holds up"
-				description="Three details that explain why the Canvas Tote is the last everyday bag you'll buy this decade."
-				features={FEATURES}
-			/>
-
-			<CommerceReviews
-				averageRating={4.7}
-				totalCount={284}
-				reviews={REVIEWS}
-			/>
-
-			<MarketingCta
-				variant="panel"
-				title="Free shipping over $50"
-				description="Plus easy 30-day returns on everything in the shop."
-				actions={
-					<Button size="lg" variant="secondary" asChild>
-						<a href="/store">Shop more</a>
-					</Button>
-				}
-			/>
+					}
+				/>
+			</main>
 
 			<MarketingFooter
 				brand={<div className="text-lg font-semibold text-foreground">Hex Goods</div>}

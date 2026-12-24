@@ -66,4 +66,10 @@ describe("useStreamingMessage", () => {
 		expect(chat.stop).toHaveBeenCalledTimes(1);
 		expect(chat.reload).toHaveBeenCalledTimes(1);
 	});
+
+	it("does not flag the previous answer while the new question waits for one", () => {
+		const chat = makeChat([userMsg, assistantA, { id: "u2", role: "user", content: "and?" }], "submitted");
+		const { result } = renderHook(() => useStreamingMessage(chat, "a1"));
+		expect(result.current.isStreaming).toBe(false);
+	});
 });

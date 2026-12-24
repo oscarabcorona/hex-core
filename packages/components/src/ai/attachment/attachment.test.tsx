@@ -111,4 +111,17 @@ describe("Attachment", () => {
 		);
 		expect(screen.getByText("1.4 MB")).toBeInTheDocument();
 	});
+
+	it("does not clip the remove button, which sits on the corner of an image", () => {
+		render(
+			<Attachment
+				file={{ name: "a.png", size: 1, type: "image/png", preview: "blob:a" }}
+				onRemove={() => {}}
+			/>,
+		);
+		const button = screen.getByRole("button", { name: "Remove a.png" });
+		expect(button.parentElement).not.toHaveClass("overflow-hidden");
+		// The image rounds its own corners instead.
+		expect(screen.getByRole("img")).toHaveClass("rounded-[inherit]");
+	});
 });

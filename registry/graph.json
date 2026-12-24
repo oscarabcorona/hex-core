@@ -4,7 +4,7 @@
   "meta": {
     "itemCount": 290,
     "recipeCount": 26,
-    "edgeCount": 1686,
+    "edgeCount": 1690,
     "hubs": [
       "button",
       "input",
@@ -31,7 +31,7 @@
         "faq"
       ],
       "compositionTags": [],
-      "tokenBudget": 652,
+      "tokenBudget": 692,
       "degree": 12,
       "exports": [
         "Accordion",
@@ -68,7 +68,7 @@
         "selection",
         "table"
       ],
-      "tokenBudget": 2606,
+      "tokenBudget": 2761,
       "degree": 11,
       "exports": [
         "ActionBar",
@@ -99,7 +99,7 @@
         "warning"
       ],
       "compositionTags": [],
-      "tokenBudget": 535,
+      "tokenBudget": 540,
       "degree": 31,
       "exports": [
         "Alert",
@@ -131,7 +131,7 @@
         "overlay"
       ],
       "compositionTags": [],
-      "tokenBudget": 1424,
+      "tokenBudget": 1439,
       "degree": 17,
       "exports": [
         "AlertDialog",
@@ -183,7 +183,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 2459,
+      "tokenBudget": 2643,
       "degree": 6,
       "exports": [
         "AngleSlider",
@@ -343,13 +343,37 @@
         "layout",
         "shell"
       ],
-      "tokenBudget": 778,
-      "degree": 12,
+      "tokenBudget": 2723,
+      "degree": 13,
       "exports": [
-        "AppShell"
+        "AppShell",
+        "Sheet",
+        "SheetClose",
+        "SheetContent",
+        "SheetDescription",
+        "SheetFooter",
+        "SheetHeader",
+        "SheetOverlay",
+        "SheetPortal",
+        "SheetTitle",
+        "SheetTrigger",
+        "isInsideLink",
+        "useMobileMenu"
       ],
       "exportPaths": {
-        "AppShell": "ui/app-shell"
+        "AppShell": "ui/app-shell",
+        "Sheet": "ui/sheet",
+        "SheetClose": "ui/sheet",
+        "SheetContent": "ui/sheet",
+        "SheetDescription": "ui/sheet",
+        "SheetFooter": "ui/sheet",
+        "SheetHeader": "ui/sheet",
+        "SheetOverlay": "ui/sheet",
+        "SheetPortal": "ui/sheet",
+        "SheetTitle": "ui/sheet",
+        "SheetTrigger": "ui/sheet",
+        "isInsideLink": "_shared/mobile-menu",
+        "useMobileMenu": "_shared/mobile-menu"
       }
     },
     {
@@ -470,7 +494,7 @@
         "sequence",
         "transit"
       ],
-      "tokenBudget": 1883,
+      "tokenBudget": 2421,
       "degree": 7,
       "exports": [
         "Arc"
@@ -533,7 +557,7 @@
         "removable",
         "upload"
       ],
-      "tokenBudget": 2110,
+      "tokenBudget": 2125,
       "degree": 7,
       "exports": [
         "Attachment",
@@ -567,7 +591,7 @@
         "playback",
         "voicemail"
       ],
-      "tokenBudget": 1410,
+      "tokenBudget": 1959,
       "degree": 3,
       "exports": [
         "AudioPlayer"
@@ -599,7 +623,7 @@
         "recording",
         "thumbnail"
       ],
-      "tokenBudget": 784,
+      "tokenBudget": 800,
       "degree": 3,
       "exports": [
         "AudioWaveform"
@@ -631,7 +655,7 @@
         "form",
         "transactional"
       ],
-      "tokenBudget": 5661,
+      "tokenBudget": 6797,
       "degree": 14,
       "exports": [
         "Alert",
@@ -645,7 +669,11 @@
         "alertVariants",
         "buttonVariants",
         "emptyVariants",
-        "mockAuthAdapter"
+        "fieldTextSize",
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useKeepFocus"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -659,7 +687,11 @@
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
         "emptyVariants": "ui/empty",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "fieldTextSize": "_shared/field-text-size",
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useKeepFocus": "_shared/auth-form"
       }
     },
     {
@@ -684,7 +716,7 @@
         "next-app-router",
         "reset-password"
       ],
-      "tokenBudget": 4455,
+      "tokenBudget": 5492,
       "degree": 12,
       "exports": [
         "Alert",
@@ -696,7 +728,11 @@
         "Label",
         "alertVariants",
         "buttonVariants",
-        "mockAuthAdapter"
+        "fieldTextSize",
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useKeepFocus"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -708,7 +744,11 @@
         "Label": "ui/label",
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "fieldTextSize": "_shared/field-text-size",
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useKeepFocus": "_shared/auth-form"
       }
     },
     {
@@ -735,7 +775,7 @@
         "sign-in",
         "split-screen"
       ],
-      "tokenBudget": 5944,
+      "tokenBudget": 7669,
       "degree": 18,
       "exports": [
         "Alert",
@@ -749,7 +789,12 @@
         "Separator",
         "alertVariants",
         "buttonVariants",
-        "mockAuthAdapter"
+        "fieldTextSize",
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useKeepFocus",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -763,7 +808,12 @@
         "Separator": "ui/separator",
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "fieldTextSize": "_shared/field-text-size",
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useKeepFocus": "_shared/auth-form",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -789,7 +839,7 @@
         "form",
         "sign-up"
       ],
-      "tokenBudget": 6944,
+      "tokenBudget": 8531,
       "degree": 18,
       "exports": [
         "Alert",
@@ -809,7 +859,12 @@
         "Separator",
         "alertVariants",
         "buttonVariants",
-        "mockAuthAdapter"
+        "fieldTextSize",
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useKeepFocus",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -829,7 +884,12 @@
         "Separator": "ui/separator",
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "fieldTextSize": "_shared/field-text-size",
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useKeepFocus": "_shared/auth-form",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -853,7 +913,7 @@
         "transactional",
         "verify-email"
       ],
-      "tokenBudget": 5119,
+      "tokenBudget": 5908,
       "degree": 10,
       "exports": [
         "Alert",
@@ -865,7 +925,10 @@
         "alertVariants",
         "buttonVariants",
         "emptyVariants",
-        "mockAuthAdapter"
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useKeepFocus"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -877,7 +940,10 @@
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
         "emptyVariants": "ui/empty",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useKeepFocus": "_shared/auth-form"
       }
     },
     {
@@ -903,7 +969,7 @@
         "sign-in",
         "verify-otp"
       ],
-      "tokenBudget": 5220,
+      "tokenBudget": 7312,
       "degree": 10,
       "exports": [
         "Alert",
@@ -917,7 +983,12 @@
         "InputOTPSlot",
         "alertVariants",
         "buttonVariants",
-        "mockAuthAdapter"
+        "isEmail",
+        "mockAuthAdapter",
+        "sendAuthRequest",
+        "useFormReset",
+        "useKeepFocus",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Alert": "ui/alert",
@@ -931,7 +1002,12 @@
         "InputOTPSlot": "ui/input-otp",
         "alertVariants": "ui/alert",
         "buttonVariants": "ui/button",
-        "mockAuthAdapter": "_shared/auth-adapter"
+        "isEmail": "_shared/auth-form",
+        "mockAuthAdapter": "_shared/auth-adapter",
+        "sendAuthRequest": "_shared/auth-form",
+        "useFormReset": "_shared/use-form-reset",
+        "useKeepFocus": "_shared/auth-form",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -956,16 +1032,26 @@
         "form",
         "search"
       ],
-      "tokenBudget": 2598,
-      "degree": 10,
+      "tokenBudget": 3559,
+      "degree": 11,
       "exports": [
         "Autocomplete",
         "Input",
+        "Popover",
+        "PopoverAnchor",
+        "PopoverContent",
+        "PopoverTrigger",
+        "fieldTextSize",
         "useFormReset"
       ],
       "exportPaths": {
         "Autocomplete": "ui/autocomplete",
         "Input": "ui/input",
+        "Popover": "ui/popover",
+        "PopoverAnchor": "ui/popover",
+        "PopoverContent": "ui/popover",
+        "PopoverTrigger": "ui/popover",
+        "fieldTextSize": "_shared/field-text-size",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -1022,7 +1108,7 @@
         "table",
         "team"
       ],
-      "tokenBudget": 1012,
+      "tokenBudget": 1036,
       "degree": 8,
       "exports": [
         "Avatar",
@@ -1058,7 +1144,7 @@
         "panel",
         "scroll"
       ],
-      "tokenBudget": 2055,
+      "tokenBudget": 2210,
       "degree": 9,
       "exports": [
         "BackToTop",
@@ -1119,7 +1205,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 979,
+      "tokenBudget": 992,
       "degree": 9,
       "exports": [
         "BasicSelect"
@@ -1149,7 +1235,7 @@
         "citation",
         "marketing"
       ],
-      "tokenBudget": 629,
+      "tokenBudget": 634,
       "degree": 7,
       "exports": [
         "Blockquote"
@@ -1222,7 +1308,7 @@
         "chat",
         "read-only"
       ],
-      "tokenBudget": 1306,
+      "tokenBudget": 1640,
       "degree": 6,
       "exports": [
         "Branch"
@@ -1248,7 +1334,7 @@
         "trail"
       ],
       "compositionTags": [],
-      "tokenBudget": 1079,
+      "tokenBudget": 1091,
       "degree": 8,
       "exports": [
         "Breadcrumb",
@@ -1301,8 +1387,8 @@
         "showcase",
         "toolbar"
       ],
-      "tokenBudget": 1192,
-      "degree": 92,
+      "tokenBudget": 1342,
+      "degree": 93,
       "exports": [
         "Button",
         "buttonVariants"
@@ -1335,7 +1421,7 @@
         "map",
         "toolbar"
       ],
-      "tokenBudget": 871,
+      "tokenBudget": 881,
       "degree": 8,
       "exports": [
         "ButtonGroup",
@@ -1362,7 +1448,7 @@
         "input"
       ],
       "compositionTags": [],
-      "tokenBudget": 1597,
+      "tokenBudget": 2012,
       "degree": 14,
       "exports": [
         "Calendar"
@@ -1473,7 +1559,7 @@
         "panel",
         "testimonial"
       ],
-      "tokenBudget": 6015,
+      "tokenBudget": 6685,
       "degree": 10,
       "exports": [
         "Button",
@@ -1484,7 +1570,8 @@
         "CarouselNext",
         "CarouselPlayPause",
         "CarouselPrevious",
-        "buttonVariants"
+        "buttonVariants",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -1495,7 +1582,8 @@
         "CarouselNext": "ui/carousel",
         "CarouselPlayPause": "ui/carousel",
         "CarouselPrevious": "ui/carousel",
-        "buttonVariants": "ui/button"
+        "buttonVariants": "ui/button",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -1524,7 +1612,7 @@
         "picker",
         "taxonomy"
       ],
-      "tokenBudget": 4958,
+      "tokenBudget": 5191,
       "degree": 10,
       "exports": [
         "Cascader",
@@ -1567,7 +1655,7 @@
         "react",
         "reasoning"
       ],
-      "tokenBudget": 1882,
+      "tokenBudget": 1888,
       "degree": 6,
       "exports": [
         "ChainOfThought",
@@ -1609,7 +1697,7 @@
         "billing",
         "dashboard"
       ],
-      "tokenBudget": 14188,
+      "tokenBudget": 14691,
       "degree": 14,
       "exports": [
         "AreaChart",
@@ -1628,6 +1716,7 @@
         "niceStep",
         "niceTicks",
         "pieSlices",
+        "placeLabels",
         "polarPoint",
         "stackValues",
         "tickFormat",
@@ -1650,6 +1739,7 @@
         "niceStep": "ui/chart-math",
         "niceTicks": "ui/chart-math",
         "pieSlices": "ui/chart-math",
+        "placeLabels": "ui/chart-math",
         "polarPoint": "ui/chart-math",
         "stackValues": "ui/chart-math",
         "tickFormat": "ui/chart-math",
@@ -1673,13 +1763,15 @@
         "toggle"
       ],
       "compositionTags": [],
-      "tokenBudget": 640,
+      "tokenBudget": 1185,
       "degree": 28,
       "exports": [
-        "Checkbox"
+        "Checkbox",
+        "useResetAwareState"
       ],
       "exportPaths": {
-        "Checkbox": "ui/checkbox"
+        "Checkbox": "ui/checkbox",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -1705,17 +1797,19 @@
         "onboarding",
         "pricing"
       ],
-      "tokenBudget": 2255,
+      "tokenBudget": 2805,
       "degree": 11,
       "exports": [
         "Checkbox",
         "CheckboxCard",
-        "useFormReset"
+        "useFormReset",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Checkbox": "ui/checkbox",
         "CheckboxCard": "ui/checkbox-card",
-        "useFormReset": "_shared/use-form-reset"
+        "useFormReset": "_shared/use-form-reset",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -1740,19 +1834,21 @@
         "multi-select",
         "settings"
       ],
-      "tokenBudget": 2708,
+      "tokenBudget": 3147,
       "degree": 12,
       "exports": [
         "CheckboxGroup",
         "CheckboxGroupItem",
         "CheckboxGroupParent",
-        "useFormReset"
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "CheckboxGroup": "ui/checkbox-group",
         "CheckboxGroupItem": "ui/checkbox-group",
         "CheckboxGroupParent": "ui/checkbox-group",
-        "useFormReset": "_shared/use-form-reset"
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -1778,7 +1874,7 @@
         "trade-flow",
         "weighted"
       ],
-      "tokenBudget": 2902,
+      "tokenBudget": 3071,
       "degree": 7,
       "exports": [
         "Chord"
@@ -1808,7 +1904,7 @@
         "citations",
         "rag"
       ],
-      "tokenBudget": 806,
+      "tokenBudget": 846,
       "degree": 6,
       "exports": [
         "Citation"
@@ -1859,7 +1955,7 @@
         "multi-blank",
         "study"
       ],
-      "tokenBudget": 1374,
+      "tokenBudget": 1402,
       "degree": 11,
       "exports": [
         "Cloze"
@@ -1927,7 +2023,7 @@
         "docs",
         "install"
       ],
-      "tokenBudget": 2134,
+      "tokenBudget": 2280,
       "degree": 11,
       "exports": [
         "CodeBlock",
@@ -1986,7 +2082,7 @@
         "theme-editor"
       ],
       "compositionTags": [],
-      "tokenBudget": 3430,
+      "tokenBudget": 4450,
       "degree": 11,
       "exports": [
         "ColorPicker",
@@ -1996,7 +2092,9 @@
         "PopoverAnchor",
         "PopoverContent",
         "PopoverTrigger",
-        "Slider"
+        "Slider",
+        "fieldTextSize",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "ColorPicker": "ui/color-picker",
@@ -2006,7 +2104,9 @@
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
         "PopoverTrigger": "ui/popover",
-        "Slider": "ui/slider"
+        "Slider": "ui/slider",
+        "fieldTextSize": "_shared/field-text-size",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -2036,7 +2136,7 @@
         "product",
         "radio"
       ],
-      "tokenBudget": 2776,
+      "tokenBudget": 2791,
       "degree": 7,
       "exports": [
         "ColorSwatch",
@@ -2070,7 +2170,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 5051,
+      "tokenBudget": 6200,
       "degree": 21,
       "exports": [
         "Combobox",
@@ -2096,7 +2196,10 @@
         "Popover",
         "PopoverAnchor",
         "PopoverContent",
-        "PopoverTrigger"
+        "PopoverTrigger",
+        "filterByLabel",
+        "itemKey",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Combobox": "ui/combobox",
@@ -2122,7 +2225,10 @@
         "Popover": "ui/popover",
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
-        "PopoverTrigger": "ui/popover"
+        "PopoverTrigger": "ui/popover",
+        "filterByLabel": "_shared/command-options",
+        "itemKey": "_shared/command-options",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -2142,7 +2248,7 @@
         "search"
       ],
       "compositionTags": [],
-      "tokenBudget": 3359,
+      "tokenBudget": 4222,
       "degree": 17,
       "exports": [
         "Command",
@@ -2163,7 +2269,8 @@
         "DialogOverlay",
         "DialogPortal",
         "DialogTitle",
-        "DialogTrigger"
+        "DialogTrigger",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Command": "ui/command",
@@ -2184,7 +2291,8 @@
         "DialogOverlay": "ui/dialog",
         "DialogPortal": "ui/dialog",
         "DialogTitle": "ui/dialog",
-        "DialogTrigger": "ui/dialog"
+        "DialogTrigger": "ui/dialog",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -2211,7 +2319,7 @@
         "commerce",
         "storefront"
       ],
-      "tokenBudget": 811,
+      "tokenBudget": 821,
       "degree": 7,
       "exports": [
         "CommerceCart"
@@ -2273,7 +2381,7 @@
         "filters",
         "storefront"
       ],
-      "tokenBudget": 723,
+      "tokenBudget": 721,
       "degree": 9,
       "exports": [
         "CommerceCategoryFilters"
@@ -2306,7 +2414,7 @@
         "form",
         "storefront"
       ],
-      "tokenBudget": 405,
+      "tokenBudget": 474,
       "degree": 8,
       "exports": [
         "CommerceCheckout"
@@ -2368,7 +2476,7 @@
         "order-history",
         "storefront"
       ],
-      "tokenBudget": 903,
+      "tokenBudget": 973,
       "degree": 5,
       "exports": [
         "CommerceOrderHistory"
@@ -2432,7 +2540,7 @@
         "product-detail",
         "storefront"
       ],
-      "tokenBudget": 647,
+      "tokenBudget": 719,
       "degree": 12,
       "exports": [
         "CommerceProductDetail"
@@ -2463,7 +2571,7 @@
         "product-features",
         "storefront"
       ],
-      "tokenBudget": 1127,
+      "tokenBudget": 1131,
       "degree": 4,
       "exports": [
         "CommerceProductFeatures"
@@ -2589,7 +2697,7 @@
         "ratings",
         "reviews"
       ],
-      "tokenBudget": 925,
+      "tokenBudget": 957,
       "degree": 8,
       "exports": [
         "CommerceReviews"
@@ -2620,13 +2728,17 @@
         "store-nav",
         "storefront"
       ],
-      "tokenBudget": 1031,
+      "tokenBudget": 1424,
       "degree": 6,
       "exports": [
-        "CommerceStoreNav"
+        "CommerceStoreNav",
+        "isInsideLink",
+        "useMobileMenu"
       ],
       "exportPaths": {
-        "CommerceStoreNav": "ui/commerce-store-nav"
+        "CommerceStoreNav": "ui/commerce-store-nav",
+        "isInsideLink": "_shared/mobile-menu",
+        "useMobileMenu": "_shared/mobile-menu"
       }
     },
     {
@@ -2652,7 +2764,7 @@
         "marketing",
         "media"
       ],
-      "tokenBudget": 2188,
+      "tokenBudget": 2227,
       "degree": 8,
       "exports": [
         "CompareSlider"
@@ -2683,7 +2795,7 @@
         "feature-matrix",
         "vocabulary"
       ],
-      "tokenBudget": 1455,
+      "tokenBudget": 1824,
       "degree": 8,
       "exports": [
         "CompareTable"
@@ -2714,7 +2826,7 @@
         "chat",
         "form"
       ],
-      "tokenBudget": 786,
+      "tokenBudget": 1123,
       "degree": 18,
       "exports": [
         "Composer"
@@ -2749,7 +2861,7 @@
         "history",
         "preview"
       ],
-      "tokenBudget": 6642,
+      "tokenBudget": 7645,
       "degree": 15,
       "exports": [
         "Button",
@@ -2757,7 +2869,9 @@
         "Confirmation",
         "Label",
         "Textarea",
-        "buttonVariants"
+        "buttonVariants",
+        "fieldTextSize",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -2765,7 +2879,9 @@
         "Confirmation": "ui/confirmation",
         "Label": "ui/label",
         "Textarea": "ui/textarea",
-        "buttonVariants": "ui/button"
+        "buttonVariants": "ui/button",
+        "fieldTextSize": "_shared/field-text-size",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -2822,7 +2938,7 @@
         "cost",
         "warning"
       ],
-      "tokenBudget": 2104,
+      "tokenBudget": 2109,
       "degree": 9,
       "exports": [
         "ContextMeter"
@@ -2847,7 +2963,7 @@
         "right-click"
       ],
       "compositionTags": [],
-      "tokenBudget": 1678,
+      "tokenBudget": 1701,
       "degree": 3,
       "exports": [
         "ContextMenu",
@@ -2903,7 +3019,7 @@
         "shell",
         "streaming"
       ],
-      "tokenBudget": 5809,
+      "tokenBudget": 6645,
       "degree": 13,
       "exports": [
         "Citation",
@@ -2956,7 +3072,7 @@
         "icon-only",
         "share"
       ],
-      "tokenBudget": 2486,
+      "tokenBudget": 2641,
       "degree": 11,
       "exports": [
         "Button",
@@ -2986,7 +3102,7 @@
         "wrapper"
       ],
       "compositionTags": [],
-      "tokenBudget": 730,
+      "tokenBudget": 735,
       "degree": 7,
       "importPath": "@hex-core/motion"
     },
@@ -3013,7 +3129,7 @@
         "detail-page",
         "summary"
       ],
-      "tokenBudget": 1043,
+      "tokenBudget": 1063,
       "degree": 12,
       "exports": [
         "DataList",
@@ -3045,7 +3161,7 @@
         "tanstack"
       ],
       "compositionTags": [],
-      "tokenBudget": 5075,
+      "tokenBudget": 5300,
       "degree": 16,
       "exports": [
         "DataTable",
@@ -3109,7 +3225,7 @@
         "i18n",
         "validation"
       ],
-      "tokenBudget": 6178,
+      "tokenBudget": 6591,
       "degree": 14,
       "exports": [
         "DateField",
@@ -3147,23 +3263,27 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 3053,
-      "degree": 20,
+      "tokenBudget": 5172,
+      "degree": 21,
       "exports": [
+        "Button",
         "Calendar",
         "DatePicker",
         "Popover",
         "PopoverAnchor",
         "PopoverContent",
-        "PopoverTrigger"
+        "PopoverTrigger",
+        "buttonVariants"
       ],
       "exportPaths": {
+        "Button": "ui/button",
         "Calendar": "ui/calendar",
         "DatePicker": "ui/date-picker",
         "Popover": "ui/popover",
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
-        "PopoverTrigger": "ui/popover"
+        "PopoverTrigger": "ui/popover",
+        "buttonVariants": "ui/button"
       }
     },
     {
@@ -3192,7 +3312,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 9931,
+      "tokenBudget": 10530,
       "degree": 19,
       "exports": [
         "Button",
@@ -3200,7 +3320,6 @@
         "DateFormInput",
         "DateRangePicker",
         "DateSegmentInput",
-        "DateTriggerButton",
         "Popover",
         "PopoverAnchor",
         "PopoverContent",
@@ -3213,6 +3332,7 @@
         "readDirection",
         "readFieldLabel",
         "useDateState",
+        "useDateTrigger",
         "useFormReset"
       ],
       "exportPaths": {
@@ -3221,7 +3341,6 @@
         "DateFormInput": "_shared/date-control",
         "DateRangePicker": "ui/date-range-picker",
         "DateSegmentInput": "_shared/date-control",
-        "DateTriggerButton": "_shared/date-popover",
         "Popover": "ui/popover",
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
@@ -3234,6 +3353,7 @@
         "readDirection": "_shared/date-popover",
         "readFieldLabel": "_shared/field-label",
         "useDateState": "_shared/date-control",
+        "useDateTrigger": "_shared/date-popover",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -3261,7 +3381,7 @@
         "form",
         "validation"
       ],
-      "tokenBudget": 10259,
+      "tokenBudget": 11391,
       "degree": 18,
       "exports": [
         "Button",
@@ -3269,7 +3389,6 @@
         "DateFormInput",
         "DateSegmentInput",
         "DateTimePicker",
-        "DateTriggerButton",
         "Popover",
         "PopoverAnchor",
         "PopoverContent",
@@ -3282,6 +3401,7 @@
         "readDirection",
         "readFieldLabel",
         "useDateState",
+        "useDateTrigger",
         "useFormReset"
       ],
       "exportPaths": {
@@ -3290,7 +3410,6 @@
         "DateFormInput": "_shared/date-control",
         "DateSegmentInput": "_shared/date-control",
         "DateTimePicker": "ui/date-time-picker",
-        "DateTriggerButton": "_shared/date-popover",
         "Popover": "ui/popover",
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
@@ -3303,6 +3422,7 @@
         "readDirection": "_shared/date-popover",
         "readFieldLabel": "_shared/field-label",
         "useDateState": "_shared/date-control",
+        "useDateTrigger": "_shared/date-popover",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -3327,7 +3447,7 @@
         "srs",
         "vocabulary"
       ],
-      "tokenBudget": 2602,
+      "tokenBudget": 3233,
       "degree": 11,
       "exports": [
         "Deck",
@@ -3362,7 +3482,7 @@
         "taxonomy",
         "vertical"
       ],
-      "tokenBudget": 1912,
+      "tokenBudget": 2564,
       "degree": 9,
       "exports": [
         "Dendrogram"
@@ -3393,7 +3513,7 @@
         "diagram",
         "flowchart"
       ],
-      "tokenBudget": 1883,
+      "tokenBudget": 1900,
       "degree": 13,
       "exports": [
         "Diagram"
@@ -3424,7 +3544,7 @@
         "form",
         "form-action"
       ],
-      "tokenBudget": 1454,
+      "tokenBudget": 1485,
       "degree": 30,
       "exports": [
         "Dialog",
@@ -3474,7 +3594,7 @@
         "layout",
         "rtl"
       ],
-      "tokenBudget": 393,
+      "tokenBudget": 398,
       "degree": 5,
       "exports": [
         "DirectionProvider",
@@ -3509,7 +3629,7 @@
         "list",
         "row"
       ],
-      "tokenBudget": 1631,
+      "tokenBudget": 1859,
       "degree": 10,
       "exports": [
         "DndProvider",
@@ -3545,7 +3665,7 @@
         "vaul"
       ],
       "compositionTags": [],
-      "tokenBudget": 920,
+      "tokenBudget": 1082,
       "degree": 7,
       "exports": [
         "Drawer",
@@ -3589,7 +3709,7 @@
         "overflow"
       ],
       "compositionTags": [],
-      "tokenBudget": 1808,
+      "tokenBudget": 2359,
       "degree": 22,
       "exports": [
         "DropdownMenu",
@@ -3604,6 +3724,8 @@
         "DropdownMenuSeparator",
         "DropdownMenuShortcut",
         "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
         "DropdownMenuTrigger"
       ],
       "exportPaths": {
@@ -3619,6 +3741,8 @@
         "DropdownMenuSeparator": "ui/dropdown-menu",
         "DropdownMenuShortcut": "ui/dropdown-menu",
         "DropdownMenuSub": "ui/dropdown-menu",
+        "DropdownMenuSubContent": "ui/dropdown-menu",
+        "DropdownMenuSubTrigger": "ui/dropdown-menu",
         "DropdownMenuTrigger": "ui/dropdown-menu"
       }
     },
@@ -3638,7 +3762,7 @@
         "input"
       ],
       "compositionTags": [],
-      "tokenBudget": 2281,
+      "tokenBudget": 2494,
       "degree": 5,
       "exports": [
         "Dropzone"
@@ -3668,17 +3792,23 @@
         "edit-in-place",
         "settings"
       ],
-      "tokenBudget": 2940,
+      "tokenBudget": 3894,
       "degree": 7,
       "exports": [
         "Editable",
         "Input",
-        "useFormReset"
+        "fieldTextSize",
+        "isImeKey",
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Editable": "ui/editable",
         "Input": "ui/input",
-        "useFormReset": "_shared/use-form-reset"
+        "fieldTextSize": "_shared/field-text-size",
+        "isImeKey": "_shared/is-ime-key",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -3705,7 +3835,7 @@
         "with-action",
         "zero-state"
       ],
-      "tokenBudget": 1155,
+      "tokenBudget": 1165,
       "degree": 19,
       "exports": [
         "Empty",
@@ -3739,7 +3869,7 @@
         "retry",
         "sync-failure"
       ],
-      "tokenBudget": 833,
+      "tokenBudget": 838,
       "degree": 12,
       "exports": [
         "ErrorState",
@@ -3793,7 +3923,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 2715,
+      "tokenBudget": 3837,
       "degree": 19,
       "exports": [
         "Field",
@@ -3802,7 +3932,9 @@
         "FieldError",
         "FieldLabel",
         "Input",
-        "useFormReset"
+        "fieldTextSize",
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Field": "ui/field",
@@ -3811,7 +3943,9 @@
         "FieldError": "ui/field",
         "FieldLabel": "ui/field",
         "Input": "ui/input",
-        "useFormReset": "_shared/use-form-reset"
+        "fieldTextSize": "_shared/field-text-size",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -3834,7 +3968,7 @@
         "checkout",
         "form"
       ],
-      "tokenBudget": 682,
+      "tokenBudget": 683,
       "degree": 9,
       "exports": [
         "Fieldset",
@@ -3864,7 +3998,7 @@
         "tree"
       ],
       "compositionTags": [],
-      "tokenBudget": 3485,
+      "tokenBudget": 3566,
       "degree": 6,
       "exports": [
         "FileTree"
@@ -3895,7 +4029,7 @@
         "qa",
         "study"
       ],
-      "tokenBudget": 1016,
+      "tokenBudget": 1616,
       "degree": 13,
       "exports": [
         "Flashcard"
@@ -3926,7 +4060,7 @@
         "mobile",
         "primary-action"
       ],
-      "tokenBudget": 4283,
+      "tokenBudget": 5158,
       "degree": 9,
       "exports": [
         "Button",
@@ -3942,6 +4076,8 @@
         "DropdownMenuSeparator",
         "DropdownMenuShortcut",
         "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
         "DropdownMenuTrigger",
         "FloatingActionButton",
         "FloatingActionMenu",
@@ -3962,6 +4098,8 @@
         "DropdownMenuSeparator": "ui/dropdown-menu",
         "DropdownMenuShortcut": "ui/dropdown-menu",
         "DropdownMenuSub": "ui/dropdown-menu",
+        "DropdownMenuSubContent": "ui/dropdown-menu",
+        "DropdownMenuSubTrigger": "ui/dropdown-menu",
         "DropdownMenuTrigger": "ui/dropdown-menu",
         "FloatingActionButton": "ui/floating-action-button",
         "FloatingActionMenu": "ui/floating-action-button",
@@ -3992,7 +4130,7 @@
         "notes",
         "window"
       ],
-      "tokenBudget": 4821,
+      "tokenBudget": 4926,
       "degree": 10,
       "exports": [
         "FloatingPanel",
@@ -4029,7 +4167,7 @@
         "horizontal",
         "pipeline"
       ],
-      "tokenBudget": 3643,
+      "tokenBudget": 4092,
       "degree": 9,
       "exports": [
         "Flowchart"
@@ -4061,7 +4199,7 @@
         "inline-edit",
         "keyboard"
       ],
-      "tokenBudget": 1938,
+      "tokenBudget": 2151,
       "degree": 10,
       "exports": [
         "FocusTrap"
@@ -4087,7 +4225,7 @@
         "zod"
       ],
       "compositionTags": [],
-      "tokenBudget": 1349,
+      "tokenBudget": 1648,
       "degree": 36,
       "exports": [
         "Form",
@@ -4134,7 +4272,7 @@
         "interactive",
         "stages"
       ],
-      "tokenBudget": 1677,
+      "tokenBudget": 1698,
       "degree": 10,
       "exports": [
         "Funnel"
@@ -4166,7 +4304,7 @@
         "schedule",
         "sprint"
       ],
-      "tokenBudget": 3358,
+      "tokenBudget": 3507,
       "degree": 8,
       "exports": [
         "Gantt"
@@ -4193,7 +4331,7 @@
         "responsive"
       ],
       "compositionTags": [],
-      "tokenBudget": 1469,
+      "tokenBudget": 1479,
       "degree": 13,
       "exports": [
         "Grid",
@@ -4233,7 +4371,7 @@
         "results",
         "search"
       ],
-      "tokenBudget": 786,
+      "tokenBudget": 780,
       "degree": 6,
       "exports": [
         "Highlight"
@@ -4258,7 +4396,7 @@
         "rich-tooltip"
       ],
       "compositionTags": [],
-      "tokenBudget": 383,
+      "tokenBudget": 399,
       "degree": 4,
       "exports": [
         "HoverCard",
@@ -4295,13 +4433,15 @@
         "empty-state",
         "media"
       ],
-      "tokenBudget": 1455,
+      "tokenBudget": 1898,
       "degree": 5,
       "exports": [
-        "Image"
+        "Image",
+        "useMergedRef"
       ],
       "exportPaths": {
-        "Image": "ui/image"
+        "Image": "ui/image",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -4325,7 +4465,7 @@
         "code",
         "image-occlusion"
       ],
-      "tokenBudget": 1271,
+      "tokenBudget": 1292,
       "degree": 9,
       "exports": [
         "ImageOcclusion"
@@ -4358,7 +4498,7 @@
         "status",
         "toolbar"
       ],
-      "tokenBudget": 1174,
+      "tokenBudget": 1186,
       "degree": 11,
       "exports": [
         "Indicator"
@@ -4393,7 +4533,7 @@
         "sources",
         "streaming"
       ],
-      "tokenBudget": 1120,
+      "tokenBudget": 1169,
       "degree": 8,
       "exports": [
         "InlineCitation"
@@ -4423,7 +4563,7 @@
         "docs",
         "heading"
       ],
-      "tokenBudget": 206,
+      "tokenBudget": 211,
       "degree": 9,
       "exports": [
         "InlineCode"
@@ -4449,13 +4589,15 @@
         "text-field"
       ],
       "compositionTags": [],
-      "tokenBudget": 337,
+      "tokenBudget": 640,
       "degree": 68,
       "exports": [
-        "Input"
+        "Input",
+        "fieldTextSize"
       ],
       "exportPaths": {
-        "Input": "ui/input"
+        "Input": "ui/input",
+        "fieldTextSize": "_shared/field-text-size"
       },
       "hub": true
     },
@@ -4480,7 +4622,7 @@
         "form",
         "with-action"
       ],
-      "tokenBudget": 3430,
+      "tokenBudget": 3964,
       "degree": 14,
       "exports": [
         "Button",
@@ -4492,7 +4634,9 @@
         "InputGroupText",
         "InputGroupTextarea",
         "Textarea",
-        "buttonVariants"
+        "buttonVariants",
+        "fieldTextSize",
+        "inputGroupInputClasses"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -4504,7 +4648,9 @@
         "InputGroupText": "ui/input-group",
         "InputGroupTextarea": "ui/input-group",
         "Textarea": "ui/textarea",
-        "buttonVariants": "ui/button"
+        "buttonVariants": "ui/button",
+        "fieldTextSize": "_shared/field-text-size",
+        "inputGroupInputClasses": "ui/input-group"
       }
     },
     {
@@ -4525,19 +4671,23 @@
         "verification"
       ],
       "compositionTags": [],
-      "tokenBudget": 864,
+      "tokenBudget": 2027,
       "degree": 11,
       "exports": [
         "InputOTP",
         "InputOTPGroup",
         "InputOTPSeparator",
-        "InputOTPSlot"
+        "InputOTPSlot",
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "InputOTP": "ui/input-otp",
         "InputOTPGroup": "ui/input-otp",
         "InputOTPSeparator": "ui/input-otp",
-        "InputOTPSlot": "ui/input-otp"
+        "InputOTPSlot": "ui/input-otp",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -4564,7 +4714,7 @@
         "projects",
         "settings"
       ],
-      "tokenBudget": 2664,
+      "tokenBudget": 2694,
       "degree": 12,
       "exports": [
         "Item",
@@ -4612,21 +4762,33 @@
         "dnd",
         "kanban"
       ],
-      "tokenBudget": 2231,
+      "tokenBudget": 3946,
       "degree": 7,
       "exports": [
+        "DndProvider",
         "Kanban",
         "KanbanCard",
         "KanbanColumn",
+        "SortableList",
         "findColumnIdForCard",
-        "moveCard"
+        "horizontalListSortingStrategy",
+        "moveCard",
+        "rectSortingStrategy",
+        "useSortableItem",
+        "verticalListSortingStrategy"
       ],
       "exportPaths": {
+        "DndProvider": "ui/dnd",
         "Kanban": "ui/kanban",
         "KanbanCard": "ui/kanban",
         "KanbanColumn": "ui/kanban",
+        "SortableList": "ui/dnd",
         "findColumnIdForCard": "ui/kanban",
-        "moveCard": "ui/kanban"
+        "horizontalListSortingStrategy": "ui/dnd",
+        "moveCard": "ui/kanban",
+        "rectSortingStrategy": "ui/dnd",
+        "useSortableItem": "ui/dnd",
+        "verticalListSortingStrategy": "ui/dnd"
       }
     },
     {
@@ -4651,7 +4813,7 @@
         "help",
         "shortcut"
       ],
-      "tokenBudget": 1003,
+      "tokenBudget": 1013,
       "degree": 8,
       "exports": [
         "Kbd",
@@ -4711,7 +4873,7 @@
         "grid",
         "routing"
       ],
-      "tokenBudget": 7060,
+      "tokenBudget": 7291,
       "degree": 12,
       "exports": [
         "Button",
@@ -4770,7 +4932,7 @@
         "reference",
         "router"
       ],
-      "tokenBudget": 1154,
+      "tokenBudget": 1159,
       "degree": 10,
       "exports": [
         "Link"
@@ -4802,19 +4964,21 @@
         "multi-select",
         "single-answer"
       ],
-      "tokenBudget": 2483,
+      "tokenBudget": 2966,
       "degree": 12,
       "exports": [
         "Listbox",
         "ListboxGroup",
         "ListboxItem",
-        "useFormReset"
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Listbox": "ui/listbox",
         "ListboxGroup": "ui/listbox",
         "ListboxItem": "ui/listbox",
-        "useFormReset": "_shared/use-form-reset"
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -4840,7 +5004,7 @@
         "table",
         "widget"
       ],
-      "tokenBudget": 1096,
+      "tokenBudget": 1107,
       "degree": 15,
       "exports": [
         "Loading",
@@ -4874,7 +5038,7 @@
         "chat",
         "loading"
       ],
-      "tokenBudget": 711,
+      "tokenBudget": 732,
       "degree": 8,
       "exports": [
         "LoadingIndicator",
@@ -4909,7 +5073,7 @@
         "loading",
         "refresh"
       ],
-      "tokenBudget": 1870,
+      "tokenBudget": 1919,
       "degree": 9,
       "exports": [
         "Loading",
@@ -4951,7 +5115,7 @@
         "streaming",
         "tool-use"
       ],
-      "tokenBudget": 12732,
+      "tokenBudget": 15396,
       "degree": 27,
       "exports": [
         "Citation",
@@ -4964,6 +5128,8 @@
         "Sources",
         "ToolCall",
         "closeUnterminated",
+        "rehypeCloseSlots",
+        "rehypeLiftSlots",
         "remarkAdmonitions"
       ],
       "exportPaths": {
@@ -4977,6 +5143,8 @@
         "Sources": "ui/sources",
         "ToolCall": "ui/tool-call",
         "closeUnterminated": "ui/markdown",
+        "rehypeCloseSlots": "ui/rehype-slots",
+        "rehypeLiftSlots": "ui/rehype-slots",
         "remarkAdmonitions": "ui/remark-admonitions"
       }
     },
@@ -5007,7 +5175,7 @@
         "note",
         "status"
       ],
-      "tokenBudget": 1454,
+      "tokenBudget": 1459,
       "degree": 10,
       "exports": [
         "Marker"
@@ -5131,7 +5299,7 @@
         "marketing",
         "panel"
       ],
-      "tokenBudget": 537,
+      "tokenBudget": 535,
       "degree": 16,
       "exports": [
         "MarketingCta"
@@ -5162,7 +5330,7 @@
         "landing",
         "marketing"
       ],
-      "tokenBudget": 1473,
+      "tokenBudget": 1513,
       "degree": 6,
       "exports": [
         "Accordion",
@@ -5263,13 +5431,17 @@
         "marketing",
         "navigation"
       ],
-      "tokenBudget": 951,
+      "tokenBudget": 1346,
       "degree": 13,
       "exports": [
-        "MarketingHeader"
+        "MarketingHeader",
+        "isInsideLink",
+        "useMobileMenu"
       ],
       "exportPaths": {
-        "MarketingHeader": "ui/marketing-header"
+        "MarketingHeader": "ui/marketing-header",
+        "isInsideLink": "_shared/mobile-menu",
+        "useMobileMenu": "_shared/mobile-menu"
       }
     },
     {
@@ -5509,7 +5681,7 @@
         "wrapper"
       ],
       "compositionTags": [],
-      "tokenBudget": 588,
+      "tokenBudget": 593,
       "degree": 2,
       "importPath": "@hex-core/motion"
     },
@@ -5534,16 +5706,20 @@
         "checkout",
         "form"
       ],
-      "tokenBudget": 3303,
+      "tokenBudget": 3902,
       "degree": 12,
       "exports": [
         "Input",
         "MaskInput",
+        "fieldTextSize",
+        "toAsciiDigits",
         "useFormReset"
       ],
       "exportPaths": {
         "Input": "ui/input",
         "MaskInput": "ui/mask-input",
+        "fieldTextSize": "_shared/field-text-size",
+        "toAsciiDigits": "_shared/ascii-digits",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -5568,7 +5744,7 @@
         "gallery",
         "list"
       ],
-      "tokenBudget": 1263,
+      "tokenBudget": 1273,
       "degree": 8,
       "exports": [
         "Masonry",
@@ -5603,7 +5779,7 @@
         "ml",
         "trade-flow"
       ],
-      "tokenBudget": 1915,
+      "tokenBudget": 2176,
       "degree": 7,
       "exports": [
         "Matrix"
@@ -5636,7 +5812,7 @@
         "form",
         "people"
       ],
-      "tokenBudget": 5478,
+      "tokenBudget": 5891,
       "degree": 11,
       "exports": [
         "Mentions",
@@ -5645,6 +5821,7 @@
         "PopoverContent",
         "PopoverTrigger",
         "Textarea",
+        "fieldTextSize",
         "parseMentions",
         "useFormReset"
       ],
@@ -5655,6 +5832,7 @@
         "PopoverContent": "ui/popover",
         "PopoverTrigger": "ui/popover",
         "Textarea": "ui/textarea",
+        "fieldTextSize": "_shared/field-text-size",
         "parseMentions": "ui/mentions",
         "useFormReset": "_shared/use-form-reset"
       }
@@ -5676,7 +5854,7 @@
         "navigation"
       ],
       "compositionTags": [],
-      "tokenBudget": 1450,
+      "tokenBudget": 1471,
       "degree": 7,
       "exports": [
         "Menubar",
@@ -5723,11 +5901,12 @@
       ],
       "compositionTags": [
         "agent",
+        "avatar",
         "chat",
         "tool-use",
         "turns"
       ],
-      "tokenBudget": 685,
+      "tokenBudget": 746,
       "degree": 29,
       "exports": [
         "Message",
@@ -5791,7 +5970,7 @@
         "feedback",
         "markdown"
       ],
-      "tokenBudget": 2959,
+      "tokenBudget": 3240,
       "degree": 8,
       "exports": [
         "Message",
@@ -5824,7 +6003,7 @@
         "chat",
         "scroll"
       ],
-      "tokenBudget": 474,
+      "tokenBudget": 873,
       "degree": 11,
       "exports": [
         "MessageList"
@@ -5858,7 +6037,7 @@
         "status",
         "validation"
       ],
-      "tokenBudget": 1471,
+      "tokenBudget": 1524,
       "degree": 11,
       "exports": [
         "Meter",
@@ -5893,7 +6072,7 @@
         "mind-map",
         "radial"
       ],
-      "tokenBudget": 1854,
+      "tokenBudget": 2620,
       "degree": 11,
       "exports": [
         "MindMap"
@@ -5928,7 +6107,7 @@
         "popover",
         "report"
       ],
-      "tokenBudget": 6558,
+      "tokenBudget": 6589,
       "degree": 14,
       "exports": [
         "DateFormInput",
@@ -5966,7 +6145,7 @@
         "waapi"
       ],
       "compositionTags": [],
-      "tokenBudget": 808,
+      "tokenBudget": 859,
       "degree": 41,
       "importPath": "@hex-core/motion",
       "hub": true
@@ -6031,7 +6210,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 5517,
+      "tokenBudget": 6653,
       "degree": 22,
       "exports": [
         "Command",
@@ -6057,7 +6236,10 @@
         "Popover",
         "PopoverAnchor",
         "PopoverContent",
-        "PopoverTrigger"
+        "PopoverTrigger",
+        "filterByLabel",
+        "itemKey",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Command": "ui/command",
@@ -6083,7 +6265,10 @@
         "Popover": "ui/popover",
         "PopoverAnchor": "ui/popover",
         "PopoverContent": "ui/popover",
-        "PopoverTrigger": "ui/popover"
+        "PopoverTrigger": "ui/popover",
+        "filterByLabel": "_shared/command-options",
+        "itemKey": "_shared/command-options",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -6227,7 +6412,7 @@
         "overlay",
         "share"
       ],
-      "tokenBudget": 1237,
+      "tokenBudget": 1377,
       "degree": 5,
       "exports": [
         "BottomSheet",
@@ -6311,7 +6496,7 @@
         "settings",
         "surface"
       ],
-      "tokenBudget": 1378,
+      "tokenBudget": 1577,
       "degree": 12,
       "exports": [
         "Card",
@@ -6391,8 +6576,8 @@
         "screen",
         "streaming"
       ],
-      "tokenBudget": 1464,
-      "degree": 5,
+      "tokenBudget": 1663,
+      "degree": 6,
       "exports": [
         "Composer",
         "Text",
@@ -6537,7 +6722,7 @@
         "document",
         "streaming"
       ],
-      "tokenBudget": 3255,
+      "tokenBudget": 3556,
       "degree": 6,
       "exports": [
         "Markdown",
@@ -6924,8 +7109,8 @@
         "screen-header",
         "truncate"
       ],
-      "tokenBudget": 654,
-      "degree": 31,
+      "tokenBudget": 853,
+      "degree": 32,
       "exports": [
         "Text",
         "textVariants"
@@ -6993,7 +7178,7 @@
         "error",
         "streaming"
       ],
-      "tokenBudget": 1880,
+      "tokenBudget": 2079,
       "degree": 6,
       "exports": [
         "Text",
@@ -7058,7 +7243,7 @@
         "site"
       ],
       "compositionTags": [],
-      "tokenBudget": 1406,
+      "tokenBudget": 1417,
       "degree": 16,
       "exports": [
         "NavigationMenu",
@@ -7105,17 +7290,21 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 2699,
+      "tokenBudget": 3455,
       "degree": 11,
       "exports": [
         "Input",
         "NumberField",
-        "useFormReset"
+        "fieldTextSize",
+        "useFormReset",
+        "useMergedRef"
       ],
       "exportPaths": {
         "Input": "ui/input",
         "NumberField": "ui/number-field",
-        "useFormReset": "_shared/use-form-reset"
+        "fieldTextSize": "_shared/field-text-size",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -7145,7 +7334,7 @@
         "price",
         "upload"
       ],
-      "tokenBudget": 1458,
+      "tokenBudget": 1463,
       "degree": 7,
       "exports": [
         "NumberFormatter",
@@ -7179,7 +7368,7 @@
         "org-chart",
         "people"
       ],
-      "tokenBudget": 2296,
+      "tokenBudget": 3181,
       "degree": 10,
       "exports": [
         "OrgChart"
@@ -7213,7 +7402,7 @@
         "tags",
         "toolbar"
       ],
-      "tokenBudget": 2275,
+      "tokenBudget": 2330,
       "degree": 10,
       "exports": [
         "OverflowList",
@@ -7269,7 +7458,7 @@
         "pagination"
       ],
       "compositionTags": [],
-      "tokenBudget": 1928,
+      "tokenBudget": 1948,
       "degree": 10,
       "exports": [
         "Pagination",
@@ -7336,16 +7525,18 @@
         "sign-in",
         "sign-up"
       ],
-      "tokenBudget": 2303,
+      "tokenBudget": 2617,
       "degree": 8,
       "exports": [
         "Input",
         "PasswordField",
+        "fieldTextSize",
         "useFormReset"
       ],
       "exportPaths": {
         "Input": "ui/input",
         "PasswordField": "ui/password-field",
+        "fieldTextSize": "_shared/field-text-size",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -7370,7 +7561,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 7270,
+      "tokenBudget": 8389,
       "degree": 10,
       "exports": [
         "Button",
@@ -7385,6 +7576,9 @@
         "PhoneInput",
         "Textarea",
         "buttonVariants",
+        "fieldTextSize",
+        "inputGroupInputClasses",
+        "toAsciiDigits",
         "useFormReset"
       ],
       "exportPaths": {
@@ -7400,6 +7594,9 @@
         "PhoneInput": "ui/phone-input",
         "Textarea": "ui/textarea",
         "buttonVariants": "ui/button",
+        "fieldTextSize": "_shared/field-text-size",
+        "inputGroupInputClasses": "ui/input-group",
+        "toAsciiDigits": "_shared/ascii-digits",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -7427,7 +7624,7 @@
         "read-only",
         "task"
       ],
-      "tokenBudget": 2375,
+      "tokenBudget": 2528,
       "degree": 9,
       "exports": [
         "Button",
@@ -7465,7 +7662,7 @@
         "popover",
         "table"
       ],
-      "tokenBudget": 2956,
+      "tokenBudget": 3127,
       "degree": 11,
       "exports": [
         "Button",
@@ -7503,8 +7700,8 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 399,
-      "degree": 37,
+      "tokenBudget": 415,
+      "degree": 38,
       "exports": [
         "Popover",
         "PopoverAnchor",
@@ -7565,7 +7762,7 @@
         "unmount"
       ],
       "compositionTags": [],
-      "tokenBudget": 436,
+      "tokenBudget": 438,
       "degree": 7,
       "importPath": "@hex-core/motion"
     },
@@ -7586,7 +7783,7 @@
         "progress"
       ],
       "compositionTags": [],
-      "tokenBudget": 313,
+      "tokenBudget": 399,
       "degree": 24,
       "exports": [
         "Progress"
@@ -7618,7 +7815,7 @@
         "onboarding",
         "status"
       ],
-      "tokenBudget": 1172,
+      "tokenBudget": 1177,
       "degree": 11,
       "exports": [
         "ProgressCircle"
@@ -7670,7 +7867,7 @@
         "pyramid",
         "rank"
       ],
-      "tokenBudget": 1906,
+      "tokenBudget": 1951,
       "degree": 6,
       "exports": [
         "Pyramid"
@@ -7701,7 +7898,7 @@
         "onboarding",
         "share"
       ],
-      "tokenBudget": 1476,
+      "tokenBudget": 1481,
       "degree": 6,
       "exports": [
         "QrCode"
@@ -7737,7 +7934,7 @@
         "settings",
         "tool-use"
       ],
-      "tokenBudget": 11087,
+      "tokenBudget": 12256,
       "degree": 16,
       "exports": [
         "Button",
@@ -7748,7 +7945,9 @@
         "RadioGroupItem",
         "Textarea",
         "buttonVariants",
-        "parseQuestionnaire"
+        "fieldTextSize",
+        "parseQuestionnaire",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -7759,7 +7958,9 @@
         "RadioGroupItem": "ui/radio-group",
         "Textarea": "ui/textarea",
         "buttonVariants": "ui/button",
-        "parseQuestionnaire": "ui/questionnaire"
+        "fieldTextSize": "_shared/field-text-size",
+        "parseQuestionnaire": "ui/questionnaire",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -7784,7 +7985,7 @@
         "quiz",
         "single-answer"
       ],
-      "tokenBudget": 1673,
+      "tokenBudget": 1930,
       "degree": 15,
       "exports": [
         "Quiz"
@@ -7817,21 +8018,25 @@
         "pricing",
         "single-answer"
       ],
-      "tokenBudget": 2526,
+      "tokenBudget": 3563,
       "degree": 10,
       "exports": [
         "RadioCard",
         "RadioCardGroup",
         "RadioGroup",
         "RadioGroupItem",
-        "useFormReset"
+        "useFormReset",
+        "useMergedRef",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "RadioCard": "ui/radio-card",
         "RadioCardGroup": "ui/radio-card",
         "RadioGroup": "ui/radio-group",
         "RadioGroupItem": "ui/radio-group",
-        "useFormReset": "_shared/use-form-reset"
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -7851,15 +8056,17 @@
         "radio-group"
       ],
       "compositionTags": [],
-      "tokenBudget": 474,
+      "tokenBudget": 1077,
       "degree": 27,
       "exports": [
         "RadioGroup",
-        "RadioGroupItem"
+        "RadioGroupItem",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "RadioGroup": "ui/radio-group",
-        "RadioGroupItem": "ui/radio-group"
+        "RadioGroupItem": "ui/radio-group",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -7886,7 +8093,7 @@
         "read-only",
         "reviews"
       ],
-      "tokenBudget": 3063,
+      "tokenBudget": 3159,
       "degree": 9,
       "exports": [
         "Rating",
@@ -7921,7 +8128,7 @@
         "anthropic",
         "reasoning"
       ],
-      "tokenBudget": 1007,
+      "tokenBudget": 1013,
       "degree": 10,
       "exports": [
         "Collapsible",
@@ -8013,7 +8220,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 11348,
+      "tokenBudget": 12353,
       "degree": 14,
       "exports": [
         "Button",
@@ -8030,7 +8237,9 @@
         "ToolbarToggleGroup",
         "ToolbarToggleItem",
         "buttonVariants",
-        "toolbarVariants"
+        "fieldTextSize",
+        "toolbarVariants",
+        "useFormReset"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -8047,7 +8256,9 @@
         "ToolbarToggleGroup": "ui/toolbar",
         "ToolbarToggleItem": "ui/toolbar",
         "buttonVariants": "ui/button",
-        "toolbarVariants": "ui/toolbar"
+        "fieldTextSize": "_shared/field-text-size",
+        "toolbarVariants": "ui/toolbar",
+        "useFormReset": "_shared/use-form-reset"
       }
     },
     {
@@ -8074,7 +8285,7 @@
         "sankey",
         "tooltip"
       ],
-      "tokenBudget": 2631,
+      "tokenBudget": 3106,
       "degree": 12,
       "exports": [
         "Sankey"
@@ -8151,7 +8362,7 @@
         "dashboard",
         "dialog"
       ],
-      "tokenBudget": 12918,
+      "tokenBudget": 13627,
       "degree": 17,
       "exports": [
         "Button",
@@ -8169,8 +8380,10 @@
         "minuteOfDay",
         "monthWeeks",
         "slotRange",
+        "startOfDay",
         "toggleVariants",
-        "weekDays"
+        "weekDays",
+        "weekStart"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -8188,8 +8401,10 @@
         "minuteOfDay": "ui/schedule-layout",
         "monthWeeks": "ui/schedule-layout",
         "slotRange": "ui/schedule-layout",
+        "startOfDay": "ui/schedule-layout",
         "toggleVariants": "ui/toggle",
-        "weekDays": "ui/schedule-layout"
+        "weekDays": "ui/schedule-layout",
+        "weekStart": "ui/schedule-layout"
       }
     },
     {
@@ -8209,7 +8424,7 @@
         "scrollbar"
       ],
       "compositionTags": [],
-      "tokenBudget": 622,
+      "tokenBudget": 746,
       "degree": 7,
       "exports": [
         "ScrollArea",
@@ -8243,7 +8458,7 @@
         "list",
         "scroll"
       ],
-      "tokenBudget": 1376,
+      "tokenBudget": 1430,
       "degree": 5,
       "exports": [
         "ScrollShadow"
@@ -8274,16 +8489,20 @@
         "form",
         "search"
       ],
-      "tokenBudget": 2148,
+      "tokenBudget": 2654,
       "degree": 11,
       "exports": [
         "Input",
         "SearchField",
+        "fieldTextSize",
+        "isImeKey",
         "useFormReset"
       ],
       "exportPaths": {
         "Input": "ui/input",
         "SearchField": "ui/search-field",
+        "fieldTextSize": "_shared/field-text-size",
+        "isImeKey": "_shared/is-ime-key",
         "useFormReset": "_shared/use-form-reset"
       }
     },
@@ -8311,7 +8530,7 @@
         "single-answer",
         "toolbar"
       ],
-      "tokenBudget": 2858,
+      "tokenBudget": 3046,
       "degree": 11,
       "exports": [
         "SegmentedControl",
@@ -8344,7 +8563,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 1584,
+      "tokenBudget": 2192,
       "degree": 25,
       "exports": [
         "Select",
@@ -8354,7 +8573,8 @@
         "SelectLabel",
         "SelectSeparator",
         "SelectTrigger",
-        "SelectValue"
+        "SelectValue",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Select": "ui/select",
@@ -8364,7 +8584,8 @@
         "SelectLabel": "ui/select",
         "SelectSeparator": "ui/select",
         "SelectTrigger": "ui/select",
-        "SelectValue": "ui/select"
+        "SelectValue": "ui/select",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -8383,7 +8604,7 @@
         "separator"
       ],
       "compositionTags": [],
-      "tokenBudget": 208,
+      "tokenBudget": 216,
       "degree": 26,
       "exports": [
         "Separator"
@@ -8414,7 +8635,7 @@
         "self-call",
         "sequence"
       ],
-      "tokenBudget": 2688,
+      "tokenBudget": 2960,
       "degree": 7,
       "exports": [
         "Sequence"
@@ -8461,8 +8682,8 @@
         "side-panel"
       ],
       "compositionTags": [],
-      "tokenBudget": 1397,
-      "degree": 9,
+      "tokenBudget": 1408,
+      "degree": 10,
       "exports": [
         "Sheet",
         "SheetClose",
@@ -8556,7 +8777,7 @@
         "sidebar"
       ],
       "compositionTags": [],
-      "tokenBudget": 2125,
+      "tokenBudget": 2807,
       "degree": 8,
       "exports": [
         "Sidebar",
@@ -8566,6 +8787,7 @@
         "SidebarItem",
         "SidebarProvider",
         "SidebarTrigger",
+        "useMergedRef",
         "useSidebar"
       ],
       "exportPaths": {
@@ -8576,6 +8798,7 @@
         "SidebarItem": "ui/sidebar",
         "SidebarProvider": "ui/sidebar",
         "SidebarTrigger": "ui/sidebar",
+        "useMergedRef": "_shared/use-merged-ref",
         "useSidebar": "ui/sidebar"
       }
     },
@@ -8595,7 +8818,7 @@
         "skeleton"
       ],
       "compositionTags": [],
-      "tokenBudget": 113,
+      "tokenBudget": 119,
       "degree": 17,
       "exports": [
         "Skeleton"
@@ -8626,7 +8849,7 @@
         "navigation",
         "search"
       ],
-      "tokenBudget": 584,
+      "tokenBudget": 594,
       "degree": 9,
       "exports": [
         "SKIP_NAV_DEFAULT_ID",
@@ -8685,13 +8908,15 @@
         "settings",
         "with-display"
       ],
-      "tokenBudget": 765,
+      "tokenBudget": 1368,
       "degree": 23,
       "exports": [
-        "Slider"
+        "Slider",
+        "useResetAwareState"
       ],
       "exportPaths": {
-        "Slider": "ui/slider"
+        "Slider": "ui/slider",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -8711,7 +8936,7 @@
         "transient"
       ],
       "compositionTags": [],
-      "tokenBudget": 267,
+      "tokenBudget": 552,
       "degree": 10,
       "exports": [
         "Toaster",
@@ -8745,7 +8970,7 @@
         "sources",
         "streaming"
       ],
-      "tokenBudget": 2001,
+      "tokenBudget": 2040,
       "degree": 10,
       "exports": [
         "Citation",
@@ -8844,7 +9069,7 @@
         "transcription",
         "voice"
       ],
-      "tokenBudget": 2438,
+      "tokenBudget": 2471,
       "degree": 3,
       "exports": [
         "SpeechRecognition"
@@ -8874,7 +9099,7 @@
         "content",
         "controlled"
       ],
-      "tokenBudget": 2444,
+      "tokenBudget": 2825,
       "degree": 8,
       "exports": [
         "Button",
@@ -8969,7 +9194,7 @@
         "metrics",
         "usage"
       ],
-      "tokenBudget": 1476,
+      "tokenBudget": 1491,
       "degree": 11,
       "exports": [
         "Stat",
@@ -9012,7 +9237,7 @@
         "presence",
         "team"
       ],
-      "tokenBudget": 593,
+      "tokenBudget": 620,
       "degree": 9,
       "exports": [
         "Status"
@@ -9038,7 +9263,7 @@
         "wizard"
       ],
       "compositionTags": [],
-      "tokenBudget": 2438,
+      "tokenBudget": 2729,
       "degree": 12,
       "exports": [
         "Stepper"
@@ -9101,7 +9326,7 @@
         "sunburst",
         "value-scaled"
       ],
-      "tokenBudget": 2432,
+      "tokenBudget": 3227,
       "degree": 10,
       "exports": [
         "Sunburst"
@@ -9132,13 +9357,15 @@
         "preference-row",
         "settings"
       ],
-      "tokenBudget": 443,
+      "tokenBudget": 1033,
       "degree": 15,
       "exports": [
-        "Switch"
+        "Switch",
+        "useResetAwareState"
       ],
       "exportPaths": {
-        "Switch": "ui/switch"
+        "Switch": "ui/switch",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -9203,7 +9430,7 @@
         "navigation",
         "sidebar"
       ],
-      "tokenBudget": 2096,
+      "tokenBudget": 2105,
       "degree": 11,
       "exports": [
         "TableOfContents"
@@ -9229,7 +9456,7 @@
         "tabs"
       ],
       "compositionTags": [],
-      "tokenBudget": 568,
+      "tokenBudget": 755,
       "degree": 11,
       "exports": [
         "Tabs",
@@ -9270,7 +9497,7 @@
         "search",
         "status"
       ],
-      "tokenBudget": 1314,
+      "tokenBudget": 1351,
       "degree": 11,
       "exports": [
         "Tag",
@@ -9304,7 +9531,7 @@
         "people",
         "removable"
       ],
-      "tokenBudget": 5590,
+      "tokenBudget": 5947,
       "degree": 9,
       "exports": [
         "Tag",
@@ -9343,7 +9570,7 @@
         "reasoning",
         "task"
       ],
-      "tokenBudget": 2219,
+      "tokenBudget": 2228,
       "degree": 9,
       "exports": [
         "Collapsible",
@@ -9382,7 +9609,7 @@
         "shell",
         "viewer"
       ],
-      "tokenBudget": 2239,
+      "tokenBudget": 2503,
       "degree": 3,
       "exports": [
         "Terminal"
@@ -9408,13 +9635,15 @@
         "textarea"
       ],
       "compositionTags": [],
-      "tokenBudget": 301,
+      "tokenBudget": 604,
       "degree": 20,
       "exports": [
-        "Textarea"
+        "Textarea",
+        "fieldTextSize"
       ],
       "exportPaths": {
-        "Textarea": "ui/textarea"
+        "Textarea": "ui/textarea",
+        "fieldTextSize": "_shared/field-text-size"
       }
     },
     {
@@ -9439,7 +9668,7 @@
         "release",
         "time-axis"
       ],
-      "tokenBudget": 2917,
+      "tokenBudget": 3425,
       "degree": 6,
       "exports": [
         "TimeAxis"
@@ -9464,7 +9693,7 @@
         "time-picker"
       ],
       "compositionTags": [],
-      "tokenBudget": 709,
+      "tokenBudget": 771,
       "degree": 5,
       "exports": [
         "TimePicker"
@@ -9490,7 +9719,7 @@
         "timeline"
       ],
       "compositionTags": [],
-      "tokenBudget": 1151,
+      "tokenBudget": 1162,
       "degree": 11,
       "exports": [
         "Timeline"
@@ -9516,7 +9745,7 @@
         "two-state"
       ],
       "compositionTags": [],
-      "tokenBudget": 534,
+      "tokenBudget": 607,
       "degree": 13,
       "exports": [
         "Toggle",
@@ -9544,7 +9773,7 @@
         "toolbar"
       ],
       "compositionTags": [],
-      "tokenBudget": 965,
+      "tokenBudget": 1038,
       "degree": 16,
       "exports": [
         "Toggle",
@@ -9581,7 +9810,7 @@
         "streaming",
         "tool-use"
       ],
-      "tokenBudget": 1628,
+      "tokenBudget": 1891,
       "degree": 14,
       "exports": [
         "Collapsible",
@@ -9619,7 +9848,7 @@
         "toolbar",
         "vertical"
       ],
-      "tokenBudget": 1380,
+      "tokenBudget": 1416,
       "degree": 15,
       "exports": [
         "Toolbar",
@@ -9657,7 +9886,7 @@
         "tooltip"
       ],
       "compositionTags": [],
-      "tokenBudget": 365,
+      "tokenBudget": 387,
       "degree": 12,
       "exports": [
         "Tooltip",
@@ -9696,7 +9925,7 @@
         "persistence",
         "welcome"
       ],
-      "tokenBudget": 7524,
+      "tokenBudget": 7977,
       "degree": 12,
       "exports": [
         "Button",
@@ -9741,7 +9970,7 @@
         "streaming",
         "trace"
       ],
-      "tokenBudget": 4175,
+      "tokenBudget": 4195,
       "degree": 10,
       "exports": [
         "Trace"
@@ -9766,7 +9995,7 @@
         "track"
       ],
       "compositionTags": [],
-      "tokenBudget": 379,
+      "tokenBudget": 417,
       "degree": 7,
       "importPath": "@hex-core/motion"
     },
@@ -9795,7 +10024,7 @@
         "people",
         "settings"
       ],
-      "tokenBudget": 7691,
+      "tokenBudget": 9292,
       "degree": 13,
       "exports": [
         "Button",
@@ -9806,7 +10035,10 @@
         "ListboxItem",
         "TransferList",
         "buttonVariants",
-        "useFormReset"
+        "fieldTextSize",
+        "useFormReset",
+        "useMergedRef",
+        "useResetAwareState"
       ],
       "exportPaths": {
         "Button": "ui/button",
@@ -9817,7 +10049,10 @@
         "ListboxItem": "ui/listbox",
         "TransferList": "ui/transfer-list",
         "buttonVariants": "ui/button",
-        "useFormReset": "_shared/use-form-reset"
+        "fieldTextSize": "_shared/field-text-size",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref",
+        "useResetAwareState": "_shared/use-reset-aware-state"
       }
     },
     {
@@ -9864,7 +10099,7 @@
         "picker",
         "tree"
       ],
-      "tokenBudget": 6130,
+      "tokenBudget": 7145,
       "degree": 11,
       "exports": [
         "DndProvider",
@@ -9872,6 +10107,7 @@
         "Tree",
         "horizontalListSortingStrategy",
         "rectSortingStrategy",
+        "useMergedRef",
         "useSortableItem",
         "verticalListSortingStrategy"
       ],
@@ -9881,6 +10117,7 @@
         "Tree": "ui/tree",
         "horizontalListSortingStrategy": "ui/dnd",
         "rectSortingStrategy": "ui/dnd",
+        "useMergedRef": "_shared/use-merged-ref",
         "useSortableItem": "ui/dnd",
         "verticalListSortingStrategy": "ui/dnd"
       }
@@ -9908,7 +10145,7 @@
         "tree-map",
         "value-scaled"
       ],
-      "tokenBudget": 1933,
+      "tokenBudget": 2366,
       "degree": 13,
       "exports": [
         "TreeMap"
@@ -9942,7 +10179,7 @@
         "picker",
         "tree"
       ],
-      "tokenBudget": 5945,
+      "tokenBudget": 6104,
       "degree": 12,
       "exports": [
         "Popover",
@@ -9980,7 +10217,7 @@
         "wrapper"
       ],
       "compositionTags": [],
-      "tokenBudget": 659,
+      "tokenBudget": 668,
       "degree": 3,
       "importPath": "@hex-core/motion"
     },
@@ -10012,7 +10249,7 @@
         "page-header",
         "settings"
       ],
-      "tokenBudget": 2523,
+      "tokenBudget": 2538,
       "degree": 11,
       "exports": [
         "Heading",
@@ -10053,7 +10290,7 @@
         "hook",
         "streaming"
       ],
-      "tokenBudget": 789,
+      "tokenBudget": 804,
       "degree": 6,
       "importPath": "@hex-core/components"
     },
@@ -10120,7 +10357,7 @@
         "loading-indicator",
         "streaming"
       ],
-      "tokenBudget": 633,
+      "tokenBudget": 645,
       "degree": 5,
       "importPath": "@hex-core/components"
     },
@@ -10165,7 +10402,7 @@
         "venn",
         "with-values"
       ],
-      "tokenBudget": 2026,
+      "tokenBudget": 2185,
       "degree": 7,
       "exports": [
         "Venn"
@@ -10198,7 +10435,7 @@
         "link",
         "text"
       ],
-      "tokenBudget": 325,
+      "tokenBudget": 330,
       "degree": 7,
       "exports": [
         "VisuallyHidden"
@@ -10229,7 +10466,7 @@
         "document",
         "preview"
       ],
-      "tokenBudget": 1148,
+      "tokenBudget": 1153,
       "degree": 5,
       "exports": [
         "Watermark"
@@ -11078,6 +11315,13 @@
       "weight": 0.6
     },
     {
+      "source": "item:app-shell",
+      "target": "item:sheet",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:app-sidebar-nav",
       "target": "item:app-shell",
       "relation": "related",
@@ -11827,6 +12071,13 @@
     {
       "source": "item:autocomplete",
       "target": "item:input",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:autocomplete",
+      "target": "item:popover",
       "relation": "requires",
       "confidence": "extracted",
       "weight": 1
@@ -14178,6 +14429,13 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:date-picker",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:date-picker",
@@ -17590,6 +17848,13 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:native-composer",
+      "target": "item:native-text",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:native-dialog",

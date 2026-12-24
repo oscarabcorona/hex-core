@@ -6,12 +6,22 @@ import { cn } from "../../lib/utils.js";
 
 type DrawerRootProps = React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Root>;
 
+/** Whether the panel may be as tall as the window. */
+const FullHeightContext = React.createContext(false);
+
 /**
  * Root container for a bottom drawer (vaul). Manages open state, drag, and snap points.
  * @returns A drawer root that coordinates overlay, content, and dismiss behavior.
  */
 function Drawer({ shouldScaleBackground = true, ...props }: DrawerRootProps) {
-	return <DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...props} />;
+	const { direction, snapPoints } = props;
+	// vaul places snap points as if the panel were as tall as the window.
+	const fullHeight = Boolean(snapPoints?.length) || direction === "left" || direction === "right";
+	return (
+		<FullHeightContext.Provider value={fullHeight}>
+			<DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...props} />
+		</FullHeightContext.Provider>
+	);
 }
 Drawer.displayName = "Drawer";
 
@@ -44,22 +54,26 @@ DrawerOverlay.displayName = "DrawerOverlay";
 const DrawerContent = React.forwardRef<
 	React.ComponentRef<typeof DrawerPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-	<DrawerPortal>
-		<DrawerOverlay />
-		<DrawerPrimitive.Content
-			ref={ref}
-			className={cn(
-				"fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border border-foreground/[0.08] bg-background",
-				className,
-			)}
-			{...props}
-		>
-			<div className="mx-auto mt-[var(--space-4,1rem)] h-2 w-[100px] rounded-full bg-muted" aria-hidden="true" />
-			{children}
-		</DrawerPrimitive.Content>
-	</DrawerPortal>
-));
+>(({ className, children, ...props }, ref) => {
+	const fullHeight = React.useContext(FullHeightContext);
+	return (
+		<DrawerPortal>
+			<DrawerOverlay />
+			<DrawerPrimitive.Content
+				ref={ref}
+				className={cn(
+					"fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col rounded-t-[10px] border border-foreground/[0.08] bg-background",
+					fullHeight ? "max-h-[100dvh]" : "max-h-[calc(100dvh-6rem)]",
+					className,
+				)}
+				{...props}
+			>
+				<div className="mx-auto mt-[var(--space-4,1rem)] h-2 w-[100px] shrink-0 rounded-full bg-muted" aria-hidden="true" />
+				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+			</DrawerPrimitive.Content>
+		</DrawerPortal>
+	);
+});
 DrawerContent.displayName = "DrawerContent";
 
 /**

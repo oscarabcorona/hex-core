@@ -22,4 +22,13 @@ describe("CommerceOrderHistory", () => {
 		render(<CommerceOrderHistory orders={[]} />);
 		expect(screen.getByText("No orders yet.")).toBeInTheDocument();
 	});
+
+	it("lets the table scroll sideways, from the keyboard too", () => {
+		render(<CommerceOrderHistory orders={ORDERS} />);
+		const region = screen.getByRole("region", { name: "Orders" });
+		// `relative` keeps the sr-only text inside, or it would widen the page.
+		expect(region).toHaveClass("relative", "overflow-x-auto");
+		expect(region).toHaveAttribute("tabindex", "0");
+		expect(region).toContainElement(screen.getByRole("table"));
+	});
 });

@@ -1,11 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as React from "react";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog, DialogContent, DialogTitle } from "../../components/dialog/dialog.js";
 import { SearchField } from "./search-field.js";
+
+/**
+ * Press a key the way Safari does when it confirms or cancels an IME candidate:
+ * the composition has ended already and only the key code gives it away.
+ */
+const pressImeKey = (target: HTMLElement, key: string) => {
+	fireEvent.compositionEnd(target);
+	fireEvent.keyDown(target, { key, keyCode: 229 });
+};
 
 describe("SearchField", () => {
 	it("is a named searchbox without a clear button while empty", () => {
@@ -161,5 +170,47 @@ describe("inside a dialog", () => {
 		await userEvent.click(screen.getByRole("searchbox"));
 		await userEvent.keyboard("{Escape}");
 		expect(screen.getByRole("searchbox")).toHaveValue("boots");
+	});
+
+	it("leaves the key that ends an IME composition alone in Safari", async () => {
+		const onSearch = vi.fn();
+		render(<SearchField aria-label="Search" defaultValue="にほん" onSearch={onSearch} />);
+		const input = screen.getByRole("searchbox");
+		pressImeKey(input, "Enter");
+		expect(onSearch).not.toHaveBeenCalled();
+		pressImeKey(input, "Escape");
+		expect(input).toHaveValue("にほん");
+	});
+
+	it("reports a clear through onChange too, once each", async () => {
+		const onChange = vi.fn();
+		const onValueChange = vi.fn();
+		/**
+		 * Owns the text through the native change event only.
+		 * @returns The test component.
+		 */
+		function Owner() {
+			const [query, setQuery] = useState("boots");
+			return (
+				<SearchField
+					aria-label="Search"
+					value={query}
+					onValueChange={onValueChange}
+					onChange={(event) => {
+						onChange(event.currentTarget.value);
+						setQuery(event.currentTarget.value);
+					}}
+				/>
+			);
+		}
+		render(<Owner />);
+		const input = screen.getByRole("searchbox");
+		await userEvent.click(screen.getByRole("button", { name: "Clear search" }));
+		expect(input).toHaveValue("");
+		expect(onChange).toHaveBeenCalledExactlyOnceWith("");
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith("");
+		await userEvent.type(input, "a{Escape}");
+		expect(input).toHaveValue("");
+		expect(onChange).toHaveBeenLastCalledWith("");
 	});
 });

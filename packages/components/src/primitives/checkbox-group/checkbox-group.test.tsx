@@ -212,3 +212,15 @@ describe("cancelled form reset", () => {
 		]);
 	});
 });
+
+describe("CheckboxGroup ref", () => {
+	// React 18 warns when a callback ref returns a function, React 19 calls it
+	// in place of a final null. A plain null works in both.
+	it("clears a callback ref with null on unmount", () => {
+		const ref = vi.fn();
+		const { unmount } = render(<CheckboxGroup aria-label="t" ref={ref} />);
+		expect(ref).toHaveBeenLastCalledWith(expect.any(HTMLElement));
+		unmount();
+		expect(ref).toHaveBeenLastCalledWith(null);
+	});
+});

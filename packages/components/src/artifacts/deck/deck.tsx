@@ -35,7 +35,7 @@ export interface DeckProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "c
 	shuffle?: boolean;
 	/** Optional render slot below the card; passed the current card. Useful for SpacedRepetition. */
 	ratingSlot?: (card: DeckCard) => React.ReactNode;
-	/** Fired whenever the active card changes (after shuffle / prev / next). */
+	/** Fired whenever the active card changes (after prev / next). */
 	onCardChange?: (index: number, card: DeckCard) => void;
 	/** Pixel width of the inner Flashcard. Default 360. */
 	cardWidth?: number;
@@ -43,14 +43,19 @@ export interface DeckProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "c
 	cardHeight?: number;
 }
 
-function shuffleArray<T>(arr: T[]): T[] {
-	// Fisher-Yates. Cheap and deterministic-shape (just non-deterministic
-	// order on each call). Consumers wanting reproducibility wire their own
-	// pre-shuffled array and pass `shuffle={false}`.
-	const out = arr.slice();
-	for (let i = out.length - 1; i > 0; i--) {
+/**
+ * Fisher-Yates over the positions 0..length-1. Consumers who need the same
+ * order every time shuffle their own array and leave `shuffle` off.
+ */
+function shuffledPositions(length: number): number[] {
+	const out = Array.from({ length }, (_, i) => i);
+	for (let i = length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
-		[out[i], out[j]] = [out[j], out[i]];
+		const a = out[i];
+		const b = out[j];
+		if (a === undefined || b === undefined) continue;
+		out[i] = b;
+		out[j] = a;
 	}
 	return out;
 }
@@ -65,40 +70,39 @@ function Deck({
 	className,
 	...rest
 }: DeckProps) {
-	// Order is recomputed only when `cards` identity OR `shuffle` flips —
-	// not on every prev/next, so the user never gets re-shuffled mid-session.
-	const order = React.useMemo(() => (shuffle ? shuffleArray(cards) : cards.slice()), [cards, shuffle]);
+	// Keyed on the card ids, not on the array: an inline `cards` array is new on
+	// every parent render and must not send the user back to the first card.
+	const deckKey = JSON.stringify([shuffle, cards.map((c) => c.id)]);
+	const [activeKey, setActiveKey] = React.useState(deckKey);
+	const [positions, setPositions] = React.useState<number[] | null>(null);
 	const [index, setIndex] = React.useState(0);
 	const [flipped, setFlipped] = React.useState(false);
-	const onCardChangeRef = React.useRef(onCardChange);
-	onCardChangeRef.current = onCardChange;
 
-	// Reset to the first card when the order changes (cards swap, shuffle toggles).
-	React.useEffect(() => {
+	if (activeKey !== deckKey) {
+		setActiveKey(deckKey);
+		setPositions(null);
 		setIndex(0);
 		setFlipped(false);
-	}, [order]);
+	}
 
+	// Shuffle after mount. A random order during render would differ between
+	// the server and the browser.
+	const cardCount = cards.length;
+	React.useEffect(() => {
+		if (shuffle) setPositions(shuffledPositions(cardCount));
+	}, [deckKey, shuffle, cardCount]);
+
+	const order = positions ? positions.flatMap((p) => cards[p] ?? []) : cards;
 	const total = order.length;
 	const currentCard = order[index];
 
-	const goPrev = React.useCallback(() => {
-		if (index === 0) return;
-		const next = index - 1;
+	const goTo = (next: number) => {
+		const card = order[next];
+		if (!card) return;
 		setIndex(next);
 		setFlipped(false);
-		const card = order[next];
-		if (card) onCardChangeRef.current?.(next, card);
-	}, [index, order]);
-
-	const goNext = React.useCallback(() => {
-		if (index >= total - 1) return;
-		const next = index + 1;
-		setIndex(next);
-		setFlipped(false);
-		const card = order[next];
-		if (card) onCardChangeRef.current?.(next, card);
-	}, [index, order, total]);
+		onCardChange?.(next, card);
+	};
 
 	if (total === 0) {
 		return (
@@ -121,7 +125,7 @@ function Deck({
 			data-hex-deck
 			data-index={index}
 			data-total={total}
-			className={cn("inline-flex flex-col items-center gap-4", className)}
+			className={cn("inline-flex max-w-full flex-col items-center gap-4", className)}
 		>
 			{currentCard ? (
 				<Flashcard
@@ -134,16 +138,17 @@ function Deck({
 					height={cardHeight}
 				/>
 			) : null}
-			<div data-hex-deck-controls className="flex w-full items-center gap-3" style={{ width: cardWidth }}>
+			<div data-hex-deck-controls className="flex w-full items-center gap-3" style={{ width: cardWidth, maxWidth: "100%" }}>
 				<button
 					type="button"
 					data-hex-deck-prev
-					disabled={index === 0}
-					onClick={goPrev}
+					// Not `disabled`: that drops keyboard focus when the first card is reached.
+					aria-disabled={index === 0}
+					onClick={() => goTo(index - 1)}
 					aria-label={`Previous card. Currently ${index + 1} of ${total}.`}
-					className="inline-flex h-9 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="inline-flex h-9 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 				>
-					Prev
+					Previous
 				</button>
 				<div data-hex-deck-progress className="flex-1" aria-hidden="true">
 					<div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -159,16 +164,16 @@ function Deck({
 				<button
 					type="button"
 					data-hex-deck-next
-					disabled={index >= total - 1}
-					onClick={goNext}
+					aria-disabled={index >= total - 1}
+					onClick={() => goTo(index + 1)}
 					aria-label={`Next card. Currently ${index + 1} of ${total}.`}
-					className="inline-flex h-9 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="inline-flex h-9 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98] hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					Next
 				</button>
 			</div>
 			{ratingSlot && currentCard ? (
-				<div data-hex-deck-rating-slot className="w-full" style={{ width: cardWidth }}>
+				<div data-hex-deck-rating-slot className="w-full" style={{ width: cardWidth, maxWidth: "100%" }}>
 					{ratingSlot(currentCard)}
 				</div>
 			) : null}

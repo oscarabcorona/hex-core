@@ -100,7 +100,7 @@ export interface QuestionnaireLabels {
 /** Props of {@link Questionnaire}. */
 export interface QuestionnaireProps
 	extends Omit<React.HTMLAttributes<HTMLElement>, "onSubmit" | "children" | "title"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/**
 	 * Id of this set of questions, such as the tool call id. Pass it when one
@@ -542,7 +542,7 @@ function QuestionnaireCard({
 					ref={summaryRef}
 					tabIndex={-1}
 					aria-label={labels.summary}
-					className="m-0 flex flex-col gap-[var(--space-3,0.75rem)] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					className="m-0 flex flex-col gap-[var(--space-3,0.75rem)] rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 				>
 					{questions.map((question) => {
 						const text = describeAnswer(question, getAnswer(answers, question));
@@ -666,7 +666,7 @@ function QuestionField({ question, answer, problem, labels, disabled, onAnswer, 
 					ref={legendRef}
 					id={`${id}-label`}
 					tabIndex={-1}
-					className="m-0 rounded-sm font-medium leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					className="m-0 rounded-sm font-medium leading-snug focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 				>
 					{question.label}
 					{required ? null : <span className="font-normal text-muted-foreground"> {labels.optional}</span>}

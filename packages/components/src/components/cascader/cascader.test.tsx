@@ -353,3 +353,40 @@ describe("narrow screens", () => {
 		expect(popup.scrollLeft).toBe(140);
 	});
 });
+
+describe("typed search", () => {
+	const countries = ["United Arab Emirates", "United Kingdom", "United States"].map((name) => ({
+		value: name,
+		label: name,
+	}));
+
+	it("takes a space as part of the name, until another key ends the search", async () => {
+		const onValueChange = vi.fn();
+		render(<Cascader aria-label="Place" options={countries} onValueChange={onValueChange} />);
+		await userEvent.click(trigger());
+		await userEvent.keyboard("united s");
+		expect(item("United States")).toHaveFocus();
+		expect(onValueChange).not.toHaveBeenCalled();
+		await userEvent.keyboard("{ArrowUp} ");
+		expect(onValueChange.mock.lastCall?.[0]).toEqual(["United Kingdom"]);
+	});
+});
+
+describe("a selected option that is now disabled", () => {
+	const letters = ["A", "B", "C", "D"].map((name) => ({
+		value: name,
+		label: name,
+		disabled: name === "B",
+	}));
+
+	it.each([
+		["ArrowUp", "A"],
+		["ArrowDown", "C"],
+	])("%s goes to its neighbor %s", async (key, neighbor) => {
+		render(<Cascader aria-label="Place" options={letters} defaultValue={["B"]} />);
+		await userEvent.click(trigger());
+		expect(item("B")).toHaveFocus();
+		await userEvent.keyboard(`{${key}}`);
+		expect(item(neighbor)).toHaveFocus();
+	});
+});

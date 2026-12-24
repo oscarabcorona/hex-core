@@ -53,12 +53,19 @@ export function init(root = document) {
 		// The backdrop is part of the <dialog> for hit testing, so a click on it
 		// targets the dialog itself, and so does a click on the dialog's own
 		// padding. Only a click outside the box is a click on the backdrop.
-		dialog.addEventListener("click", (event) => {
-			if (event.target !== dialog) return;
+		const isOnBackdrop = (event) => {
+			if (event.target !== dialog) return false;
 			const box = dialog.getBoundingClientRect();
-			const inside =
-				event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-			if (!inside) dialog.close();
+			return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+		};
+		// Dragging from inside to outside, as when selecting text, also ends in
+		// a click on the dialog, so the press has to start on the backdrop too.
+		let pressedBackdrop = false;
+		dialog.addEventListener("pointerdown", (event) => {
+			pressedBackdrop = isOnBackdrop(event);
+		});
+		dialog.addEventListener("click", (event) => {
+			if (pressedBackdrop && isOnBackdrop(event)) dialog.close();
 		});
 	}
 }

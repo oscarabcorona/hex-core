@@ -3,10 +3,10 @@
 import * as React from "react";
 import { DateFormInput, isoDay, useDateState } from "../../_shared/date-control.js";
 import {
-	DateTriggerButton,
 	calendarProps,
 	clampDate,
 	readDirection,
+	useDateTrigger,
 } from "../../_shared/date-popover.js";
 import { readFieldLabel } from "../../_shared/field-label.js";
 import { cn } from "../../lib/utils.js";
@@ -68,7 +68,7 @@ export interface DateRangePickerProps {
 	id?: string;
 	/** Extra class names on the trigger. */
 	className?: string;
-	/** Ref to the trigger button. */
+	/** Ref to the trigger button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Name of the control. The chosen range is added to it for screen readers. */
 	"aria-label"?: string;
@@ -214,20 +214,20 @@ function DateRangePicker({
 
 	const focusTrigger = () => rootRef.current?.querySelector("button")?.focus();
 
+	const trigger = useDateTrigger({
+		ref,
+		id,
+		disabled,
+		text,
+		empty: !current,
+		className: cn("w-[280px]", className),
+		...ariaProps,
+	});
+
 	return (
 		<span ref={rootRef} className="relative inline-flex">
 			<Popover open={open} onOpenChange={handleOpenChange}>
-				<PopoverTrigger asChild>
-					<DateTriggerButton
-						ref={ref}
-						id={id}
-						disabled={disabled}
-						text={text}
-						empty={!current}
-						className={cn("w-[280px]", className)}
-						{...ariaProps}
-					/>
-				</PopoverTrigger>
+				<PopoverTrigger asChild>{trigger}</PopoverTrigger>
 				<PopoverContent
 					align="start"
 					dir={direction}

@@ -16,9 +16,9 @@ const statusVariants = cva("inline-flex items-center font-medium text-foreground
 const statusDotVariants = cva("inline-flex shrink-0 items-center justify-center rounded-full", {
 	variants: {
 		status: {
-			online: "bg-[hsl(var(--chart-2,var(--primary)))]",
+			online: "bg-[hsl(var(--chart-2,var(--primary)))] forced-colors:bg-[CanvasText]",
 			away: "border-2 border-[hsl(var(--chart-4,var(--primary)))] bg-[linear-gradient(to_right,hsl(var(--chart-4,var(--primary)))_50%,transparent_50%)]",
-			busy: "bg-destructive before:h-0.5 before:w-1/2 before:rounded-full before:bg-destructive-foreground",
+			busy: "bg-destructive before:h-0.5 before:w-1/2 before:rounded-full before:bg-destructive-foreground forced-colors:bg-[CanvasText] forced-colors:before:bg-[Canvas]",
 			offline: "border-2 border-muted-foreground",
 		},
 		size: { sm: "size-2", md: "size-2.5" },
@@ -40,7 +40,7 @@ const STATUS_TEXT: Readonly<Record<StatusValue, string>> = {
 export interface StatusProps
 	extends React.HTMLAttributes<HTMLSpanElement>,
 		VariantProps<typeof statusVariants> {
-	/** Forwarded ref onto the root span. */
+	/** Forwarded ref onto the root span. Needs React 19. */
 	ref?: React.Ref<HTMLSpanElement>;
 	/** The state to show. Sets the dot's color and shape. */
 	status: StatusValue;

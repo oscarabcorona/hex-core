@@ -27,11 +27,11 @@ export const ollamaTheme: Theme = {
 	tokens: {
 		light: {
 			background: { value: "0 0% 100%", type: "color" },
-			foreground: { value: "0 0% 45.1%", type: "color" },
+			foreground: { value: "0 0% 43.6%", type: "color" },
 			card: { value: "0 0% 100%", type: "color" },
-			"card-foreground": { value: "0 0% 45.1%", type: "color" },
+			"card-foreground": { value: "0 0% 43.6%", type: "color" },
 			popover: { value: "0 0% 100%", type: "color" },
-			"popover-foreground": { value: "0 0% 45.1%", type: "color" },
+			"popover-foreground": { value: "0 0% 43.6%", type: "color" },
 			primary: { value: "0 0% 0%", type: "color" },
 			"primary-foreground": { value: "0 0% 98%", type: "color" },
 			secondary: { value: "0 0% 95.9%", type: "color" },

@@ -37,7 +37,7 @@ const indicatorMarkVariants = cva(
 			},
 			counted: {
 				true: "h-5 min-w-5 px-1 text-[0.6875rem] font-semibold leading-none tabular-nums",
-				false: "size-2.5",
+				false: "size-2.5 forced-colors:bg-[CanvasText]",
 			},
 		},
 		defaultVariants: { tone: "destructive", counted: false },
@@ -46,7 +46,7 @@ const indicatorMarkVariants = cva(
 
 /** Props for {@link Indicator}. */
 export interface IndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
-	/** Forwarded ref onto the wrapper. */
+	/** Forwarded ref onto the wrapper. Needs React 19. */
 	ref?: React.Ref<HTMLSpanElement>;
 	/** The element the mark is pinned to. */
 	children: React.ReactNode;

@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { realtimeClock, type Clock } from "../engine/clock.js";
 import { waapiDriver, type Driver } from "../engine/driver.js";
-import type { Transition } from "../engine/keyframes.js";
+import { mergeTransitions, type Transition } from "../engine/keyframes.js";
 import type { ReducedMotionMode } from "../engine/reduced-motion.js";
 
 export interface MotionContextValue {
@@ -65,7 +65,7 @@ export function MotionConfig({
 			clock: clock ?? parent.clock,
 			driver: driver ?? parent.driver,
 			reducedMotion: reducedMotion ?? parent.reducedMotion,
-			defaults: { ...parent.defaults, ...defaults },
+			defaults: mergeTransitions(parent.defaults, defaults),
 		}),
 		[clock, driver, reducedMotion, defaults, parent],
 	);

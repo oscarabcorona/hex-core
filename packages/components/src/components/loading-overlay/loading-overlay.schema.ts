@@ -45,7 +45,7 @@ export const loadingOverlaySchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the outer element.",
+			description: "Ref to the outer element. Needs React 19.",
 		},
 	],
 	variants: [],

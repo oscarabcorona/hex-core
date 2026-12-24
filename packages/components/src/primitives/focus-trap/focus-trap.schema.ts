@@ -39,7 +39,7 @@ export const focusTrapSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the container.",
+			description: "Ref to the container. Needs React 19.",
 		},
 	],
 	variants: [],

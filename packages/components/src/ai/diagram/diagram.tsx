@@ -168,7 +168,8 @@ function Diagram({ children: source, theme = "default", id, onError, label, clas
 	React.useEffect(() => {
 		const root = containerRef.current?.querySelector("svg");
 		if (root) nameSvg(root, label);
-	}, [svg, label]);
+		// After an error the same svg goes into a new element.
+	}, [svg, label, error]);
 
 	if (error) {
 		return (

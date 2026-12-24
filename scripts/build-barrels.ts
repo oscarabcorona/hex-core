@@ -256,11 +256,17 @@ function renderRuntimeBarrel(components: ComponentModule[], root: BarrelRoot): s
 		for (const component of inCategory) {
 			for (const modulePath of component.componentPaths) {
 				const base = path.basename(modulePath, ".tsx");
-				const statement = renderExport(
-					readModuleExports(modulePath),
-					`./${category}/${component.slug}/${base}.js`,
-				);
-				if (statement) lines.push(statement);
+				const { values, types } = readModuleExports(modulePath);
+				// The server can't call a function from a client file, so variants
+				// with a file of their own are re-exported from there.
+				const variants = readModuleExports(modulePath.replace(/\.tsx$/, "-variants.ts")).values;
+				const specifier = `./${category}/${component.slug}/${base}`;
+				for (const statement of [
+					renderExport({ values: values.filter((v) => !variants.includes(v)), types }, `${specifier}.js`),
+					renderExport({ values: values.filter((v) => variants.includes(v)), types: [] }, `${specifier}-variants.js`),
+				]) {
+					if (statement) lines.push(statement);
+				}
 			}
 		}
 	}

@@ -2,8 +2,8 @@
  * The demo harness `hex poc` ships inside every generated app.
  *
  * A POC is not just the frames — it is the frames *demoed*. Without a way to
- * reach the states that matter (a fresh workspace, a restricted role), a
- * reviewer only ever sees one screenshot's worth of the product, and the
+ * reach the states that matter (a fresh workspace, or a restricted role once
+ * the frames read one), a reviewer only ever sees one screenshot's worth of the product, and the
  * states where a design actually fails stay invisible.
  *
  * The harness is one floating panel plus two cookies. Cookies rather than
@@ -63,25 +63,30 @@ export const ROLE_LABELS: Record<DemoRole, string> = {
 	admin: "Admin",
 };
 
-/** One line explaining what changes when this role is selected. */
+/**
+ * The capabilities each role has in {@link ROLE_CAPABILITIES}, in one line. The
+ * generated frames do not read them yet, so say what changes once yours do.
+ */
 export const ROLE_SUMMARIES: Record<DemoRole, string> = {
-	viewer: "Read-only, own records, no settings.",
-	member: "The whole workspace, read-only settings.",
-	admin: "Everything, plus editable settings.",
+	viewer: "Has no capabilities.",
+	member: "Has seeTeam and seeSettings.",
+	admin: "Has seeTeam, seeSettings and editSettings.",
 };
 
 /**
  * What a role is allowed to see and do.
  *
- * Frames branch on these, never on the role name — so adding a role means
- * adding a row below, not editing a frame.
+ * A starting point: the generated frames render the same for every role until
+ * you read \`can\` from \`getDemoContext()\` in them. Branch on these, never on
+ * the role name — so adding a role means adding a row below, not editing a
+ * frame.
  */
 export interface RoleCapabilities {
-	/** See records belonging to other people, not just their own. */
+	/** For showing records that belong to other people. */
 	seeTeam: boolean;
-	/** Reach settings frames at all. */
+	/** For showing settings frames. */
 	seeSettings: boolean;
-	/** Change settings rather than just read them. */
+	/** For making settings editable. */
 	editSettings: boolean;
 }
 
@@ -330,8 +335,8 @@ export function DemoControls({ role, state }: DemoControlsProps) {
 			  */}
 			<div id="demo-controls-body" hidden={collapsed} aria-busy={busy} className="space-y-4 px-4 pb-4">
 				<p className="text-xs leading-relaxed text-muted-foreground">
-					Sample data, no backend. Both controls re-render every frame, so a choice holds while
-					you click through the app.
+					Sample data, no backend. A choice holds while you click through the app. The frames look
+					the same for every role until they read <code>can</code> from <code>getDemoContext()</code>.
 				</p>
 
 				<div className="space-y-1.5">

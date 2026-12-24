@@ -98,7 +98,7 @@ describe("Sunburst", () => {
 	});
 
 	it("declares role=img + non-empty title and desc for screen readers", async () => {
-		const { container } = render(<Sunburst root={sample} />);
+		const { container } = render(<Sunburst root={sample} drillable={false} />);
 		await waitFor(() => {
 			expect(container.querySelector("[data-hex-sunburst]")).not.toBeNull();
 		});

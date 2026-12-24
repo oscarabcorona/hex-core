@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -306,5 +306,23 @@ describe("undo", () => {
 		expect(ranges).toEqual([`@${PEOPLE[0].label.slice(0, 2)}`]);
 		expect(box()).toHaveValue(`Hi @${PEOPLE[0].label} `);
 		expect(onValueChange).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("picking", () => {
+	it("stays on its line when a line break follows", async () => {
+		const options = [{ value: "ada", label: "Ada" }];
+		render(<Mentions aria-label="Comment" defaultValue={"hi \nnext"} options={options} />);
+		await userEvent.type(box(), "@ad{Enter}X", { initialSelectionStart: 3, initialSelectionEnd: 3 });
+		expect(box()).toHaveValue("hi @Ada X\nnext");
+	});
+
+	it("ignores the Enter that confirms an input method in Safari", async () => {
+		render(<Mentions aria-label="Comment" options={[{ value: "ada", label: "Ada" }]} />);
+		await userEvent.type(box(), "@a");
+		fireEvent.keyDown(box(), { key: "Enter", keyCode: 229 });
+		expect(box()).toHaveValue("@a");
+		fireEvent.keyDown(box(), { key: "Enter", keyCode: 13 });
+		expect(box()).toHaveValue("@Ada ");
 	});
 });

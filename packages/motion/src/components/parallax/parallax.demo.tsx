@@ -34,7 +34,7 @@ export function ParallaxDemo() {
 				tabIndex={0}
 				role="region"
 				aria-label="Scrollable parallax demo"
-				className="h-48 overflow-y-auto rounded-md border bg-muted/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				className="h-48 overflow-y-auto rounded-md border bg-muted/30 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				<div className="sticky top-3 z-10 px-6">
 					<div

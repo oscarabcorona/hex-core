@@ -8,7 +8,6 @@ import {
 	CardDescription,
 	CardFooter,
 	CardHeader,
-	CardTitle,
 } from "../../components/card/card.js";
 import { Button } from "../../primitives/button/button.js";
 import { Checkbox } from "../../primitives/checkbox/checkbox.js";
@@ -17,6 +16,7 @@ import { Label } from "../../primitives/label/label.js";
 import { Separator } from "../../primitives/separator/separator.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter, AuthSocialProvider } from "../_shared/auth-adapter.js";
+import { isEmail, sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthSignUpCardSocialProvider {
 	provider: AuthSocialProvider;
@@ -37,8 +37,6 @@ export interface AuthSignUpCardProps {
 
 type Submitting = null | "password" | AuthSocialProvider;
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** Centered-card sign-up page. Composes Card + form fields + optional social. */
 export function AuthSignUpCard({
 	adapter,
@@ -57,11 +55,12 @@ export function AuthSignUpCard({
 	const [acceptTerms, setAcceptTerms] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState<Submitting>(null);
 	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
-
+	const id = React.useId();
 	const isBusy = submitting !== null;
+	useKeepFocus(isBusy);
 
 	function validate(): { code: string; message: string } | null {
-		if (!EMAIL_REGEX.test(email)) {
+		if (!isEmail(email)) {
 			return { code: "invalid_email", message: "Enter a valid email address." };
 		}
 		if (password.length < passwordMinLength) {
@@ -84,6 +83,7 @@ export function AuthSignUpCard({
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
+		if (isBusy) return;
 		const validation = validate();
 		if (validation) {
 			setError(validation);
@@ -101,20 +101,18 @@ export function AuthSignUpCard({
 		}
 		setError(null);
 		setSubmitting("password");
-		try {
-			const result = await adapter.signUpWithPassword({
+		const result = await sendAuthRequest(() =>
+			adapter.signUpWithPassword?.({
 				email,
 				password,
 				name: name.trim().length > 0 ? name.trim() : undefined,
-			});
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Sign-up failed." });
-				return;
-			}
-			onSuccess?.(result.redirect);
-		} finally {
-			setSubmitting(null);
+			}),
+		).finally(() => setSubmitting(null));
+		if (!result.ok) {
+			setError(result.error ?? { code: "unknown", message: "Sign-up failed." });
+			return;
 		}
+		onSuccess?.(result.redirect);
 	}
 
 	async function handleSocial(provider: AuthSocialProvider) {
@@ -130,23 +128,22 @@ export function AuthSignUpCard({
 		}
 		setError(null);
 		setSubmitting(provider);
-		try {
-			const result = await adapter.signInWithSocial({ provider });
-			if (!result.ok) {
-				setError(result.error ?? { code: "social-failed", message: "Sign-up failed." });
-				return;
-			}
-			onSuccess?.(result.redirect);
-		} finally {
-			setSubmitting(null);
+		const result = await sendAuthRequest(() => adapter.signInWithSocial?.({ provider })).finally(() => setSubmitting(null));
+		if (!result.ok) {
+			setError(result.error ?? { code: "social-failed", message: "Sign-up failed." });
+			return;
 		}
+		onSuccess?.(result.redirect);
 	}
 
 	return (
 		<div className={cn("flex min-h-svh items-center justify-center p-6 sm:p-10", className)}>
 			<Card className="w-full max-w-md">
 				<CardHeader className="space-y-2 text-center">
-					<CardTitle className="text-2xl">Create your account</CardTitle>
+					{/* The page's title, so an h1 where CardTitle would render an h3. */}
+					<h1 className="text-2xl font-semibold leading-none tracking-tight">
+						Create your account
+					</h1>
 					<CardDescription>Get started in seconds — no credit card required.</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
@@ -175,96 +172,97 @@ export function AuthSignUpCard({
 									</Button>
 								))}
 							</div>
-							<div className="relative">
-								<Separator />
-								<span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs uppercase text-muted-foreground">
+							<div className="flex items-center gap-2">
+								<Separator className="flex-1" />
+								<span className="text-center text-xs uppercase text-muted-foreground">
 									or sign up with email
 								</span>
+								<Separator className="flex-1" />
 							</div>
 						</>
 					) : null}
 
 					<form onSubmit={handleSubmit} className="space-y-4" noValidate>
 						<div className="space-y-2">
-							<Label htmlFor="auth-sign-up-name">
+							<Label htmlFor={`${id}-name`}>
 								Full name <span className="text-muted-foreground">(optional)</span>
 							</Label>
 							<Input
-								id="auth-sign-up-name"
+								id={`${id}-name`}
 								type="text"
 								autoComplete="name"
 								value={name}
 								onChange={(e) => setName(e.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
 							/>
 						</div>
 						<div className="space-y-2">
-							<Label htmlFor="auth-sign-up-email">Email</Label>
+							<Label htmlFor={`${id}-email`}>Email</Label>
 							<Input
-								id="auth-sign-up-email"
+								id={`${id}-email`}
 								type="email"
 								autoComplete="email"
 								required
 								value={email}
 								onChange={(e) => setEmail(e.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
 							/>
 						</div>
 						<div className="space-y-2">
-							<Label htmlFor="auth-sign-up-password">Password</Label>
+							<Label htmlFor={`${id}-password`}>Password</Label>
 							<Input
-								id="auth-sign-up-password"
+								id={`${id}-password`}
 								type="password"
 								autoComplete="new-password"
 								required
 								minLength={passwordMinLength}
 								value={password}
 								onChange={(e) => setPassword(e.target.value)}
-								disabled={isBusy}
-								aria-describedby="auth-sign-up-password-hint"
+								readOnly={isBusy}
+								aria-describedby={`${id}-password-hint`}
 							/>
 							<p
-								id="auth-sign-up-password-hint"
+								id={`${id}-password-hint`}
 								className="text-xs text-muted-foreground"
 							>
 								At least {passwordMinLength} characters.
 							</p>
 						</div>
 						<div className="space-y-2">
-							<Label htmlFor="auth-sign-up-confirm">Confirm password</Label>
+							<Label htmlFor={`${id}-confirm`}>Confirm password</Label>
 							<Input
-								id="auth-sign-up-confirm"
+								id={`${id}-confirm`}
 								type="password"
 								autoComplete="new-password"
 								required
 								value={confirmPassword}
 								onChange={(e) => setConfirmPassword(e.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
 							/>
 						</div>
 						<div className="flex items-start gap-2">
 							<Checkbox
-								id="auth-sign-up-terms"
+								id={`${id}-terms`}
 								checked={acceptTerms}
 								onCheckedChange={(v) => setAcceptTerms(v === true)}
 								disabled={isBusy}
 								className="mt-0.5"
 							/>
 							<Label
-								htmlFor="auth-sign-up-terms"
+								htmlFor={`${id}-terms`}
 								className="text-sm font-normal leading-snug"
 							>
 								I agree to the{" "}
 								<a
 									href={termsHref}
-									className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+									className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 								>
 									Terms of Service
 								</a>{" "}
 								and{" "}
 								<a
 									href={privacyHref}
-									className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+									className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 								>
 									Privacy Policy
 								</a>
@@ -285,7 +283,7 @@ export function AuthSignUpCard({
 					Already have an account?{" "}
 					<a
 						href={signInHref}
-						className="ml-1 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+						className="ml-1 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 					>
 						Sign in
 					</a>

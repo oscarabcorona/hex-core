@@ -18,7 +18,7 @@ export const indicatorSchema: ComponentSchemaDefinition = {
 		{ name: "processing", type: "boolean", required: false, default: false, description: "Pulse to show ongoing activity. Hidden when reduced motion is preferred." },
 		{ name: "children", type: "ReactNode", required: true, description: "The element the mark is pinned to." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes for the wrapper." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the wrapper." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the wrapper. Needs React 19." },
 	],
 	variants: [
 		{

@@ -20,7 +20,7 @@ export const numberFormatterSchema: ComponentSchemaDefinition = {
 		{ name: "binary", type: "boolean", required: false, default: false, description: "Bytes only. Count in steps of 1,024 (KiB) instead of 1,000 (kB)." },
 		{ name: "fallback", type: "ReactNode", required: false, default: "—", description: "Shown when the value is missing or not finite." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the data element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the data element. Needs React 19." },
 	],
 	variants: [
 		{

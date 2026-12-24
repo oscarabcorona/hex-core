@@ -119,6 +119,106 @@ describe("AuthVerifyOtp", () => {
 		await waitFor(() => expect(resendOtp).toHaveBeenCalledTimes(1));
 		expect(resendOtp).toHaveBeenCalledWith({ intent: "verify-email" });
 		const cooldown = await screen.findByRole("button", { name: /resend in/i });
-		expect(cooldown).toBeDisabled();
+		expect(cooldown).toHaveAttribute("aria-disabled", "true");
+		// A focused button still takes Enter, so the block has to ignore it.
+		cooldown.focus();
+		await user.keyboard("{Enter}");
+		expect(resendOtp).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps focus on the resend button when the cooldown starts", async () => {
+		const user = userEvent.setup();
+		let finish: (result: { ok: boolean }) => void = () => {};
+		const resendOtp = () =>
+			new Promise<{ ok: boolean }>((resolve) => {
+				finish = resolve;
+			});
+		render(<AuthVerifyOtp adapter={buildAdapter({ resendOtp })} intent="sign-in" />);
+		const button = screen.getByRole("button", { name: /resend code/i });
+		await user.click(button);
+		// What a browser does to a focused button that becomes disabled.
+		button.blur();
+		finish({ ok: true });
+		await waitFor(() => expect(button).toHaveTextContent(/resend in/i));
+		// happy-dom focuses a disabled button, which no browser does.
+		expect(button).toBeEnabled();
+		expect(button).toHaveFocus();
+	});
+
+	it("shows an error when the request fails, and takes the same code again", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const verifyOtp = vi.fn(async () => {
+			throw new TypeError("Failed to fetch");
+		});
+		render(<AuthVerifyOtp adapter={buildAdapter({ verifyOtp })} intent="sign-in" />);
+
+		await user.type(getOtpInput(), "123456");
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		await user.type(getOtpInput(), "123456");
+
+		await waitFor(() => expect(verifyOtp).toHaveBeenCalledTimes(2));
+		errorSpy.mockRestore();
+	});
+
+	it("keeps the field enabled during a request, so a second code can be typed right after a wrong one", async () => {
+		const user = userEvent.setup();
+		let finish: (result: { ok: boolean }) => void = () => {};
+		const verifyOtp = vi.fn(() => new Promise<{ ok: boolean }>((resolve) => (finish = resolve)));
+		render(<AuthVerifyOtp adapter={buildAdapter({ verifyOtp })} intent="sign-in" />);
+
+		await user.type(getOtpInput(), "123456");
+		expect(getOtpInput()).toBeEnabled();
+		expect(getOtpInput()).toHaveAttribute("readonly");
+		finish({ ok: false });
+		await screen.findByRole("alert");
+		expect(getOtpInput()).toHaveFocus();
+		await user.keyboard("654321");
+
+		await waitFor(() => expect(verifyOtp).toHaveBeenCalledTimes(2));
+	});
+
+	it("names the real code length", () => {
+		render(<AuthVerifyOtp adapter={buildAdapter()} intent="mfa" length={4} />);
+		expect(screen.getByText(/enter the 4-digit code/i)).toBeInTheDocument();
+	});
+
+	it("takes digits only, and strips separators from a pasted code", async () => {
+		const user = userEvent.setup();
+		const verifyOtp = vi.fn(async () => ({ ok: true }));
+		render(<AuthVerifyOtp adapter={buildAdapter({ verifyOtp })} intent="sign-in" />);
+
+		await user.type(getOtpInput(), "abcdef");
+		expect(getOtpInput()).toHaveValue("");
+		await user.click(getOtpInput());
+		await user.paste("123 456");
+
+		await waitFor(() => expect(verifyOtp).toHaveBeenCalledWith({ code: "123456", intent: "sign-in" }));
+	});
+
+	it("says that the resend failed, not the code", async () => {
+		const user = userEvent.setup();
+		const resendOtp = vi.fn(async () => ({ ok: false }));
+		render(<AuthVerifyOtp adapter={buildAdapter({ resendOtp })} intent="sign-in" />);
+
+		await user.click(screen.getByRole("button", { name: /resend code/i }));
+
+		const alert = await screen.findByRole("alert");
+		expect(alert).toHaveTextContent(/couldn.t resend the code/i);
+		expect(alert).not.toHaveTextContent(/verify/i);
+	});
+
+	it("shows an error when the resend request fails", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const resendOtp = vi.fn(async () => {
+			throw new TypeError("Failed to fetch");
+		});
+		render(<AuthVerifyOtp adapter={buildAdapter({ resendOtp })} intent="sign-in" />);
+
+		await user.click(screen.getByRole("button", { name: /resend code/i }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		errorSpy.mockRestore();
 	});
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import type { AnimateProps, Transition } from "../engine/keyframes.js";
+import { mergeTransitions, type AnimateProps, type Transition } from "../engine/keyframes.js";
 import type { RunningAnimation } from "../engine/driver.js";
 import { useMotionContext } from "./MotionConfig.js";
 import { shouldReduceMotion } from "../engine/reduced-motion.js";
@@ -40,7 +40,7 @@ export function useAnimate<T extends Element = HTMLElement>(): [
 				};
 			}
 			const reduce = shouldReduceMotion(ctx.reducedMotion);
-			const merged: Transition = { ...ctx.defaults, ...transition };
+			const merged = mergeTransitions(ctx.defaults, transition);
 			return ctx.driver.animate(element, {}, to, merged, { reduce });
 		},
 		[ctx],

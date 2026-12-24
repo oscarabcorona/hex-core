@@ -75,4 +75,14 @@ describe("Tag", () => {
 		rerender(<Tag variant="outline">x</Tag>);
 		expect(container.firstChild).toHaveClass("border-foreground/20");
 	});
+
+	it("gives the close button a target larger than its icon", () => {
+		render(<Tag onRemove={() => {}}>Urgent</Tag>);
+		expect(screen.getByRole("button")).toHaveClass("relative", "after:absolute", "after:-inset-1");
+	});
+
+	it("keeps focus outlines for forced colors", () => {
+		render(<Tag onRemove={() => {}}>Urgent</Tag>);
+		expect(screen.getByRole("button")).toHaveClass("focus-visible:outline-hidden");
+	});
 });

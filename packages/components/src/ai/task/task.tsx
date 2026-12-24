@@ -80,7 +80,7 @@ function Task({ label, steps, durationMs, defaultOpen = true, className }: TaskP
 		<Collapsible
 			defaultOpen={defaultOpen}
 			className={cn(
-				"overflow-hidden rounded-md border border-border bg-card text-card-foreground",
+				"overflow-hidden break-words rounded-md border border-border bg-card text-card-foreground",
 				className,
 			)}
 		>
@@ -89,7 +89,7 @@ function Task({ label, steps, durationMs, defaultOpen = true, className }: TaskP
 					"group flex w-full items-center gap-2 px-3 py-2 text-left",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:bg-muted/30",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
 				)}
 			>
 				<div className="flex min-w-0 flex-col gap-0.5">
@@ -147,7 +147,8 @@ function summarize(steps: TaskStep[], durationMs: number | undefined): string {
 }
 
 function formatDuration(ms: number): string {
-	if (ms < 1000) return `${ms}ms`;
+	const rounded = Math.round(ms);
+	if (rounded < 1000) return `${rounded}ms`;
 	const seconds = ms / 1000;
 	const formatted = seconds >= 10 ? Math.round(seconds).toString() : seconds.toFixed(1);
 	return `${formatted}s`;

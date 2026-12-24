@@ -1,5 +1,6 @@
-import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Pulse } from "../src/components/pulse/pulse.js";
 import { Bounce } from "../src/components/bounce/bounce.js";
 import { Shine } from "../src/components/shine/shine.js";
@@ -36,7 +37,7 @@ describe("Bounce", () => {
 		const el = screen.getByText("landing") as HTMLElement;
 		expect(el.style.opacity).toBe("0");
 	});
-	it("starts at opacity 1 under reduced-motion (no flicker)", () => {
+	it("shows at once under reduced-motion (no flicker)", () => {
 		render(
 			<MotionConfig reducedMotion="always">
 				<Bounce>landing</Bounce>
@@ -157,5 +158,132 @@ describe("PageTransition", () => {
 			await Promise.resolve();
 		});
 		expect(screen.getByText("docs")).toBeTruthy();
+	});
+});
+
+describe("Marquee motion", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	/** Render and return the transforms the track moves between. */
+	function travel(props: React.ComponentProps<typeof Marquee>, dir: "ltr" | "rtl" = "ltr") {
+		const animate = vi.spyOn(Element.prototype, "animate");
+		render(
+			<div style={{ direction: dir }}>
+				<Marquee {...props}>x</Marquee>
+			</div>,
+		);
+		const frames = animate.mock.calls[0]?.[0];
+		return Array.isArray(frames) ? frames.map((frame) => frame.transform) : [];
+	}
+
+	it("never moves the track off its own side", () => {
+		const away = "translateX(calc(-1 * (50% + 0px)))";
+		expect(travel({ direction: "left" })).toEqual(["translateX(0)", away]);
+		vi.restoreAllMocks();
+		expect(travel({ direction: "right" })).toEqual([away, "translateX(0)"]);
+		vi.restoreAllMocks();
+		expect(travel({ direction: "down" })[0]).toBe("translateY(calc(-1 * (50% + 0px)))");
+	});
+
+	it("mirrors the travel in a right-to-left page", () => {
+		expect(travel({ direction: "left" }, "rtl")).toEqual([
+			"translateX(calc(1 * (50% + 0px)))",
+			"translateX(0)",
+		]);
+	});
+
+	it("counts half the gap, so the loop has no jump", () => {
+		expect(travel({ gap: 40 })[1]).toBe("translateX(calc(-1 * (50% + 20px)))");
+	});
+
+	it("takes the copied links out of the tab order", () => {
+		const { container } = render(
+			<Marquee>
+				<a href="#a">logo</a>
+			</Marquee>,
+		);
+		const links = [...container.querySelectorAll("a")];
+		expect(links.map((link) => link.getAttribute("tabindex"))).toEqual([null, "-1"]);
+	});
+
+	it("stays paused while focused, even when the pointer leaves", () => {
+		const animate = vi.spyOn(Element.prototype, "animate");
+		render(
+			<Marquee className="probe">
+				<a href="#a">logo</a>
+			</Marquee>,
+		);
+		const animation = animate.mock.results[0]?.value;
+		const link = screen.getAllByText("logo")[0];
+		fireEvent.mouseEnter(document.querySelector(".probe") ?? document.body);
+		act(() => link.focus());
+		fireEvent.mouseLeave(document.querySelector(".probe") ?? document.body);
+		expect(animation.playState).toBe("paused");
+		act(() => link.blur());
+		expect(animation.playState).toBe("running");
+	});
+
+	it("scrolls on when the focused item is removed", async () => {
+		const animate = vi.spyOn(Element.prototype, "animate");
+		// Its own state, so that Marquee itself does not render again.
+		function Notice() {
+			const [open, setOpen] = useState(true);
+			return open ? <button onClick={() => setOpen(false)}>dismiss</button> : null;
+		}
+		render(
+			<Marquee>
+				<Notice />
+				<a href="#a">more</a>
+			</Marquee>,
+		);
+		const animation = animate.mock.results[0]?.value;
+		const button = screen.getAllByText("dismiss")[0];
+		act(() => button.focus());
+		expect(animation.playState).toBe("paused");
+		// Browsers send no blur event to React when the element goes away.
+		const swallow = (event: Event) => event.stopImmediatePropagation();
+		window.addEventListener("focusout", swallow, true);
+		await act(async () => button.click());
+		window.removeEventListener("focusout", swallow, true);
+		expect(screen.getAllByText("dismiss")).toHaveLength(1);
+		expect(animation.playState).toBe("running");
+	});
+});
+
+describe("StrictMode", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it("Shake waits for the trigger to change", () => {
+		const animate = vi.spyOn(Element.prototype, "animate");
+		const ui = (trigger: number, intensity: number) => (
+			<StrictMode>
+				<Shake trigger={trigger} intensity={intensity}>
+					x
+				</Shake>
+			</StrictMode>
+		);
+		const { rerender } = render(ui(0, 6));
+		rerender(ui(0, 9));
+		expect(animate).not.toHaveBeenCalled();
+		rerender(ui(1, 9));
+		expect(animate).toHaveBeenCalled();
+	});
+
+	it("Parallax schedules a new frame after a cleanup", () => {
+		const pending = new Map<number, FrameRequestCallback>();
+		let id = 0;
+		vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((callback) => {
+			pending.set(++id, callback);
+			return id;
+		});
+		vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((frame) => {
+			pending.delete(frame);
+		});
+		render(
+			<StrictMode>
+				<Parallax>content</Parallax>
+			</StrictMode>,
+		);
+		expect(pending.size).toBeGreaterThan(0);
 	});
 });

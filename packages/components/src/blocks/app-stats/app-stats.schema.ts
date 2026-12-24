@@ -21,6 +21,7 @@ export const appStatsSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "four",
 			description: "Card count per row on ≥lg: 'two', 'three', or 'four'.",
+			enumValues: ["two", "three", "four"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root grid." },
 	],
@@ -73,7 +74,7 @@ export const appStatsSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["app-shell", "card", "app-data-table", "funnel", "stat", "chart"],
 		accessibilityNotes:
 			"Deltas don't rely on color alone: a directional caret plus the signed change text convey direction. Carets are aria-hidden. Values and labels are plain text, read in source order.",
-		tokenBudget: 916,
+		tokenBudget: 941,
 	},
 	tags: ["block", "app", "stats", "kpi", "dashboard", "metrics"],
 };

@@ -21,6 +21,14 @@ export const commerceCheckoutSchema: ComponentSchemaDefinition = {
 			description: "Order summary (line items + totals) shown in the right column on ≥lg.",
 		},
 		{ name: "title", type: "ReactNode", required: false, description: "Optional page heading above the two columns." },
+		{
+			name: "titleAs",
+			type: "enum",
+			required: false,
+			default: "h1",
+			description: "Heading level of the title. Lower it when the page already has an <h1>.",
+			enumValues: ["h1", "h2", "h3", "h4", "h5", "h6"],
+		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
 	variants: [],
@@ -45,6 +53,7 @@ export const commerceCheckoutSchema: ComponentSchemaDefinition = {
   summary={
     <>
       <div className="flex justify-between text-sm"><span>Subtotal</span><span>$104</span></div>
+      <div className="flex justify-between text-sm"><span>Shipping</span><span>$6</span></div>
       <div className="flex justify-between text-base font-semibold"><span>Total</span><span>$110</span></div>
     </>
   }
@@ -52,7 +61,7 @@ export const commerceCheckoutSchema: ComponentSchemaDefinition = {
   <form className="flex flex-col gap-6">
     <fieldset className="flex flex-col gap-4">
       <legend className="text-base font-semibold">Contact</legend>
-      <div className="flex flex-col gap-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" /></div>
+      <div className="flex flex-col gap-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" autoComplete="email" /></div>
     </fieldset>
     <Button type="submit" size="lg">Pay now</Button>
   </form>
@@ -72,8 +81,8 @@ export const commerceCheckoutSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["commerce-cart", "form", "input", "label", "button", "select"],
 		accessibilityNotes:
-			"The summary column is an <aside> labelled 'Order summary'. The optional title is the page <h1>. Accessible names depend on the Label/control pairing and fieldset/legend grouping in the form you supply.",
-		tokenBudget: 886,
+			"The summary column is an <aside> labelled 'Order summary'. The optional title is the page <h1> unless titleAs says otherwise. Accessible names depend on the Label/control pairing and fieldset/legend grouping in the form you supply.",
+		tokenBudget: 1021,
 	},
 	tags: ["block", "commerce", "checkout", "form", "storefront", "store", "shop"],
 };

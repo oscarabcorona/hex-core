@@ -233,3 +233,26 @@ describe("cancelled form reset", () => {
 		expect([...new FormData(screen.getByRole<HTMLFormElement>("form")).entries()]).toEqual([["l", "b"]]);
 	});
 });
+
+describe("Listbox ref", () => {
+	// React 18 warns when a callback ref returns a function, React 19 calls it
+	// in place of a final null. A plain null works in both.
+	it("clears a callback ref with null on unmount", () => {
+		const ref = vi.fn();
+		const { unmount } = render(<Listbox aria-label="t" ref={ref} />);
+		expect(ref).toHaveBeenLastCalledWith(expect.any(HTMLElement));
+		unmount();
+		expect(ref).toHaveBeenLastCalledWith(null);
+	});
+});
+
+it("marks the highlighted option with system colors in forced colors", () => {
+	render(
+		<Listbox aria-label="Fruit">
+			<ListboxItem value="apple">Apple</ListboxItem>
+		</Listbox>,
+	);
+	expect(screen.getByRole("option")).toHaveClass(
+		"forced-colors:data-[highlighted]:bg-[Highlight]",
+	);
+});

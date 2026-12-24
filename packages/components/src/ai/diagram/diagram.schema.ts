@@ -19,7 +19,8 @@ export const diagramSchema: ComponentSchemaDefinition = {
 			type: "enum",
 			required: false,
 			default: "default",
-			description: "Mermaid color theme — one of \"default\" | \"dark\" | \"forest\" | \"neutral\".",
+			description: "Mermaid color theme.",
+			enumValues: ["default", "dark", "forest", "neutral"],
 		},
 		{
 			name: "id",
@@ -92,7 +93,7 @@ export const diagramSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["canvas", "code-block", "markdown"],
 		accessibilityNotes:
 			"The SVG is an image with an accessible name: the source's `accTitle` if it has one, else the `label` prop, else the diagram type (\"flowchart diagram\"). Pass `label` for a meaningful name. The SVG has no navigable structure, so for agent output also expose a text description (the Mermaid source itself, in a <details> or via aria-describedby) so screen-reader users get the content.",
-		tokenBudget: 845,
+		tokenBudget: 949,
 	},
 	tags: ["ai", "diagram", "mermaid", "flowchart", "sequence", "documentation"],
 };

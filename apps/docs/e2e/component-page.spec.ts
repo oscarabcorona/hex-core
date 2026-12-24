@@ -37,10 +37,42 @@ test.describe("component page (xl viewport)", () => {
 	test("TOC click updates the hash", async ({ page }) => {
 		await page.goto("/docs/components/button");
 		const apiLink = page.locator(
-			'aside[aria-label="On this page"] a[href="#api-reference"]',
+			'nav[aria-label="On this page"] a[href="#api-reference"]:visible',
 		);
 		await expect(apiLink).toBeVisible();
 		await apiLink.click();
 		await expect(page).toHaveURL(/#api-reference$/);
+	});
+
+	test("clicking the last TOC entry highlights that entry", async ({ page }) => {
+		await page.goto("/docs/faq");
+		const last = page.locator('nav[aria-label="On this page"]:visible a').last();
+		await last.click();
+		await expect(page).toHaveURL(/#contrib$/);
+		// Outlast the scroll and the scroll-spy pass that used to override it.
+		await page.waitForTimeout(600);
+		await expect(last).toHaveClass(/font-medium/);
+	});
+
+	test("Back highlights the entry it returns to", async ({ page }) => {
+		await page.goto("/docs/theming");
+		const entries = page.locator('nav[aria-label="On this page"]:visible a');
+		await entries.nth(1).click();
+		await entries.last().click();
+		await expect(entries.last()).toHaveClass(/font-medium/);
+		await page.goBack();
+		await expect(entries.nth(1)).toHaveClass(/font-medium/);
+		await expect(entries.last()).not.toHaveClass(/font-medium/);
+	});
+});
+
+test.describe("component page (phone viewport)", () => {
+	test.use({ viewport: { width: 375, height: 740 } });
+
+	test("the props table can be scrolled from the keyboard", async ({ page }) => {
+		await page.goto("/docs/components/button");
+		const region = page.getByRole("region", { name: "Props" });
+		await region.focus();
+		await expect(region).toBeFocused();
 	});
 });

@@ -22,6 +22,8 @@ packages/payload/registry/
 .qa/
 test-results/
 playwright-report/
+# Vitest run reports
+.vitest/
 .playwright/
 a11y-report.json
 a11y-report.md

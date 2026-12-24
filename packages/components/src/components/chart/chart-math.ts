@@ -73,11 +73,18 @@ export interface BandScale {
 /**
  * Round to a precision that hides binary floating-point noise.
  * @param value - The number to clean
- * @returns The number to 12 significant digits, never negative zero
+ * @param digits - Significant digits to keep
+ * @returns The rounded number, never negative zero
  */
-function clean(value: number): number {
-	return Number(value.toPrecision(12)) + 0;
+function clean(value: number, digits = 12): number {
+	return Number(value.toPrecision(digits)) + 0;
 }
+
+/** Digits kept in a tick, enough for a time in milliseconds. */
+const TICK_DIGITS = 15;
+
+/** Range, relative to the largest value, below which values count as equal. */
+const EQUAL_RANGE = 1e-12;
 
 /**
  * Round a raw interval up to the next 1, 2 or 5 times a power of ten.
@@ -110,8 +117,8 @@ export function valueExtent(values: readonly number[], includeZero = true): Doma
 		min = Math.min(0, min);
 		max = Math.max(0, max);
 	}
-	if (min !== max) return [min, max];
-	// One distinct value: pad around it so that it sits inside the plot.
+	if (max - min > Math.max(Math.abs(min), Math.abs(max)) * EQUAL_RANGE) return [min, max];
+	// One distinct value, or several that differ only by rounding: pad around it so that it sits inside the plot.
 	const pad = min === 0 ? 1 : Math.abs(min) * 0.1;
 	return min === 0 ? [0, 1] : [min - pad, max + pad];
 }
@@ -125,12 +132,15 @@ export function valueExtent(values: readonly number[], includeZero = true): Doma
 export function niceTicks(extent: Domain, target = 5): TickScale {
 	const [min, max] = extent;
 	const step = niceStep((max - min) / Math.max(1, target));
-	const first = Math.floor(clean(min / step));
-	const last = Math.ceil(clean(max / step));
-	const ticks: number[] = [];
+	const first = Math.floor(clean(min / step, TICK_DIGITS));
+	const last = Math.ceil(clean(max / step, TICK_DIGITS));
 	// Multiply rather than add, so that errors do not build up.
-	for (let i = first; i <= last; i++) ticks.push(clean(i * step));
-	return { domain: [clean(first * step), clean(last * step)], ticks, step };
+	const tickAt = (position: number): number => clean(position * step, TICK_DIGITS);
+	return {
+		domain: [tickAt(first), tickAt(last)],
+		ticks: Array.from({ length: last - first + 1 }, (_, index) => tickAt(first + index)),
+		step,
+	};
 }
 
 /**
@@ -391,6 +401,39 @@ export function labelInterval(widest: number, step: number, gap = 8): number {
 	return step > 0 ? Math.max(1, Math.ceil((widest + gap) / step)) : 1;
 }
 
+/** A label on the category axis. */
+export interface AxisLabel {
+	/** Position of the category. */
+	index: number;
+	/** Coordinate of the middle of the category. */
+	at: number;
+	/** Width of the text. */
+	width: number;
+}
+
+/**
+ * Turn labels at the edges inward, so that they are not cut off, and drop
+ * those that this brings too close to the label before them.
+ * @param labels - The labels, in order
+ * @param limit - Width of the chart
+ * @param gap - Smallest space between two labels
+ * @returns The labels that fit, with their left edge
+ */
+export function placeLabels(
+	labels: readonly AxisLabel[],
+	limit: number,
+	gap = 8,
+): (AxisLabel & { left: number })[] {
+	let end = Number.NEGATIVE_INFINITY;
+	return labels.flatMap((label) => {
+		const left = Math.max(0, Math.min(limit - label.width, label.at - label.width / 2));
+		// The small allowance is for rounding.
+		if (left < end + gap - 1e-6) return [];
+		end = left + label.width;
+		return [{ ...label, left }];
+	});
+}
+
 /**
  * Build the number format for axis ticks: enough decimals to tell two ticks
  * apart, and short forms such as 20K once the axis reaches 10,000.
@@ -403,13 +446,18 @@ export function tickFormat(
 	base: Intl.NumberFormatOptions = {},
 ): Intl.NumberFormatOptions {
 	const largest = Math.max(Math.abs(scale.domain[0]), Math.abs(scale.domain[1]));
-	const compact = largest >= 10_000 && scale.step >= largest / 50;
-	const shown = base.style === "percent" ? scale.step * 100 : scale.step;
-	const decimals = Math.min(10, Math.max(0, -Math.floor(Math.log10(shown) + 1e-9)));
+	const compact =
+		base.notation === "compact" || (largest >= 10_000 && scale.step >= largest / 50);
+	const factor = base.style === "percent" ? 100 : 1;
+	// Compact text counts in thousands, millions and so on.
+	const unit = compact ? 1000 ** Math.max(0, Math.floor(Math.log10(largest * factor) / 3)) : 1;
+	const shown = (scale.step * factor) / unit;
+	const decimals = Math.min(20, Math.max(0, -Math.floor(Math.log10(shown) + 1e-9)));
 	return {
 		...base,
 		...(compact ? { notation: "compact" } : {}),
 		minimumFractionDigits: 0,
-		maximumFractionDigits: compact ? 2 : decimals,
+		// Some languages count in larger units than thousands, so keep at least two.
+		maximumFractionDigits: compact ? Math.max(2, decimals) : decimals,
 	};
 }

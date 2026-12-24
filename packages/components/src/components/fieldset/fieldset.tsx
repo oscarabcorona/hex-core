@@ -59,7 +59,7 @@ export function FieldsetLegend({ className, ...props }: FieldsetLegendProps) {
 	return (
 		<FieldsetPrimitive.Legend
 			{...props}
-			className={cn("text-base font-semibold leading-none data-disabled:opacity-70", className)}
+			className={cn("text-base font-semibold leading-none data-[disabled]:opacity-70", className)}
 		/>
 	);
 }

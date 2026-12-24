@@ -25,7 +25,7 @@ export const directionProviderSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the wrapper element.",
+			description: "Ref to the wrapper element. Needs React 19.",
 		},
 	],
 	variants: [],

@@ -83,7 +83,7 @@ const rows = [
 		relatedComponents: ["data-table", "table", "pagination", "input", "button", "app-shell"],
 		accessibilityNotes:
 			"The section title renders as an <h2>. The block doesn't add table semantics — those come from the Table/DataTable in children. Toolbar controls should carry their own labels (e.g. a search input with an accessible name).",
-		tokenBudget: 896,
+		tokenBudget: 1158,
 	},
 	tags: ["block", "app", "data-table", "table", "dashboard"],
 };

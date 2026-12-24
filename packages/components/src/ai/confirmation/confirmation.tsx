@@ -48,7 +48,7 @@ export interface ConfirmationLabels {
 /** Props of {@link Confirmation}. */
 export interface ConfirmationProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "defaultValue"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/**
 	 * Id of the tool call. Pass it when one card shows one request after another:
@@ -295,7 +295,7 @@ function ConfirmationCard({
 							aria-label={labels.arguments(toolName)}
 							className={cn(
 								"m-0 max-h-48 overflow-auto px-3 py-2 font-mono leading-relaxed",
-								"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+								"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 								toolName !== undefined && "border-t border-foreground/[0.08]",
 							)}
 						>
@@ -375,7 +375,7 @@ function ConfirmationCard({
 				<p
 					ref={resultRef}
 					tabIndex={-1}
-					className="m-0 flex items-center gap-1.5 rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					className="m-0 flex items-center gap-1.5 rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 				>
 					<ResultIcon approved={state === "approved"} />
 					{state === "approved" ? labels.approved : labels.rejected}

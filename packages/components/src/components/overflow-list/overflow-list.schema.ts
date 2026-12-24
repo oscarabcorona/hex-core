@@ -38,7 +38,7 @@ export const overflowListSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the row.",
+			description: "Ref to the row. Needs React 19.",
 		},
 		{
 			name: "aria-label",

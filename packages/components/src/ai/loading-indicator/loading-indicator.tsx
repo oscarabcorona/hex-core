@@ -64,23 +64,23 @@ function LoadingIndicator({
 function Dots() {
 	return (
 		<span className="flex items-center gap-1">
-			<span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.3s]" />
-			<span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.15s]" />
-			<span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" />
+			<span className="h-1.5 w-1.5 motion-safe:animate-bounce rounded-full bg-current [animation-delay:-0.3s]" />
+			<span className="h-1.5 w-1.5 motion-safe:animate-bounce rounded-full bg-current [animation-delay:-0.15s]" />
+			<span className="h-1.5 w-1.5 motion-safe:animate-bounce rounded-full bg-current" />
 		</span>
 	);
 }
 
 function Pulse() {
-	return <span className="h-2 w-2 animate-pulse rounded-full bg-current" />;
+	return <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-current" />;
 }
 
 function Bar() {
 	return (
 		<span className="inline-flex items-center gap-1">
-			<span className="h-0.5 w-2 animate-pulse rounded-full bg-current [animation-delay:-0.4s]" />
-			<span className="h-0.5 w-3 animate-pulse rounded-full bg-current [animation-delay:-0.2s]" />
-			<span className="h-0.5 w-4 animate-pulse rounded-full bg-current" />
+			<span className="h-0.5 w-2 motion-safe:animate-pulse rounded-full bg-current [animation-delay:-0.4s]" />
+			<span className="h-0.5 w-3 motion-safe:animate-pulse rounded-full bg-current [animation-delay:-0.2s]" />
+			<span className="h-0.5 w-4 motion-safe:animate-pulse rounded-full bg-current" />
 		</span>
 	);
 }

@@ -67,7 +67,7 @@ export async function ComponentPage({
 						]}
 					/>
 					<div className="mb-8">
-						<h1 className="text-3xl font-bold tracking-tight">{item.displayName}</h1>
+						<h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{item.displayName}</h1>
 						<p className="mt-2 text-lg text-muted-foreground">{item.description}</p>
 					</div>
 

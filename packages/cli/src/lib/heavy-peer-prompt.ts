@@ -1,4 +1,5 @@
 import type { HeavyPeer } from "@hex-core/registry";
+import { installCommand, type PackageManager } from "./package-manager.js";
 
 /**
  * A heavy peer collected during the install loop, plus the slugs that asked
@@ -81,6 +82,10 @@ export async function promptHeavyPeers(
 			resolved = true;
 			stdin.removeListener("data", onData);
 			stdin.removeListener("end", onEnd);
+			// Stdin would keep the process alive after the last output. Pausing is
+			// not enough for a pipe, and a file has no `unref`.
+			stdin.pause();
+			if (stdin === process.stdin) process.stdin.unref?.();
 			const trimmed = answer.trim().toLowerCase();
 			resolve(trimmed === "" || trimmed === "y" || trimmed === "yes");
 		};
@@ -114,10 +119,11 @@ function formatTotalKb(kb: number): string {
  * used when the user declines or `--no-install` is set.
  */
 export function formatManualInstallCommand(
-	manager: "pnpm" | "yarn" | "bun" | "npm",
+	manager: PackageManager,
 	peers: PendingHeavyPeer[],
 ): string {
-	const specs = peers.map((p) => `${p.name}@${p.version}`).join(" ");
-	const verb = manager === "npm" ? "install" : "add";
-	return `${manager} ${verb} ${specs}`;
+	return installCommand(
+		manager,
+		peers.map((p) => `${p.name}@${p.version}`),
+	);
 }

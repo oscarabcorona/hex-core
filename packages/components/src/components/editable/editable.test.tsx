@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +8,15 @@ import { Editable } from "./editable.js";
 
 const preview = () => screen.getByRole("button");
 const input = () => screen.getByRole("textbox", { name: "Project name" });
+
+/**
+ * Press a key the way Safari does when it confirms or cancels an IME candidate:
+ * the composition has ended already and only the key code gives it away.
+ */
+const pressImeKey = (target: HTMLElement, key: string) => {
+	fireEvent.compositionEnd(target);
+	fireEvent.keyDown(target, { key, keyCode: 229 });
+};
 
 describe("Editable", () => {
 	it("shows the text as a button that says it can be edited", () => {
@@ -209,5 +218,26 @@ describe("inside a dialog", () => {
 		expect(onOpenChange).not.toHaveBeenCalled();
 		await userEvent.keyboard("{Escape}");
 		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+	});
+
+	it("leaves the key that ends an IME composition alone in Safari", async () => {
+		const onValueChange = vi.fn();
+		render(<Editable label="Project name" defaultValue="Atlas" onValueChange={onValueChange} />);
+		await userEvent.click(preview());
+		await userEvent.keyboard("にほん");
+		pressImeKey(input(), "Enter");
+		expect(onValueChange).not.toHaveBeenCalled();
+		pressImeKey(input(), "Escape");
+		expect(input()).toHaveValue("にほん");
+	});
+
+	it("saves on the next blur when the owner keeps it open after a save", async () => {
+		const onValueChange = vi.fn();
+		render(<Editable label="Project name" editing onValueChange={onValueChange} />);
+		await userEvent.type(input(), "One{Enter}");
+		expect(onValueChange).toHaveBeenLastCalledWith("One");
+		await userEvent.type(input(), "Two");
+		await userEvent.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith("OneTwo");
 	});
 });

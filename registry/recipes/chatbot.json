@@ -109,7 +109,7 @@
     },
     {
       "id": "use-streaming-message-expecting-isstreaming-to-be-true-for-every-assis",
-      "check": "[useStreamingMessage] Avoid: Expecting isStreaming to be true for every assistant message — it's only true for the LAST assistant message while chat is submitted/streaming.",
+      "check": "[useStreamingMessage] Avoid: Expecting isStreaming to be true for every assistant message — it's only true for an assistant message that ends the list while chat is submitted/streaming. Until the first token arrives there is none.",
       "severity": "warn",
       "source": "derived-mistake"
     },
@@ -145,7 +145,7 @@
     },
     {
       "id": "message-list-a11y",
-      "check": "[MessageList] A11y: Renders as `role=\"log\"` with `aria-live=\"polite\"` and `aria-relevant=\"additions\"` so assistive tech announces new turns. If you replace turns wholesale (e.g. on regenerate), pass `aria-relevant=\"additions removals\"` as a prop — props spread onto the underlying div and override the default.",
+      "check": "[MessageList] A11y: A focusable `role=\"log\"` with `aria-live=\"polite\"`, named \"Messages\": pass `aria-label` to rename it. New turns and streamed text are announced. Set `aria-busy` while streaming to hold announcements until the answer is complete.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -169,7 +169,7 @@
     },
     {
       "id": "message-a11y",
-      "check": "[Message] A11y: Renders as a div with `data-role`. For screen-reader chat semantics, wrap MessageList in `role=\"log\"` and consider `aria-live=\"polite\"` on the streaming container.",
+      "check": "[Message] A11y: Renders as a div with `data-role`. Put it inside MessageList, which is the live `role=\"log\"` region.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -180,8 +180,8 @@
       "source": "derived-mistake"
     },
     {
-      "id": "markdown-forgetting-tailwind-typography-prose-classes-are",
-      "check": "[Markdown] Avoid: Forgetting Tailwind Typography (`prose`) classes are required to style the output",
+      "id": "markdown-restyling-headings-lists-or-tables-from-scratch-",
+      "check": "[Markdown] Avoid: Restyling headings, lists or tables from scratch: basic styles are built in, and Tailwind Typography takes over when it is installed",
       "severity": "warn",
       "source": "derived-mistake"
     },
@@ -199,7 +199,7 @@
     },
     {
       "id": "markdown-a11y",
-      "check": "[Markdown] A11y: Renders real semantic HTML (headings, lists, links, blockquotes). Verify Tailwind Typography (`prose`) is enabled in your CSS. Slot wiring preserves a11y semantics: Reasoning ships its own collapsible disclosure, Citation ships an inline link with a labeled index, ToolCall ships a labeled status region.",
+      "check": "[Markdown] A11y: Renders real semantic HTML (headings, lists, links, blockquotes). Code blocks and tables are focusable, so the keyboard can scroll them. Slot wiring preserves a11y semantics: Reasoning ships its own collapsible disclosure, Citation ships an inline link with a labeled index, ToolCall ships a labeled status region.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -241,7 +241,7 @@
     },
     {
       "id": "loading-indicator-a11y",
-      "check": "[LoadingIndicator] A11y: Renders as `role=\"status\"` with `aria-live=\"polite\"` and an `aria-label`. Pass a meaningful label so screen readers announce \"Searching docs\" rather than the default \"Loading\".",
+      "check": "[LoadingIndicator] A11y: Renders as `role=\"status\"` with `aria-live=\"polite\"` and an `aria-label`. Pass a meaningful label so screen readers announce \"Searching docs\" rather than the default \"Loading\". Stands still when reduced motion is on.",
       "severity": "warn",
       "source": "derived-a11y"
     }

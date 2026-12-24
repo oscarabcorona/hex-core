@@ -46,6 +46,8 @@ const INERT_WIDGETS: ReadonlyArray<{ re: RegExp; label: string }> = [
 		re: /<(?!input\b)[a-z]+(?:\s+[^\s=>]+(?:="[^"]*")?)*?\s+role="(?:switch|checkbox|slider|radio|radiogroup|combobox|tab|menuitem)"/,
 		label: "an interactive ARIA role with no behavior behind it",
 	},
+	// What it opens renders only once React opens it, so it is not in the markup.
+	{ re: /\saria-haspopup="/, label: "a popup trigger with nothing to open" },
 ];
 
 /** An argument list written as `(...)`: prose shorthand for code left out. */

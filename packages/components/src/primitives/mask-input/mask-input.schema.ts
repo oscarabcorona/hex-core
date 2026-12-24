@@ -133,6 +133,7 @@ export const maskInputSchema: ComponentSchemaDefinition = {
 			"Don't use for international phone numbers (use PhoneInput). Don't use for amounts (use NumberField), real dates (use DatePicker) or one-time codes (use InputOtp).",
 		commonMistakes: [
 			"Storing the formatted text and comparing it with raw text later. value and onValueChange use the raw text only",
+			"Spreading a form library's field onto it. That stores the formatted text; pass value and onValueChange to store the raw one",
 			"Treating complete as valid. It means every slot is filled, so 99/99 still accepts 77/88",
 			'Forgetting to escape a literal 9 or a. In "+49 999" the 9 becomes a slot; write "+4\\\\9 999" in a JavaScript string',
 			"Expecting a pasted +1 (415) 555-9876 to fill a mask without a country code. The mask cannot tell a country code from the number, so a paste with more characters than slots is refused and the text stays as it was. Put the code in the mask, or use PhoneInput",

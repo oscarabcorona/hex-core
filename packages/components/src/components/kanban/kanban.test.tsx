@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
 	findColumnIdForCard,
@@ -172,5 +174,52 @@ describe("findColumnIdForCard", () => {
 
 	it("returns null when the card id isn't in any column", () => {
 		expect(findColumnIdForCard(board, "999")).toBeNull();
+	});
+});
+
+describe("Kanban details", () => {
+	it("does not report a drop that changes nothing", () => {
+		const board: KanbanColumnData[] = [
+			{ id: "todo", title: "To do", cardIds: ["1", "2"] },
+			{ id: "done", title: "Done", cardIds: [] },
+		];
+		expect(moveCard(board, "2", "todo")).toBe(board);
+		expect(moveCard(board, "1", "1")).toBe(board);
+		expect(moveCard(board, "1", "todo")[0]?.cardIds).toEqual(["2", "1"]);
+	});
+
+	it("lets a button inside a card be pressed with the keyboard", async () => {
+		const onPress = vi.fn();
+		render(
+			<Kanban columns={[{ id: "todo", title: "To do", cardIds: ["1"] }]} onChange={() => {}}>
+				<KanbanColumn id="todo" title="To do">
+					<KanbanCard id="1">
+						<button type="button" onClick={onPress}>
+							Open
+						</button>
+					</KanbanCard>
+				</KanbanColumn>
+			</Kanban>,
+		);
+		const card = document.querySelector<HTMLElement>("[data-card-id='1']");
+		screen.getByText("Open").focus();
+		await userEvent.keyboard("{Enter}");
+		expect(onPress).toHaveBeenCalledOnce();
+		expect(card).toHaveAttribute("data-dragging", "false");
+		card?.focus();
+		await userEvent.keyboard("{Enter}");
+		expect(card).toHaveAttribute("data-dragging", "true");
+	});
+
+	it("points at the drag instructions by the same id on every server render", () => {
+		const columns: KanbanColumnData[] = [{ id: "todo", title: "To do", cardIds: ["1"] }];
+		const view = (
+			<Kanban columns={columns} onChange={() => {}}>
+				<KanbanColumn id="todo" title="To do">
+					<KanbanCard id="1">One</KanbanCard>
+				</KanbanColumn>
+			</Kanban>
+		);
+		expect(renderToString(view)).toBe(renderToString(view));
 	});
 });

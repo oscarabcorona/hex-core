@@ -106,13 +106,13 @@
     },
     {
       "id": "auth-sign-in-split-wiring-auth-state-inside-the-adapter-methods-ins",
-      "check": "[AuthSignInSplit] Avoid: Wiring auth state inside the adapter methods instead of returning { ok, error } — the block reads the result and shows the error Alert; throwing inside the adapter loses the structured error payload.",
+      "check": "[AuthSignInSplit] Avoid: Wiring auth state inside the adapter methods instead of returning { ok, error } — the block shows result.error.message. A method that throws only gets a generic 'Something went wrong' message, except for a Next.js redirect(), which navigates.",
       "severity": "warn",
       "source": "derived-mistake"
     },
     {
       "id": "auth-sign-in-split-a11y",
-      "check": "[AuthSignInSplit] A11y: Form inputs have explicit Label htmlFor pairing, autoComplete='email' / 'current-password', and required attributes. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Marketing aside is aria-hidden so screen-reader users don't traverse decorative copy before reaching the form.",
+      "check": "[AuthSignInSplit] A11y: Form inputs have explicit Label htmlFor pairing, autoComplete='email' / 'current-password', and required attributes. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. The brand panel is a landmark named 'About', so a linked logo works and screen-reader users can skip it. Fields stay focusable (read-only) during a request. The block has no <main>: put it in the page's own.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -142,7 +142,7 @@
     },
     {
       "id": "form-a11y",
-      "check": "[Form] A11y: FormControl automatically wires id, aria-describedby, and aria-invalid. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
+      "check": "[Form] A11y: FormControl automatically wires id, aria-invalid, and aria-describedby for the FormDescription and FormMessage on the page. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
       "severity": "warn",
       "source": "derived-a11y"
     },

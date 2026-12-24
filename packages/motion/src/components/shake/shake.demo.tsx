@@ -18,7 +18,7 @@ export function ShakeDemo() {
 				<input
 					type="email"
 					placeholder="email@example.com"
-					className="w-full rounded-md border bg-card px-3 py-2 text-sm text-foreground"
+					className="w-full rounded-md border bg-card px-3 py-2 text-base text-foreground md:text-sm"
 					aria-invalid={errors > 0}
 				/>
 			</Shake>

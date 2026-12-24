@@ -60,7 +60,7 @@ export const dendrogramSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-hierarchy@^3.1.7"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -100,8 +100,8 @@ export const dendrogramSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["mind-map", "tree-map", "org-chart", "sunburst", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing the leaf count and root label. For agent outputs, expose a parallel <ul> grouping leaves by their parent so screen-reader users get the clustering structure.",
-		tokenBudget: 1025,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing the leaf count and root label. With `onLeafClick`, leaves are keyboard buttons. For agent outputs, expose a parallel <ul> grouping leaves by their parent so screen-reader users get the clustering structure.",
+		tokenBudget: 1047,
 	},
 	tags: ["artifact", "diagram", "dendrogram", "hierarchy", "cluster", "taxonomy"],
 };

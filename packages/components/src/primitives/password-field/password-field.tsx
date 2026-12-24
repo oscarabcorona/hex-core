@@ -37,7 +37,7 @@ export interface PasswordFieldProps extends Omit<
 	strength?: React.ReactNode;
 	/** Extra classes for the outer wrapper, for example a width. */
 	className?: string;
-	/** Ref to the input. */
+	/** Ref to the input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -119,7 +119,7 @@ export function PasswordField({
 					render={
 						<Input
 							className={cn(
-								"pe-10 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+								"pe-10 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 								// Edge draws its own reveal button, which would double ours.
 								"[&::-ms-reveal]:hidden",
 							)}
@@ -138,7 +138,7 @@ export function PasswordField({
 						"group absolute inset-y-0 end-1.5 my-auto inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 						"hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
-						"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
 					)}
 				>

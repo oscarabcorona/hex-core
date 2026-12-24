@@ -44,7 +44,7 @@ const KEY_NAMES: ReadonlyMap<string, string> = new Map([
 
 /** Props for {@link Kbd}. */
 export interface KbdProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof kbdVariants> {
-	/** Forwarded ref onto the `kbd` element. */
+	/** Forwarded ref onto the `kbd` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/**
 	 * Name read by screen readers instead of the visible content. Common
@@ -79,7 +79,7 @@ export function Kbd({ label, size, className, children, ref, ...props }: KbdProp
 
 /** Props for {@link KbdGroup}. */
 export interface KbdGroupProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the outer `kbd` element. */
+	/** Forwarded ref onto the outer `kbd` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Visible mark between keys. Pass `null` to show none. Defaults to `+`. */
 	separator?: React.ReactNode;

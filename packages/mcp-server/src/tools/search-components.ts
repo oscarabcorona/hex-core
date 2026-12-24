@@ -117,10 +117,11 @@ export function register(server: McpServer): void {
 			}
 
 			if (tags && tags.length > 0) {
-				items = items.filter((item) => tags.some((tag) => item.tags.includes(tag)));
+				const wanted = new Set(tags.map((tag) => tag.toLowerCase()));
+				items = items.filter((item) => item.tags.some((tag) => wanted.has(tag.toLowerCase())));
 			}
 
-			if (query) {
+			if (query?.trim()) {
 				// Every query token must match somewhere on the item (AND), so
 				// "data table" narrows rather than widening to everything with
 				// either word.
@@ -129,7 +130,9 @@ export function register(server: McpServer): void {
 					const haystack = wordSet(
 						`${item.name} ${item.displayName} ${item.description} ${item.tags.join(" ")}`,
 					);
-					return tokens.every((token) => matchesToken(haystack, token));
+					// No usable word ("!!!", or a script this index does not cover)
+					// is a query nothing matches, not one everything matches.
+					return tokens.length > 0 && tokens.every((token) => matchesToken(haystack, token));
 				});
 			}
 

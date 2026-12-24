@@ -71,7 +71,7 @@ export const progressCircleSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the root element",
+			description: "Ref to the root element. Needs React 19.",
 		},
 		{
 			name: "className",

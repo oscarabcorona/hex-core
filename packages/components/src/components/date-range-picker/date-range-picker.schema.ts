@@ -129,7 +129,7 @@ export const dateRangePickerSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the trigger button.",
+			description: "Ref to the trigger button. Needs React 19.",
 		},
 		{
 			name: "aria-label",

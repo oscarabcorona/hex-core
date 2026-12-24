@@ -23,4 +23,12 @@ describe("CommerceCategoryFilters", () => {
 		expect(details[0].open).toBe(true);
 		expect(details[1].open).toBe(false);
 	});
+
+	it("turns only the chevron when a group is open, not icons in its content", () => {
+		const { container } = render(
+			<CommerceCategoryFilters groups={[{ title: "Color", content: <svg data-testid="icon" /> }]} />,
+		);
+		expect(container.querySelector("details")?.className).not.toContain("svg");
+		expect(container.querySelector("summary svg")).toHaveClass("group-open/filter:rotate-180");
+	});
 });

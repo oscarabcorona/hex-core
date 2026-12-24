@@ -45,7 +45,7 @@ export const colorSwatchSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "ColorSwatch: Ref to the swatch.",
+			description: "ColorSwatch: Ref to the swatch. Needs React 19.",
 		},
 		{
 			name: "children",
@@ -115,7 +115,7 @@ export const colorSwatchSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "ColorSwatchGroup: Ref to the group.",
+			description: "ColorSwatchGroup: Ref to the group. Needs React 19.",
 		},
 		{
 			name: "aria-label",

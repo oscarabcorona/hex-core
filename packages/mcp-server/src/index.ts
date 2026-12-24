@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
 import { registerAllTools } from "./tools/index.js";
+
+/** Read at run time: `package.json` is one level up from both `src/` and `dist/`. */
+const { version } = z
+	.object({ version: z.string() })
+	.parse(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")));
 
 /**
  * The `hex-core` MCP server.
@@ -11,7 +18,7 @@ import { registerAllTools } from "./tools/index.js";
  */
 const server = new McpServer({
 	name: "hex-core",
-	version: "0.1.0",
+	version,
 });
 
 registerAllTools(server);

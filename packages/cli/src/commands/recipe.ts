@@ -1,6 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { SLUG_REGEX } from "@hex-core/registry";
+import { findGlobalsCss } from "../lib/globals-css.js";
+import { requireAliases } from "../lib/hex-config.js";
 import { printSkillsHint } from "../lib/post-install.js";
 import { findRegistryDir } from "../lib/registry-dir.js";
 import { resolvePlatform } from "../lib/resolve-platform.js";
@@ -138,6 +140,7 @@ export async function addRecipe(
 	// used to rewrite the components that HAVE native ports, refuse the ones
 	// that do not, and then print a checklist written for the DOM — a
 	// half-installed recipe with instructions for the wrong platform.
+	requireAliases(process.cwd());
 	const projectPlatform = resolvePlatform(process.cwd()).platform;
 	const recipePlatform = recipe.platform ?? "web";
 	if (recipePlatform !== projectPlatform) {
@@ -166,7 +169,8 @@ export async function addRecipe(
 	// tokens here would be destructive and surprising.
 	if (isPage && recipe.theme) {
 		console.log(`Recommended theme: ${recipe.theme.preset}`);
-		console.log(`  Apply with: hex theme use ${recipe.theme.preset}\n`);
+		const file = findGlobalsCss(process.cwd()) ?? "app/globals.css";
+		console.log(`  Apply with: hex theme apply ${recipe.theme.preset} --file ${file}\n`);
 	}
 	if (isPage && recipe.layout) {
 		console.log(`Layout: ${recipe.layout}\n`);

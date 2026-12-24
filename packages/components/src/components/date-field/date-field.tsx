@@ -48,7 +48,7 @@ export interface DateFieldProps {
 	id?: string;
 	/** Extra class names on the field frame. */
 	className?: string;
-	/** Ref to the field frame. */
+	/** Ref to the field frame. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Accessible name of the whole field. */
 	"aria-label"?: string;
@@ -113,11 +113,15 @@ function expandYear(typed: number, min: Date | undefined, max: Date | undefined)
 
 type DateFieldPart = { literal: string } | { segment: DateFieldSegment };
 
+/** Invisible direction marks some locales put around separators. */
+const DIRECTION_MARKS = /[\u200e\u200f\u061c]/g;
+
 /**
  * Segments and separators in the order the locale writes them.
- * @returns Segments and separators
+ * @returns The parts, and whether they follow the direction of the page. Only
+ *   dates with direction marks do; "24.12.2026" reads left to right in Hebrew too
  */
-function localeParts(locale: string): DateFieldPart[] {
+function localeLayout(locale: string): { parts: DateFieldPart[]; followsPage: boolean } {
 	const formatter = new Intl.DateTimeFormat(locale, {
 		calendar: "gregory",
 		numberingSystem: "latn",
@@ -126,16 +130,42 @@ function localeParts(locale: string): DateFieldPart[] {
 		day: "2-digit",
 	});
 	const parts: DateFieldPart[] = [];
+	let followsPage = false;
 	for (const { type, value } of formatter.formatToParts(new Date(2026, 11, 24))) {
 		if (type === "year" || type === "month" || type === "day") {
 			parts.push({ segment: type });
 		} else if (type === "literal") {
-			// Drop the invisible direction marks some locales put around separators.
-			const literal = value.replace(/[\u200e\u200f\u061c]/g, "").trim();
+			const plain = value.replace(DIRECTION_MARKS, "");
+			if (plain !== value) followsPage = true;
+			const literal = plain.trim();
 			if (literal) parts.push({ literal });
 		}
 	}
-	return parts;
+	return { parts, followsPage };
+}
+
+/**
+ * Read a pasted date: year first, or in the order of the field, with a
+ * four-digit year.
+ * @returns The date, or null when the text is not such a date
+ */
+function parseDate(text: string, parts: DateFieldPart[]): Date | null {
+	const iso = /^\s*(\d{4})-(\d{2})-(\d{2})/.exec(text);
+	const match = iso ?? /^\D*(\d{1,4})\D+(\d{1,4})\D+(\d{1,4})\D*$/.exec(text);
+	if (!match) return null;
+	const groups = match.slice(1);
+	const order: DateFieldSegment[] =
+		groups[0]?.length === 4
+			? ["year", "month", "day"]
+			: parts.flatMap((part) => ("segment" in part ? [part.segment] : []));
+	const draft = { ...EMPTY_DRAFT };
+	for (const [index, segment] of order.entries()) {
+		const digits = groups[index] ?? "";
+		if (segment === "year" ? digits.length !== 4 : digits.length > 2) return null;
+		draft[segment] = Number(digits);
+	}
+	const { month, day } = draft;
+	return month && day && month <= 12 ? draftToDate(draft) : null;
 }
 
 /**
@@ -143,7 +173,8 @@ function localeParts(locale: string): DateFieldPart[] {
  * locale writes them.
  *
  * Digits type a value and move on when it is complete; Up and Down change it;
- * Left and Right move between segments. Pasting `YYYY-MM-DD` fills every segment.
+ * Left and Right move between segments. Pasting `YYYY-MM-DD`,
+ * or a date in the order of the field, fills every segment.
  * A two-digit year is completed on leaving it: 26 becomes 2026, and a year more
  * than 20 years ahead goes to the past century.
  * @returns A group of three spinbuttons.
@@ -247,7 +278,7 @@ function DateField({
 			pageStep: 7,
 		},
 	};
-	const parts = React.useMemo(() => localeParts(locale), [locale]);
+	const { parts, followsPage } = React.useMemo(() => localeLayout(locale), [locale]);
 	const firstSegment = parts.findIndex((part) => "segment" in part);
 	const monthName =
 		draft.month === null
@@ -269,16 +300,14 @@ function DateField({
 			}}
 			onPaste={(event) => {
 				if (disabled || readOnly) return;
-				const match = /^\s*(\d{4})-(\d{2})-(\d{2})/.exec(event.clipboardData.getData("text"));
-				const pasted =
-					match &&
-					draftToDate({ year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) });
-				if (!pasted) return;
-				event.preventDefault();
-				apply(toDraft(pasted));
+				const text = event.clipboardData.getData("text");
+				const pasted = parseDate(text, parts);
+				// More than one number does not fit in a segment, so nothing changes.
+				if (pasted || /\p{Nd}\P{Nd}+\p{Nd}|\p{Nd}{5}/u.test(text)) event.preventDefault();
+				if (pasted) apply(toDraft(pasted));
 			}}
 			className={cn(
-				"relative inline-flex h-[var(--control-height-md,2.5rem)] cursor-text items-center rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] text-sm",
+				"relative inline-flex h-[var(--control-height-md,2.5rem)] cursor-text items-center rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] text-base md:text-sm",
 				"shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:shadow-md",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
@@ -286,7 +315,12 @@ function DateField({
 				className,
 			)}
 		>
-			<div ref={groupRef} data-segment-group="" className="flex items-center">
+			<div
+				ref={groupRef}
+				data-segment-group=""
+				dir={followsPage ? undefined : "ltr"}
+				className="flex items-center"
+			>
 				{parts.map((part, index) => {
 					if ("literal" in part) {
 						return (

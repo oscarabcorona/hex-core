@@ -14,7 +14,7 @@ export const kbdSchema: ComponentSchemaDefinition = {
 		{ name: "separatorLabel", type: "string", required: false, default: "plus", description: "KbdGroup only. Word read between keys." },
 		{ name: "children", type: "ReactNode", required: true, description: "The key text for Kbd; Kbd elements for KbdGroup." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the kbd element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the kbd element. Needs React 19." },
 	],
 	variants: [
 		{

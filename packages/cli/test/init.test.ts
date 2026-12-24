@@ -257,7 +257,7 @@ describe("init", () => {
 			const stdout = logSpy.mock.calls.flat().join("\n");
 			// Prints the opt-in tip pointing at --mcp + the docs URL.
 			expect(stdout).toMatch(/--mcp/);
-			expect(stdout).toMatch(/hex-core\.dev\/mcp/);
+			expect(stdout).toMatch(/hex-core\.dev\/docs\/mcp/);
 		});
 
 		it("writes .mcp.json at repo root when --mcp is passed and no MCP config exists yet", async () => {
@@ -297,6 +297,112 @@ describe("init", () => {
 			expect(stdout).toMatch(/\.mcp\.json isn't valid JSON/);
 			// The file must be left exactly as the user wrote it.
 			expect(fs.readFileSync(path.join(tmpDir, ".mcp.json"), "utf-8")).toBe("{ broken");
+		});
+	});
+
+
+	describe("other project layouts", () => {
+		const stdout = () => logSpy.mock.calls.flat().join("\n");
+
+		it("writes the stylesheet next to a Vite entry and says how to load it", async () => {
+			writePkg({ tailwindcss: "^4", react: "^19", vite: "^8" });
+			fs.mkdirSync(path.join(tmpDir, "src"));
+			fs.writeFileSync(path.join(tmpDir, "src/main.tsx"), 'import "./index.css";\n');
+			await initProject({ theme: "default", install: false });
+			expect(fs.existsSync(path.join(tmpDir, "src/globals.css"))).toBe(true);
+			expect(fs.existsSync(path.join(tmpDir, "app"))).toBe(false);
+			expect(stdout()).toContain('Add `import "./globals.css";` to src/main.tsx');
+		});
+
+		it("says nothing about the import when the entry has it", async () => {
+			writePkg({ tailwindcss: "^4", next: "^16", react: "^19" });
+			fs.mkdirSync(path.join(tmpDir, "app"));
+			fs.writeFileSync(path.join(tmpDir, "app/layout.tsx"), 'import "./globals.css";\n');
+			await initProject({ theme: "default", install: false });
+			expect(stdout()).not.toContain("One manual step");
+		});
+
+		/** A Next project whose tsconfig maps `@/*` to `root`. */
+		const writeNext = (root: string, files: Record<string, string>): void => {
+			writePkg({ tailwindcss: "^4", next: "^16", react: "^19" });
+			const tsconfig = JSON.stringify({ compilerOptions: { paths: { "@/*": [`${root}/*`] } } });
+			for (const [file, content] of Object.entries({ "tsconfig.json": tsconfig, ...files })) {
+				fs.mkdirSync(path.dirname(path.join(tmpDir, file)), { recursive: true });
+				fs.writeFileSync(path.join(tmpDir, file), content);
+			}
+		};
+
+		it("uses the stylesheet a Pages Router project already loads", async () => {
+			writeNext("./src", {
+				"src/pages/_app.tsx": 'import "@/styles/globals.css";\n',
+				"src/styles/globals.css": "",
+			});
+			await initProject({ theme: "default", install: false, overwrite: true });
+			expect(fs.readFileSync(path.join(tmpDir, "src/styles/globals.css"), "utf8")).toContain("--primary");
+			expect(fs.existsSync(path.join(tmpDir, "app"))).toBe(false);
+			expect(stdout()).not.toContain("One manual step");
+		});
+
+		it("does not start an app folder in a Pages Router project", async () => {
+			writeNext(".", { "pages/_app.js": "" });
+			await initProject({ theme: "default", install: false });
+			expect(fs.existsSync(path.join(tmpDir, "app"))).toBe(false);
+			expect(stdout()).toContain('Add `import "../styles/globals.css";` to pages/_app.js');
+		});
+
+		it("is not misled by an import of another globals.css", async () => {
+			writeNext(".", { "app/layout.tsx": 'import "@/theme/globals.css";\n', "theme/globals.css": "" });
+			await initProject({ theme: "default", install: false });
+			expect(stdout()).toContain('Add `import "./globals.css";` to app/layout.tsx');
+		});
+
+		it.each(["../globals.css", "@/app/globals.css"])("finds `%s` in a locale layout", async (specifier) => {
+			writeNext(".", { "app/[locale]/layout.tsx": `import "${specifier}";\n` });
+			await initProject({ theme: "default", install: false });
+			expect(stdout()).not.toContain("One manual step");
+		});
+
+		it("does not name an entry file that is not there", async () => {
+			writeNext(".", { "app/[locale]/layout.tsx": "" });
+			await initProject({ theme: "default", install: false });
+			expect(stdout()).toContain("Import app/globals.css in your app's entry file");
+		});
+
+		it.each(["js", "cjs", "mjs"])("does not add a config Tailwind ignores next to tailwind.config.%s", async (ext) => {
+			writePkg({ tailwindcss: "^3.4.0" });
+			const config = path.join(tmpDir, `tailwind.config.${ext}`);
+			fs.writeFileSync(config, "module.exports = {};");
+			await initProject({ theme: "default", install: false, overwrite: true });
+			expect(fs.existsSync(path.join(tmpDir, "tailwind.config.ts"))).toBe(false);
+			expect(fs.readFileSync(config, "utf8")).toBe("module.exports = {};");
+			expect(stdout()).toContain("tailwindcss-animate");
+			expect(stdout()).toMatch(/Merge darkMode, theme\.extend and plugins/);
+		});
+
+		it("prints the project's package manager", async () => {
+			writePkg({ tailwindcss: "^4" });
+			fs.writeFileSync(path.join(tmpDir, "package-lock.json"), "{}");
+			await initProject({ theme: "default", install: false });
+			expect(stdout()).toContain("npm install clsx");
+			expect(stdout()).not.toContain("pnpm add");
+		});
+	});
+
+	describe("--theme", () => {
+		it.each([{}, { platform: "native" }, { platform: "html" }] as const)("writes nothing for an unknown theme %j", async (options) => {
+			writePkg({ tailwindcss: "^4" });
+			fs.mkdirSync(path.join(tmpDir, "app"));
+			fs.writeFileSync(path.join(tmpDir, "app/globals.css"), "/* mine */");
+			const before = fs.readdirSync(tmpDir);
+			await expect(initProject({ theme: "nope", install: false, ...options })).rejects.toThrow(/process\.exit\(1\)/);
+			expect(fs.readdirSync(tmpDir)).toEqual(before);
+			expect(errSpy.mock.calls.flat().join("\n")).toContain("hex theme list");
+		});
+
+		it("accepts every preset `hex theme list` shows", async () => {
+			writePkg({ tailwindcss: "^4" });
+			await initProject({ theme: "stripe", install: false });
+			expect(fs.readFileSync(path.join(tmpDir, "app/globals.css"), "utf8")).toContain(":root");
 		});
 	});
 });

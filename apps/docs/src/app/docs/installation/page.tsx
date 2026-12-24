@@ -4,6 +4,7 @@ import { DocSection, InlineCode } from "../../../components/doc-section";
 import { DocsPage } from "../../../components/docs-page";
 import { INSTALL_COMMAND_LABEL, installCommand } from "../../../lib/registry";
 import { HEX_REGISTRY_NAMESPACE, HEX_REGISTRY_TEMPLATE } from "../../../lib/site";
+import { GLOBALS_CSS_SNIPPET } from "../../../lib/theme-snippets";
 
 export const metadata = {
 	title: "Installation",
@@ -25,14 +26,7 @@ const SHADCN_REGISTRIES_SNIPPET = `{
   }
 }`;
 
-const TAILWIND_SNIPPET = `@theme {
-  --color-background: hsl(210 20% 98%);
-  --color-foreground: hsl(222 30% 11%);
-  --color-primary: hsl(222 25% 18%);
-  --color-primary-foreground: hsl(0 0% 98%);
-  --color-border: hsl(222 8% 90%);
-  --color-ring: hsl(222 25% 18%);
-}`;
+const INIT_COMMAND = "pnpm dlx @hex-core/cli init";
 
 /** Installation guide — requirements, CLI, manual, Tailwind config. */
 export default function InstallationPage() {
@@ -47,7 +41,7 @@ export default function InstallationPage() {
 			<DocSection id="requirements" title="Requirements">
 				<ul className="list-disc space-y-1 pl-6 text-sm text-muted-foreground">
 					<li>Node.js 20.9 or newer</li>
-					<li>React 19</li>
+					<li>React 19, or React 18 without <code>ref</code> on the newer components</li>
 					<li>Tailwind CSS v4</li>
 					<li>pnpm / npm / bun — any package manager works</li>
 				</ul>
@@ -98,10 +92,19 @@ export default function InstallationPage() {
 
 			<DocSection id="tailwind" title="Tailwind setup">
 				<p className="text-sm leading-6">
-					Hex Core uses HSL design tokens defined as Tailwind theme vars. Add this block to
-					your <InlineCode>globals.css</InlineCode> — you can freely override any token.
+					Hex Core uses HSL design tokens exposed as CSS variables. The{" "}
+					<InlineCode>init</InlineCode> command writes them to your{" "}
+					<InlineCode>globals.css</InlineCode> and installs the few packages the components
+					share:
 				</p>
-				<CodeBlock label="css" code={TAILWIND_SNIPPET} />
+				<CodeBlock label={INSTALL_COMMAND_LABEL} code={INIT_COMMAND} />
+				<p className="text-sm leading-6">
+					Setting it up by hand? Install <InlineCode>tw-animate-css</InlineCode> and use this as
+					your <InlineCode>globals.css</InlineCode>. Copy the whole file: components read every
+					color in it, so a missing one leaves menus, cards or dialogs without a background. You
+					can change any value.
+				</p>
+				<CodeBlock label="css" code={GLOBALS_CSS_SNIPPET} />
 				<p className="text-sm leading-6">
 					See{" "}
 					<Link className="underline underline-offset-2 hover:text-foreground" href="/docs/theming">
