@@ -395,6 +395,15 @@ describe("generateGlobalsCss target option", () => {
 		expect(css).toContain("border-color: var(--color-border)");
 	});
 
+	it("v4 keeps the body and border-color rules in the base layer, so utilities can override them", () => {
+		const css = generateGlobalsCss(defaultTheme, { target: "v4" });
+		const base = css.slice(css.indexOf("@layer base {"));
+		expect(base).toMatch(/^@layer base \{\n {2}body \{/);
+		expect(base).toContain("border-color: var(--color-border)");
+		// Nothing outside the layer: an unlayered rule beats every utility.
+		expect(css.slice(0, css.indexOf("@layer base {"))).not.toContain("border-color:");
+	});
+
 	it("v4 works for every OS preset theme — bridge shape", () => {
 		for (const [_, theme] of allThemes) {
 			const css = generateGlobalsCss(theme, { target: "v4" });
