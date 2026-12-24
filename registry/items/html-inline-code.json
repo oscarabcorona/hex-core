@@ -1,0 +1,79 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-inline-code",
+  "displayName": "Inline Code",
+  "description": "A short piece of code inside a sentence: a variable, file name or command. Scales with the text around it and wraps when long.",
+  "category": "primitive",
+  "subcategory": "content",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/inline-code.html",
+      "content": "<!-- Example: Inside a sentence | A command and a file name in running text -->\n<p class=\"text-sm\">\n\tRun\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>pnpm build</code\n\t>\n\tafter editing\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>tokens.json</code\n\t>.\n</p>\n\n<!-- Example: In a heading | The size follows the heading -->\n<h3 class=\"text-xl font-semibold\">\n\tThe\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>timeout</code\n\t>\n\toption\n</h3>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "muted",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Inside a sentence",
+      "description": "A command and a file name in running text",
+      "code": "<p class=\"text-sm\">\n\tRun\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>pnpm build</code\n\t>\n\tafter editing\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>tokens.json</code\n\t>.\n</p>"
+    },
+    {
+      "title": "In a heading",
+      "description": "The size follows the heading",
+      "code": "<h3 class=\"text-xl font-semibold\">\n\tThe\n\t<code\n\t\tclass=\"rounded border border-foreground/10 bg-muted box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-foreground [overflow-wrap:anywhere]\"\n\t\t>timeout</code\n\t>\n\toption\n</h3>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a few words of code in running text: identifiers, file names, commands, values and settings.",
+    "whenNotToUse": "Don't use for more than one line or for code the reader will copy (use code-block). Don't use for keys to press (use kbd). Don't use for shell output (use terminal).",
+    "commonMistakes": [
+      "Marking product names or ordinary words as code for emphasis",
+      "Putting several lines in it: line breaks collapse into spaces",
+      "Adding quotation marks around the code, which readers then type"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing a multi-line snippet as inline code",
+        "insteadUse": "html-code-block",
+        "why": "Code Block keeps line breaks, highlights the syntax and has a copy button."
+      },
+      {
+        "mistake": "Writing a keyboard shortcut as code",
+        "insteadUse": "html-kbd",
+        "why": "Kbd uses the element for keyboard input and reads symbols such as ⌘ by name."
+      }
+    ],
+    "relatedComponents": [
+      "html-code-block",
+      "html-kbd",
+      "html-typography"
+    ],
+    "accessibilityNotes": "Uses the native code element. Screen readers read the text but usually don't say it is code, so the sentence should make that clear. The text uses the full foreground color on a muted background, which passes 4.5:1 in light and dark.",
+    "tokenBudget": 257
+  },
+  "tags": [
+    "code",
+    "inline",
+    "monospace",
+    "snippet",
+    "docs",
+    "html",
+    "tailwind"
+  ]
+}

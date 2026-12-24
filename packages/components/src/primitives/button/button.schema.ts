@@ -223,7 +223,7 @@ export const buttonSchema: ComponentSchemaDefinition = {
 				why: "Accordion handles aria-expanded / aria-controls automatically and ships the chevron rotation animation. A bare button doing the same job is missing those affordances.",
 			},
 		],
-		relatedComponents: ["toggle", "toggle-group", "dropdown-menu", "badge"],
+		relatedComponents: ["toggle", "toggle-group", "dropdown-menu", "badge", "button-group", "copy-button", "link"],
 		accessibilityNotes:
 			"Automatically handles focus ring, disabled state, and aria attributes. Icon-only buttons MUST have aria-label. Loading state automatically sets disabled.",
 		tokenBudget: 2265,

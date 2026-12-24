@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { detectPackageManager, filterMissingDeps, installArgv } from "../src/lib/package-manager.js";
+import { detectPackageManager, filterMissingDeps, findOutOfRangeDeps, installArgv } from "../src/lib/package-manager.js";
 
 let tmpDir: string;
 
@@ -114,5 +114,54 @@ describe("installArgv", () => {
 			"@radix-ui/react-dialog",
 			"tailwind-merge",
 		]);
+	});
+});
+
+describe("findOutOfRangeDeps", () => {
+	const declare = (name: string, range: string) =>
+		fs.writeFileSync(path.join(tmpDir, "package.json"), JSON.stringify({ dependencies: { [name]: range } }));
+	const install = (name: string, version: string) => {
+		const dir = path.join(tmpDir, "node_modules", name);
+		fs.mkdirSync(dir, { recursive: true });
+		fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ version }));
+	};
+
+	it("reports an installed minor the component can't use", () => {
+		declare("@base-ui/react", "^1.0.0");
+		install("@base-ui/react", "1.9.0");
+		expect(findOutOfRangeDeps(tmpDir, ["@base-ui/react@~1.10.0"])).toEqual([
+			{ name: "@base-ui/react", required: "~1.10.0", installed: "1.9.0" },
+		]);
+	});
+
+	it("trusts the installed version over a loose range", () => {
+		declare("@base-ui/react", "^1.0.0");
+		install("@base-ui/react", "1.10.3");
+		expect(findOutOfRangeDeps(tmpDir, ["@base-ui/react@~1.10.0"])).toEqual([]);
+	});
+
+	it("falls back to the declared range when nothing is installed", () => {
+		declare("@base-ui/react", "^1.0.0");
+		expect(findOutOfRangeDeps(tmpDir, ["@base-ui/react@~1.10.0"])).toHaveLength(1);
+	});
+
+	it.each([
+		["~1.10.0", "1.11.0", true],
+		["~1.10.0", "1.10.9", false],
+		["^3.4.0", "3.9.1", false],
+		["^3.4.0", "4.0.0", true],
+		["^0.2.1", "0.3.0", true],
+		[">=1.2.0", "7.0.0", false],
+		["^3 || ^4", "2.0.0", false],
+		["*", "2.0.0", false],
+	])("needs %s, has %s: reported is %s", (required, version, reported) => {
+		declare("pkg", "*");
+		install("pkg", version);
+		expect(findOutOfRangeDeps(tmpDir, [`pkg@${required}`])).toHaveLength(reported ? 1 : 0);
+	});
+
+	it("ignores packages the project doesn't have, and specs without a range", () => {
+		declare("clsx", "^1.0.0");
+		expect(findOutOfRangeDeps(tmpDir, ["clsx", "@base-ui/react@~1.10.0"])).toEqual([]);
 	});
 });

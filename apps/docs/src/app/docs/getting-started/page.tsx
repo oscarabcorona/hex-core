@@ -91,7 +91,7 @@ export default function GettingStarted() {
 			<DocSection id="tech" title="Tech Stack">
 				<ul className="list-disc space-y-1 pl-6 text-sm text-muted-foreground">
 					<li>
-						<strong>Radix UI</strong> — accessible headless primitives
+						<strong>Radix UI</strong> and <strong>Base UI</strong> — accessible headless primitives
 					</li>
 					<li>
 						<strong>Tailwind CSS</strong> — utility-first styling

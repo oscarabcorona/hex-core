@@ -39,7 +39,7 @@ export const checkboxSchema: ComponentSchemaDefinition = {
 			"Using onChange instead of onCheckedChange",
 			"Forgetting that onCheckedChange can receive 'indeterminate' as well as boolean",
 		],
-		relatedComponents: ["label", "switch", "form"],
+		relatedComponents: ["label", "switch", "form", "checkbox-group", "checkbox-card"],
 		accessibilityNotes: "Always pair with Label via htmlFor/id. Radix handles aria-checked automatically.",
 		tokenBudget: 719,
 	},

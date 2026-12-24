@@ -1,0 +1,118 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-progress-circle",
+  "displayName": "Progress Circle",
+  "description": "Circular or semi-circular progress indicator with an optional center label. Shows a known amount or an unknown wait, and renders on the server.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Diameter",
+      "values": [
+        {
+          "value": "sm",
+          "description": "2.5rem",
+          "useWhen": "it sits in a table row or beside a file name, without a center label"
+        },
+        {
+          "value": "md",
+          "description": "4rem",
+          "useWhen": "it sits in a card and holds a short percentage"
+        },
+        {
+          "value": "lg",
+          "description": "6rem",
+          "useWhen": "it is the main figure of a card"
+        },
+        {
+          "value": "xl",
+          "description": "9rem",
+          "useWhen": "it leads a dashboard or an onboarding screen"
+        }
+      ],
+      "default": "md"
+    },
+    {
+      "name": "shape",
+      "description": "Full ring or upper half",
+      "values": [
+        {
+          "value": "circle",
+          "description": "Full ring",
+          "useWhen": "for tasks that finish, and for unknown waits"
+        },
+        {
+          "value": "semicircle",
+          "description": "Upper half, like a gauge",
+          "useWhen": "height is limited, or the figure in the middle is what matters"
+        }
+      ],
+      "default": "circle"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/progress-circle.html",
+      "content": "<!-- Example: Percentage in the center | Known progress with a visible label -->\n<div\n\trole=\"progressbar\"\n\taria-label=\"Storage migration\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"100\"\n\taria-valuenow=\"72\"\n\taria-valuetext=\"72%\"\n\tdata-state=\"loading\"\n\tclass=\"relative inline-flex shrink-0 items-center justify-center text-foreground w-24 text-lg aspect-square\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 100\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<path d=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-dasharray=\"72 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path></svg\n\t><span class=\"relative font-semibold leading-none tabular-nums\">72%</span>\n</div>\n\n<!-- Example: Half ring with a count | Steps done out of a total -->\n<div\n\trole=\"progressbar\"\n\taria-label=\"Onboarding steps\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"8\"\n\taria-valuenow=\"6\"\n\taria-valuetext=\"6 of 8 steps\"\n\tdata-state=\"loading\"\n\tclass=\"relative inline-flex shrink-0 justify-center text-foreground w-36 text-2xl aspect-[2/1] items-end\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 50\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full rtl:-scale-x-100\"\n\t>\n\t\t<path d=\"M 5 50 A 45 45 0 0 1 95 50\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 5 50 A 45 45 0 0 1 95 50\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"butt\"\n\t\t\tstroke-dasharray=\"75 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path></svg\n\t><span class=\"relative font-semibold leading-none tabular-nums\">6/8</span>\n</div>\n\n<!-- Example: Unknown wait | No value, so the arc spins -->\n<div\n\trole=\"progressbar\"\n\taria-label=\"Syncing files\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"100\"\n\tdata-state=\"indeterminate\"\n\tclass=\"relative inline-flex shrink-0 items-center justify-center text-foreground w-10 text-xs aspect-square\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 100\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full motion-reduce:animate-none animate-spin\"\n\t>\n\t\t<path d=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-dasharray=\"25 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path>\n\t</svg>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "primary"
+  ],
+  "examples": [
+    {
+      "title": "Percentage in the center",
+      "description": "Known progress with a visible label",
+      "code": "<div\n\trole=\"progressbar\"\n\taria-label=\"Storage migration\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"100\"\n\taria-valuenow=\"72\"\n\taria-valuetext=\"72%\"\n\tdata-state=\"loading\"\n\tclass=\"relative inline-flex shrink-0 items-center justify-center text-foreground w-24 text-lg aspect-square\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 100\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<path d=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-dasharray=\"72 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path></svg\n\t><span class=\"relative font-semibold leading-none tabular-nums\">72%</span>\n</div>"
+    },
+    {
+      "title": "Half ring with a count",
+      "description": "Steps done out of a total",
+      "code": "<div\n\trole=\"progressbar\"\n\taria-label=\"Onboarding steps\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"8\"\n\taria-valuenow=\"6\"\n\taria-valuetext=\"6 of 8 steps\"\n\tdata-state=\"loading\"\n\tclass=\"relative inline-flex shrink-0 justify-center text-foreground w-36 text-2xl aspect-[2/1] items-end\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 50\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full rtl:-scale-x-100\"\n\t>\n\t\t<path d=\"M 5 50 A 45 45 0 0 1 95 50\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 5 50 A 45 45 0 0 1 95 50\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"butt\"\n\t\t\tstroke-dasharray=\"75 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path></svg\n\t><span class=\"relative font-semibold leading-none tabular-nums\">6/8</span>\n</div>"
+    },
+    {
+      "title": "Unknown wait",
+      "description": "No value, so the arc spins",
+      "code": "<div\n\trole=\"progressbar\"\n\taria-label=\"Syncing files\"\n\taria-valuemin=\"0\"\n\taria-valuemax=\"100\"\n\tdata-state=\"indeterminate\"\n\tclass=\"relative inline-flex shrink-0 items-center justify-center text-foreground w-10 text-xs aspect-square\"\n>\n\t<svg\n\t\tviewBox=\"0 0 100 100\"\n\t\tfill=\"none\"\n\t\tstroke-width=\"10\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full motion-reduce:animate-none animate-spin\"\n\t>\n\t\t<path d=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\" class=\"stroke-foreground/15\"></path>\n\t\t<path\n\t\t\td=\"M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5\"\n\t\t\tpathLength=\"100\"\n\t\t\tstroke-linecap=\"round\"\n\t\t\tstroke-dasharray=\"25 100\"\n\t\t\tclass=\"stroke-primary transition-all duration-500 ease-out motion-reduce:transition-none\"\n\t\t></path>\n\t</svg>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for progress of one task where space is square: an upload in a list, a score in a card, a step count on a dashboard.",
+    "whenNotToUse": "Don't use for a wide area or several tasks in a column; use Progress, which is easier to compare. Don't use for a level that can go up and down, such as disk use; use Meter.",
+    "commonMistakes": [
+      "Passing 0 while the amount is unknown; leave value out, so that it is announced as busy instead of 0%",
+      "Leaving the label as 'Progress' when several appear on one page",
+      "Putting text in the small size; it does not fit",
+      "Showing 6/8 in the center without valueText; screen readers would hear 75%"
+    ],
+    "relatedComponents": [
+      "html-loading",
+      "html-skeleton"
+    ],
+    "accessibilityNotes": "Has the progressbar role with its range, value and a spoken text. An unknown amount has no value, as the ARIA pattern requires. The center label is not read separately, so give a spoken text when it says more than the percentage. The spinning stops under reduced motion, and the half ring fills from the right in right-to-left pages.",
+    "tokenBudget": 872
+  },
+  "tags": [
+    "progress",
+    "circle",
+    "ring",
+    "gauge",
+    "spinner",
+    "donut",
+    "html",
+    "tailwind"
+  ]
+}

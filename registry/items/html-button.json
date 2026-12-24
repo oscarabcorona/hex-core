@@ -134,7 +134,9 @@
     ],
     "relatedComponents": [
       "html-dropdown-menu",
-      "html-badge"
+      "html-badge",
+      "html-button-group",
+      "html-link"
     ],
     "accessibilityNotes": "A native <button> is focusable and fires on Enter and Space with no script. Icon-only buttons need aria-label. Use the disabled attribute rather than only the disabled classes, so the button also leaves the tab order.",
     "tokenBudget": 2488

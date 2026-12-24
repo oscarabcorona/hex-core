@@ -6,7 +6,8 @@ import {
 	CollapsibleTrigger,
 } from "../../components/collapsible/collapsible.js";
 import * as React from "react";
-import { cn, safeUrl } from "../../lib/utils.js";
+import { safeUrl } from "../../lib/safe-url.js";
+import { cn } from "../../lib/utils.js";
 import { Citation } from "../citation/citation.js";
 
 /**

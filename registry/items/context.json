@@ -1,0 +1,235 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "context",
+  "displayName": "ContextMeter",
+  "description": "Shows how much of a model's context window is used, what fills it, and what the conversation has cost so far. Exported as ContextMeter.",
+  "category": "ai",
+  "subcategory": "agent",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "used",
+      "type": "number",
+      "required": true,
+      "description": "Tokens in the context now. May go over `max`: the real number is still shown.",
+      "constraints": {
+        "min": 0
+      }
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": true,
+      "description": "Size of the model's context window, in tokens.",
+      "constraints": {
+        "min": 1
+      }
+    },
+    {
+      "name": "segments",
+      "type": "object",
+      "required": false,
+      "description": "What fills the context: array of { id: string; label: string; tokens: number }. Draws one color per part and a legend. The parts should add up to `used`. Parts with 0 tokens are left out."
+    },
+    {
+      "name": "cost",
+      "type": "number",
+      "required": false,
+      "description": "Cost so far, in units of `currency`. Amounts under one cent get 4 decimals.",
+      "constraints": {
+        "min": 0
+      }
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "required": false,
+      "default": "USD",
+      "description": "ISO 4217 code of the cost."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "default": "en-US",
+      "description": "Locale for numbers and money. Fixed by default so the server and the browser render the same text."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "default": "Context window",
+      "description": "Name of the meter, visible and read by screen readers."
+    },
+    {
+      "name": "warningAt",
+      "type": "number",
+      "required": false,
+      "default": 0.75,
+      "description": "Share of the window (0 to 1) from which it reads \"Filling up\".",
+      "constraints": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "name": "dangerAt",
+      "type": "number",
+      "required": false,
+      "default": 0.9,
+      "description": "Share of the window (0 to 1) from which it reads \"Almost full\".",
+      "constraints": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Replacement texts for translation: usage(used, max), valueText(used, max, percent), warning, danger, over, parts(label), cost"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes on the root."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root div."
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/context.tsx",
+      "content": "import * as React from \"react\";\nimport { pickChartHue } from \"../../lib/chart-palette.js\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** One part of the used tokens, such as the system prompt or the tool definitions. */\nexport interface ContextMeterSegment {\n\t/** Unique id, used as the React key. */\n\tid: string;\n\t/** Name shown in the legend. */\n\tlabel: string;\n\t/** Tokens this part takes. */\n\ttokens: number;\n}\n\n/** Texts that the meter writes on its own. Replace them to translate it. */\nexport interface ContextMeterLabels {\n\t/** The numbers beside the name. `used` is already styled, so place it as it is. */\n\tusage: (used: React.ReactNode, max: string) => React.ReactNode;\n\t/** What screen readers hear as the value, without the level. */\n\tvalueText: (used: string, max: string, percent: string) => string;\n\t/** Level from `warningAt`. */\n\twarning: string;\n\t/** Level from `dangerAt`. */\n\tdanger: string;\n\t/** Level above `max`. */\n\tover: string;\n\t/** Name of the legend. Receives `label`. */\n\tparts: (label: string) => string;\n\t/** Text before the cost. */\n\tcost: string;\n}\n\n/** Props of {@link ContextMeter}. */\nexport interface ContextMeterProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n\t/** Ref to the root element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Tokens in the context now. May go over `max`: the real number is still shown. */\n\tused: number;\n\t/** Size of the model's context window, in tokens. */\n\tmax: number;\n\t/** What fills the context. Draws one color per part and a legend. The parts should add up to `used`. */\n\tsegments?: ContextMeterSegment[];\n\t/** Cost so far, in units of `currency`. */\n\tcost?: number;\n\t/** ISO 4217 code of `cost`. Defaults to `\"USD\"`. */\n\tcurrency?: string;\n\t/** Locale for numbers and money. Fixed to `\"en-US\"` by default so the server and the browser agree. */\n\tlocale?: string;\n\t/** Name of the meter. Defaults to `\"Context window\"`. */\n\tlabel?: string;\n\t/** Share of the window (0 to 1) from which it reads \"Filling up\". Defaults to 0.75. */\n\twarningAt?: number;\n\t/** Share of the window (0 to 1) from which it reads \"Almost full\". Defaults to 0.9. */\n\tdangerAt?: number;\n\t/** Replacement texts for translation. */\n\tlabels?: Partial<ContextMeterLabels>;\n}\n\n/**\n * Reads a number as finite and non-negative so bad data can't break the layout.\n * @returns The number, or 0 when it is unusable.\n */\nfunction safeAmount(value: number): number {\n\treturn Number.isFinite(value) ? Math.max(0, value) : 0;\n}\n\n/**\n * Whole percent, rounded down so 99.7% never reads as full.\n * @returns Text such as `23%`.\n */\nfunction formatPercent(ratio: number): string {\n\tif (ratio > 0 && ratio < 0.01) return \"<1%\";\n\t// The small addition undoes binary rounding, where 0.29 * 100 is 28.999….\n\treturn `${Math.floor(ratio * 100 + 1e-9)}%`;\n}\n\n/**\n * Money, with extra decimals for the fractions of a cent that one call costs.\n * @returns Text such as `$0.42`.\n */\nfunction formatCost(cost: number, currency: string, locale: string): string {\n\tconst amount = safeAmount(cost);\n\tconst money = (value: number, digits?: number) =>\n\t\tnew Intl.NumberFormat(locale, {\n\t\t\tstyle: \"currency\",\n\t\t\tcurrency,\n\t\t\t...(digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits }),\n\t\t}).format(value);\n\tif (amount > 0 && amount < 0.0001) return `<${money(0.0001, 4)}`;\n\treturn amount > 0 && amount < 0.01 ? money(amount, 4) : money(amount);\n}\n\ntype Level = \"ok\" | \"warning\" | \"danger\" | \"over\";\n\nconst LEVEL_BAR: Record<Level, string> = {\n\tok: \"bg-primary\",\n\twarning: \"bg-[hsl(var(--chart-4,var(--primary)))]\",\n\tdanger: \"bg-destructive\",\n\tover: \"bg-destructive\",\n};\n\nconst DEFAULT_LABELS: ContextMeterLabels = {\n\tusage: (used, max) => (\n\t\t<>\n\t\t\t{used} of {max} tokens\n\t\t</>\n\t),\n\tvalueText: (used, max, percent) => `${used} of ${max} tokens, ${percent} used`,\n\twarning: \"Filling up\",\n\tdanger: \"Almost full\",\n\tover: \"Over the limit\",\n\tparts: (label) => `${label} by part`,\n\tcost: \"Cost so far\",\n};\n\n/**\n * How much of a model's context window is used, what fills it, and what it\n * has cost so far. Renders on the server.\n *\n * Named `ContextMeter` because `Context` reads as a React context.\n * @example\n * <ContextMeter used={47_000} max={200_000} cost={0.42} />\n * @returns The numbers, a meter, and a legend when there are segments.\n */\nfunction ContextMeter({\n\tused,\n\tmax,\n\tsegments,\n\tcost,\n\tcurrency = \"USD\",\n\tlocale = \"en-US\",\n\tlabel = \"Context window\",\n\twarningAt = 0.75,\n\tdangerAt = 0.9,\n\tlabels: labelsProp,\n\tclassName,\n\tref,\n\t...props\n}: ContextMeterProps) {\n\tconst labels = { ...DEFAULT_LABELS, ...labelsProp };\n\tconst limit = Math.max(1, safeAmount(max));\n\tconst tokens = safeAmount(used);\n\tconst ratio = tokens / limit;\n\tconst level: Level = ratio > 1 ? \"over\" : ratio >= dangerAt ? \"danger\" : ratio >= warningAt ? \"warning\" : \"ok\";\n\tconst note = level === \"ok\" ? null : labels[level];\n\tconst parts = (segments ?? []).filter((segment) => safeAmount(segment.tokens) > 0);\n\n\tconst full = new Intl.NumberFormat(locale);\n\tconst compact = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n\tconst percent = formatPercent(ratio);\n\tconst valueText = labels.valueText(full.format(tokens), full.format(limit), percent) + (note ? `. ${note}` : \"\");\n\n\treturn (\n\t\t<div ref={ref} data-level={level} className={cn(\"flex w-full flex-col gap-1.5 text-xs\", className)} {...props}>\n\t\t\t<div className=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t\t\t<span className=\"font-medium text-foreground\">\n\t\t\t\t\t{label}\n\t\t\t\t\t{note ? (\n\t\t\t\t\t\t<span className={cn(\"ms-2 font-normal\", level === \"warning\" ? \"text-foreground\" : \"text-destructive\")}>\n\t\t\t\t\t\t\t{note}\n\t\t\t\t\t\t</span>\n\t\t\t\t\t) : null}\n\t\t\t\t</span>\n\t\t\t\t<span className=\"tabular-nums text-muted-foreground\">\n\t\t\t\t\t{labels.usage(<span className=\"font-medium text-foreground\">{compact.format(tokens)}</span>, compact.format(limit))} · {percent}\n\t\t\t\t</span>\n\t\t\t</div>\n\t\t\t<div\n\t\t\t\trole=\"meter\"\n\t\t\t\taria-label={label}\n\t\t\t\taria-valuemin={0}\n\t\t\t\taria-valuemax={limit}\n\t\t\t\taria-valuenow={Math.min(tokens, limit)}\n\t\t\t\taria-valuetext={valueText}\n\t\t\t\tclassName=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t\t\t>\n\t\t\t\t{parts.length > 0 ? (\n\t\t\t\t\tparts.map((segment, index) => (\n\t\t\t\t\t\t<span\n\t\t\t\t\t\t\tkey={segment.id}\n\t\t\t\t\t\t\tdata-segment={segment.id}\n\t\t\t\t\t\t\tclassName=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\t\t\t\t\tstyle={{ width: `${(safeAmount(segment.tokens) / limit) * 100}%`, backgroundColor: pickChartHue(index) }}\n\t\t\t\t\t\t/>\n\t\t\t\t\t))\n\t\t\t\t) : (\n\t\t\t\t\t<span\n\t\t\t\t\t\tclassName={cn(\"h-full transition-all duration-500 ease-out motion-reduce:transition-none\", LEVEL_BAR[level])}\n\t\t\t\t\t\tstyle={{ width: `${Math.min(1, ratio) * 100}%` }}\n\t\t\t\t\t/>\n\t\t\t\t)}\n\t\t\t</div>\n\t\t\t{parts.length > 0 ? (\n\t\t\t\t<ul aria-label={labels.parts(label)} className=\"m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0\">\n\t\t\t\t\t{parts.map((segment, index) => (\n\t\t\t\t\t\t<li key={segment.id} className=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t\t\t\t\t<span aria-hidden=\"true\" className=\"size-2 rounded-[2px]\" style={{ backgroundColor: pickChartHue(index) }} />\n\t\t\t\t\t\t\t{segment.label}{\" \"}\n\t\t\t\t\t\t\t<span className=\"tabular-nums text-foreground\">{compact.format(safeAmount(segment.tokens))}</span>\n\t\t\t\t\t\t</li>\n\t\t\t\t\t))}\n\t\t\t\t</ul>\n\t\t\t) : null}\n\t\t\t{cost === undefined ? null : (\n\t\t\t\t<div className=\"text-muted-foreground\">\n\t\t\t\t\t{labels.cost} <span className=\"tabular-nums text-foreground\">{formatCost(cost, currency, locale)}</span>\n\t\t\t\t</div>\n\t\t\t)}\n\t\t</div>\n\t);\n}\n\nexport { ContextMeter };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils",
+      "lib/chart-palette"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "primary",
+    "secondary",
+    "background",
+    "destructive",
+    "chart-1",
+    "chart-2",
+    "chart-3",
+    "chart-4",
+    "chart-5",
+    "chart-6"
+  ],
+  "examples": [
+    {
+      "title": "Usage and cost",
+      "description": "The numbers a chat header needs.",
+      "code": "<ContextMeter used={47000} max={200000} cost={0.42} />",
+      "composition": [
+        "chat",
+        "context",
+        "cost"
+      ]
+    },
+    {
+      "title": "What fills the context",
+      "description": "One color per part, with a legend.",
+      "code": "<ContextMeter\n  used={84200}\n  max={200000}\n  segments={[\n    { id: \"system\", label: \"System prompt\", tokens: 6200 },\n    { id: \"tools\", label: \"Tools\", tokens: 14000 },\n    { id: \"files\", label: \"Files\", tokens: 38000 },\n    { id: \"messages\", label: \"Messages\", tokens: 26000 },\n  ]}\n/>",
+      "composition": [
+        "agent",
+        "context",
+        "breakdown"
+      ]
+    },
+    {
+      "title": "Earlier warning",
+      "description": "Lower thresholds, for an agent that needs room for a long answer.",
+      "code": "<ContextMeter used={130000} max={200000} warningAt={0.6} dangerAt={0.8} />",
+      "composition": [
+        "agent",
+        "context",
+        "warning"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "In a chat header, next to a composer or in an agent dashboard, when the user benefits from knowing how full the model's context is, what takes the space, or what the conversation costs.",
+    "whenNotToUse": "Use Progress for work that runs to completion. Use Trace for where the time of a run went. Skip it in consumer chat where the app compacts the context by itself: a Marker saying so is enough.",
+    "commonMistakes": [
+      "Adding up the tokens of every request: `used` is the size of the current context, not the total billed. The total belongs in the cost",
+      "Passing the window size without subtracting the tokens you reserve for the answer: the meter shows room that is not there",
+      "Sending segments that do not add up to `used`: the bar follows the segments and the numbers follow `used`, so they disagree",
+      "Setting warningAt above dangerAt: the warning step is never shown"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using the meter to show how far a task has come",
+        "insteadUse": "progress",
+        "why": "This is a gauge, not a task: a full context is a problem, while a full progress bar is success."
+      },
+      {
+        "mistake": "Showing a nearly full meter as the only sign that messages were dropped",
+        "insteadUse": "marker",
+        "why": "The meter falls after compacting and nobody knows why. A marker in the conversation says what happened and where."
+      }
+    ],
+    "relatedComponents": [
+      "marker",
+      "trace",
+      "progress",
+      "composer",
+      "conversation"
+    ],
+    "accessibilityNotes": "Uses role=\"meter\" with the exact token numbers and the level in aria-valuetext. The level is written as text (Filling up, Almost full, Over the limit), so it never relies on color, and the legend repeats every part with its size. It is not a live region: if reaching the limit must be announced, add a Marker to the conversation. The bar stops animating under reduced motion.",
+    "tokenBudget": 2104
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "context",
+    "tokens",
+    "usage",
+    "cost",
+    "meter"
+  ]
+}

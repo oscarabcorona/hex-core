@@ -3,8 +3,10 @@
 
 import type { ComponentType } from "react";
 import { AccordionDemo } from "../../../../packages/components/src/components/accordion/accordion.demo";
+import { ActionBarDemo } from "../../../../packages/components/src/components/action-bar/action-bar.demo";
 import { AlertDemo } from "../../../../packages/components/src/components/alert/alert.demo";
 import { AlertDialogDemo } from "../../../../packages/components/src/components/alert-dialog/alert-dialog.demo";
+import { AngleSliderDemo } from "../../../../packages/components/src/primitives/angle-slider/angle-slider.demo";
 import { ArcDemo } from "../../../../packages/components/src/artifacts/arc/arc.demo";
 import { AspectRatioDemo } from "../../../../packages/components/src/primitives/aspect-ratio/aspect-ratio.demo";
 import { AttachmentDemo } from "../../../../packages/components/src/ai/attachment/attachment.demo";
@@ -16,18 +18,29 @@ import { AuthSignInSplitDemo } from "../../../../packages/components/src/blocks/
 import { AuthSignUpCardDemo } from "../../../../packages/components/src/blocks/auth-sign-up-card/auth-sign-up-card.demo";
 import { AuthVerifyEmailDemo } from "../../../../packages/components/src/blocks/auth-verify-email/auth-verify-email.demo";
 import { AuthVerifyOtpDemo } from "../../../../packages/components/src/blocks/auth-verify-otp/auth-verify-otp.demo";
+import { AutocompleteDemo } from "../../../../packages/components/src/components/autocomplete/autocomplete.demo";
 import { AvatarDemo } from "../../../../packages/components/src/primitives/avatar/avatar.demo";
+import { AvatarGroupDemo } from "../../../../packages/components/src/components/avatar-group/avatar-group.demo";
+import { BackToTopDemo } from "../../../../packages/components/src/components/back-to-top/back-to-top.demo";
 import { BadgeDemo } from "../../../../packages/components/src/primitives/badge/badge.demo";
+import { BasicSelectDemo } from "../../../../packages/components/src/primitives/basic-select/basic-select.demo";
+import { BlockquoteDemo } from "../../../../packages/components/src/primitives/blockquote/blockquote.demo";
 import { BlurInDemo } from "../../../../packages/motion/src/components/blur-in/blur-in.demo";
 import { BounceDemo } from "../../../../packages/motion/src/components/bounce/bounce.demo";
 import { BranchDemo } from "../../../../packages/components/src/ai/branch/branch.demo";
 import { BreadcrumbDemo } from "../../../../packages/components/src/components/breadcrumb/breadcrumb.demo";
 import { ButtonDemo } from "../../../../packages/components/src/primitives/button/button.demo";
+import { ButtonGroupDemo } from "../../../../packages/components/src/components/button-group/button-group.demo";
 import { CalendarDemo } from "../../../../packages/components/src/components/calendar/calendar.demo";
 import { CanvasDemo } from "../../../../packages/components/src/ai/canvas/canvas.demo";
 import { CardDemo } from "../../../../packages/components/src/components/card/card.demo";
+import { CarouselDemo } from "../../../../packages/components/src/components/carousel/carousel.demo";
+import { CascaderDemo } from "../../../../packages/components/src/components/cascader/cascader.demo";
 import { ChainOfThoughtDemo } from "../../../../packages/components/src/ai/chain-of-thought/chain-of-thought.demo";
+import { ChartDemo } from "../../../../packages/components/src/components/chart/chart.demo";
 import { CheckboxDemo } from "../../../../packages/components/src/primitives/checkbox/checkbox.demo";
+import { CheckboxCardDemo } from "../../../../packages/components/src/primitives/checkbox-card/checkbox-card.demo";
+import { CheckboxGroupDemo } from "../../../../packages/components/src/primitives/checkbox-group/checkbox-group.demo";
 import { ChordDemo } from "../../../../packages/components/src/artifacts/chord/chord.demo";
 import { CitationDemo } from "../../../../packages/components/src/ai/citation/citation.demo";
 import { ClipDemo } from "../../../../packages/motion/src/schemas/clip.demo";
@@ -36,74 +49,125 @@ import { ClusterDemo } from "../../../../packages/components/src/primitives/clus
 import { CodeBlockDemo } from "../../../../packages/components/src/ai/code-block/code-block.demo";
 import { CollapsibleDemo } from "../../../../packages/components/src/components/collapsible/collapsible.demo";
 import { ColorPickerDemo } from "../../../../packages/components/src/components/color-picker/color-picker.demo";
+import { ColorSwatchDemo } from "../../../../packages/components/src/primitives/color-swatch/color-swatch.demo";
 import { ComboboxDemo } from "../../../../packages/components/src/components/combobox/combobox.demo";
 import { CommandDemo } from "../../../../packages/components/src/components/command/command.demo";
+import { CompareSliderDemo } from "../../../../packages/components/src/components/compare-slider/compare-slider.demo";
 import { CompareTableDemo } from "../../../../packages/components/src/artifacts/compare-table/compare-table.demo";
 import { ComposerDemo } from "../../../../packages/components/src/ai/composer/composer.demo";
+import { ConfirmationDemo } from "../../../../packages/components/src/ai/confirmation/confirmation.demo";
 import { ContainerDemo } from "../../../../packages/components/src/primitives/container/container.demo";
+import { ContextDemo } from "../../../../packages/components/src/ai/context/context.demo";
 import { ContextMenuDemo } from "../../../../packages/components/src/components/context-menu/context-menu.demo";
 import { ConversationDemo } from "../../../../packages/components/src/ai/conversation/conversation.demo";
+import { CopyButtonDemo } from "../../../../packages/components/src/primitives/copy-button/copy-button.demo";
 import { CountUpDemo } from "../../../../packages/motion/src/components/count-up/count-up.demo";
+import { DataListDemo } from "../../../../packages/components/src/components/data-list/data-list.demo";
 import { DataTableDemo } from "../../../../packages/components/src/components/data-table/data-table.demo";
+import { DateFieldDemo } from "../../../../packages/components/src/components/date-field/date-field.demo";
 import { DatePickerDemo } from "../../../../packages/components/src/components/date-picker/date-picker.demo";
+import { DateRangePickerDemo } from "../../../../packages/components/src/components/date-range-picker/date-range-picker.demo";
+import { DateTimePickerDemo } from "../../../../packages/components/src/components/date-time-picker/date-time-picker.demo";
 import { DeckDemo } from "../../../../packages/components/src/artifacts/deck/deck.demo";
 import { DendrogramDemo } from "../../../../packages/components/src/artifacts/dendrogram/dendrogram.demo";
 import { DiagramDemo } from "../../../../packages/components/src/ai/diagram/diagram.demo";
 import { DialogDemo } from "../../../../packages/components/src/components/dialog/dialog.demo";
+import { DirectionProviderDemo } from "../../../../packages/components/src/components/direction-provider/direction-provider.demo";
 import { SortableCardsDemo } from "../../../../packages/components/src/components/dnd/dnd.demo";
 import { DrawerDemo } from "../../../../packages/components/src/components/drawer/drawer.demo";
 import { DropdownMenuDemo } from "../../../../packages/components/src/components/dropdown-menu/dropdown-menu.demo";
 import { DropzoneDemo } from "../../../../packages/components/src/components/dropzone/dropzone.demo";
+import { EditableDemo } from "../../../../packages/components/src/components/editable/editable.demo";
 import { EmptyDemo } from "../../../../packages/components/src/primitives/empty/empty.demo";
 import { ErrorStateDemo } from "../../../../packages/components/src/primitives/error-state/error-state.demo";
 import { FadeInDemo } from "../../../../packages/motion/src/components/fade-in/fade-in.demo";
+import { FieldDemo } from "../../../../packages/components/src/components/field/field.demo";
+import { FieldsetDemo } from "../../../../packages/components/src/components/fieldset/fieldset.demo";
 import { FileTreeDemo } from "../../../../packages/components/src/components/file-tree/file-tree.demo";
 import { FlashcardDemo } from "../../../../packages/components/src/artifacts/flashcard/flashcard.demo";
+import { FloatingActionButtonDemo } from "../../../../packages/components/src/components/floating-action-button/floating-action-button.demo";
+import { FloatingPanelDemo } from "../../../../packages/components/src/components/floating-panel/floating-panel.demo";
 import { FlowchartDemo } from "../../../../packages/components/src/artifacts/flowchart/flowchart.demo";
+import { FocusTrapDemo } from "../../../../packages/components/src/primitives/focus-trap/focus-trap.demo";
 import { FormDemo } from "../../../../packages/components/src/components/form/form.demo";
 import { FunnelDemo } from "../../../../packages/components/src/artifacts/funnel/funnel.demo";
 import { GanttDemo } from "../../../../packages/components/src/artifacts/gantt/gantt.demo";
 import { GridDemo } from "../../../../packages/components/src/primitives/grid/grid.demo";
+import { HighlightDemo } from "../../../../packages/components/src/primitives/highlight/highlight.demo";
 import { HoverCardDemo } from "../../../../packages/components/src/components/hover-card/hover-card.demo";
+import { ImageDemo } from "../../../../packages/components/src/primitives/image/image.demo";
 import { ImageOcclusionDemo } from "../../../../packages/components/src/artifacts/image-occlusion/image-occlusion.demo";
+import { IndicatorDemo } from "../../../../packages/components/src/primitives/indicator/indicator.demo";
 import { InlineCitationDemo } from "../../../../packages/components/src/ai/inline-citation/inline-citation.demo";
+import { InlineCodeDemo } from "../../../../packages/components/src/primitives/inline-code/inline-code.demo";
 import { InputDemo } from "../../../../packages/components/src/primitives/input/input.demo";
+import { InputGroupDemo } from "../../../../packages/components/src/components/input-group/input-group.demo";
 import { InputOTPDemo } from "../../../../packages/components/src/components/input-otp/input-otp.demo";
+import { ItemDemo } from "../../../../packages/components/src/components/item/item.demo";
 import { KanbanDemo } from "../../../../packages/components/src/components/kanban/kanban.demo";
+import { KbdDemo } from "../../../../packages/components/src/primitives/kbd/kbd.demo";
 import { LabelDemo } from "../../../../packages/components/src/primitives/label/label.demo";
+import { LightboxDemo } from "../../../../packages/components/src/components/lightbox/lightbox.demo";
+import { LinkDemo } from "../../../../packages/components/src/primitives/link/link.demo";
+import { ListboxDemo } from "../../../../packages/components/src/components/listbox/listbox.demo";
 import { LoadingDemo } from "../../../../packages/components/src/primitives/loading/loading.demo";
 import { LoadingIndicatorDemo } from "../../../../packages/components/src/ai/loading-indicator/loading-indicator.demo";
+import { LoadingOverlayDemo } from "../../../../packages/components/src/components/loading-overlay/loading-overlay.demo";
 import { MarkdownDemo } from "../../../../packages/components/src/ai/markdown/markdown.demo";
+import { MarkerDemo } from "../../../../packages/components/src/ai/marker/marker.demo";
 import { MarqueeDemo } from "../../../../packages/motion/src/components/marquee/marquee.demo";
+import { MaskInputDemo } from "../../../../packages/components/src/primitives/mask-input/mask-input.demo";
+import { MasonryDemo } from "../../../../packages/components/src/components/masonry/masonry.demo";
 import { MatrixDemo } from "../../../../packages/components/src/artifacts/matrix/matrix.demo";
+import { MentionsDemo } from "../../../../packages/components/src/components/mentions/mentions.demo";
 import { MenubarDemo } from "../../../../packages/components/src/components/menubar/menubar.demo";
 import { MessageDemo } from "../../../../packages/components/src/ai/message/message.demo";
 import { MessageActionsDemo } from "../../../../packages/components/src/ai/message-actions/message-actions.demo";
+import { MessageDiffDemo } from "../../../../packages/components/src/ai/message-diff/message-diff.demo";
 import { MessageListDemo } from "../../../../packages/components/src/ai/message-list/message-list.demo";
+import { MeterDemo } from "../../../../packages/components/src/primitives/meter/meter.demo";
 import { MindMapDemo } from "../../../../packages/components/src/artifacts/mind-map/mind-map.demo";
+import { MonthPickerDemo } from "../../../../packages/components/src/components/month-picker/month-picker.demo";
 import { MotionDemo } from "../../../../packages/motion/src/schemas/motion.demo";
 import { MotionTimelineDemo } from "../../../../packages/motion/src/schemas/motion-timeline.demo";
 import { MultiComboboxDemo } from "../../../../packages/components/src/components/multi-combobox/multi-combobox.demo";
 import { NavigationMenuDemo } from "../../../../packages/components/src/components/navigation-menu/navigation-menu.demo";
+import { NumberFieldDemo } from "../../../../packages/components/src/primitives/number-field/number-field.demo";
+import { NumberFormatterDemo } from "../../../../packages/components/src/primitives/number-formatter/number-formatter.demo";
 import { OrgChartDemo } from "../../../../packages/components/src/artifacts/org-chart/org-chart.demo";
+import { OverflowListDemo } from "../../../../packages/components/src/components/overflow-list/overflow-list.demo";
 import { PageTransitionDemo } from "../../../../packages/motion/src/components/page-transition/page-transition.demo";
 import { PaginationDemo } from "../../../../packages/components/src/components/pagination/pagination.demo";
 import { ParallaxDemo } from "../../../../packages/motion/src/components/parallax/parallax.demo";
+import { PasswordFieldDemo } from "../../../../packages/components/src/primitives/password-field/password-field.demo";
+import { PhoneInputDemo } from "../../../../packages/components/src/components/phone-input/phone-input.demo";
 import { PlanDemo } from "../../../../packages/components/src/ai/plan/plan.demo";
+import { PopconfirmDemo } from "../../../../packages/components/src/components/popconfirm/popconfirm.demo";
 import { PopoverDemo } from "../../../../packages/components/src/components/popover/popover.demo";
+import { PortalDemo } from "../../../../packages/components/src/primitives/portal/portal.demo";
 import { PresenceDemo } from "../../../../packages/motion/src/schemas/presence.demo";
 import { ProgressDemo } from "../../../../packages/components/src/primitives/progress/progress.demo";
+import { ProgressCircleDemo } from "../../../../packages/components/src/primitives/progress-circle/progress-circle.demo";
 import { PulseDemo } from "../../../../packages/motion/src/components/pulse/pulse.demo";
 import { PyramidDemo } from "../../../../packages/components/src/artifacts/pyramid/pyramid.demo";
+import { QrCodeDemo } from "../../../../packages/components/src/primitives/qr-code/qr-code.demo";
+import { QuestionnaireDemo } from "../../../../packages/components/src/ai/questionnaire/questionnaire.demo";
 import { QuizDemo } from "../../../../packages/components/src/artifacts/quiz/quiz.demo";
+import { RadioCardDemo } from "../../../../packages/components/src/primitives/radio-card/radio-card.demo";
 import { RadioGroupDemo } from "../../../../packages/components/src/primitives/radio-group/radio-group.demo";
+import { RatingDemo } from "../../../../packages/components/src/primitives/rating/rating.demo";
 import { ReasoningDemo } from "../../../../packages/components/src/ai/reasoning/reasoning.demo";
 import { ResizableDemo } from "../../../../packages/components/src/components/resizable/resizable.demo";
 import { RevealOnScrollDemo } from "../../../../packages/motion/src/components/reveal-on-scroll/reveal-on-scroll.demo";
+import { RichTextDemo } from "../../../../packages/components/src/components/rich-text/rich-text.demo";
 import { SankeyDemo } from "../../../../packages/components/src/artifacts/sankey/sankey.demo";
 import { ScaleInDemo } from "../../../../packages/motion/src/components/scale-in/scale-in.demo";
 import { SceneDemo } from "../../../../packages/motion/src/schemas/scene.demo";
+import { ScheduleDemo } from "../../../../packages/components/src/components/schedule/schedule.demo";
 import { ScrollAreaDemo } from "../../../../packages/components/src/primitives/scroll-area/scroll-area.demo";
+import { ScrollShadowDemo } from "../../../../packages/components/src/primitives/scroll-shadow/scroll-shadow.demo";
+import { SearchFieldDemo } from "../../../../packages/components/src/primitives/search-field/search-field.demo";
+import { SegmentedControlDemo } from "../../../../packages/components/src/primitives/segmented-control/segmented-control.demo";
 import { SelectDemo } from "../../../../packages/components/src/primitives/select/select.demo";
 import { SeparatorDemo } from "../../../../packages/components/src/primitives/separator/separator.demo";
 import { SequenceDemo } from "../../../../packages/components/src/artifacts/sequence/sequence.demo";
@@ -113,6 +177,7 @@ import { ShimmerDemo } from "../../../../packages/components/src/ai/shimmer/shim
 import { ShineDemo } from "../../../../packages/motion/src/components/shine/shine.demo";
 import { SidebarDemo } from "../../../../packages/components/src/components/sidebar/sidebar.demo";
 import { SkeletonDemo } from "../../../../packages/components/src/primitives/skeleton/skeleton.demo";
+import { SkipNavDemo } from "../../../../packages/components/src/primitives/skip-nav/skip-nav.demo";
 import { SlideInDemo } from "../../../../packages/motion/src/components/slide-in/slide-in.demo";
 import { SliderDemo } from "../../../../packages/components/src/primitives/slider/slider.demo";
 import { SonnerDemo } from "../../../../packages/components/src/components/sonner/sonner.demo";
@@ -120,15 +185,20 @@ import { SourcesDemo } from "../../../../packages/components/src/ai/sources/sour
 import { SpacedRepetitionDemo } from "../../../../packages/components/src/artifacts/spaced-repetition/spaced-repetition.demo";
 import { SpacerDemo } from "../../../../packages/components/src/primitives/spacer/spacer.demo";
 import { SpeechRecognitionDemo } from "../../../../packages/components/src/ai/speech-recognition/speech-recognition.demo";
+import { SpoilerDemo } from "../../../../packages/components/src/components/spoiler/spoiler.demo";
 import { StackDemo } from "../../../../packages/components/src/primitives/stack/stack.demo";
 import { StaggerDemo } from "../../../../packages/motion/src/components/stagger/stagger.demo";
+import { StatDemo } from "../../../../packages/components/src/components/stat/stat.demo";
+import { StatusDemo } from "../../../../packages/components/src/primitives/status/status.demo";
 import { StepperDemo } from "../../../../packages/components/src/components/stepper/stepper.demo";
 import { SuggestionDemo } from "../../../../packages/components/src/ai/suggestion/suggestion.demo";
 import { SunburstDemo } from "../../../../packages/components/src/artifacts/sunburst/sunburst.demo";
 import { SwitchDemo } from "../../../../packages/components/src/primitives/switch/switch.demo";
 import { TableDemo } from "../../../../packages/components/src/components/table/table.demo";
+import { TableOfContentsDemo } from "../../../../packages/components/src/components/table-of-contents/table-of-contents.demo";
 import { TabsDemo } from "../../../../packages/components/src/components/tabs/tabs.demo";
 import { TagDemo } from "../../../../packages/components/src/primitives/tag/tag.demo";
+import { TagsInputDemo } from "../../../../packages/components/src/components/tags-input/tags-input.demo";
 import { TaskDemo } from "../../../../packages/components/src/ai/task/task.demo";
 import { TerminalDemo } from "../../../../packages/components/src/ai/terminal/terminal.demo";
 import { TextareaDemo } from "../../../../packages/components/src/primitives/textarea/textarea.demo";
@@ -140,19 +210,28 @@ import { ToggleGroupDemo } from "../../../../packages/components/src/primitives/
 import { ToolCallDemo } from "../../../../packages/components/src/ai/tool-call/tool-call.demo";
 import { ToolbarDemo } from "../../../../packages/components/src/components/toolbar/toolbar.demo";
 import { TooltipDemo } from "../../../../packages/components/src/components/tooltip/tooltip.demo";
+import { TourDemo } from "../../../../packages/components/src/components/tour/tour.demo";
+import { TraceDemo } from "../../../../packages/components/src/ai/trace/trace.demo";
+import { TransferListDemo } from "../../../../packages/components/src/components/transfer-list/transfer-list.demo";
 import { TreeDemo } from "../../../../packages/components/src/components/tree/tree.demo";
 import { TreeMapDemo } from "../../../../packages/components/src/artifacts/tree-map/tree-map.demo";
+import { TreeSelectDemo } from "../../../../packages/components/src/components/tree-select/tree-select.demo";
 import { TypewriterDemo } from "../../../../packages/motion/src/components/typewriter/typewriter.demo";
+import { TypographyDemo } from "../../../../packages/components/src/primitives/typography/typography.demo";
 import { UseAnimateDemo } from "../../../../packages/motion/src/schemas/use-animate.demo";
 import { UseScrollDemo } from "../../../../packages/motion/src/schemas/use-scroll.demo";
 import { VariantsDemo } from "../../../../packages/motion/src/schemas/variants.demo";
 import { VennDemo } from "../../../../packages/components/src/artifacts/venn/venn.demo";
+import { VisuallyHiddenDemo } from "../../../../packages/components/src/primitives/visually-hidden/visually-hidden.demo";
+import { WatermarkDemo } from "../../../../packages/components/src/components/watermark/watermark.demo";
 
 /** Map of component slug → rendered demo component. */
 export const demos: Record<string, ComponentType> = {
 	accordion: AccordionDemo,
+	"action-bar": ActionBarDemo,
 	alert: AlertDemo,
 	"alert-dialog": AlertDialogDemo,
+	"angle-slider": AngleSliderDemo,
 	arc: ArcDemo,
 	"aspect-ratio": AspectRatioDemo,
 	attachment: AttachmentDemo,
@@ -164,18 +243,29 @@ export const demos: Record<string, ComponentType> = {
 	"auth-sign-up-card": AuthSignUpCardDemo,
 	"auth-verify-email": AuthVerifyEmailDemo,
 	"auth-verify-otp": AuthVerifyOtpDemo,
+	autocomplete: AutocompleteDemo,
 	avatar: AvatarDemo,
+	"avatar-group": AvatarGroupDemo,
+	"back-to-top": BackToTopDemo,
 	badge: BadgeDemo,
+	"basic-select": BasicSelectDemo,
+	blockquote: BlockquoteDemo,
 	"blur-in": BlurInDemo,
 	bounce: BounceDemo,
 	branch: BranchDemo,
 	breadcrumb: BreadcrumbDemo,
 	button: ButtonDemo,
+	"button-group": ButtonGroupDemo,
 	calendar: CalendarDemo,
 	canvas: CanvasDemo,
 	card: CardDemo,
+	carousel: CarouselDemo,
+	cascader: CascaderDemo,
 	"chain-of-thought": ChainOfThoughtDemo,
+	chart: ChartDemo,
 	checkbox: CheckboxDemo,
+	"checkbox-card": CheckboxCardDemo,
+	"checkbox-group": CheckboxGroupDemo,
 	chord: ChordDemo,
 	citation: CitationDemo,
 	clip: ClipDemo,
@@ -184,74 +274,125 @@ export const demos: Record<string, ComponentType> = {
 	"code-block": CodeBlockDemo,
 	collapsible: CollapsibleDemo,
 	"color-picker": ColorPickerDemo,
+	"color-swatch": ColorSwatchDemo,
 	combobox: ComboboxDemo,
 	command: CommandDemo,
+	"compare-slider": CompareSliderDemo,
 	"compare-table": CompareTableDemo,
 	composer: ComposerDemo,
+	confirmation: ConfirmationDemo,
 	container: ContainerDemo,
+	context: ContextDemo,
 	"context-menu": ContextMenuDemo,
 	conversation: ConversationDemo,
+	"copy-button": CopyButtonDemo,
 	"count-up": CountUpDemo,
+	"data-list": DataListDemo,
 	"data-table": DataTableDemo,
+	"date-field": DateFieldDemo,
 	"date-picker": DatePickerDemo,
+	"date-range-picker": DateRangePickerDemo,
+	"date-time-picker": DateTimePickerDemo,
 	deck: DeckDemo,
 	dendrogram: DendrogramDemo,
 	diagram: DiagramDemo,
 	dialog: DialogDemo,
+	"direction-provider": DirectionProviderDemo,
 	dnd: SortableCardsDemo,
 	drawer: DrawerDemo,
 	"dropdown-menu": DropdownMenuDemo,
 	dropzone: DropzoneDemo,
+	editable: EditableDemo,
 	empty: EmptyDemo,
 	"error-state": ErrorStateDemo,
 	"fade-in": FadeInDemo,
+	field: FieldDemo,
+	fieldset: FieldsetDemo,
 	"file-tree": FileTreeDemo,
 	flashcard: FlashcardDemo,
+	"floating-action-button": FloatingActionButtonDemo,
+	"floating-panel": FloatingPanelDemo,
 	flowchart: FlowchartDemo,
+	"focus-trap": FocusTrapDemo,
 	form: FormDemo,
 	funnel: FunnelDemo,
 	gantt: GanttDemo,
 	grid: GridDemo,
+	highlight: HighlightDemo,
 	"hover-card": HoverCardDemo,
+	image: ImageDemo,
 	"image-occlusion": ImageOcclusionDemo,
+	indicator: IndicatorDemo,
 	"inline-citation": InlineCitationDemo,
+	"inline-code": InlineCodeDemo,
 	input: InputDemo,
+	"input-group": InputGroupDemo,
 	"input-otp": InputOTPDemo,
+	item: ItemDemo,
 	kanban: KanbanDemo,
+	kbd: KbdDemo,
 	label: LabelDemo,
+	lightbox: LightboxDemo,
+	link: LinkDemo,
+	listbox: ListboxDemo,
 	loading: LoadingDemo,
 	"loading-indicator": LoadingIndicatorDemo,
+	"loading-overlay": LoadingOverlayDemo,
 	markdown: MarkdownDemo,
+	marker: MarkerDemo,
 	marquee: MarqueeDemo,
+	"mask-input": MaskInputDemo,
+	masonry: MasonryDemo,
 	matrix: MatrixDemo,
+	mentions: MentionsDemo,
 	menubar: MenubarDemo,
 	message: MessageDemo,
 	"message-actions": MessageActionsDemo,
+	"message-diff": MessageDiffDemo,
 	"message-list": MessageListDemo,
+	meter: MeterDemo,
 	"mind-map": MindMapDemo,
+	"month-picker": MonthPickerDemo,
 	motion: MotionDemo,
 	"motion-timeline": MotionTimelineDemo,
 	"multi-combobox": MultiComboboxDemo,
 	"navigation-menu": NavigationMenuDemo,
+	"number-field": NumberFieldDemo,
+	"number-formatter": NumberFormatterDemo,
 	"org-chart": OrgChartDemo,
+	"overflow-list": OverflowListDemo,
 	"page-transition": PageTransitionDemo,
 	pagination: PaginationDemo,
 	parallax: ParallaxDemo,
+	"password-field": PasswordFieldDemo,
+	"phone-input": PhoneInputDemo,
 	plan: PlanDemo,
+	popconfirm: PopconfirmDemo,
 	popover: PopoverDemo,
+	portal: PortalDemo,
 	presence: PresenceDemo,
 	progress: ProgressDemo,
+	"progress-circle": ProgressCircleDemo,
 	pulse: PulseDemo,
 	pyramid: PyramidDemo,
+	"qr-code": QrCodeDemo,
+	questionnaire: QuestionnaireDemo,
 	quiz: QuizDemo,
+	"radio-card": RadioCardDemo,
 	"radio-group": RadioGroupDemo,
+	rating: RatingDemo,
 	reasoning: ReasoningDemo,
 	resizable: ResizableDemo,
 	"reveal-on-scroll": RevealOnScrollDemo,
+	"rich-text": RichTextDemo,
 	sankey: SankeyDemo,
 	"scale-in": ScaleInDemo,
 	scene: SceneDemo,
+	schedule: ScheduleDemo,
 	"scroll-area": ScrollAreaDemo,
+	"scroll-shadow": ScrollShadowDemo,
+	"search-field": SearchFieldDemo,
+	"segmented-control": SegmentedControlDemo,
 	select: SelectDemo,
 	separator: SeparatorDemo,
 	sequence: SequenceDemo,
@@ -261,6 +402,7 @@ export const demos: Record<string, ComponentType> = {
 	shine: ShineDemo,
 	sidebar: SidebarDemo,
 	skeleton: SkeletonDemo,
+	"skip-nav": SkipNavDemo,
 	"slide-in": SlideInDemo,
 	slider: SliderDemo,
 	sonner: SonnerDemo,
@@ -268,15 +410,20 @@ export const demos: Record<string, ComponentType> = {
 	"spaced-repetition": SpacedRepetitionDemo,
 	spacer: SpacerDemo,
 	"speech-recognition": SpeechRecognitionDemo,
+	spoiler: SpoilerDemo,
 	stack: StackDemo,
 	stagger: StaggerDemo,
+	stat: StatDemo,
+	status: StatusDemo,
 	stepper: StepperDemo,
 	suggestion: SuggestionDemo,
 	sunburst: SunburstDemo,
 	switch: SwitchDemo,
 	table: TableDemo,
+	"table-of-contents": TableOfContentsDemo,
 	tabs: TabsDemo,
 	tag: TagDemo,
+	"tags-input": TagsInputDemo,
 	task: TaskDemo,
 	terminal: TerminalDemo,
 	textarea: TextareaDemo,
@@ -288,13 +435,20 @@ export const demos: Record<string, ComponentType> = {
 	"tool-call": ToolCallDemo,
 	toolbar: ToolbarDemo,
 	tooltip: TooltipDemo,
+	tour: TourDemo,
+	trace: TraceDemo,
+	"transfer-list": TransferListDemo,
 	tree: TreeDemo,
 	"tree-map": TreeMapDemo,
+	"tree-select": TreeSelectDemo,
 	typewriter: TypewriterDemo,
+	typography: TypographyDemo,
 	"use-animate": UseAnimateDemo,
 	"use-scroll": UseScrollDemo,
 	variants: VariantsDemo,
 	venn: VennDemo,
+	"visually-hidden": VisuallyHiddenDemo,
+	watermark: WatermarkDemo,
 };
 
 /**

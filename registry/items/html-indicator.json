@@ -1,0 +1,153 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-indicator",
+  "displayName": "Indicator",
+  "description": "A small dot or count pinned to a corner of another element, with text for screen readers and an optional pulse for ongoing activity.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "tone",
+      "description": "Color of the mark.",
+      "values": [
+        {
+          "value": "primary",
+          "description": "Primary color.",
+          "useWhen": "something new that is not urgent"
+        },
+        {
+          "value": "destructive",
+          "description": "Destructive color.",
+          "useWhen": "unread items or problems that need attention"
+        },
+        {
+          "value": "neutral",
+          "description": "Gray.",
+          "useWhen": "a plain count, such as items in a cart"
+        }
+      ],
+      "default": "destructive"
+    },
+    {
+      "name": "placement",
+      "description": "Corner the mark is pinned to.",
+      "values": [
+        {
+          "value": "top-start",
+          "description": "Top corner at the start of the line.",
+          "useWhen": "the end corner already holds a control"
+        },
+        {
+          "value": "top-end",
+          "description": "Top corner at the end of the line.",
+          "useWhen": "counts and unread marks, where people expect them"
+        },
+        {
+          "value": "bottom-start",
+          "description": "Bottom corner at the start of the line.",
+          "useWhen": "the other corners are taken"
+        },
+        {
+          "value": "bottom-end",
+          "description": "Bottom corner at the end of the line.",
+          "useWhen": "presence on an avatar"
+        }
+      ],
+      "default": "top-end"
+    },
+    {
+      "name": "overlap",
+      "description": "Shape of the element underneath.",
+      "values": [
+        {
+          "value": "square",
+          "description": "Centers the mark on the corner of the box.",
+          "useWhen": "buttons, cards and square thumbnails"
+        },
+        {
+          "value": "circle",
+          "description": "Moves the mark in to the edge of the circle.",
+          "useWhen": "avatars and round buttons"
+        }
+      ],
+      "default": "square"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/indicator.html",
+      "content": "<!-- Example: Unread count | A capped count on a button -->\n<span class=\"relative inline-flex w-fit shrink-0\"\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tInbox</button\n\t><span\n\t\taria-hidden=\"true\"\n\t\tclass=\"pointer-events-none absolute flex translate-x-1/2 -translate-y-1/2 rtl:-translate-x-1/2 end-0 top-0\"\n\t\t><span\n\t\t\tclass=\"relative flex items-center justify-center rounded-full ring-2 ring-background bg-destructive text-destructive-foreground h-5 min-w-5 px-1 text-[0.6875rem] font-semibold leading-none tabular-nums\"\n\t\t\t>99+</span\n\t\t></span\n\t><span class=\"sr-only\">120 unread messages</span></span\n>\n\n<!-- Example: Ongoing activity | A pulsing dot while a job runs -->\n<span class=\"relative inline-flex w-fit shrink-0\"\n\t><div class=\"rounded-md border px-3 py-2 text-sm\">Production</div>\n\t<span\n\t\taria-hidden=\"true\"\n\t\tclass=\"pointer-events-none absolute flex translate-x-1/2 -translate-y-1/2 rtl:-translate-x-1/2 end-0 top-0\"\n\t\t><span\n\t\t\tdata-processing=\"\"\n\t\t\tclass=\"flex items-center justify-center rounded-full ring-background bg-primary text-primary-foreground absolute inset-0 size-full animate-ping opacity-75 ring-0 motion-reduce:hidden\"\n\t\t></span\n\t\t><span\n\t\t\tclass=\"relative flex items-center justify-center rounded-full ring-2 ring-background bg-primary text-primary-foreground size-2.5\"\n\t\t></span></span\n\t><span class=\"sr-only\">Deployment in progress</span></span\n>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "primary",
+    "primary-foreground",
+    "destructive",
+    "destructive-foreground",
+    "muted-foreground",
+    "background"
+  ],
+  "examples": [
+    {
+      "title": "Unread count",
+      "description": "A capped count on a button",
+      "code": "<span class=\"relative inline-flex w-fit shrink-0\"\n\t><button\n\t\tclass=\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\"\n\t>\n\t\tInbox</button\n\t><span\n\t\taria-hidden=\"true\"\n\t\tclass=\"pointer-events-none absolute flex translate-x-1/2 -translate-y-1/2 rtl:-translate-x-1/2 end-0 top-0\"\n\t\t><span\n\t\t\tclass=\"relative flex items-center justify-center rounded-full ring-2 ring-background bg-destructive text-destructive-foreground h-5 min-w-5 px-1 text-[0.6875rem] font-semibold leading-none tabular-nums\"\n\t\t\t>99+</span\n\t\t></span\n\t><span class=\"sr-only\">120 unread messages</span></span\n>"
+    },
+    {
+      "title": "Ongoing activity",
+      "description": "A pulsing dot while a job runs",
+      "code": "<span class=\"relative inline-flex w-fit shrink-0\"\n\t><div class=\"rounded-md border px-3 py-2 text-sm\">Production</div>\n\t<span\n\t\taria-hidden=\"true\"\n\t\tclass=\"pointer-events-none absolute flex translate-x-1/2 -translate-y-1/2 rtl:-translate-x-1/2 end-0 top-0\"\n\t\t><span\n\t\t\tdata-processing=\"\"\n\t\t\tclass=\"flex items-center justify-center rounded-full ring-background bg-primary text-primary-foreground absolute inset-0 size-full animate-ping opacity-75 ring-0 motion-reduce:hidden\"\n\t\t></span\n\t\t><span\n\t\t\tclass=\"relative flex items-center justify-center rounded-full ring-2 ring-background bg-primary text-primary-foreground size-2.5\"\n\t\t></span></span\n\t><span class=\"sr-only\">Deployment in progress</span></span\n>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to attach an unread count, a new mark or a live dot to a button, icon or avatar without changing its layout.",
+    "whenNotToUse": "Don't use for a label that stands on its own (use badge). Don't use for a state that needs words, such as a service being down (use status). Don't use to show that content is loading (use loading).",
+    "commonMistakes": [
+      "A label with only the number: write 3 unread messages, not 3",
+      "Capping the label as well as the count: the label can give the real number",
+      "Pinning a mark to every item in a list, so none of them stands out",
+      "Using the square overlap on an avatar, which leaves the mark floating outside the circle"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing whether a service is up with a dot alone",
+        "insteadUse": "html-status",
+        "why": "Sighted users can't read the hidden label, so they would depend on color. Status shows the words."
+      },
+      {
+        "mistake": "Showing a count that is not attached to anything",
+        "insteadUse": "html-badge",
+        "why": "Badge flows in the text; Indicator is positioned over a child."
+      }
+    ],
+    "relatedComponents": [
+      "html-badge",
+      "html-status",
+      "html-button"
+    ],
+    "accessibilityNotes": "The mark is hidden from assistive tech and the label is hidden text read right after the element it is pinned to. It is not part of a button's own name, so people who tab to the button won't hear it: also put the count in the button's aria-label when it matters. Changes are not announced; use a live region for that. The pulse is removed when reduced motion is preferred.",
+    "tokenBudget": 561
+  },
+  "tags": [
+    "indicator",
+    "dot",
+    "count",
+    "notification",
+    "unread",
+    "badge",
+    "presence",
+    "html",
+    "tailwind"
+  ]
+}

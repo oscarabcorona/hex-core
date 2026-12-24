@@ -1,0 +1,246 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "message-diff",
+  "displayName": "MessageDiff",
+  "description": "Two assistant answers to the same prompt, side by side, with the words that differ marked. For comparing models, prompts or retries.",
+  "category": "ai",
+  "subcategory": "chat",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "left",
+      "type": "object",
+      "required": true,
+      "description": "First answer: { label: ReactNode; content: ReactNode; meta?: ReactNode; footer?: ReactNode }."
+    },
+    {
+      "name": "right",
+      "type": "object",
+      "required": true,
+      "description": "Second answer, same shape as left: { label: ReactNode; content: ReactNode; meta?: ReactNode; footer?: ReactNode }."
+    },
+    {
+      "name": "highlight",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Mark the words that differ. Works when both contents are strings; other content is shown as it is. Very long texts are compared by line."
+    },
+    {
+      "name": "collapseBelow",
+      "type": "enum",
+      "required": false,
+      "default": "md",
+      "description": "Below this Tailwind breakpoint the answers stack.",
+      "enumValues": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "default": "Compare answers",
+      "description": "Accessible name of the pair. Set it when a page has more than one comparison."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes on the root grid."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root div."
+    }
+  ],
+  "variants": [
+    {
+      "name": "collapseBelow",
+      "description": "The screen width from which the two answers sit side by side.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "Side by side from 640px.",
+          "useWhen": "both answers are a sentence or two"
+        },
+        {
+          "value": "md",
+          "description": "Side by side from 768px.",
+          "useWhen": "the comparison has the width of the page to itself"
+        },
+        {
+          "value": "lg",
+          "description": "Side by side from 1024px.",
+          "useWhen": "the page also has a sidebar, or the answers hold code or tables"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [
+    {
+      "name": "left.content",
+      "description": "The first answer: a string to compare, or rendered Markdown.",
+      "required": true,
+      "acceptedTypes": [
+        "string",
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "right.content",
+      "description": "The second answer: a string to compare, or rendered Markdown.",
+      "required": true,
+      "acceptedTypes": [
+        "string",
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "left.footer",
+      "description": "Row under an answer (right.footer too), such as a preference button.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/message-diff.tsx",
+      "content": "import { cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Message } from \"../message/message.js\";\n\n/** One of the two answers of a {@link MessageDiff}. */\nexport interface MessageDiffSide {\n\t/** Name of the answer: a model, a run, a version. */\n\tlabel: React.ReactNode;\n\t/** The answer. When both sides are strings, the words that differ are marked. */\n\tcontent: React.ReactNode;\n\t/** Short facts next to the label: latency, score, cost. */\n\tmeta?: React.ReactNode;\n\t/** Row under the answer, such as a button to prefer it. */\n\tfooter?: React.ReactNode;\n}\n\n/** Props of {@link MessageDiff}. */\nexport interface MessageDiffProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n\t/** Ref to the root element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** First answer. */\n\tleft: MessageDiffSide;\n\t/** Second answer. */\n\tright: MessageDiffSide;\n\t/** Mark the words that differ when both answers are strings. Defaults to `true`. */\n\thighlight?: boolean;\n\t/** Below this breakpoint the answers stack. Defaults to `md`. */\n\tcollapseBelow?: \"sm\" | \"md\" | \"lg\";\n}\n\nconst messageDiffVariants = cva(\"grid w-full grid-cols-1 gap-[var(--space-3,0.75rem)]\", {\n\tvariants: {\n\t\tcollapseBelow: { sm: \"sm:grid-cols-2\", md: \"md:grid-cols-2\", lg: \"lg:grid-cols-2\" },\n\t},\n\tdefaultVariants: { collapseBelow: \"md\" },\n});\n\n/** Text that is on both sides, or on this side only. */\ninterface Piece {\n\ttext: string;\n\tunique: boolean;\n}\n\ninterface Token {\n\t/** The word, line or punctuation mark. */\n\ttext: string;\n\t/** White space before it. */\n\tspace: string;\n}\n\nconst WORDS = /[\\p{L}\\p{N}_]+(?:['’.-][\\p{L}\\p{N}_]+)*|[^\\s\\p{L}\\p{N}_]/gu;\nconst LINES = /\\S[^\\n]*/g;\n/** The comparison is quadratic. Past this many steps it compares lines instead of words. */\nconst MAX_STEPS = 1_000_000;\n\n/**\n * Splits a text into tokens and the white space around them.\n * @returns The tokens, and the white space after the last one.\n */\nfunction tokenize(text: string, pattern: RegExp): { tokens: Token[]; tail: string } {\n\tconst tokens: Token[] = [];\n\tlet end = 0;\n\tfor (const match of text.matchAll(pattern)) {\n\t\ttokens.push({ text: match[0], space: text.slice(end, match.index) });\n\t\tend = match.index + match[0].length;\n\t}\n\treturn { tokens, tail: text.slice(end) };\n}\n\n/**\n * Marks the tokens of both lists that are not in their longest common subsequence.\n * @returns One flag per token of each list, or null when the lists are too long.\n */\nfunction compare(a: readonly Token[], b: readonly Token[]): { a: boolean[]; b: boolean[] } | null {\n\tconst same = (i: number, j: number) => a[i]?.text === b[j]?.text;\n\tlet start = 0;\n\twhile (start < a.length && start < b.length && same(start, start)) start++;\n\tlet endA = a.length;\n\tlet endB = b.length;\n\twhile (endA > start && endB > start && same(endA - 1, endB - 1)) {\n\t\tendA--;\n\t\tendB--;\n\t}\n\tconst rows = endA - start;\n\tconst columns = endB - start;\n\tif (rows * columns > MAX_STEPS) return null;\n\n\t// lengths[i][j]: longest common run of words from a[start + i] and b[start + j] on.\n\tconst width = columns + 1;\n\tconst lengths = new Uint32Array((rows + 1) * width);\n\tconst at = (i: number, j: number) => lengths[i * width + j] ?? 0;\n\tfor (let i = rows - 1; i >= 0; i--) {\n\t\tfor (let j = columns - 1; j >= 0; j--) {\n\t\t\tlengths[i * width + j] = same(start + i, start + j) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));\n\t\t}\n\t}\n\tconst uniqueA = a.map((_, i) => i >= start && i < endA);\n\tconst uniqueB = b.map((_, j) => j >= start && j < endB);\n\tlet i = 0;\n\tlet j = 0;\n\twhile (i < rows && j < columns) {\n\t\tif (same(start + i, start + j)) {\n\t\t\tuniqueA[start + i] = false;\n\t\t\tuniqueB[start + j] = false;\n\t\t\ti++;\n\t\t\tj++;\n\t\t} else if (at(i + 1, j) >= at(i, j + 1)) {\n\t\t\ti++;\n\t\t} else {\n\t\t\tj++;\n\t\t}\n\t}\n\treturn { a: uniqueA, b: uniqueB };\n}\n\n/**\n * Joins tokens back into the original text, as runs of shared and unique text.\n * @returns The runs, which join back into the exact input.\n */\nfunction toPieces(tokens: readonly Token[], tail: string, unique: readonly boolean[]): Piece[] {\n\tconst pieces: Piece[] = [];\n\tconst add = (text: string, isUnique: boolean) => {\n\t\tif (text === \"\") return;\n\t\tconst last = pieces.at(-1);\n\t\tif (last && last.unique === isUnique) last.text += text;\n\t\telse pieces.push({ text, unique: isUnique });\n\t};\n\ttokens.forEach((token, index) => {\n\t\tconst isUnique = unique[index] === true;\n\t\t// White space between two marked words is marked too, so a run reads as one.\n\t\tadd(token.space, isUnique && unique[index - 1] === true);\n\t\tadd(token.text, isUnique);\n\t});\n\tadd(tail, false);\n\treturn pieces;\n}\n\n/**\n * Compares two texts by word, or by line when they are very long.\n * @returns The runs of each side, or null when both ways are too slow.\n */\nfunction diffText(left: string, right: string): { left: Piece[]; right: Piece[] } | null {\n\tfor (const pattern of [WORDS, LINES]) {\n\t\tconst a = tokenize(left, pattern);\n\t\tconst b = tokenize(right, pattern);\n\t\tconst unique = compare(a.tokens, b.tokens);\n\t\tif (unique) {\n\t\t\treturn { left: toPieces(a.tokens, a.tail, unique.a), right: toPieces(b.tokens, b.tail, unique.b) };\n\t\t}\n\t}\n\treturn null;\n}\n\n/**\n * Two answers to the same prompt, side by side, with the words that differ\n * marked. For comparing models, prompts or retries. Renders on the server.\n * @example\n * <MessageDiff\n *   left={{ label: \"Before\", content: \"The plan renews every 12 months.\" }}\n *   right={{ label: \"After\", content: \"The plan renews every 24 months.\" }}\n * />\n * @returns Two labeled panels that stack on narrow screens.\n */\nfunction MessageDiff({\n\tleft,\n\tright,\n\thighlight = true,\n\tcollapseBelow = \"md\",\n\tclassName,\n\tref,\n\t...props\n}: MessageDiffProps) {\n\tconst pieces =\n\t\thighlight && typeof left.content === \"string\" && typeof right.content === \"string\"\n\t\t\t? diffText(left.content, right.content)\n\t\t\t: null;\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"group\"\n\t\t\taria-label=\"Compare answers\"\n\t\t\tclassName={cn(messageDiffVariants({ collapseBelow }), className)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<DiffPanel side={left} pieces={pieces?.left} position=\"left\" />\n\t\t\t<DiffPanel side={right} pieces={pieces?.right} position=\"right\" />\n\t\t</div>\n\t);\n}\n\ninterface DiffPanelProps {\n\tside: MessageDiffSide;\n\tpieces: Piece[] | undefined;\n\tposition: \"left\" | \"right\";\n}\n\n/**\n * One answer with its label, marks and footer.\n * @returns A figure named by its caption.\n */\nfunction DiffPanel({ side, pieces, position }: DiffPanelProps) {\n\tconst { label, content, meta, footer } = side;\n\treturn (\n\t\t<figure\n\t\t\tdata-side={position}\n\t\t\tclassName=\"m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground\"\n\t\t>\n\t\t\t<figcaption className=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground/[0.08] bg-muted/30 px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-xs\">\n\t\t\t\t<span className=\"font-medium text-foreground\">{label}</span>\n\t\t\t\t{meta ? <span className=\"tabular-nums text-muted-foreground\">{meta}</span> : null}\n\t\t\t</figcaption>\n\t\t\t<Message\n\t\t\t\trole=\"assistant\"\n\t\t\t\tclassName={cn(\"block min-w-0 flex-1 break-words\", typeof content === \"string\" && \"whitespace-pre-wrap\")}\n\t\t\t>\n\t\t\t\t{pieces\n\t\t\t\t\t? pieces.map((piece, index) =>\n\t\t\t\t\t\t\tpiece.unique ? (\n\t\t\t\t\t\t\t\t<mark\n\t\t\t\t\t\t\t\t\tkey={index}\n\t\t\t\t\t\t\t\t\tclassName=\"rounded-[2px] bg-[hsl(var(--chart-4,var(--primary))/0.22)] text-foreground underline decoration-[hsl(var(--chart-4,var(--primary)))] decoration-2 underline-offset-2 [box-decoration-break:clone]\"\n\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t{piece.text}\n\t\t\t\t\t\t\t\t</mark>\n\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t<React.Fragment key={index}>{piece.text}</React.Fragment>\n\t\t\t\t\t\t\t),\n\t\t\t\t\t\t)\n\t\t\t\t\t: content}\n\t\t\t</Message>\n\t\t\t{footer ? (\n\t\t\t\t<div className=\"flex flex-wrap items-center gap-2 border-t border-foreground/[0.08] px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)]\">\n\t\t\t\t\t{footer}\n\t\t\t\t</div>\n\t\t\t) : null}\n\t\t</figure>\n\t);\n}\n\nexport { MessageDiff };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/message.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport type { Role } from \"../types.js\";\n\nconst messageVariants = cva(\n\t[\n\t\t\"flex w-full gap-3 px-4 py-3 text-sm\",\n\t\t\"transition-colors duration-[var(--duration-normal,200ms)] ease-out\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\trole: {\n\t\t\t\tuser: \"bg-secondary/40 text-foreground\",\n\t\t\t\tassistant: \"bg-card text-card-foreground\",\n\t\t\t\tsystem: \"bg-muted text-muted-foreground italic\",\n\t\t\t\ttool: \"bg-accent/15 text-accent-foreground border-l-2 border-accent\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\trole: \"assistant\",\n\t\t},\n\t},\n);\n\n/**\n * Single chat message row. Renders content with role-specific styling and a\n * `data-role` attribute so consumers can target arbitrary roles via CSS.\n *\n * Headless: accepts any `children`. Pair with `Markdown` + `CodeBlock` for\n * assistant turns, with `ToolCall` for agent steps, or with plain strings.\n *\n * @example\n * <Message role=\"user\">What's the weather?</Message>\n * @example\n * <Message role=\"assistant\">\n *   <Markdown>{streamingText}</Markdown>\n *   <ToolCall name=\"getWeather\" state=\"result\" args={...} result={...} />\n * </Message>\n */\nexport interface MessageProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"role\">,\n\t\tVariantProps<typeof messageVariants> {\n\t/** Speaker — drives variant styling and the `data-role` attribute. */\n\trole: Role;\n\tchildren: React.ReactNode;\n}\n\n/**\n * Renders a chat-message row scoped to one speaker.\n * @param props - role + content\n * @returns A styled div tagged with `data-role={role}`\n */\nfunction Message({ role, className, children, ...props }: MessageProps) {\n\treturn (\n\t\t<div data-role={role} className={cn(messageVariants({ role }), className)} {...props}>\n\t\t\t{children}\n\t\t</div>\n\t);\n}\n\nexport { Message, messageVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/types.ts",
+      "content": "/**\n * Shared type primitives for the `ai` component category. Kept SDK-agnostic\n * so a single `MessageProps`/`ToolCallProps` shape adapts to AI SDK\n * (`UIMessage.parts`), LangChain (`BaseMessage`), Mastra agent outputs, and\n * any custom backend with a thin caller-side mapping function.\n */\n\n/** Speaker of a message. Matches AI SDK + LangChain role conventions. */\nexport type Role = \"user\" | \"assistant\" | \"system\" | \"tool\";\n\n/**\n * Lifecycle of a tool/function invocation, surfaced as the `state` prop on\n * `ToolCall`. `pending` = queued, `running` = executing, `result` = returned\n * a value, `error` = threw. Picked to align with AI SDK v5 `tool-*` parts.\n */\nexport type ToolCallState = \"pending\" | \"running\" | \"result\" | \"error\";\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils",
+      "ai/message/message"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "card",
+    "card-foreground",
+    "border",
+    "muted",
+    "muted-foreground",
+    "foreground",
+    "chart-4"
+  ],
+  "examples": [
+    {
+      "title": "Before and after a prompt change",
+      "description": "Plain strings, so the words that differ are marked.",
+      "code": "<MessageDiff\n  left={{ label: \"Prompt v1\", meta: \"1.2s\", content: \"Give 30 days of written notice.\" }}\n  right={{ label: \"Prompt v2\", meta: \"1.6s\", content: \"Give 60 days of written notice by email.\" }}\n/>",
+      "composition": [
+        "evals",
+        "compare",
+        "diff"
+      ]
+    },
+    {
+      "title": "Pick the better answer",
+      "description": "The footer of each side holds a button that records the preference.",
+      "code": "<MessageDiff\n  left={{ label: \"Model A\", content: a, footer: <Button size=\"sm\" onClick={() => prefer(\"a\")}>Prefer A</Button> }}\n  right={{ label: \"Model B\", content: b, footer: <Button size=\"sm\" onClick={() => prefer(\"b\")}>Prefer B</Button> }}\n/>",
+      "composition": [
+        "evals",
+        "compare",
+        "feedback"
+      ]
+    },
+    {
+      "title": "Rendered Markdown",
+      "description": "Formatted answers are shown side by side without marks.",
+      "code": "<MessageDiff\n  left={{ label: \"Model A\", content: <Markdown>{a}</Markdown> }}\n  right={{ label: \"Model B\", content: <Markdown>{b}</Markdown> }}\n  collapseBelow=\"lg\"\n/>",
+      "composition": [
+        "evals",
+        "compare",
+        "markdown"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "When a person compares two answers to the same prompt: two models, two prompt versions, or an answer before and after a retry. Pass plain strings to mark the words that differ, and use the footer to collect a preference.",
+    "whenNotToUse": "Use Branch to flip between versions of one answer inside a chat. Use MessageList for turns that follow each other. Use CompareTable to compare features rather than text. It compares two answers only, not three or more.",
+    "commonMistakes": [
+      "Passing rendered Markdown and expecting marked words: only two plain strings are compared",
+      "Comparing answers to different prompts: nearly every word is marked and the result says nothing",
+      "Reading a mark as an error: it only means the text is on that side and not on the other",
+      "Putting the score or latency in the content: it is then compared as text. Use meta"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing alternative answers side by side in a normal chat",
+        "insteadUse": "branch",
+        "why": "In a chat the user reads one answer at a time. Branch keeps the versions in place with previous and next buttons."
+      },
+      {
+        "mistake": "Comparing two source files",
+        "insteadUse": "code-block",
+        "why": "There are no line numbers, syntax colors or added and removed rows here. Show a patch in a code block with the diff language."
+      }
+    ],
+    "relatedComponents": [
+      "message",
+      "branch",
+      "markdown",
+      "compare-table",
+      "message-actions"
+    ],
+    "accessibilityNotes": "The pair is a named group and each answer is a figure named by its label. Differing words use the mark element with an underline as well as a tint, so they do not rely on color. Most screen readers do not announce mark, so state the outcome in words when the difference matters. Give the footer buttons names that say which answer they pick.",
+    "tokenBudget": 2959
+  },
+  "tags": [
+    "ai",
+    "evals",
+    "diff",
+    "compare",
+    "message",
+    "preference"
+  ]
+}

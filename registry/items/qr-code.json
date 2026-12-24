@@ -1,0 +1,220 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "qr-code",
+  "displayName": "QR Code",
+  "description": "QR code drawn as SVG on the server, with error-correction levels, a quiet zone and an optional center logo. Stays dark on light in dark mode, so it always scans.",
+  "category": "primitive",
+  "subcategory": "data-display",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "Text or URL to encode"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "default": "QR code",
+      "description": "Accessible name. Say what scanning does"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "default": 160,
+      "description": "Width and height in pixels; shrinks to fit a narrower parent"
+    },
+    {
+      "name": "level",
+      "type": "enum",
+      "required": false,
+      "default": "M",
+      "description": "Error-correction level. A logo raises it to H",
+      "enumValues": [
+        "L",
+        "M",
+        "Q",
+        "H"
+      ]
+    },
+    {
+      "name": "quietZone",
+      "type": "number",
+      "required": false,
+      "default": 4,
+      "description": "Empty border in modules. The standard asks for at least 4"
+    },
+    {
+      "name": "logo",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Decorative logo in the center, over a cleared square"
+    },
+    {
+      "name": "errorText",
+      "type": "string",
+      "required": false,
+      "default": "This QR code could not be created.",
+      "description": "Shown when the value is empty or too long to encode"
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root element"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra classes, merged with the defaults"
+    }
+  ],
+  "variants": [
+    {
+      "name": "level",
+      "description": "Share of the code that can be damaged and still scan",
+      "values": [
+        {
+          "value": "L",
+          "description": "Restores 7% damage",
+          "useWhen": "the code is shown on a screen and the value is long"
+        },
+        {
+          "value": "M",
+          "description": "Restores 15% damage",
+          "useWhen": "most codes, on screen or printed"
+        },
+        {
+          "value": "Q",
+          "description": "Restores 25% damage",
+          "useWhen": "the code is printed on something that gets handled"
+        },
+        {
+          "value": "H",
+          "description": "Restores 30% damage",
+          "useWhen": "the surface may get dirty or torn; a logo selects it by itself"
+        }
+      ],
+      "default": "M"
+    }
+  ],
+  "slots": [
+    {
+      "name": "logo",
+      "description": "Decorative logo in the center. Use a solid, simple shape",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/qr-code.tsx",
+      "content": "import * as React from \"react\";\nimport { type QrCodeGenerateResult, encode } from \"uqr\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Share of the code that can be damaged and still scan: L 7%, M 15%, Q 25%, H 30%. */\nexport type QrCodeLevel = \"L\" | \"M\" | \"Q\" | \"H\";\n\n/** Props for {@link QrCode}. */\nexport interface QrCodeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\" | \"role\"> {\n\t/** Forwarded ref onto the root element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Text or URL to encode. Shorter values make larger, easier to scan modules. */\n\tvalue: string;\n\t/** Accessible name. Say what scanning does, such as \"QR code to join the workspace\". */\n\tlabel?: string;\n\t/** Width and height in pixels. Shrinks to fit a narrower parent. */\n\tsize?: number;\n\t/** Error-correction level. A logo always raises it to H. */\n\tlevel?: QrCodeLevel;\n\t/** Empty border in modules. The QR standard asks for at least 4. */\n\tquietZone?: number;\n\t/** Decorative logo shown in the center, over a cleared square. */\n\tlogo?: React.ReactNode;\n\t/** Text shown in place of the code when the value is empty or too long to encode. */\n\terrorText?: string;\n}\n\n/** Share of the symbol's width the logo covers. Its area stays far below what level H restores. */\nconst LOGO_RATIO = 0.22;\n\n/**\n * Encode a value without throwing.\n * @param value - Text to encode\n * @param level - Error-correction level\n * @returns The code without a border, or null when the value cannot be encoded\n */\nfunction tryEncode(value: string, level: QrCodeLevel): QrCodeGenerateResult | null {\n\tif (value === \"\") return null;\n\ttry {\n\t\treturn encode(value, { ecc: level, border: 0, boostEcc: true });\n\t} catch {\n\t\t// uqr throws when the text exceeds the capacity of the largest version.\n\t\treturn null;\n\t}\n}\n\n/**\n * Turn the module grid into one SVG path, merging runs of dark modules so\n * that no hairline gaps show between neighbors.\n * @param rows - The grid, true for dark\n * @param offset - Quiet zone width in modules\n * @param clear - Side of the centered square to leave empty, 0 for none\n * @returns The path data\n */\nfunction modulesToPath(rows: readonly (readonly boolean[])[], offset: number, clear: number): string {\n\tconst from = (rows.length - clear) / 2;\n\tconst to = from + clear;\n\tlet path = \"\";\n\trows.forEach((row, y) => {\n\t\tlet start = -1;\n\t\tfor (let x = 0; x <= row.length; x++) {\n\t\t\tconst cleared = x >= from && x < to && y >= from && y < to;\n\t\t\tconst dark = row[x] === true && !cleared;\n\t\t\tif (dark && start === -1) start = x;\n\t\t\tif (!dark && start !== -1) {\n\t\t\t\tpath += `M${start + offset} ${y + offset}h${x - start}v1h${start - x}z`;\n\t\t\t\tstart = -1;\n\t\t\t}\n\t\t}\n\t});\n\treturn path;\n}\n\n/**\n * QR code drawn as SVG on the server, with no client JavaScript.\n *\n * Colors: many scanners reject light modules on a dark ground, so this is the\n * one surface that must not follow the theme. Theme tokens such as foreground\n * and background swap in dark mode and would invert the code. The Tailwind\n * `black` and `white` palette tokens do not depend on mode, so the code keeps\n * dark modules on a light ground everywhere, including the quiet zone. Forced\n * colors and ink-saving print modes are opted out for the same reason.\n * @example\n * ```tsx\n * <QrCode value=\"https://example.com/join\" label=\"QR code to join the workspace\" />\n * ```\n * @returns An image element holding the code, or the error text.\n */\nfunction QrCode({\n\tvalue,\n\tlabel = \"QR code\",\n\tsize = 160,\n\tlevel = \"M\",\n\tquietZone = 4,\n\tlogo,\n\terrorText = \"This QR code could not be created.\",\n\tclassName,\n\tstyle,\n\tref,\n\t...props\n}: QrCodeProps) {\n\tconst hasLogo = logo !== undefined && logo !== null && logo !== false;\n\tconst effectiveLevel = hasLogo ? \"H\" : level;\n\tconst code = tryEncode(value, effectiveLevel);\n\tconst box = { width: size, ...style };\n\n\tif (code === null) {\n\t\treturn (\n\t\t\t<div\n\t\t\t\tref={ref}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex aspect-square max-w-full items-center justify-center rounded-md border border-input p-[var(--space-3,0.75rem)] text-center text-sm text-muted-foreground\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tstyle={box}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{errorText}\n\t\t\t</div>\n\t\t);\n\t}\n\n\tconst border = Math.max(0, Math.floor(quietZone));\n\tconst side = code.size + border * 2;\n\t// QR sizes are always odd, so an odd clearing centers on whole modules.\n\tconst target = Math.ceil(code.size * LOGO_RATIO);\n\tconst clear = hasLogo ? (target % 2 === 1 ? target : target + 1) : 0;\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"img\"\n\t\t\taria-label={label}\n\t\t\tdata-level={effectiveLevel}\n\t\t\tclassName={cn(\n\t\t\t\t\"relative aspect-square max-w-full overflow-hidden rounded-md bg-white [forced-color-adjust:none] [print-color-adjust:exact]\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\tstyle={box}\n\t\t\t{...props}\n\t\t>\n\t\t\t<svg\n\t\t\t\tviewBox={`0 0 ${side} ${side}`}\n\t\t\t\tshapeRendering=\"crispEdges\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclassName=\"size-full fill-black\"\n\t\t\t>\n\t\t\t\t<path d={modulesToPath(code.data, border, clear)} />\n\t\t\t</svg>\n\t\t\t{hasLogo ? (\n\t\t\t\t<span\n\t\t\t\t\tclassName=\"absolute inset-0 m-auto flex items-center justify-center overflow-hidden text-black [&>*]:max-h-full [&>*]:max-w-full\"\n\t\t\t\t\tstyle={{ width: `${((clear - 1) / side) * 100}%`, height: `${((clear - 1) / side) * 100}%` }}\n\t\t\t\t>\n\t\t\t\t\t{logo}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t</div>\n\t);\n}\n\nexport { QrCode };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "uqr",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "input",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Invite link",
+      "description": "A code that opens a page",
+      "code": "<QrCode value=\"https://example.com/join/design-team\" label=\"QR code to join the design team\" />",
+      "composition": [
+        "share",
+        "onboarding"
+      ]
+    },
+    {
+      "title": "With a logo",
+      "description": "The logo raises the level to H",
+      "code": "<QrCode\n  value=\"https://example.com/tickets/4021\"\n  label=\"QR code for ticket 4021\"\n  size={192}\n  logo={\n    <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n      <path d=\"M12 1.5 21.1 6.75v10.5L12 22.5l-9.1-5.25V6.75z\" />\n    </svg>\n  }\n/>",
+      "composition": [
+        "share",
+        "brand"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to move a link or a short text from a screen or paper to a phone: joining a workspace, pairing a device, opening a ticket, setting up two-factor sign-in.",
+    "whenNotToUse": "Don't use as the only way to reach the target; people already on their phone cannot scan it. Show the link or the setup key as text as well.",
+    "commonMistakes": [
+      "Recoloring the code to match a dark theme; many scanners reject light modules on a dark ground",
+      "Setting quietZone to 0; scanners need the empty border to find the code",
+      "Encoding a long URL with tracking parameters; the modules get small, so shorten it first",
+      "Keeping the label as 'QR code'; say what it opens",
+      "Putting a secret in a code on a shared screen; anyone in view can scan it"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing only the code on a page that is also opened on phones",
+        "insteadUse": "copy-button",
+        "why": "A phone cannot scan its own screen. Offer the same link to copy beside the code."
+      },
+      {
+        "mistake": "Asking for a one-time code by QR",
+        "insteadUse": "input-otp",
+        "why": "The QR code sets up the authenticator once. The six digits are typed in InputOTP."
+      }
+    ],
+    "relatedComponents": [
+      "copy-button",
+      "input-otp",
+      "card",
+      "dialog"
+    ],
+    "accessibilityNotes": "Exposed as one image with a name that says what scanning does. The logo is decorative and is not announced. Always show the target as text or a link too, because a code cannot be used without a camera. Colors do not follow the theme or forced-colors mode, since an inverted code may not scan.",
+    "tokenBudget": 1455
+  },
+  "tags": [
+    "qr",
+    "barcode",
+    "scan",
+    "share",
+    "link",
+    "two-factor"
+  ]
+}

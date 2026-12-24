@@ -1,0 +1,258 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "image",
+  "displayName": "Image",
+  "description": "An image that reserves its space, shows a placeholder while loading and a fallback when it fails. Also detects images that finished or failed before the page hydrated.",
+  "category": "primitive",
+  "subcategory": "display",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "src",
+      "type": "string",
+      "required": false,
+      "description": "Image URL. The fallback shows when it is missing."
+    },
+    {
+      "name": "srcSet",
+      "type": "string",
+      "required": false,
+      "description": "Responsive sources, as on a native img."
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "required": true,
+      "description": "Text alternative. Pass an empty string only for decoration."
+    },
+    {
+      "name": "ratio",
+      "type": "number",
+      "required": false,
+      "description": "Width divided by height, such as 16 / 9. Reserves the space and crops by the fit mode."
+    },
+    {
+      "name": "fit",
+      "type": "enum",
+      "required": false,
+      "default": "cover",
+      "description": "How the image fills its frame.",
+      "enumValues": [
+        "cover",
+        "contain",
+        "fill",
+        "none",
+        "scale-down"
+      ]
+    },
+    {
+      "name": "placeholder",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Shown behind the image until it loads. Pass null for none. Defaults to a pulsing block."
+    },
+    {
+      "name": "fallback",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Shown when the image is missing or fails. Defaults to a picture icon."
+    },
+    {
+      "name": "loading",
+      "type": "enum",
+      "required": false,
+      "description": "Native loading hint. Use lazy for images below the fold.",
+      "enumValues": [
+        "eager",
+        "lazy"
+      ]
+    },
+    {
+      "name": "onLoad",
+      "type": "function",
+      "required": false,
+      "description": "Called when the load event fires after hydration. Signature: (event) => void."
+    },
+    {
+      "name": "onError",
+      "type": "function",
+      "required": false,
+      "description": "Called when the error event fires after hydration. Signature: (event) => void."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Classes for the frame: size, radius, border."
+    },
+    {
+      "name": "imgClassName",
+      "type": "string",
+      "required": false,
+      "description": "Classes for the img element itself."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the img element; null while the fallback shows."
+    }
+  ],
+  "variants": [
+    {
+      "name": "fit",
+      "description": "How the image fills a frame of a different shape.",
+      "values": [
+        {
+          "value": "cover",
+          "description": "Fills the frame and crops the overflow.",
+          "useWhen": "photos and thumbnails where the edges can be lost"
+        },
+        {
+          "value": "contain",
+          "description": "Shows the whole image with empty space around it.",
+          "useWhen": "logos, diagrams and product shots that must not be cropped"
+        },
+        {
+          "value": "fill",
+          "description": "Stretches to the frame.",
+          "useWhen": "abstract textures where distortion does not show"
+        },
+        {
+          "value": "none",
+          "description": "Keeps the natural size and crops around the center.",
+          "useWhen": "pixel-exact images such as icons and sprites"
+        },
+        {
+          "value": "scale-down",
+          "description": "Like contain, but never enlarges.",
+          "useWhen": "uploads of unknown size that would blur if enlarged"
+        }
+      ],
+      "default": "cover"
+    }
+  ],
+  "slots": [
+    {
+      "name": "placeholder",
+      "description": "Content behind the image while it loads.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "fallback",
+      "description": "Content shown when the image cannot load.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/image.tsx",
+      "content": "\"use client\";\n\nimport { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst imageVariants = cva(\"relative block\", {\n\tvariants: {\n\t\tfit: {\n\t\t\tcover: \"object-cover\",\n\t\t\tcontain: \"object-contain\",\n\t\t\tfill: \"object-fill\",\n\t\t\tnone: \"object-none\",\n\t\t\t\"scale-down\": \"object-scale-down\",\n\t\t},\n\t},\n\tdefaultVariants: { fit: \"cover\" },\n});\n\ntype ImageStatus = \"loading\" | \"loaded\" | \"error\";\n\n/** Props for {@link Image}. */\nexport interface ImageProps\n\textends Omit<React.ImgHTMLAttributes<HTMLImageElement>, \"alt\" | \"placeholder\">,\n\t\tVariantProps<typeof imageVariants> {\n\t/** Forwarded ref onto the `img` element; null while the fallback shows. */\n\tref?: React.Ref<HTMLImageElement>;\n\t/** Text alternative. Pass an empty string only for a decorative image. */\n\talt: string;\n\t/** Width divided by height, such as `16 / 9`. Reserves the space before loading. */\n\tratio?: number;\n\t/** Shown behind the image until it loads. Pass `null` for none. Defaults to a pulsing block. */\n\tplaceholder?: React.ReactNode;\n\t/** Shown when the image is missing or fails. Defaults to a picture icon. */\n\tfallback?: React.ReactNode;\n\t/** Classes for the `img` element; `className` styles the frame around it. */\n\timgClassName?: string;\n}\n\n/**\n * Picture outline shown when no custom fallback is given.\n * @returns A decorative icon\n */\nfunction BrokenImageIcon() {\n\treturn (\n\t\t<svg\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstrokeWidth=\"1.5\"\n\t\t\tstrokeLinecap=\"round\"\n\t\t\tstrokeLinejoin=\"round\"\n\t\t\tclassName=\"size-8\"\n\t\t\taria-hidden=\"true\"\n\t\t>\n\t\t\t<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n\t\t\t<circle cx=\"9\" cy=\"9\" r=\"2\" />\n\t\t\t<path d=\"m21 15-5-5L5 21\" />\n\t\t</svg>\n\t);\n}\n\n/**\n * Track whether the current source has loaded or failed.\n *\n * The `load` and `error` events of a server-rendered image can fire before\n * React attaches its handlers, so the element is also inspected on mount.\n * @param source - Key of the current source; empty when there is none\n * @returns The status, a setter for the event handlers, and the element ref\n */\nfunction useImageStatus(source: string) {\n\tconst elementRef = React.useRef<HTMLImageElement>(null);\n\tconst [settled, setSettled] = React.useState<{ source: string; status: ImageStatus }>({\n\t\tsource,\n\t\tstatus: \"loading\",\n\t});\n\tconst settle = React.useCallback((status: ImageStatus) => setSettled({ source, status }), [source]);\n\n\tReact.useEffect(() => {\n\t\tconst element = elementRef.current;\n\t\tif (!element?.complete) return;\n\t\tif (element.naturalWidth > 0) {\n\t\t\tsettle(\"loaded\");\n\t\t\treturn;\n\t\t}\n\t\t// Zero width means a failure, or an SVG with no size of its own.\n\t\t// Decoding tells them apart.\n\t\tlet cancelled = false;\n\t\telement.decode().then(\n\t\t\t() => {\n\t\t\t\tif (!cancelled) settle(\"loaded\");\n\t\t\t},\n\t\t\t() => {\n\t\t\t\tif (!cancelled) settle(\"error\");\n\t\t\t},\n\t\t);\n\t\treturn () => {\n\t\t\tcancelled = true;\n\t\t};\n\t}, [settle]);\n\n\tlet status: ImageStatus = settled.source === source ? settled.status : \"loading\";\n\tif (source === \"\") status = \"error\";\n\treturn { status, settle, elementRef };\n}\n\n/**\n * An image with reserved space, a loading placeholder and a fallback.\n *\n * The `img` is in the server HTML and is never hidden while loading, so it\n * paints without waiting for JavaScript.\n * @returns A frame holding the image, or the fallback once it fails.\n */\nexport function Image({\n\tsrc,\n\tsrcSet,\n\talt,\n\tratio,\n\tfit,\n\tplaceholder,\n\tfallback,\n\tclassName,\n\timgClassName,\n\tstyle,\n\tonLoad,\n\tonError,\n\tref,\n\t...props\n}: ImageProps) {\n\tconst source = [src, srcSet].filter(Boolean).join(\" \");\n\tconst { status, settle, elementRef } = useImageStatus(source);\n\n\tconst setRef = React.useCallback(\n\t\t(node: HTMLImageElement | null) => {\n\t\t\telementRef.current = node;\n\t\t\tif (typeof ref === \"function\") {\n\t\t\t\tconst cleanup = ref(node);\n\t\t\t\tif (typeof cleanup !== \"function\") return undefined;\n\t\t\t\treturn () => {\n\t\t\t\t\telementRef.current = null;\n\t\t\t\t\tcleanup();\n\t\t\t\t};\n\t\t\t}\n\t\t\tif (ref) ref.current = node;\n\t\t\treturn undefined;\n\t\t},\n\t\t[ref, elementRef],\n\t);\n\n\treturn (\n\t\t<span\n\t\t\tdata-status={status}\n\t\t\tclassName={cn(\"relative block overflow-hidden rounded-md\", className)}\n\t\t\tstyle={ratio === undefined ? style : { aspectRatio: String(ratio), ...style }}\n\t\t>\n\t\t\t{status === \"loading\" && placeholder !== null ? (\n\t\t\t\t<span aria-hidden=\"true\" className=\"absolute inset-0 block\">\n\t\t\t\t\t{placeholder ?? (\n\t\t\t\t\t\t<span className=\"block size-full animate-pulse bg-muted motion-reduce:animate-none\" />\n\t\t\t\t\t)}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t\t{status === \"error\" ? (\n\t\t\t\t<span\n\t\t\t\t\t{...(alt === \"\" ? { \"aria-hidden\": true } : { role: \"img\", \"aria-label\": alt })}\n\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\"flex size-full items-center justify-center bg-muted text-sm text-muted-foreground\",\n\t\t\t\t\t\tratio === undefined && \"min-h-24\",\n\t\t\t\t\t)}\n\t\t\t\t>\n\t\t\t\t\t{fallback ?? <BrokenImageIcon />}\n\t\t\t\t</span>\n\t\t\t) : (\n\t\t\t\t<img\n\t\t\t\t\t{...props}\n\t\t\t\t\tref={setRef}\n\t\t\t\t\tsrc={src}\n\t\t\t\t\tsrcSet={srcSet}\n\t\t\t\t\talt={alt}\n\t\t\t\t\tonLoad={(event) => {\n\t\t\t\t\t\tsettle(\"loaded\");\n\t\t\t\t\t\tonLoad?.(event);\n\t\t\t\t\t}}\n\t\t\t\t\tonError={(event) => {\n\t\t\t\t\t\tsettle(\"error\");\n\t\t\t\t\t\tonError?.(event);\n\t\t\t\t\t}}\n\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\timageVariants({ fit }),\n\t\t\t\t\t\tratio === undefined ? \"h-auto max-w-full\" : \"absolute inset-0 size-full\",\n\t\t\t\t\t\timgClassName,\n\t\t\t\t\t)}\n\t\t\t\t/>\n\t\t\t)}\n\t\t</span>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "muted",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Fixed ratio",
+      "description": "Space is reserved, so the page does not jump",
+      "code": "<Image\n  className=\"w-full max-w-sm\"\n  ratio={16 / 9}\n  alt=\"Two hills under a clear sky\"\n  src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='lightsteelblue'/%3E%3Cpath d='M0 90 50 40l40 35 25-20 45 35z' fill='slategray'/%3E%3C/svg%3E\"\n/>",
+      "composition": [
+        "media",
+        "card"
+      ]
+    },
+    {
+      "title": "Custom fallback",
+      "description": "Words instead of a picture when there is no image",
+      "code": "<Image\n  className=\"w-64\"\n  ratio={4 / 3}\n  alt=\"Product photo\"\n  fallback={<span>No photo yet</span>}\n/>",
+      "composition": [
+        "media",
+        "catalog",
+        "empty-state"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for content images whose URL may be slow, missing or broken: product photos, article covers, user uploads. Set a ratio so the layout does not shift.",
+    "whenNotToUse": "Don't use for a person's picture (use avatar). Don't use for video or embeds that only need a shape (use aspect-ratio). If your framework has an image optimizer, prefer it for large local photos.",
+    "commonMistakes": [
+      "Writing the file name or \"image of\" in alt instead of what the picture shows",
+      "Leaving out ratio, width and height, so the page jumps when the image arrives",
+      "Lazy loading the main image at the top of the page, which delays it",
+      "Sizing with imgClassName instead of className: the frame controls the size"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Making a round profile picture with initials as the fallback",
+        "insteadUse": "avatar",
+        "why": "Avatar already has the shape, sizes and initials fallback, and works in avatar groups."
+      },
+      {
+        "mistake": "Using Image with no source as a loading block",
+        "insteadUse": "skeleton",
+        "why": "A missing source shows the failed state and announces the alt text; Skeleton means still loading."
+      }
+    ],
+    "relatedComponents": [
+      "avatar",
+      "aspect-ratio",
+      "skeleton"
+    ],
+    "accessibilityNotes": "alt is required by the type. The fallback keeps the alt text as the name of an element with role='img', so nothing is lost when the file fails; text inside a custom fallback is not read separately. An empty alt hides both the image and its fallback. The pulse stops when reduced motion is preferred.",
+    "tokenBudget": 1455
+  },
+  "tags": [
+    "image",
+    "img",
+    "picture",
+    "photo",
+    "fallback",
+    "placeholder",
+    "aspect-ratio"
+  ]
+}

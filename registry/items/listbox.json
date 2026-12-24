@@ -1,0 +1,240 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "listbox",
+  "displayName": "Listbox",
+  "description": "An always-visible list of options to pick one or several from, with labelled groups, arrow key navigation and typing to jump.",
+  "category": "component",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Allow several selected options. Changes value from a string to a string[]"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Controlled value: string or null, or string[] when multiple"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "description": "Value on first render when uncontrolled, in the same shape as value"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new value: (value: string | null) => void, or (value: string[]) => void when multiple"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Each selected value is submitted under it"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the whole list. ListboxItem takes its own disabled too"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Announce that a choice is required. It does not block submission"
+    },
+    {
+      "name": "orientation",
+      "type": "enum",
+      "required": false,
+      "default": "vertical",
+      "description": "Layout and arrow key direction",
+      "enumValues": [
+        "vertical",
+        "horizontal"
+      ]
+    },
+    {
+      "name": "ListboxItem.value",
+      "type": "string",
+      "required": true,
+      "description": "Value of the option, unique in the list"
+    },
+    {
+      "name": "ListboxItem.textValue",
+      "type": "string",
+      "required": false,
+      "description": "Text that typing matches against. Defaults to the text content"
+    },
+    {
+      "name": "ListboxGroup.label",
+      "type": "ReactNode",
+      "required": true,
+      "description": "Heading and accessible name of a group"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of the visible element that labels the control"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "ListboxItem",
+      "description": "One option",
+      "required": true,
+      "acceptedTypes": [
+        "ListboxItem"
+      ]
+    },
+    {
+      "name": "ListboxGroup",
+      "description": "A labelled section of options",
+      "required": false,
+      "acceptedTypes": [
+        "ListboxGroup"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/listbox.tsx",
+      "content": "\"use client\";\n\nimport { ListboxPreview as ListboxPrimitive } from \"@base-ui/react/listbox\";\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\n\ninterface ListboxBaseProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\"> {\n\t/** Forwarded ref onto the `role=\"listbox\"` element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Form field name. Each selected value is submitted under it. */\n\tname?: string;\n\t/** Disable the whole list. */\n\tdisabled?: boolean;\n\t/** Announce that a choice is required. Validate the value yourself on submit. */\n\trequired?: boolean;\n\t/** Layout and arrow key direction. Default `\"vertical\"`. */\n\torientation?: \"vertical\" | \"horizontal\";\n}\n\n/** Props for a {@link Listbox} that holds one value. */\nexport interface ListboxSingleProps extends ListboxBaseProps {\n\t/** Allow several selected options. Default `false`. */\n\tmultiple?: false;\n\t/** Controlled selected value, or `null` when nothing is selected. */\n\tvalue?: string | null;\n\t/** Selected value on first render when uncontrolled. */\n\tdefaultValue?: string | null;\n\t/** Called with the value the user picks. */\n\tonValueChange?: (value: string | null) => void;\n}\n\n/** Props for a {@link Listbox} that holds several values. */\nexport interface ListboxMultipleProps extends ListboxBaseProps {\n\t/** Allow several selected options. */\n\tmultiple: true;\n\t/** Controlled selected values. */\n\tvalue?: string[];\n\t/** Selected values on first render when uncontrolled. */\n\tdefaultValue?: string[];\n\t/** Called with the new list of selected values. */\n\tonValueChange?: (value: string[]) => void;\n}\n\n/** Props for {@link Listbox}. `multiple` decides whether values are strings or arrays. */\nexport type ListboxProps = ListboxSingleProps | ListboxMultipleProps;\n\n/**\n * Turn either value shape into a list; `undefined` means \"not provided\".\n * @returns The values as a list, or `undefined`\n */\nfunction toList(value: string | string[] | null | undefined): string[] | undefined {\n\tif (value === undefined) return undefined;\n\tif (value === null) return [];\n\treturn typeof value === \"string\" ? [value] : value;\n}\n\n/**\n * An always-visible list of options to pick one or several from. Arrow keys,\n * Home, End and typing the first letters move through it.\n * @example\n * ```tsx\n * <Listbox aria-label=\"Fruit\" defaultValue=\"apple\">\n *   <ListboxItem value=\"apple\">Apple</ListboxItem>\n *   <ListboxItem value=\"pear\">Pear</ListboxItem>\n * </Listbox>\n * ```\n * @returns A focusable listbox.\n */\nexport function Listbox(props: ListboxProps) {\n\tconst {\n\t\tref,\n\t\tmultiple: _multiple,\n\t\tvalue,\n\t\tdefaultValue,\n\t\tonValueChange: _onValueChange,\n\t\tname,\n\t\tdisabled = false,\n\t\trequired = false,\n\t\torientation = \"vertical\",\n\t\tclassName,\n\t\tchildren,\n\t\t...rest\n\t} = props;\n\tconst [innerValue, setInnerValue] = React.useState<string[]>(() => toList(defaultValue) ?? []);\n\tconst selected = toList(value) ?? innerValue;\n\tconst rootRef = React.useRef<HTMLDivElement | null>(null);\n\tconst setRoot = React.useCallback(\n\t\t(node: HTMLDivElement | null) => {\n\t\t\trootRef.current = node;\n\t\t\tconst cleanup = typeof ref === \"function\" ? ref(node) : undefined;\n\t\t\tif (ref && typeof ref !== \"function\") ref.current = node;\n\t\t\treturn () => {\n\t\t\t\trootRef.current = null;\n\t\t\t\tif (typeof cleanup === \"function\") cleanup();\n\t\t\t\telse if (typeof ref === \"function\") ref(null);\n\t\t\t\telse if (ref) ref.current = null;\n\t\t\t};\n\t\t},\n\t\t[ref],\n\t);\n\n\t// A form reset does not reach React state, so go back to the default here.\n\tuseFormReset(rootRef, () => setInnerValue(toList(defaultValue) ?? []));\n\n\tconst list = (\n\t\t<ListboxPrimitive.List\n\t\t\tref={setRoot}\n\t\t\taria-required={required || undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"flex max-h-72 w-full gap-0.5 overflow-auto rounded-md border border-input bg-background p-[var(--space-1,0.25rem)] text-sm text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\"aria-invalid:border-destructive data-[disabled]:opacity-50\",\n\t\t\t\torientation === \"vertical\" ? \"flex-col\" : \"flex-row\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...rest}\n\t\t>\n\t\t\t{children}\n\t\t</ListboxPrimitive.List>\n\t);\n\n\treturn (\n\t\t<>\n\t\t\t{props.multiple ? (\n\t\t\t\t<ListboxPrimitive.Root<string, true>\n\t\t\t\t\tmultiple\n\t\t\t\t\tvalue={selected}\n\t\t\t\t\tonValueChange={(next) => {\n\t\t\t\t\t\tsetInnerValue(next);\n\t\t\t\t\t\tprops.onValueChange?.(next);\n\t\t\t\t\t}}\n\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\torientation={orientation}\n\t\t\t\t>\n\t\t\t\t\t{list}\n\t\t\t\t</ListboxPrimitive.Root>\n\t\t\t) : (\n\t\t\t\t<ListboxPrimitive.Root<string>\n\t\t\t\t\tvalue={selected[0] ?? null}\n\t\t\t\t\tonValueChange={(next) => {\n\t\t\t\t\t\tsetInnerValue(toList(next) ?? []);\n\t\t\t\t\t\tprops.onValueChange?.(next);\n\t\t\t\t\t}}\n\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\torientation={orientation}\n\t\t\t\t>\n\t\t\t\t\t{list}\n\t\t\t\t</ListboxPrimitive.Root>\n\t\t\t)}\n\t\t\t{name\n\t\t\t\t? selected.map((item) => (\n\t\t\t\t\t\t<input key={item} type=\"hidden\" name={name} value={item} disabled={disabled} />\n\t\t\t\t\t))\n\t\t\t\t: null}\n\t\t</>\n\t);\n}\n\n/** Props for {@link ListboxItem}. */\nexport interface ListboxItemProps extends React.HTMLAttributes<HTMLElement> {\n\t/** Forwarded ref onto the `role=\"option\"` element. */\n\tref?: React.Ref<HTMLElement>;\n\t/** Value reported when this option is selected. Unique in the list. */\n\tvalue: string;\n\t/** Disable this option only. */\n\tdisabled?: boolean;\n\t/** Text that typing matches against. Default: the option's text content. */\n\ttextValue?: string;\n}\n\n/**\n * One option of a {@link Listbox}, with a check mark while selected.\n * @returns A `role=\"option\"` row.\n */\nexport function ListboxItem({\n\tref,\n\tvalue,\n\tdisabled,\n\ttextValue,\n\tclassName,\n\tchildren,\n\t...props\n}: ListboxItemProps) {\n\treturn (\n\t\t<ListboxPrimitive.Item\n\t\t\tref={ref}\n\t\t\tvalue={value}\n\t\t\tdisabled={disabled}\n\t\t\tlabel={textValue}\n\t\t\tclassName={cn(\n\t\t\t\t\"relative flex min-h-8 shrink-0 cursor-pointer select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm py-1.5 ps-[var(--space-2,0.5rem)] pe-[var(--space-8,2rem)] text-start outline-none\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\t\"focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\",\n\t\t\t\t\"data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium\",\n\t\t\t\t\"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50\",\n\t\t\t\t\"[&_svg]:size-4 [&_svg]:shrink-0\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t>\n\t\t\t{children}\n\t\t\t<ListboxPrimitive.ItemIndicator className=\"absolute end-2 inline-flex\">\n\t\t\t\t<svg\n\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\tfill=\"none\"\n\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t>\n\t\t\t\t\t<polyline points=\"20 6 9 17 4 12\" />\n\t\t\t\t</svg>\n\t\t\t</ListboxPrimitive.ItemIndicator>\n\t\t</ListboxPrimitive.Item>\n\t);\n}\n\n/** Props for {@link ListboxGroup}. */\nexport interface ListboxGroupProps extends React.HTMLAttributes<HTMLDivElement> {\n\t/** Forwarded ref onto the `role=\"group\"` element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Visible heading, and the group's accessible name. */\n\tlabel: React.ReactNode;\n}\n\n/**\n * A labelled section of options inside a {@link Listbox}.\n * @returns A `role=\"group\"` with its heading.\n */\nexport function ListboxGroup({ ref, label, className, children, ...props }: ListboxGroupProps) {\n\treturn (\n\t\t<ListboxPrimitive.Group\n\t\t\tref={ref}\n\t\t\tclassName={cn(\"flex shrink-0 flex-col gap-0.5 [&+&]:mt-[var(--space-2,0.5rem)]\", className)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<ListboxPrimitive.GroupLabel className=\"px-[var(--space-2,0.5rem)] py-1.5 text-xs font-medium text-muted-foreground\">\n\t\t\t\t{label}\n\t\t\t</ListboxPrimitive.GroupLabel>\n\t\t\t{children}\n\t\t</ListboxPrimitive.Group>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@base-ui/react@~1.10.0",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "foreground",
+    "input",
+    "accent",
+    "accent-foreground",
+    "muted-foreground",
+    "ring",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Grouped regions",
+      "description": "One choice from two groups",
+      "code": "<Listbox aria-label=\"Region\" defaultValue=\"fra\">\n  <ListboxGroup label=\"Europe\">\n    <ListboxItem value=\"fra\">Frankfurt</ListboxItem>\n    <ListboxItem value=\"dub\">Dublin</ListboxItem>\n  </ListboxGroup>\n  <ListboxGroup label=\"Americas\">\n    <ListboxItem value=\"iad\">Virginia</ListboxItem>\n  </ListboxGroup>\n</Listbox>",
+      "composition": [
+        "form",
+        "single-answer",
+        "list"
+      ]
+    },
+    {
+      "title": "Several days",
+      "description": "A multiple list submitted with a form",
+      "code": "<Listbox multiple name=\"days\" aria-label=\"Working days\" defaultValue={[\"mon\", \"tue\"]}>\n  <ListboxItem value=\"mon\">Monday</ListboxItem>\n  <ListboxItem value=\"tue\">Tuesday</ListboxItem>\n  <ListboxItem value=\"wed\">Wednesday</ListboxItem>\n</Listbox>",
+      "composition": [
+        "form",
+        "multi-select",
+        "list"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when a list of about five to fifty options should stay visible while the user compares and picks: regions, columns, permissions, the left side of a master-detail view. It is one Tab stop however long it is.",
+    "whenNotToUse": "Don't use when space is tight (use Select). Don't use when the user needs to search (use Combobox or Command). Don't use for a list of actions (use DropdownMenu). Don't use for navigation links (use Sidebar).",
+    "commonMistakes": [
+      "Leaving out aria-label or aria-labelledby, so the list has no name",
+      "Putting buttons or links inside ListboxItem: options cannot hold other controls",
+      "Passing a string as value together with multiple, or an array without it",
+      "Relying on required to stop a submission. Check the value yourself"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using Listbox for a short choice in a narrow form",
+        "insteadUse": "select",
+        "why": "Select takes one line until it is opened. A listbox always takes the height of its options."
+      },
+      {
+        "mistake": "Using Listbox for a menu of commands",
+        "insteadUse": "dropdown-menu",
+        "why": "Options are announced as selected or not selected. Menu items are announced as actions."
+      }
+    ],
+    "relatedComponents": [
+      "select",
+      "combobox",
+      "command",
+      "radio-group",
+      "transfer-list"
+    ],
+    "accessibilityNotes": "role=\"listbox\" with role=\"option\" children and role=\"group\" sections named by their heading. Tab reaches the list once, on the selected option. Arrow keys, Home, End and typed letters move; Enter and Space select. With multiple, Shift extends a range and Ctrl or Command + A selects all. Selected options show a check mark, not only a color. The root needs aria-label or aria-labelledby.",
+    "tokenBudget": 2483
+  },
+  "tags": [
+    "listbox",
+    "list",
+    "select",
+    "multi-select",
+    "options",
+    "form"
+  ]
+}

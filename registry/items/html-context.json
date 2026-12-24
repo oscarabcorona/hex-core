@@ -1,0 +1,90 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-context",
+  "displayName": "ContextMeter",
+  "description": "Shows how much of a model's context window is used, what fills it, and what the conversation has cost so far. Exported as ContextMeter.",
+  "category": "ai",
+  "subcategory": "agent",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/context.html",
+      "content": "<!-- Example: Usage and cost | The numbers a chat header needs. -->\n<div data-level=\"ok\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\">Context window</span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">47K</span> of 200K tokens · 23%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"47000\"\n\t\taria-valuetext=\"47,000 of 200,000 tokens, 23% used\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tclass=\"h-full transition-all duration-500 ease-out motion-reduce:transition-none bg-primary\"\n\t\t\tstyle=\"width: 23.5%\"\n\t\t></span>\n\t</div>\n\t<div class=\"text-muted-foreground\">\n\t\tCost so far <span class=\"tabular-nums text-foreground\">$0.42</span>\n\t</div>\n</div>\n\n<!-- Example: What fills the context | One color per part, with a legend. -->\n<div data-level=\"ok\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\">Context window</span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">84.2K</span> of 200K tokens · 42%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"84200\"\n\t\taria-valuetext=\"84,200 of 200,000 tokens, 42% used\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tdata-segment=\"system\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 3.1%; background-color: hsl(var(--chart-1, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"tools\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 7.000000000000001%; background-color: hsl(var(--chart-2, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"files\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 19%; background-color: hsl(var(--chart-3, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"messages\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 13%; background-color: hsl(var(--chart-4, var(--primary)))\"\n\t\t></span>\n\t</div>\n\t<ul aria-label=\"Context window by part\" class=\"m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0\">\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-1, var(--primary)))\"\n\t\t\t></span\n\t\t\t>System prompt <span class=\"tabular-nums text-foreground\">6.2K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-2, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Tools <span class=\"tabular-nums text-foreground\">14K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-3, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Files <span class=\"tabular-nums text-foreground\">38K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-4, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Messages <span class=\"tabular-nums text-foreground\">26K</span>\n\t\t</li>\n\t</ul>\n</div>\n\n<!-- Example: Earlier warning | Lower thresholds, for an agent that needs room for a long answer. -->\n<div data-level=\"warning\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\"\n\t\t\t>Context window<span class=\"ms-2 font-normal text-foreground\">Filling up</span></span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">130K</span> of 200K tokens · 65%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"130000\"\n\t\taria-valuetext=\"130,000 of 200,000 tokens, 65% used. Filling up\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tclass=\"h-full transition-all duration-500 ease-out motion-reduce:transition-none bg-[hsl(var(--chart-4,var(--primary)))]\"\n\t\t\tstyle=\"width: 65%\"\n\t\t></span>\n\t</div>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "primary",
+    "secondary",
+    "background",
+    "destructive",
+    "chart-1",
+    "chart-2",
+    "chart-3",
+    "chart-4",
+    "chart-5",
+    "chart-6"
+  ],
+  "examples": [
+    {
+      "title": "Usage and cost",
+      "description": "The numbers a chat header needs.",
+      "code": "<div data-level=\"ok\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\">Context window</span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">47K</span> of 200K tokens · 23%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"47000\"\n\t\taria-valuetext=\"47,000 of 200,000 tokens, 23% used\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tclass=\"h-full transition-all duration-500 ease-out motion-reduce:transition-none bg-primary\"\n\t\t\tstyle=\"width: 23.5%\"\n\t\t></span>\n\t</div>\n\t<div class=\"text-muted-foreground\">\n\t\tCost so far <span class=\"tabular-nums text-foreground\">$0.42</span>\n\t</div>\n</div>"
+    },
+    {
+      "title": "What fills the context",
+      "description": "One color per part, with a legend.",
+      "code": "<div data-level=\"ok\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\">Context window</span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">84.2K</span> of 200K tokens · 42%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"84200\"\n\t\taria-valuetext=\"84,200 of 200,000 tokens, 42% used\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tdata-segment=\"system\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 3.1%; background-color: hsl(var(--chart-1, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"tools\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 7.000000000000001%; background-color: hsl(var(--chart-2, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"files\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 19%; background-color: hsl(var(--chart-3, var(--primary)))\"\n\t\t></span\n\t\t><span\n\t\t\tdata-segment=\"messages\"\n\t\t\tclass=\"h-full min-w-px shrink-0 border-e border-background transition-all duration-500 ease-out last:border-e-0 motion-reduce:transition-none\"\n\t\t\tstyle=\"width: 13%; background-color: hsl(var(--chart-4, var(--primary)))\"\n\t\t></span>\n\t</div>\n\t<ul aria-label=\"Context window by part\" class=\"m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0\">\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-1, var(--primary)))\"\n\t\t\t></span\n\t\t\t>System prompt <span class=\"tabular-nums text-foreground\">6.2K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-2, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Tools <span class=\"tabular-nums text-foreground\">14K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-3, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Files <span class=\"tabular-nums text-foreground\">38K</span>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-1.5 text-muted-foreground before:content-none\">\n\t\t\t<span\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-2 rounded-[2px]\"\n\t\t\t\tstyle=\"background-color: hsl(var(--chart-4, var(--primary)))\"\n\t\t\t></span\n\t\t\t>Messages <span class=\"tabular-nums text-foreground\">26K</span>\n\t\t</li>\n\t</ul>\n</div>"
+    },
+    {
+      "title": "Earlier warning",
+      "description": "Lower thresholds, for an agent that needs room for a long answer.",
+      "code": "<div data-level=\"warning\" class=\"flex w-full flex-col gap-1.5 text-xs\">\n\t<div class=\"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5\">\n\t\t<span class=\"font-medium text-foreground\"\n\t\t\t>Context window<span class=\"ms-2 font-normal text-foreground\">Filling up</span></span\n\t\t><span class=\"tabular-nums text-muted-foreground\"\n\t\t\t><span class=\"font-medium text-foreground\">130K</span> of 200K tokens · 65%</span\n\t\t>\n\t</div>\n\t<div\n\t\trole=\"meter\"\n\t\taria-label=\"Context window\"\n\t\taria-valuemin=\"0\"\n\t\taria-valuemax=\"200000\"\n\t\taria-valuenow=\"130000\"\n\t\taria-valuetext=\"130,000 of 200,000 tokens, 65% used. Filling up\"\n\t\tclass=\"flex h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary\"\n\t>\n\t\t<span\n\t\t\tclass=\"h-full transition-all duration-500 ease-out motion-reduce:transition-none bg-[hsl(var(--chart-4,var(--primary)))]\"\n\t\t\tstyle=\"width: 65%\"\n\t\t></span>\n\t</div>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "In a chat header, next to a composer or in an agent dashboard, when the user benefits from knowing how full the model's context is, what takes the space, or what the conversation costs.",
+    "whenNotToUse": "Use Progress for work that runs to completion. Use Trace for where the time of a run went. Skip it in consumer chat where the app compacts the context by itself: a Marker saying so is enough.",
+    "commonMistakes": [
+      "Adding up the tokens of every request: `used` is the size of the current context, not the total billed. The total belongs in the cost",
+      "Passing the window size without subtracting the tokens you reserve for the answer: the meter shows room that is not there",
+      "Sending segments that do not add up to `used`: the bar follows the segments and the numbers follow `used`, so they disagree",
+      "Setting warningAt above dangerAt: the warning step is never shown"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing a nearly full meter as the only sign that messages were dropped",
+        "insteadUse": "html-marker",
+        "why": "The meter falls after compacting and nobody knows why. A marker in the conversation says what happened and where."
+      }
+    ],
+    "relatedComponents": [
+      "html-marker"
+    ],
+    "accessibilityNotes": "Uses role=\"meter\" with the exact token numbers and the level in aria-valuetext. The level is written as text (Filling up, Almost full, Over the limit), so it never relies on color, and the legend repeats every part with its size. It is not a live region: if reaching the limit must be announced, add a Marker to the conversation. The bar stops animating under reduced motion.",
+    "tokenBudget": 1562
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "context",
+    "tokens",
+    "usage",
+    "cost",
+    "meter",
+    "html",
+    "tailwind"
+  ]
+}

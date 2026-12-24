@@ -1,0 +1,162 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-typography",
+  "displayName": "Typography",
+  "description": "Text styles on one type scale: Heading with the outline level separate from the visual size, body Text, Lead and Muted presets, and a Prose wrapper that styles long rich content.",
+  "category": "primitive",
+  "subcategory": "content",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Step on the type scale. Not every part offers every step.",
+      "values": [
+        {
+          "value": "xs",
+          "description": "12px text, or a 16px heading.",
+          "useWhen": "fine print, or the title of a dense panel"
+        },
+        {
+          "value": "sm",
+          "description": "14px text, or an 18px heading.",
+          "useWhen": "secondary copy, or a card title"
+        },
+        {
+          "value": "md",
+          "description": "16px text, or a 20px heading.",
+          "useWhen": "default body copy, or a subsection title"
+        },
+        {
+          "value": "lg",
+          "description": "18px text, or a 24px heading.",
+          "useWhen": "roomy article copy, or a section title"
+        },
+        {
+          "value": "xl",
+          "description": "20px text, or a 30px heading.",
+          "useWhen": "an introduction, or a major section title"
+        },
+        {
+          "value": "2xl",
+          "description": "36px heading.",
+          "useWhen": "the one title of the page"
+        }
+      ],
+      "default": "md"
+    },
+    {
+      "name": "tone",
+      "description": "Color of body text.",
+      "values": [
+        {
+          "value": "default",
+          "description": "Foreground color.",
+          "useWhen": "anything the reader must read"
+        },
+        {
+          "value": "muted",
+          "description": "Quieter foreground that still passes contrast.",
+          "useWhen": "captions, hints and metadata"
+        },
+        {
+          "value": "destructive",
+          "description": "Destructive color.",
+          "useWhen": "a consequence that cannot be undone, stated in words"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "name": "weight",
+      "description": "Font weight of body text.",
+      "values": [
+        {
+          "value": "normal",
+          "description": "Regular weight.",
+          "useWhen": "running copy"
+        },
+        {
+          "value": "medium",
+          "description": "Medium weight.",
+          "useWhen": "a name or label inside a row of copy"
+        },
+        {
+          "value": "semibold",
+          "description": "Semibold weight.",
+          "useWhen": "a short phrase that must stand out without being a heading"
+        }
+      ],
+      "default": "normal"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/typography.html",
+      "content": "<!-- Example: Page introduction | A page title, its lead paragraph and body copy -->\n<div class=\"grid gap-4\">\n\t<h1 class=\"text-balance font-semibold text-foreground text-4xl leading-tight tracking-tight\">\n\t\tBackups\n\t</h1>\n\t<p class=\"text-xl leading-8 text-muted-foreground font-normal text-pretty\">\n\t\tEvery project is saved once an hour and kept for thirty days.\n\t</p>\n\t<p class=\"text-base leading-7 text-foreground font-normal\">\n\t\tRestoring replaces the current files. Export a copy first if you may need them.\n\t</p>\n\t<p class=\"text-sm leading-6 text-muted-foreground font-normal\">Last updated 4 March 2026</p>\n</div>\n\n<!-- Example: Small heading, correct level | An h2 for the page outline that looks like a card title -->\n<div class=\"grid gap-1\">\n\t<h2 class=\"text-balance font-semibold text-foreground text-lg leading-7\">Billing</h2>\n\t<p class=\"text-sm leading-6 text-muted-foreground font-normal\">\n\t\tInvoices are sent on the first of the month.\n\t</p>\n</div>\n\n<!-- Example: Rich content | Bare markup styled from one wrapper -->\n<div\n\tclass=\"max-w-[65ch] break-words text-foreground *:first:mt-0 *:last:mb-0 [&_:where(p:not([class]))]:my-[1.25em] [&_:where(h1:not([class]))]:mb-[0.8em] [&_:where(h1:not([class]))]:text-[2.25em] [&_:where(h1:not([class]))]:font-semibold [&_:where(h1:not([class]))]:leading-tight [&_:where(h1:not([class]))]:tracking-tight [&_:where(h2:not([class]))]:mt-[2em] [&_:where(h2:not([class]))]:mb-[0.8em] [&_:where(h2:not([class]))]:text-[1.5em] [&_:where(h2:not([class]))]:font-semibold [&_:where(h2:not([class]))]:leading-snug [&_:where(h2:not([class]))]:tracking-tight [&_:where(h3:not([class]))]:mt-[1.6em] [&_:where(h3:not([class]))]:mb-[0.6em] [&_:where(h3:not([class]))]:text-[1.25em] [&_:where(h3:not([class]))]:font-semibold [&_:where(h3:not([class]))]:leading-snug [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mt-[1.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mb-[0.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:font-semibold [&_:where(a:not([class]))]:font-medium [&_:where(a:not([class]))]:text-primary [&_:where(a:not([class]))]:underline [&_:where(a:not([class]))]:underline-offset-4 [&_:where(ul:not([class]))]:my-[1.25em] [&_:where(ul:not([class]))]:list-disc [&_:where(ul:not([class]))]:ps-[1.6em] [&_:where(ol:not([class]))]:my-[1.25em] [&_:where(ol:not([class]))]:list-decimal [&_:where(ol:not([class]))]:ps-[1.6em] [&_:where(li:not([class]))]:my-[0.5em] [&_:where(li:not([class]))]:ps-[0.4em] [&_:where(blockquote:not([class]))]:my-[1.6em] [&_:where(blockquote:not([class]))]:border-s-4 [&_:where(blockquote:not([class]))]:border-border [&_:where(blockquote:not([class]))]:ps-[1em] [&_:where(blockquote:not([class]))]:text-muted-foreground [&_:where(code:not([class],pre_*))]:rounded [&_:where(code:not([class],pre_*))]:bg-muted [&_:where(code:not([class],pre_*))]:px-[0.35em] [&_:where(code:not([class],pre_*))]:py-[0.15em] [&_:where(code:not([class],pre_*))]:font-mono [&_:where(code:not([class],pre_*))]:text-[0.875em] [&_:where(pre:not([class]))]:my-[1.6em] [&_:where(pre:not([class]))]:overflow-x-auto [&_:where(pre:not([class]))]:rounded-md [&_:where(pre:not([class]))]:bg-muted [&_:where(pre:not([class]))]:p-[1em] [&_:where(pre:not([class]))]:font-mono [&_:where(pre:not([class]))]:text-[0.875em] [&_:where(img:not([class]))]:my-[1.6em] [&_:where(img:not([class]))]:h-auto [&_:where(img:not([class]))]:max-w-full [&_:where(img:not([class]))]:rounded-md [&_:where(hr:not([class]))]:my-[2.5em] [&_:where(hr:not([class]))]:border-border [&_:where(table:not([class]))]:my-[1.6em] [&_:where(table:not([class]))]:w-full [&_:where(table:not([class]))]:text-[0.875em] [&_:where(th:not([class]))]:border-b [&_:where(th:not([class]))]:border-border [&_:where(th:not([class]))]:p-[0.6em] [&_:where(th:not([class]))]:text-start [&_:where(th:not([class]))]:font-semibold [&_:where(td:not([class]))]:border-b [&_:where(td:not([class]))]:border-border [&_:where(td:not([class]))]:p-[0.6em] text-base leading-7\"\n>\n\t<h2>Before you start</h2>\n\t<p>You need an account and a <a href=\"/docs/keys\">project key</a>.</p>\n\t<ul>\n\t\t<li>Install the package</li>\n\t\t<li>Set the <code>API_KEY</code> variable</li>\n\t</ul>\n\t<blockquote>Keys are shown once. Store them safely.</blockquote>\n</div>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "destructive",
+    "primary",
+    "border",
+    "muted"
+  ],
+  "examples": [
+    {
+      "title": "Page introduction",
+      "description": "A page title, its lead paragraph and body copy",
+      "code": "<div class=\"grid gap-4\">\n\t<h1 class=\"text-balance font-semibold text-foreground text-4xl leading-tight tracking-tight\">\n\t\tBackups\n\t</h1>\n\t<p class=\"text-xl leading-8 text-muted-foreground font-normal text-pretty\">\n\t\tEvery project is saved once an hour and kept for thirty days.\n\t</p>\n\t<p class=\"text-base leading-7 text-foreground font-normal\">\n\t\tRestoring replaces the current files. Export a copy first if you may need them.\n\t</p>\n\t<p class=\"text-sm leading-6 text-muted-foreground font-normal\">Last updated 4 March 2026</p>\n</div>"
+    },
+    {
+      "title": "Small heading, correct level",
+      "description": "An h2 for the page outline that looks like a card title",
+      "code": "<div class=\"grid gap-1\">\n\t<h2 class=\"text-balance font-semibold text-foreground text-lg leading-7\">Billing</h2>\n\t<p class=\"text-sm leading-6 text-muted-foreground font-normal\">\n\t\tInvoices are sent on the first of the month.\n\t</p>\n</div>"
+    },
+    {
+      "title": "Rich content",
+      "description": "Bare markup styled from one wrapper",
+      "code": "<div\n\tclass=\"max-w-[65ch] break-words text-foreground *:first:mt-0 *:last:mb-0 [&_:where(p:not([class]))]:my-[1.25em] [&_:where(h1:not([class]))]:mb-[0.8em] [&_:where(h1:not([class]))]:text-[2.25em] [&_:where(h1:not([class]))]:font-semibold [&_:where(h1:not([class]))]:leading-tight [&_:where(h1:not([class]))]:tracking-tight [&_:where(h2:not([class]))]:mt-[2em] [&_:where(h2:not([class]))]:mb-[0.8em] [&_:where(h2:not([class]))]:text-[1.5em] [&_:where(h2:not([class]))]:font-semibold [&_:where(h2:not([class]))]:leading-snug [&_:where(h2:not([class]))]:tracking-tight [&_:where(h3:not([class]))]:mt-[1.6em] [&_:where(h3:not([class]))]:mb-[0.6em] [&_:where(h3:not([class]))]:text-[1.25em] [&_:where(h3:not([class]))]:font-semibold [&_:where(h3:not([class]))]:leading-snug [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mt-[1.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mb-[0.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:font-semibold [&_:where(a:not([class]))]:font-medium [&_:where(a:not([class]))]:text-primary [&_:where(a:not([class]))]:underline [&_:where(a:not([class]))]:underline-offset-4 [&_:where(ul:not([class]))]:my-[1.25em] [&_:where(ul:not([class]))]:list-disc [&_:where(ul:not([class]))]:ps-[1.6em] [&_:where(ol:not([class]))]:my-[1.25em] [&_:where(ol:not([class]))]:list-decimal [&_:where(ol:not([class]))]:ps-[1.6em] [&_:where(li:not([class]))]:my-[0.5em] [&_:where(li:not([class]))]:ps-[0.4em] [&_:where(blockquote:not([class]))]:my-[1.6em] [&_:where(blockquote:not([class]))]:border-s-4 [&_:where(blockquote:not([class]))]:border-border [&_:where(blockquote:not([class]))]:ps-[1em] [&_:where(blockquote:not([class]))]:text-muted-foreground [&_:where(code:not([class],pre_*))]:rounded [&_:where(code:not([class],pre_*))]:bg-muted [&_:where(code:not([class],pre_*))]:px-[0.35em] [&_:where(code:not([class],pre_*))]:py-[0.15em] [&_:where(code:not([class],pre_*))]:font-mono [&_:where(code:not([class],pre_*))]:text-[0.875em] [&_:where(pre:not([class]))]:my-[1.6em] [&_:where(pre:not([class]))]:overflow-x-auto [&_:where(pre:not([class]))]:rounded-md [&_:where(pre:not([class]))]:bg-muted [&_:where(pre:not([class]))]:p-[1em] [&_:where(pre:not([class]))]:font-mono [&_:where(pre:not([class]))]:text-[0.875em] [&_:where(img:not([class]))]:my-[1.6em] [&_:where(img:not([class]))]:h-auto [&_:where(img:not([class]))]:max-w-full [&_:where(img:not([class]))]:rounded-md [&_:where(hr:not([class]))]:my-[2.5em] [&_:where(hr:not([class]))]:border-border [&_:where(table:not([class]))]:my-[1.6em] [&_:where(table:not([class]))]:w-full [&_:where(table:not([class]))]:text-[0.875em] [&_:where(th:not([class]))]:border-b [&_:where(th:not([class]))]:border-border [&_:where(th:not([class]))]:p-[0.6em] [&_:where(th:not([class]))]:text-start [&_:where(th:not([class]))]:font-semibold [&_:where(td:not([class]))]:border-b [&_:where(td:not([class]))]:border-border [&_:where(td:not([class]))]:p-[0.6em] text-base leading-7\"\n>\n\t<h2>Before you start</h2>\n\t<p>You need an account and a <a href=\"/docs/keys\">project key</a>.</p>\n\t<ul>\n\t\t<li>Install the package</li>\n\t\t<li>Set the <code>API_KEY</code> variable</li>\n\t</ul>\n\t<blockquote>Keys are shown once. Store them safely.</blockquote>\n</div>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for page and section titles, body copy, introductions and captions, so sizes and colors come from one scale. Use the Prose wrapper for a block of markup you don't author element by element, such as CMS output.",
+    "whenNotToUse": "Don't use Prose for streamed model output or raw Markdown strings (use markdown). Don't use Text for form field names (use label). Don't use a heading only to make text big.",
+    "commonMistakes": [
+      "Choosing a heading level for its size: pick the level the outline needs, then set the size",
+      "Skipping levels, such as an h4 directly under an h2",
+      "Putting untrusted HTML in Prose without sanitizing it: Prose only styles",
+      "Expecting Prose to restyle elements that already have a class: those are left alone on purpose"
+    ],
+    "relatedComponents": [
+      "html-inline-code",
+      "html-blockquote",
+      "html-link"
+    ],
+    "accessibilityNotes": "Headings are real h1 to h6 elements, so screen reader users can move between them; keep one h1 per page and don't skip levels. Muted and destructive text keep at least 4.5:1 contrast on the page background. Destructive color alone carries no meaning, so say the consequence in words.",
+    "tokenBudget": 1376
+  },
+  "tags": [
+    "typography",
+    "heading",
+    "text",
+    "title",
+    "paragraph",
+    "lead",
+    "prose",
+    "article",
+    "html",
+    "tailwind"
+  ]
+}

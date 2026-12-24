@@ -92,7 +92,7 @@ export default function InstallationPage() {
 					Prefer to copy code by hand? Open any component page, click the{" "}
 					<strong>Code</strong> tab, and paste the contents into{" "}
 					<InlineCode>src/components/ui/&lt;slug&gt;.tsx</InlineCode>. Install the listed
-					peer dependencies (Radix primitives, CVA) once per project.
+					peer dependencies (Radix or Base UI, CVA) once per project.
 				</p>
 			</DocSection>
 

@@ -90,7 +90,7 @@ export const comboboxSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for a select input when the list is >~8 items or users benefit from typing to narrow. Fuzzy search + keyboard nav + selected-item checkmark.",
 		whenNotToUse:
-			"Don't use for native-select parity on mobile (use Select). Don't use for multi-select (this component is single-value — compose Command + Popover yourself for multi). Don't use for free-text entry (use Input).",
+			"Don't use for native-select parity on mobile (use BasicSelect). Don't use for multi-select (this component is single-value — use MultiCombobox). Don't use for free text with suggestions (use Autocomplete).",
 		commonMistakes: [
 			"Passing duplicate option values (breaks selection and filtering)",
 			"Two options with identical labels — cmdk dedupes by the Item's filter value (the label here), so one will be dropped from the list",
@@ -99,7 +99,7 @@ export const comboboxSchema: ComponentSchemaDefinition = {
 			"Mixing translated labels without keying on value — label changes won't update selection",
 			"Missing aria-label / aria-labelledby — role='combobox' does not allow name from contents, so without one of these the trigger has no accessible name",
 		],
-		relatedComponents: ["command", "popover", "select"],
+		relatedComponents: ["command", "popover", "select", "autocomplete", "multi-combobox", "basic-select"],
 		accessibilityNotes:
 			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList (a useId-stabilized listbox). Pass aria-label or aria-labelledby — combobox does not derive its name from contents.",
 		tokenBudget: 991,

@@ -86,15 +86,15 @@ export const inputSchema: ComponentSchemaDefinition = {
 	],
 	ai: {
 		whenToUse:
-			"Use for single-line text input: names, emails, passwords, search, numbers. Always pair with a Label for accessibility.",
+			"Use for single-line text input: names, emails, titles, URLs. Always pair with a Label for accessibility.",
 		whenNotToUse:
-			"Don't use for multi-line text (use Textarea). Don't use for selection from predefined options (use Select). Don't use for rich text editing.",
+			"Don't use for multi-line text (use Textarea). Don't use for selection from predefined options (use Select). Don't use for rich text editing (use RichText). For numbers use NumberField, for passwords PasswordField, for search SearchField, for phone numbers PhoneInput, and for fixed formats such as card numbers MaskInput.",
 		commonMistakes: [
 			"Missing associated Label element for accessibility",
 			"Using type='number' without min/max constraints",
 			"Not providing placeholder text for context",
 		],
-		relatedComponents: ["label", "textarea", "form"],
+		relatedComponents: ["label", "textarea", "form", "number-field", "password-field", "search-field", "mask-input", "phone-input", "field", "input-group"],
 		accessibilityNotes:
 			"Always pair with a Label using htmlFor/id. Consider aria-describedby for helper text or error messages.",
 		tokenBudget: 741,

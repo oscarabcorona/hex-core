@@ -1,0 +1,269 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "floating-panel",
+  "displayName": "Floating Panel",
+  "description": "Window that floats over the page without blocking it. Move, resize and minimize it by pointer or keyboard; it always stays in view.",
+  "category": "component",
+  "subcategory": "overlay",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "description": "Heading in the title bar. It names the panel."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "description": "Open state, when controlled."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether the panel starts open."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when the panel asks to open or close. Signature: (open: boolean) => void."
+    },
+    {
+      "name": "bounds",
+      "type": "object",
+      "required": false,
+      "description": "Position and size in pixels, when controlled: { x, y, width, height }."
+    },
+    {
+      "name": "defaultBounds",
+      "type": "object",
+      "required": false,
+      "default": {
+        "x": 24,
+        "y": 24,
+        "width": 360,
+        "height": 280
+      },
+      "description": "Starting position and size: { x, y, width, height }."
+    },
+    {
+      "name": "onBoundsChange",
+      "type": "function",
+      "required": false,
+      "description": "Called while the panel is moved or resized. Signature: (bounds) => void."
+    },
+    {
+      "name": "minimized",
+      "type": "boolean",
+      "required": false,
+      "description": "Minimized state, when controlled."
+    },
+    {
+      "name": "defaultMinimized",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether the panel starts minimized."
+    },
+    {
+      "name": "onMinimizedChange",
+      "type": "function",
+      "required": false,
+      "description": "Called when it is minimized or restored. Signature: (minimized: boolean) => void."
+    },
+    {
+      "name": "minWidth",
+      "type": "number",
+      "required": false,
+      "default": 200,
+      "description": "Smallest width in pixels."
+    },
+    {
+      "name": "minHeight",
+      "type": "number",
+      "required": false,
+      "default": 120,
+      "description": "Smallest height in pixels."
+    },
+    {
+      "name": "resizable",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Whether the panel can be resized."
+    },
+    {
+      "name": "boundary",
+      "type": "object",
+      "required": false,
+      "description": "Ref to a positioned element to stay inside and render into. Defaults to the window."
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "required": false,
+      "description": "Replacement texts for the controls: { move, resize, minimize, close, hint }."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes, merged last."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the panel. Null while closed."
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "title",
+      "description": "Title bar text.",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    },
+    {
+      "name": "children",
+      "description": "Panel content. It stays mounted while minimized.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/floating-panel.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Portal } from \"../../primitives/portal/portal.js\";\nimport { useControllable } from \"../../_shared/use-controllable.js\";\n\n/** Position and size of a {@link FloatingPanel}, in pixels from the top left of its area. */\nexport interface FloatingPanelBounds {\n\t/** Distance from the left edge. */\n\tx: number;\n\t/** Distance from the top edge. */\n\ty: number;\n\t/** Panel width. */\n\twidth: number;\n\t/** Panel height while not minimized. */\n\theight: number;\n}\n\n/** Texts used by a {@link FloatingPanel}'s controls. */\nexport interface FloatingPanelLabels {\n\t/** Name of the move handle. */\n\tmove: string;\n\t/** Name of the resize handle. */\n\tresize: string;\n\t/** Name of the minimize button. */\n\tminimize: string;\n\t/** Name of the close button. */\n\tclose: string;\n\t/** Keyboard help read with both handles. */\n\thint: string;\n}\n\n/** Props for {@link FloatingPanel}. */\nexport interface FloatingPanelProps extends Omit<\n\tReact.HTMLAttributes<HTMLDivElement>,\n\t\"title\" | \"role\"\n> {\n\t/** Heading in the title bar. It names the panel. */\n\ttitle: React.ReactNode;\n\t/** Open state, when controlled. */\n\topen?: boolean;\n\t/** Whether the panel starts open. */\n\tdefaultOpen?: boolean;\n\t/** Called when the panel asks to open or close. */\n\tonOpenChange?: (open: boolean) => void;\n\t/** Position and size, when controlled. */\n\tbounds?: FloatingPanelBounds;\n\t/** Starting position and size. */\n\tdefaultBounds?: FloatingPanelBounds;\n\t/** Called while the panel is moved or resized. */\n\tonBoundsChange?: (bounds: FloatingPanelBounds) => void;\n\t/** Minimized state, when controlled. */\n\tminimized?: boolean;\n\t/** Whether the panel starts minimized. */\n\tdefaultMinimized?: boolean;\n\t/** Called when the panel is minimized or restored. */\n\tonMinimizedChange?: (minimized: boolean) => void;\n\t/** Smallest width in pixels. */\n\tminWidth?: number;\n\t/** Smallest height in pixels. */\n\tminHeight?: number;\n\t/** Whether the panel can be resized. */\n\tresizable?: boolean;\n\t/**\n\t * Positioned element to stay inside and render into. Defaults to the window.\n\t * Inside a modal dialog, pass the dialog's content: the rest of the page is\n\t * blocked there, a panel outside of the dialog included.\n\t */\n\tboundary?: React.RefObject<HTMLElement | null>;\n\t/** Replacement texts for the controls. */\n\tlabels?: Partial<FloatingPanelLabels>;\n\t/** Ref to the panel. Null while closed. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\n/** Width and height of the area the panel must stay in. */\ninterface Area {\n\twidth: number;\n\theight: number;\n}\n\ntype Gesture = \"move\" | \"resize\";\n\nconst HEADER_HEIGHT = 44;\nconst STEP = 10;\nconst LARGE_STEP = 50;\n\nconst DEFAULT_BOUNDS: FloatingPanelBounds = { x: 24, y: 24, width: 360, height: 280 };\n\nconst DEFAULT_LABELS: FloatingPanelLabels = {\n\tmove: \"Move panel\",\n\tresize: \"Resize panel\",\n\tminimize: \"Minimize panel\",\n\tclose: \"Close panel\",\n\thint: \"Use the arrow keys. Hold Shift for larger steps.\",\n};\n\nconst ARROWS: Partial<Record<string, readonly [number, number]>> = {\n\tArrowLeft: [-1, 0],\n\tArrowRight: [1, 0],\n\tArrowUp: [0, -1],\n\tArrowDown: [0, 1],\n};\n\nconst CONTROL_CLASS = [\n\t\"inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground\",\n\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-sm active:scale-[0.98]\",\n\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n].join(\" \");\n\n/**\n * Limit a number to a range. The minimum wins when the range is empty.\n * @param value - Number to limit.\n * @param min - Lower limit.\n * @param max - Upper limit.\n * @returns The limited number.\n */\nconst clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));\n\n/**\n * Window that floats over the page without blocking it. Drag the title bar to\n * move it and the corner to resize it, or use the arrow keys on either\n * handle. It always stays inside the window or `boundary`.\n *\n * Opening it from a control moves focus in, and closing it gives focus back.\n * A panel that is open from the start leaves focus alone; when it closes, focus\n * goes to the element the user came from, if there was one.\n * @returns A non-modal dialog, or `null` while closed.\n */\nfunction FloatingPanel({\n\topen: openProp,\n\tdefaultOpen = false,\n\tonOpenChange,\n\tboundary,\n\t...props\n}: FloatingPanelProps) {\n\tconst [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n\tconst [openedLater, setOpenedLater] = React.useState(false);\n\n\t// Remember whether the panel has ever been closed, to tell an opening the\n\t// user caused from one that came with the page.\n\tReact.useEffect(() => {\n\t\tif (!open) setOpenedLater(true);\n\t}, [open]);\n\n\tif (!open) return null;\n\treturn (\n\t\t<Portal container={boundary}>\n\t\t\t<PanelWindow\n\t\t\t\t{...props}\n\t\t\t\tboundary={boundary}\n\t\t\t\ttakeFocus={openedLater}\n\t\t\t\tonClose={() => setOpen(false)}\n\t\t\t/>\n\t\t</Portal>\n\t);\n}\n\ninterface PanelWindowProps extends Omit<\n\tFloatingPanelProps,\n\t\"open\" | \"defaultOpen\" | \"onOpenChange\"\n> {\n\ttakeFocus: boolean;\n\tonClose: () => void;\n}\n\n/**\n * The open panel. Mounted only while open, so its effects mark the opening\n * and the closing.\n * @returns The panel's elements.\n */\nfunction PanelWindow({\n\ttitle,\n\tbounds: boundsProp,\n\tdefaultBounds = DEFAULT_BOUNDS,\n\tonBoundsChange,\n\tminimized: minimizedProp,\n\tdefaultMinimized = false,\n\tonMinimizedChange,\n\tminWidth = 200,\n\tminHeight = 120,\n\tresizable = true,\n\tboundary,\n\tlabels,\n\ttakeFocus,\n\tonClose,\n\tclassName,\n\tstyle,\n\tchildren,\n\tonKeyDown,\n\tonFocusCapture,\n\tref,\n\t...props\n}: PanelWindowProps) {\n\tconst text = { ...DEFAULT_LABELS, ...labels };\n\tconst id = React.useId();\n\tconst panelRef = React.useRef<HTMLDivElement>(null);\n\tconst bodyRef = React.useRef<HTMLDivElement>(null);\n\t/** Where focus was before it entered the panel. */\n\tconst cameFrom = React.useRef<HTMLElement | null>(null);\n\t/** Last element focused in the panel, or in a menu it opened elsewhere in the page. */\n\tconst lastInside = React.useRef<EventTarget | null>(null);\n\tconst hadFocus = React.useRef(false);\n\tconst onCloseRef = React.useRef(onClose);\n\tconst [overflowing, setOverflowing] = React.useState(false);\n\tconst gesture = React.useRef<{\n\t\tkind: Gesture;\n\t\tx: number;\n\t\ty: number;\n\t\tfrom: FloatingPanelBounds;\n\t} | null>(null);\n\tconst [wanted, setWanted] = useControllable(boundsProp, defaultBounds, onBoundsChange);\n\tconst [minimized, setMinimized] = useControllable(\n\t\tminimizedProp,\n\t\tdefaultMinimized,\n\t\tonMinimizedChange,\n\t);\n\tconst [area, setArea] = React.useState<Area | null>(null);\n\n\tReact.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(\n\t\tref,\n\t\t() => panelRef.current,\n\t);\n\n\tReact.useLayoutEffect(() => {\n\t\tconst element = boundary?.current;\n\t\tconst update = () =>\n\t\t\tsetArea(\n\t\t\t\telement\n\t\t\t\t\t? { width: element.clientWidth, height: element.clientHeight }\n\t\t\t\t\t: { width: document.documentElement.clientWidth, height: window.innerHeight },\n\t\t\t);\n\t\tupdate();\n\t\twindow.addEventListener(\"resize\", update);\n\t\tconst observer = element ? new ResizeObserver(update) : null;\n\t\tif (element) observer?.observe(element);\n\t\treturn () => {\n\t\t\twindow.removeEventListener(\"resize\", update);\n\t\t\tobserver?.disconnect();\n\t\t};\n\t}, [boundary]);\n\n\tReact.useEffect(() => {\n\t\tonCloseRef.current = onClose;\n\t});\n\n\t// Layout cleanup runs while the panel is still in the page.\n\tReact.useLayoutEffect(() => {\n\t\tconst panel = panelRef.current;\n\t\treturn () => {\n\t\t\tconst current = document.activeElement;\n\t\t\thadFocus.current = current !== null && (panel?.contains(current) || current === lastInside.current);\n\t\t};\n\t}, []);\n\n\tReact.useEffect(() => {\n\t\tconst opener = document.activeElement;\n\t\tif (takeFocus) panelRef.current?.focus({ preventScroll: true });\n\t\treturn () => {\n\t\t\tif (!hadFocus.current) return;\n\t\t\t// Focusing an element that is gone or disabled does nothing.\n\t\t\tfor (const element of [cameFrom.current, takeFocus ? opener : null]) {\n\t\t\t\tif (!(element instanceof HTMLElement) || element === document.body) continue;\n\t\t\t\telement.focus();\n\t\t\t\tif (document.activeElement === element) return;\n\t\t\t}\n\t\t};\n\t}, [takeFocus]);\n\n\t// A dialog around the panel listens for Escape on the document in the capture\n\t// phase, before the panel's own handler. There the panel has to be faster.\n\tReact.useEffect(() => {\n\t\tconst handleKeyDown = (event: KeyboardEvent) => {\n\t\t\tconst { target } = event;\n\t\t\tconst panel = panelRef.current;\n\t\t\tif (event.key !== \"Escape\" || !(target instanceof Element) || !panel?.contains(target)) return;\n\t\t\tif (!panel.parentElement?.closest(\"[role=dialog],[role=alertdialog]\")) return;\n\t\t\tif (target.closest(\"[aria-expanded='true']\")) return;\n\t\t\tevent.preventDefault();\n\t\t\tevent.stopPropagation();\n\t\t\tonCloseRef.current();\n\t\t};\n\t\twindow.addEventListener(\"keydown\", handleKeyDown, true);\n\t\treturn () => window.removeEventListener(\"keydown\", handleKeyDown, true);\n\t}, []);\n\n\t// Content that has to scroll must be reachable by keyboard.\n\tReact.useLayoutEffect(() => {\n\t\tconst body = bodyRef.current;\n\t\tif (!body) return;\n\t\tconst measure = () =>\n\t\t\tsetOverflowing(body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth);\n\t\tconst resizes = new ResizeObserver(measure);\n\t\tconst watch = () => {\n\t\t\tresizes.disconnect();\n\t\t\tresizes.observe(body);\n\t\t\tfor (const child of body.children) resizes.observe(child);\n\t\t\tmeasure();\n\t\t};\n\t\twatch();\n\t\tconst changes = new MutationObserver(watch);\n\t\tchanges.observe(body, { childList: true, characterData: true, subtree: true });\n\t\treturn () => {\n\t\t\tresizes.disconnect();\n\t\t\tchanges.disconnect();\n\t\t};\n\t}, []);\n\n\t/**\n\t * Fit bounds inside the area. The wanted bounds are kept as they are, so a\n\t * panel squeezed by a small window grows back with it.\n\t * @param next - Bounds to fit.\n\t * @returns Bounds that are fully visible.\n\t */\n\tconst fit = (next: FloatingPanelBounds): FloatingPanelBounds => {\n\t\tif (!area) return next;\n\t\tconst width = Math.min(Math.max(next.width, minWidth), area.width);\n\t\tconst height = Math.min(Math.max(next.height, minHeight), area.height);\n\t\treturn {\n\t\t\twidth,\n\t\t\theight,\n\t\t\tx: clamp(next.x, 0, area.width - width),\n\t\t\ty: clamp(next.y, 0, area.height - (minimized ? HEADER_HEIGHT : height)),\n\t\t};\n\t};\n\tconst shown = fit(wanted);\n\n\t/**\n\t * Move or resize from a starting point. Resizing stops at the area's edge\n\t * instead of pushing the panel back.\n\t * @param kind - What the gesture changes.\n\t * @param from - Bounds when the gesture began.\n\t * @param dx - Horizontal distance.\n\t * @param dy - Vertical distance.\n\t */\n\tconst change = (kind: Gesture, from: FloatingPanelBounds, dx: number, dy: number) => {\n\t\tif (kind === \"move\") {\n\t\t\tsetWanted(fit({ ...from, x: from.x + dx, y: from.y + dy }));\n\t\t\treturn;\n\t\t}\n\t\tconst maxWidth = area ? area.width - from.x : Infinity;\n\t\tconst maxHeight = area ? area.height - from.y : Infinity;\n\t\tsetWanted(\n\t\t\tfit({\n\t\t\t\t...from,\n\t\t\t\twidth: clamp(from.width + dx, minWidth, maxWidth),\n\t\t\t\theight: clamp(from.height + dy, minHeight, maxHeight),\n\t\t\t}),\n\t\t);\n\t};\n\n\t/**\n\t * Pointer handlers for a drag surface. Capture keeps the drag going when\n\t * the pointer leaves it.\n\t * @param kind - What dragging changes.\n\t * @returns Props for the surface.\n\t */\n\tconst dragProps = (kind: Gesture) => ({\n\t\tonPointerDown: (event: React.PointerEvent<HTMLElement>) => {\n\t\t\tconst target = event.target;\n\t\t\t// Capturing here would swallow the click on a title bar button.\n\t\t\tif (\n\t\t\t\tevent.button !== 0 ||\n\t\t\t\t(target instanceof Element && target.closest(\"[data-panel-action]\"))\n\t\t\t)\n\t\t\t\treturn;\n\t\t\tevent.currentTarget.setPointerCapture(event.pointerId);\n\t\t\tgesture.current = { kind, x: event.clientX, y: event.clientY, from: shown };\n\t\t},\n\t\tonPointerMove: (event: React.PointerEvent<HTMLElement>) => {\n\t\t\tconst current = gesture.current;\n\t\t\tif (current?.kind !== kind) return;\n\t\t\tchange(kind, current.from, event.clientX - current.x, event.clientY - current.y);\n\t\t},\n\t\tonPointerUp: () => {\n\t\t\tgesture.current = null;\n\t\t},\n\t\tonPointerCancel: () => {\n\t\t\tgesture.current = null;\n\t\t},\n\t});\n\n\t/**\n\t * Arrow-key handler for a handle.\n\t * @param kind - What the arrows change.\n\t * @returns The handler.\n\t */\n\tconst arrowKeys = (kind: Gesture) => (event: React.KeyboardEvent) => {\n\t\tconst direction = ARROWS[event.key];\n\t\tif (!direction) return;\n\t\tevent.preventDefault();\n\t\tconst step = event.shiftKey ? LARGE_STEP : STEP;\n\t\tchange(kind, shown, direction[0] * step, direction[1] * step);\n\t};\n\n\treturn (\n\t\t<div\n\t\t\t{...props}\n\t\t\tref={panelRef}\n\t\t\trole=\"dialog\"\n\t\t\taria-labelledby={`${id}-title`}\n\t\t\ttabIndex={-1}\n\t\t\tdata-minimized={minimized || undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"z-40 flex flex-col overflow-hidden rounded-md border border-foreground/[0.08] bg-popover text-popover-foreground shadow-lg\",\n\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\tboundary ? \"absolute\" : \"fixed\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\tstyle={{\n\t\t\t\t...style,\n\t\t\t\tleft: shown.x,\n\t\t\t\ttop: shown.y,\n\t\t\t\twidth: shown.width,\n\t\t\t\theight: minimized ? HEADER_HEIGHT : shown.height,\n\t\t\t}}\n\t\t\t// Capture, since a menu may move focus again while it handles the event.\n\t\t\tonFocusCapture={(event) => {\n\t\t\t\tonFocusCapture?.(event);\n\t\t\t\tconst from = event.relatedTarget;\n\t\t\t\tconst fromInside = from === lastInside.current || event.currentTarget.contains(from);\n\t\t\t\tif (from instanceof HTMLElement && !fromInside) cameFrom.current = from;\n\t\t\t\tlastInside.current = event.target;\n\t\t\t}}\n\t\t\tonKeyDown={(event) => {\n\t\t\t\tonKeyDown?.(event);\n\t\t\t\tif (event.key !== \"Escape\" || event.defaultPrevented) return;\n\t\t\t\tevent.preventDefault();\n\t\t\t\tonClose();\n\t\t\t}}\n\t\t>\n\t\t\t<div\n\t\t\t\t{...dragProps(\"move\")}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex h-11 shrink-0 cursor-move touch-none select-none items-center gap-1 px-[var(--space-2,0.5rem)]\",\n\t\t\t\t\t!minimized && \"border-b border-border\",\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\taria-label={text.move}\n\t\t\t\t\taria-describedby={`${id}-hint`}\n\t\t\t\t\tonKeyDown={arrowKeys(\"move\")}\n\t\t\t\t\tclassName={cn(CONTROL_CLASS, \"cursor-move\")}\n\t\t\t\t>\n\t\t\t\t\t<PanelIcon d=\"M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01\" />\n\t\t\t\t</button>\n\t\t\t\t<h2 id={`${id}-title`} className=\"min-w-0 flex-1 truncate text-sm font-medium\">\n\t\t\t\t\t{title}\n\t\t\t\t</h2>\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\tdata-panel-action=\"\"\n\t\t\t\t\taria-label={text.minimize}\n\t\t\t\t\taria-pressed={minimized}\n\t\t\t\t\tonClick={() => setMinimized(!minimized)}\n\t\t\t\t\tclassName={CONTROL_CLASS}\n\t\t\t\t>\n\t\t\t\t\t<PanelIcon d={minimized ? \"M6 15l6-6 6 6\" : \"M6 9l6 6 6-6\"} />\n\t\t\t\t</button>\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\tdata-panel-action=\"\"\n\t\t\t\t\taria-label={text.close}\n\t\t\t\t\tonClick={onClose}\n\t\t\t\t\tclassName={CONTROL_CLASS}\n\t\t\t\t>\n\t\t\t\t\t<PanelIcon d=\"M18 6 6 18M6 6l12 12\" />\n\t\t\t\t</button>\n\t\t\t</div>\n\t\t\t<span id={`${id}-hint`} hidden>\n\t\t\t\t{text.hint}\n\t\t\t</span>\n\t\t\t{/* Kept mounted while minimized, so its state survives. */}\n\t\t\t<div\n\t\t\t\tref={bodyRef}\n\t\t\t\thidden={minimized}\n\t\t\t\t// Still focusable by script when it fits, so focus is not lost when it stops scrolling.\n\t\t\t\ttabIndex={overflowing ? 0 : -1}\n\t\t\t\trole={overflowing ? \"region\" : undefined}\n\t\t\t\taria-labelledby={overflowing ? `${id}-title` : undefined}\n\t\t\t\tclassName=\"min-h-0 flex-1 overflow-auto p-[var(--space-4,1rem)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\"\n\t\t\t>\n\t\t\t\t{children}\n\t\t\t</div>\n\t\t\t{resizable && !minimized && (\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\taria-label={text.resize}\n\t\t\t\t\taria-describedby={`${id}-hint`}\n\t\t\t\t\t{...dragProps(\"resize\")}\n\t\t\t\t\tonKeyDown={arrowKeys(\"resize\")}\n\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\tCONTROL_CLASS,\n\t\t\t\t\t\t\"absolute bottom-0 right-0 size-6 cursor-se-resize touch-none\",\n\t\t\t\t\t)}\n\t\t\t\t>\n\t\t\t\t\t<PanelIcon d=\"M20 10 10 20M20 16l-4 4\" />\n\t\t\t\t</button>\n\t\t\t)}\n\t\t</div>\n\t);\n}\n\n/**\n * Small stroke icon.\n * @param props - Path data.\n * @returns A decorative svg.\n */\nfunction PanelIcon({ d }: { d: string }) {\n\treturn (\n\t\t<svg\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstrokeWidth=\"2\"\n\t\t\tstrokeLinecap=\"round\"\n\t\t\tstrokeLinejoin=\"round\"\n\t\t\tclassName=\"size-4\"\n\t\t\taria-hidden=\"true\"\n\t\t>\n\t\t\t<path d={d} />\n\t\t</svg>\n\t);\n}\n\nexport { FloatingPanel };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-controllable.tsx",
+      "content": "import * as React from \"react\";\n\n/**\n * State that is either owned by the component or driven by its parent.\n * @param controlled - Value from the parent, or undefined when it does not control it.\n * @param initial - Starting value when uncontrolled.\n * @param onChange - Called with every requested value, controlled or not.\n * @returns The current value and a setter.\n * @example\n * const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);\n */\nexport function useControllable<T>(controlled: T | undefined, initial: T, onChange?: (value: T) => void) {\n\tconst [own, setOwn] = React.useState(initial);\n\tconst set = (value: T) => {\n\t\tif (controlled === undefined) setOwn(value);\n\t\tonChange?.(value);\n\t};\n\treturn [controlled ?? own, set] as const;\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/portal.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { createPortal } from \"react-dom\";\n\n/** Where a {@link Portal} renders: an element, a ref to one, or `null` to wait for one. */\nexport type PortalContainer = HTMLElement | React.RefObject<HTMLElement | null> | null;\n\n/** Props for {@link Portal}. */\nexport interface PortalProps {\n\t/** Content to render in the container. */\n\tchildren?: React.ReactNode;\n\t/**\n\t * Element, or ref to an element, to render into. Defaults to\n\t * `document.body`. `null` renders nothing until an element is given.\n\t */\n\tcontainer?: PortalContainer;\n\t/** Render the children in place instead of moving them. */\n\tdisabled?: boolean;\n}\n\n/**\n * Renders children into `document.body`, or a container you choose, to escape\n * clipping and stacking contexts. React context and events still follow the\n * React tree.\n *\n * Nothing is rendered on the server or in the first client pass, so hydration\n * always matches. Portaled content does not inherit CSS from where it was\n * written: set `dir` on `<html>` for right-to-left pages.\n * @returns The portaled children, or `null` until the container is known.\n */\nfunction Portal({ children, container, disabled = false }: PortalProps) {\n\tconst [target, setTarget] = React.useState<HTMLElement | null>(null);\n\n\t// Refs of later siblings are not attached yet when layout effects run, so\n\t// the container is read in a passive effect.\n\tReact.useEffect(() => {\n\t\tif (container === undefined) setTarget(document.body);\n\t\telse if (container !== null && \"current\" in container) setTarget(container.current);\n\t\telse setTarget(container);\n\t}, [container]);\n\n\tif (disabled) return <>{children}</>;\n\treturn target ? createPortal(children, target) : null;\n}\n\nexport { Portal };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/portal/portal",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "popover",
+    "popover-foreground",
+    "border",
+    "accent",
+    "accent-foreground",
+    "muted-foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Notes window",
+      "description": "Starts open at a fixed place and size.",
+      "code": "<FloatingPanel title=\"Call notes\" defaultOpen defaultBounds={{ x: 40, y: 40, width: 320, height: 200 }}>\n  <p>Send the comparison sheet before Friday.</p>\n</FloatingPanel>",
+      "composition": [
+        "notes",
+        "window"
+      ]
+    },
+    {
+      "title": "Opened from a button",
+      "description": "Focus moves in on open and back on close.",
+      "code": "function Inspector() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Inspect</Button>\n      <FloatingPanel title=\"Inspector\" open={open} onOpenChange={setOpen}>\n        <p>Status: healthy</p>\n      </FloatingPanel>\n    </>\n  );\n}",
+      "composition": [
+        "button",
+        "window",
+        "inspector"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a tool people keep open while working on the page behind it: notes, an inspector, a call window, a find box.",
+    "whenNotToUse": "Do not use when the user must answer first (use dialog), for details tied to one element (use popover), or on phones, where there is no room to move it (use drawer). Inside a modal dialog it only works with boundary set to the dialog's content.",
+    "commonMistakes": [
+      "Opening several panels at the same default position, so they hide each other",
+      "Storing bounds without a boundary check of your own data: pass them as defaultBounds and the panel fits them to the window",
+      "Opening it from a modal dialog without boundary: the dialog blocks everything outside of it, so the panel can't be clicked or focused. Pass a ref to DialogContent as boundary",
+      "Using boundary with an element that is not positioned, so the panel is placed against something else"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Asking for a confirmation in it",
+        "insteadUse": "alert-dialog",
+        "why": "A panel can be ignored. A decision that blocks work needs a modal."
+      },
+      {
+        "mistake": "Splitting the screen into fixed areas with panels",
+        "insteadUse": "resizable",
+        "why": "Resizable panes share the space, so nothing covers anything."
+      },
+      {
+        "mistake": "Showing a small form anchored to a button",
+        "insteadUse": "popover",
+        "why": "Popover stays attached to its trigger and closes on an outside click."
+      }
+    ],
+    "relatedComponents": [
+      "dialog",
+      "popover",
+      "resizable",
+      "sheet",
+      "drawer"
+    ],
+    "accessibilityNotes": "A non-modal dialog named by its title: Tab can leave it. The move and resize handles are buttons that respond to arrow keys, with Shift for larger steps. Escape closes it. Opening it from a control moves focus in, and closing returns it; a panel open from the start leaves focus alone, and on close returns it to the element the user tabbed in from. If the user clicked straight into it there is no such element: move focus yourself in onOpenChange when that matters. Content that overflows becomes a named, focusable scroll region. Inside a dialog, Escape closes the panel first.",
+    "tokenBudget": 4821
+  },
+  "tags": [
+    "window",
+    "draggable",
+    "resizable",
+    "non-modal",
+    "minimize",
+    "picture-in-picture"
+  ]
+}

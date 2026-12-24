@@ -29,9 +29,9 @@ export const textareaSchema: ComponentSchemaDefinition = {
 	],
 	ai: {
 		whenToUse: "Use for multi-line text input: comments, descriptions, messages, notes. Always pair with a Label.",
-		whenNotToUse: "Don't use for single-line input (use Input). Don't use for rich text editing.",
+		whenNotToUse: "Don't use for single-line input (use Input). Don't use for rich text editing (use RichText) or to mention people with @ (use Mentions).",
 		commonMistakes: ["Missing associated Label", "Not setting a reasonable min-height or rows"],
-		relatedComponents: ["input", "label", "form"],
+		relatedComponents: ["input", "label", "form", "rich-text", "mentions", "field"],
 		accessibilityNotes: "Always pair with a Label using htmlFor/id. Consider aria-describedby for character limits.",
 		tokenBudget: 563,
 	},

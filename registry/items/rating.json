@@ -1,0 +1,274 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "rating",
+  "displayName": "Rating",
+  "description": "Star rating that works as an input or as a read-only score. Supports half steps, clearing, and a custom symbol. A read-only rating is announced as one image, such as \"4.5 out of 5\".",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "number",
+      "required": false,
+      "description": "Controlled rating. 0 means no rating"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "required": false,
+      "default": 0,
+      "description": "Rating on first render when uncontrolled"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new rating, or 0 when cleared: (value: number) => void"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "default": 5,
+      "description": "Number of symbols, and the highest rating"
+    },
+    {
+      "name": "allowHalf",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Allow half steps, such as 3.5"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Show the rating as one image. Any fraction is drawn"
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Let the user remove the rating by picking it again, or with Delete or Backspace"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Symbol to repeat, as an SVG with stroke=\"currentColor\". Defaults to a star"
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "required": false,
+      "default": "md",
+      "description": "Symbol size",
+      "enumValues": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Without it the rating stays out of the form data"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the control"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a rating before the form can be submitted"
+    },
+    {
+      "name": "formatValue",
+      "type": "function",
+      "required": false,
+      "description": "Text announced for a rating, for translation: (value: number, max: number) => string"
+    },
+    {
+      "name": "clearHint",
+      "type": "string",
+      "required": false,
+      "default": "Press Delete to clear the rating.",
+      "description": "Hint read to screen reader users when clearable"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Size of each symbol.",
+      "values": [
+        {
+          "value": "sm",
+          "description": "24px symbols.",
+          "useWhen": "showing a read-only score inside a card, a table row or a review"
+        },
+        {
+          "value": "md",
+          "description": "32px symbols.",
+          "useWhen": "default for a rating input in a form"
+        },
+        {
+          "value": "lg",
+          "description": "48px symbols, so each half is a 24px target.",
+          "useWhen": "the user gives half steps, or the layout is mostly touch"
+        }
+      ],
+      "default": "md"
+    }
+  ],
+  "slots": [
+    {
+      "name": "icon",
+      "description": "The repeated symbol",
+      "required": false,
+      "acceptedTypes": [
+        "SVGElement"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/rating.tsx",
+      "content": "\"use client\";\n\nimport { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { moveRadioInRtl } from \"../../_shared/move-radio-in-rtl.js\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst ratingSymbolVariants = cva(\"relative inline-flex shrink-0 rounded-sm [&_svg]:size-full\", {\n\tvariants: {\n\t\tsize: {\n\t\t\tsm: \"size-6 p-0.5\",\n\t\t\tmd: \"size-8 p-1\",\n\t\t\tlg: \"size-12 p-1\",\n\t\t},\n\t},\n\tdefaultVariants: { size: \"md\" },\n});\n\n/** Props for {@link Rating}. */\nexport interface RatingProps\n\textends Omit<React.HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\" | \"children\">,\n\t\tVariantProps<typeof ratingSymbolVariants> {\n\t/** Forwarded ref onto the root element. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Controlled rating. `0` means no rating. */\n\tvalue?: number;\n\t/** Rating on first render when uncontrolled. Default `0`. */\n\tdefaultValue?: number;\n\t/** Called with the new rating, or `0` when it is cleared. */\n\tonValueChange?: (value: number) => void;\n\t/** Number of symbols, and the highest rating. Default `5`. */\n\tmax?: number;\n\t/** Allow half steps, such as 3.5. */\n\tallowHalf?: boolean;\n\t/** Show the rating as one image instead of a control. Any fraction is drawn. */\n\treadOnly?: boolean;\n\t/** Let the user remove the rating by picking it again, or with Delete or Backspace. */\n\tclearable?: boolean;\n\t/** Symbol to repeat. It is drawn outlined when empty and filled when active, so use an SVG with `stroke=\"currentColor\"`. Default: a star. */\n\ticon?: React.ReactNode;\n\t/** Form field name. The rating is submitted under it. */\n\tname?: string;\n\t/** Disable the control. */\n\tdisabled?: boolean;\n\t/** Require a rating before the surrounding form can be submitted. */\n\trequired?: boolean;\n\t/** Text announced for a rating, for translation. Default: `4.5 out of 5`. */\n\tformatValue?: (value: number, max: number) => string;\n\t/** Hint read to screen reader users when `clearable` is set. */\n\tclearHint?: string;\n}\n\n/**\n * Default text for a rating.\n * @returns The rating in words\n */\nfunction defaultFormatValue(value: number, max: number): string {\n\treturn `${value} out of ${max}`;\n}\n\n/**\n * The default star symbol.\n * @returns A star outline\n */\nfunction StarIcon() {\n\treturn (\n\t\t<svg\n\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\tviewBox=\"0 0 24 24\"\n\t\t\tfill=\"none\"\n\t\t\tstroke=\"currentColor\"\n\t\t\tstrokeWidth=\"1.75\"\n\t\t\tstrokeLinejoin=\"round\"\n\t\t\taria-hidden=\"true\"\n\t\t>\n\t\t\t<path d=\"M12 2.5l2.94 5.95 6.56.96-4.75 4.63 1.12 6.54L12 17.49l-5.87 3.09 1.12-6.54L2.5 9.41l6.56-.96z\" />\n\t\t</svg>\n\t);\n}\n\n/**\n * One symbol, filled from its start edge by `fill` (0 to 1).\n * @returns The drawn symbol, with `children` layered on top\n */\nfunction RatingSymbol({\n\tfill,\n\tsize,\n\ticon,\n\tchildren,\n}: {\n\tfill: number;\n\tsize: RatingProps[\"size\"];\n\ticon: React.ReactNode;\n\tchildren?: React.ReactNode;\n}) {\n\treturn (\n\t\t<span\n\t\t\tdata-slot=\"symbol\"\n\t\t\tdata-fill={fill}\n\t\t\tclassName={cn(\n\t\t\t\tratingSymbolVariants({ size }),\n\t\t\t\t\"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background\",\n\t\t\t)}\n\t\t>\n\t\t\t<span aria-hidden=\"true\" className=\"relative block size-full\">\n\t\t\t\t<span className=\"block size-full text-muted-foreground\">{icon}</span>\n\t\t\t\t<span\n\t\t\t\t\tclassName=\"absolute inset-y-0 start-0 overflow-hidden transition-[width] duration-[var(--duration-fast,120ms)] ease-out motion-reduce:transition-none\"\n\t\t\t\t\tstyle={{ width: `${fill * 100}%` }}\n\t\t\t\t>\n\t\t\t\t\t{/* Sized by the symbol, not the clip, so a half star is a cut star and not a squeezed one. */}\n\t\t\t\t\t<span\n\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\"absolute inset-y-0 start-0 block text-primary [&_svg]:fill-current\",\n\t\t\t\t\t\t\tsize === \"sm\" ? \"w-5\" : size === \"lg\" ? \"w-10\" : \"w-6\",\n\t\t\t\t\t\t)}\n\t\t\t\t\t>\n\t\t\t\t\t\t{icon}\n\t\t\t\t\t</span>\n\t\t\t\t</span>\n\t\t\t</span>\n\t\t\t{children}\n\t\t</span>\n\t);\n}\n\n/**\n * A star rating: a radio group to give one, or a single labelled image to\n * show one with `readOnly`.\n * @example\n * ```tsx\n * <Rating aria-label=\"Your rating\" defaultValue={3.5} allowHalf clearable />\n * <Rating readOnly value={4.5} />\n * ```\n * @returns A radio group, or an image when read-only.\n */\nexport function Rating({\n\tref,\n\tvalue: valueProp,\n\tdefaultValue = 0,\n\tonValueChange,\n\tmax = 5,\n\tallowHalf = false,\n\treadOnly = false,\n\tclearable = false,\n\ticon,\n\tname,\n\tsize = \"md\",\n\tdisabled = false,\n\trequired = false,\n\tformatValue = defaultFormatValue,\n\tclearHint = \"Press Delete to clear the rating.\",\n\tclassName,\n\tonKeyDown,\n\tonPointerLeave,\n\t\"aria-label\": ariaLabel,\n\t\"aria-describedby\": ariaDescribedBy,\n\t...props\n}: RatingProps) {\n\tconst generatedName = React.useId();\n\tconst hintId = React.useId();\n\tconst [innerValue, setInnerValue] = React.useState(defaultValue);\n\tconst [hovered, setHovered] = React.useState<number | null>(null);\n\tconst value = valueProp ?? innerValue;\n\tconst symbolsRef = React.useRef<HTMLSpanElement>(null);\n\n\t// A form reset checks whichever radio the browser holds as the default, so\n\t// point that at the rating to show, and bring React state back with it.\n\tuseFormReset(symbolsRef, () => {\n\t\tconst target = valueProp ?? defaultValue;\n\t\tfor (const radio of symbolsRef.current?.querySelectorAll(\"input\") ?? []) {\n\t\t\tradio.defaultChecked = Number(radio.value) === target;\n\t\t}\n\t\tsetHovered(null);\n\t\tsetInnerValue(defaultValue);\n\t});\n\n\tconst commit = (next: number) => {\n\t\tsetInnerValue(next);\n\t\tonValueChange?.(next);\n\t};\n\n\tconst symbol = icon ?? <StarIcon />;\n\tconst shown = hovered ?? value;\n\tconst positions = Array.from({ length: max }, (_, index) => index + 1);\n\tconst fillOf = (position: number) => Math.min(1, Math.max(0, shown - (position - 1)));\n\n\tif (readOnly) {\n\t\tconst text = formatValue(value, max);\n\t\treturn (\n\t\t\t<div\n\t\t\t\tref={ref}\n\t\t\t\trole=\"img\"\n\t\t\t\taria-label={ariaLabel ? `${ariaLabel}: ${text}` : text}\n\t\t\t\taria-describedby={ariaDescribedBy}\n\t\t\t\tclassName={cn(\"inline-flex w-fit items-center\", disabled && \"opacity-50\", className)}\n\t\t\t\tonKeyDown={onKeyDown}\n\t\t\t\tonPointerLeave={onPointerLeave}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{positions.map((position) => (\n\t\t\t\t\t<RatingSymbol key={position} fill={fillOf(position)} size={size} icon={symbol} />\n\t\t\t\t))}\n\t\t\t\t{name ? <input type=\"hidden\" name={name} value={value} disabled={disabled} /> : null}\n\t\t\t</div>\n\t\t);\n\t}\n\n\tconst canClear = clearable && !disabled;\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"radiogroup\"\n\t\t\taria-label={ariaLabel}\n\t\t\taria-required={required || undefined}\n\t\t\taria-disabled={disabled || undefined}\n\t\t\taria-describedby={cn(ariaDescribedBy, canClear && hintId) || undefined}\n\t\t\tclassName={cn(\n\t\t\t\t\"inline-flex w-fit items-center rounded-md\",\n\t\t\t\t\"aria-invalid:ring-1 aria-invalid:ring-destructive\",\n\t\t\t\tdisabled && \"opacity-50\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\tonKeyDown={(event) => {\n\t\t\t\tonKeyDown?.(event);\n\t\t\t\tmoveRadioInRtl(event);\n\t\t\t\tif (event.defaultPrevented || !canClear || value === 0) return;\n\t\t\t\tif (event.key === \"Delete\" || event.key === \"Backspace\") {\n\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\tcommit(0);\n\t\t\t\t}\n\t\t\t}}\n\t\t\tonPointerLeave={(event) => {\n\t\t\t\tonPointerLeave?.(event);\n\t\t\t\tsetHovered(null);\n\t\t\t}}\n\t\t\t{...props}\n\t\t>\n\t\t\t<span ref={symbolsRef} className=\"inline-flex\">\n\t\t\t\t{positions.map((position) => (\n\t\t\t\t\t<RatingSymbol key={position} fill={fillOf(position)} size={size} icon={symbol}>\n\t\t\t\t\t\t{(allowHalf ? [position - 0.5, position] : [position]).map((step) => (\n\t\t\t\t\t\t\t<label\n\t\t\t\t\t\t\t\tkey={step}\n\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\t\"absolute inset-y-0\",\n\t\t\t\t\t\t\t\t\tdisabled ? \"cursor-not-allowed\" : \"cursor-pointer\",\n\t\t\t\t\t\t\t\t\tallowHalf ? \"w-1/2\" : \"w-full\",\n\t\t\t\t\t\t\t\t\tallowHalf && step === position ? \"end-0\" : \"start-0\",\n\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t// Touch has no hover, so a tap must not leave a preview behind.\n\t\t\t\t\t\t\t\tonPointerEnter={(event) => {\n\t\t\t\t\t\t\t\t\tif (!disabled && event.pointerType !== \"touch\") setHovered(step);\n\t\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t<input\n\t\t\t\t\t\t\t\t\ttype=\"radio\"\n\t\t\t\t\t\t\t\t\tclassName=\"sr-only\"\n\t\t\t\t\t\t\t\t\tname={name ?? generatedName}\n\t\t\t\t\t\t\t\t\t// Pointing `form` at no real form keeps an unnamed rating out of the form's data.\n\t\t\t\t\t\t\t\t\tform={name ? undefined : generatedName}\n\t\t\t\t\t\t\t\t\tvalue={step}\n\t\t\t\t\t\t\t\t\tchecked={value === step}\n\t\t\t\t\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\t\t\t\t\trequired={required}\n\t\t\t\t\t\t\t\t\taria-label={formatValue(step, max)}\n\t\t\t\t\t\t\t\t\tonChange={() => commit(step)}\n\t\t\t\t\t\t\t\t\tonClick={() => {\n\t\t\t\t\t\t\t\t\t\t// Picking the current rating again changes nothing natively, so clear here.\n\t\t\t\t\t\t\t\t\t\tif (canClear && value === step) {\n\t\t\t\t\t\t\t\t\t\t\tsetHovered(null);\n\t\t\t\t\t\t\t\t\t\t\tcommit(0);\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t</label>\n\t\t\t\t\t\t))}\n\t\t\t\t\t</RatingSymbol>\n\t\t\t\t))}\n\t\t\t</span>\n\t\t\t{canClear ? (\n\t\t\t\t<span id={hintId} className=\"sr-only\">\n\t\t\t\t\t{clearHint}\n\t\t\t\t</span>\n\t\t\t) : null}\n\t\t</div>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/move-radio-in-rtl.tsx",
+      "content": "import type * as React from \"react\";\n\n/**\n * Move through native radios with the left and right keys in right-to-left\n * text, where the next radio is on the left. Chromium swaps the keys by itself\n * and WebKit does not. Left-to-right text and other keys stay with the browser.\n * @param event - Key press inside the element that holds the radios\n */\nexport function moveRadioInRtl(event: React.KeyboardEvent<HTMLElement>): void {\n\tif (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;\n\tif (event.key !== \"ArrowLeft\" && event.key !== \"ArrowRight\") return;\n\tconst current = event.target;\n\tif (!(current instanceof HTMLInputElement) || current.type !== \"radio\") return;\n\tif (getComputedStyle(current).direction !== \"rtl\") return;\n\tevent.preventDefault();\n\tconst radios = [\n\t\t...event.currentTarget.querySelectorAll<HTMLInputElement>('input[type=\"radio\"]:enabled'),\n\t];\n\tconst next = radios.at((radios.indexOf(current) + (event.key === \"ArrowLeft\" ? 1 : -1)) % radios.length);\n\tif (!next || next === current) return;\n\tnext.focus();\n\tnext.click();\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "primary",
+    "muted-foreground",
+    "ring",
+    "background",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Give a rating",
+      "description": "Half steps, and clearable by picking the same rating again",
+      "code": "<Rating aria-label=\"Your rating\" name=\"rating\" defaultValue={3.5} allowHalf clearable size=\"lg\" />",
+      "composition": [
+        "form",
+        "reviews",
+        "ratings"
+      ]
+    },
+    {
+      "title": "Show an average",
+      "description": "A read-only score beside the number of reviews",
+      "code": "<div className=\"flex items-center gap-2 text-sm\">\n  <Rating readOnly value={4.3} size=\"sm\" />\n  <span className=\"text-muted-foreground\">128 reviews</span>\n</div>",
+      "composition": [
+        "reviews",
+        "commerce",
+        "read-only"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to collect or show a score on a short scale: product reviews, satisfaction, content ratings. Set readOnly for averages, which draws any fraction such as 4.3.",
+    "whenNotToUse": "Don't use for a precise number or a wide range (use Slider or Input). Don't use for yes or no feedback (use a pair of Toggle buttons). Don't use for progress toward a goal (use Progress).",
+    "commonMistakes": [
+      "Showing an average in an editable Rating: 4.3 matches no option, so nothing is selected. Set readOnly",
+      "Leaving out aria-label on an editable rating, so the user hears \"3 out of 5\" without knowing of what",
+      "Small symbols with allowHalf on touch screens: use size=\"lg\" so each half is 24px wide",
+      "Treating 0 as a real score. It means no rating"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using Rating for a value from 0 to 100",
+        "insteadUse": "slider",
+        "why": "A long row of symbols is hard to count and to hit. Slider gives fine steps and a readable value."
+      },
+      {
+        "mistake": "Using Rating to show completion",
+        "insteadUse": "progress",
+        "why": "Stars read as an opinion. Progress is announced as a percentage of a task."
+      }
+    ],
+    "relatedComponents": [
+      "slider",
+      "radio-group",
+      "progress",
+      "commerce-reviews"
+    ],
+    "accessibilityNotes": "Editable: role=\"radiogroup\" with one native radio per step, each named like \"3.5 out of 5\". The arrow keys change the rating, and Delete or Backspace clears it when clearable, which a hint announces. Read-only: one role=\"img\" with the value as its name. Filled and outlined symbols differ in shape, not only color. Below size=\"lg\", half steps are narrower than 24px, and the keyboard is the alternative.",
+    "tokenBudget": 3063
+  },
+  "tags": [
+    "rating",
+    "stars",
+    "review",
+    "score",
+    "feedback",
+    "form"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-highlight",
+  "displayName": "Highlight",
+  "description": "Marks every occurrence of one or more search terms in a piece of text. Ignores case by default and treats terms as literal text, so symbols are safe.",
+  "category": "primitive",
+  "subcategory": "content",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/highlight.html",
+      "content": "<!-- Example: Search result | One term, found in any letter case -->\n<span\n\t><mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>Invoice</mark\n\t>\n\t204 replaces the\n\t<mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>invoice</mark\n\t>\n\tsent in March.</span\n>\n\n<!-- Example: Several terms | Terms with symbols are matched as written -->\n<span\n\t><mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>C++</mark\n\t>\n\tsupport\n\t<mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>(beta)</mark\n\t>\n\tis available on every plan.</span\n>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "chart-4",
+    "primary",
+    "foreground"
+  ],
+  "examples": [
+    {
+      "title": "Search result",
+      "description": "One term, found in any letter case",
+      "code": "<span\n\t><mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>Invoice</mark\n\t>\n\t204 replaces the\n\t<mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>invoice</mark\n\t>\n\tsent in March.</span\n>"
+    },
+    {
+      "title": "Several terms",
+      "description": "Terms with symbols are matched as written",
+      "code": "<span\n\t><mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>C++</mark\n\t>\n\tsupport\n\t<mark class=\"rounded-sm bg-[hsl(var(--chart-4,var(--primary))/0.35)] px-0.5 text-foreground\"\n\t\t>(beta)</mark\n\t>\n\tis available on every plan.</span\n>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use in search results, filtered lists and command menus to show why each row matched. Works on plain text with one term or many.",
+    "whenNotToUse": "Don't use to emphasize words the author chose (use a strong element). Don't use for status or category labels (use badge). Don't use on formatted text, since it takes a plain string only.",
+    "commonMistakes": [
+      "Escaping the terms first: they are already matched as literal text, so the backslashes would be searched for",
+      "Passing a phrase to mark each of its words: a phrase is one term, so pass the words as a list",
+      "Highlighting one-letter terms, which marks most of the text"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Marking a whole status word to give it a background color",
+        "insteadUse": "html-badge",
+        "why": "The mark element means relevant to the current search, not a label."
+      }
+    ],
+    "relatedComponents": [
+      "html-typography"
+    ],
+    "accessibilityNotes": "Matches are native mark elements. Most screen readers do not announce them by default, so state the number of results in text as well. The text color stays the page foreground over a tinted background, which keeps contrast above 4.5:1 in light and dark. High contrast modes keep the browser's own mark color.",
+    "tokenBudget": 226
+  },
+  "tags": [
+    "highlight",
+    "mark",
+    "search",
+    "match",
+    "filter",
+    "html",
+    "tailwind"
+  ]
+}

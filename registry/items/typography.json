@@ -1,0 +1,307 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "typography",
+  "displayName": "Typography",
+  "description": "Text styles on one type scale: Heading with the outline level separate from the visual size, body Text, Lead and Muted presets, and a Prose wrapper that styles long rich content.",
+  "category": "primitive",
+  "subcategory": "content",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "level",
+      "type": "number",
+      "required": false,
+      "default": 2,
+      "description": "Heading only. Outline level from 1 to 6; picks the h1 to h6 element.",
+      "constraints": {
+        "min": 1,
+        "max": 6
+      }
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "required": false,
+      "description": "Visual size. Heading takes xs to 2xl and defaults to the usual size for its level; Text takes xs to xl; Prose takes sm to lg.",
+      "enumValues": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl"
+      ]
+    },
+    {
+      "name": "tone",
+      "type": "enum",
+      "required": false,
+      "default": "default",
+      "description": "Text only. Color of the copy.",
+      "enumValues": [
+        "default",
+        "muted",
+        "destructive"
+      ]
+    },
+    {
+      "name": "weight",
+      "type": "enum",
+      "required": false,
+      "default": "normal",
+      "description": "Text, Lead and Muted. Font weight.",
+      "enumValues": [
+        "normal",
+        "medium",
+        "semibold"
+      ]
+    },
+    {
+      "name": "as",
+      "type": "enum",
+      "required": false,
+      "default": "p",
+      "description": "Text, Lead and Muted. Element to render; use span inside other text.",
+      "enumValues": [
+        "p",
+        "span",
+        "div",
+        "strong",
+        "em",
+        "small"
+      ]
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "The text or rich content."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the rendered element."
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "description": "Step on the type scale. Not every part offers every step.",
+      "values": [
+        {
+          "value": "xs",
+          "description": "12px text, or a 16px heading.",
+          "useWhen": "fine print, or the title of a dense panel"
+        },
+        {
+          "value": "sm",
+          "description": "14px text, or an 18px heading.",
+          "useWhen": "secondary copy, or a card title"
+        },
+        {
+          "value": "md",
+          "description": "16px text, or a 20px heading.",
+          "useWhen": "default body copy, or a subsection title"
+        },
+        {
+          "value": "lg",
+          "description": "18px text, or a 24px heading.",
+          "useWhen": "roomy article copy, or a section title"
+        },
+        {
+          "value": "xl",
+          "description": "20px text, or a 30px heading.",
+          "useWhen": "an introduction, or a major section title"
+        },
+        {
+          "value": "2xl",
+          "description": "36px heading.",
+          "useWhen": "the one title of the page"
+        }
+      ],
+      "default": "md"
+    },
+    {
+      "name": "tone",
+      "description": "Color of body text.",
+      "values": [
+        {
+          "value": "default",
+          "description": "Foreground color.",
+          "useWhen": "anything the reader must read"
+        },
+        {
+          "value": "muted",
+          "description": "Quieter foreground that still passes contrast.",
+          "useWhen": "captions, hints and metadata"
+        },
+        {
+          "value": "destructive",
+          "description": "Destructive color.",
+          "useWhen": "a consequence that cannot be undone, stated in words"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "name": "weight",
+      "description": "Font weight of body text.",
+      "values": [
+        {
+          "value": "normal",
+          "description": "Regular weight.",
+          "useWhen": "running copy"
+        },
+        {
+          "value": "medium",
+          "description": "Medium weight.",
+          "useWhen": "a name or label inside a row of copy"
+        },
+        {
+          "value": "semibold",
+          "description": "Semibold weight.",
+          "useWhen": "a short phrase that must stand out without being a heading"
+        }
+      ],
+      "default": "normal"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Text for Heading, Text, Lead and Muted; rich markup for Prose.",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/typography.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst headingVariants = cva(\"text-balance font-semibold text-foreground\", {\n\tvariants: {\n\t\tsize: {\n\t\t\txs: \"text-base leading-6\",\n\t\t\tsm: \"text-lg leading-7\",\n\t\t\tmd: \"text-xl leading-7 tracking-tight\",\n\t\t\tlg: \"text-2xl leading-8 tracking-tight\",\n\t\t\txl: \"text-3xl leading-9 tracking-tight\",\n\t\t\t\"2xl\": \"text-4xl leading-tight tracking-tight\",\n\t\t},\n\t},\n});\n\nconst textVariants = cva(\"\", {\n\tvariants: {\n\t\tsize: {\n\t\t\txs: \"text-xs leading-5\",\n\t\t\tsm: \"text-sm leading-6\",\n\t\t\tmd: \"text-base leading-7\",\n\t\t\tlg: \"text-lg leading-8\",\n\t\t\txl: \"text-xl leading-8\",\n\t\t},\n\t\ttone: {\n\t\t\tdefault: \"text-foreground\",\n\t\t\tmuted: \"text-muted-foreground\",\n\t\t\tdestructive: \"text-destructive\",\n\t\t},\n\t\tweight: {\n\t\t\tnormal: \"font-normal\",\n\t\t\tmedium: \"font-medium\",\n\t\t\tsemibold: \"font-semibold\",\n\t\t},\n\t},\n\tdefaultVariants: { size: \"md\", tone: \"default\", weight: \"normal\" },\n});\n\n/** Document outline level of a {@link Heading}. */\nexport type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;\n\n/** Visual size of a {@link Heading}, independent of its level. */\nexport type HeadingSize = NonNullable<VariantProps<typeof headingVariants>[\"size\"]>;\n\nconst HEADING_TAG = { 1: \"h1\", 2: \"h2\", 3: \"h3\", 4: \"h4\", 5: \"h5\", 6: \"h6\" } as const;\n\nconst HEADING_SIZE: Readonly<Record<HeadingLevel, HeadingSize>> = {\n\t1: \"2xl\",\n\t2: \"xl\",\n\t3: \"lg\",\n\t4: \"md\",\n\t5: \"sm\",\n\t6: \"xs\",\n};\n\n/** Props for {@link Heading}. */\nexport interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {\n\t/** Forwarded ref onto the heading element. */\n\tref?: React.Ref<HTMLHeadingElement>;\n\t/** Outline level: picks the `h1` to `h6` element. Defaults to 2. */\n\tlevel?: HeadingLevel;\n\t/** Visual size. Defaults to the usual size for the level. */\n\tsize?: HeadingSize;\n}\n\n/**\n * A heading whose outline level and visual size are chosen separately, so a\n * small card title can still be the `h2` the page outline needs.\n * @returns An `h1` to `h6` element.\n * @example\n * ```tsx\n * <Heading level={2} size=\"sm\">Billing</Heading>\n * ```\n */\nexport function Heading({ level = 2, size, className, ref, ...props }: HeadingProps) {\n\tconst Tag = HEADING_TAG[level];\n\treturn (\n\t\t<Tag\n\t\t\tref={ref}\n\t\t\tclassName={cn(headingVariants({ size: size ?? HEADING_SIZE[level] }), className)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n\n/** Props for {@link Text}. */\nexport interface TextProps\n\textends React.HTMLAttributes<HTMLElement>,\n\t\tVariantProps<typeof textVariants> {\n\t/** Forwarded ref onto the rendered element. */\n\tref?: React.Ref<HTMLElement>;\n\t/** Element to render. Use `span` inside other text. Defaults to `p`. */\n\tas?: \"p\" | \"span\" | \"div\" | \"strong\" | \"em\" | \"small\";\n}\n\n// Typed as ElementType so one ref type covers every tag.\nconst TEXT_TAG: Readonly<Record<NonNullable<TextProps[\"as\"]>, React.ElementType>> = {\n\tp: \"p\",\n\tspan: \"span\",\n\tdiv: \"div\",\n\tstrong: \"strong\",\n\tem: \"em\",\n\tsmall: \"small\",\n};\n\n/**\n * Body copy with size, tone and weight from the type scale.\n * @returns A paragraph, or the element named by `as`.\n */\nexport function Text({ as = \"p\", size, tone, weight, className, ref, ...props }: TextProps) {\n\tconst Tag = TEXT_TAG[as];\n\treturn <Tag ref={ref} className={cn(textVariants({ size, tone, weight }), className)} {...props} />;\n}\n\n/** Props for {@link Lead}. */\nexport type LeadProps = Omit<TextProps, \"size\" | \"tone\">;\n\n/**\n * The introductory paragraph under a page title: larger and quieter than body copy.\n * @returns A {@link Text} preset.\n */\nexport function Lead({ className, ...props }: LeadProps) {\n\treturn <Text size=\"xl\" tone=\"muted\" className={cn(\"text-pretty\", className)} {...props} />;\n}\n\n/** Props for {@link Muted}. */\nexport type MutedProps = Omit<TextProps, \"size\" | \"tone\">;\n\n/**\n * Small secondary copy: captions, hints, timestamps.\n * @returns A {@link Text} preset.\n */\nexport function Muted(props: MutedProps) {\n\treturn <Text size=\"sm\" tone=\"muted\" {...props} />;\n}\n\n/*\n * Prose reaches only elements that carry no class of their own. Rich content\n * from a CMS or a Markdown renderer is bare, while every Hex component sets\n * classes, so a Button or Card placed in the flow keeps its own look.\n */\nconst proseVariants = cva(\n\t[\n\t\t\"max-w-[65ch] break-words text-foreground *:first:mt-0 *:last:mb-0\",\n\t\t\"[&_:where(p:not([class]))]:my-[1.25em]\",\n\t\t\"[&_:where(h1:not([class]))]:mb-[0.8em] [&_:where(h1:not([class]))]:text-[2.25em] [&_:where(h1:not([class]))]:font-semibold [&_:where(h1:not([class]))]:leading-tight [&_:where(h1:not([class]))]:tracking-tight\",\n\t\t\"[&_:where(h2:not([class]))]:mt-[2em] [&_:where(h2:not([class]))]:mb-[0.8em] [&_:where(h2:not([class]))]:text-[1.5em] [&_:where(h2:not([class]))]:font-semibold [&_:where(h2:not([class]))]:leading-snug [&_:where(h2:not([class]))]:tracking-tight\",\n\t\t\"[&_:where(h3:not([class]))]:mt-[1.6em] [&_:where(h3:not([class]))]:mb-[0.6em] [&_:where(h3:not([class]))]:text-[1.25em] [&_:where(h3:not([class]))]:font-semibold [&_:where(h3:not([class]))]:leading-snug\",\n\t\t\"[&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mt-[1.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:mb-[0.5em] [&_:where(h4:not([class]),h5:not([class]),h6:not([class]))]:font-semibold\",\n\t\t\"[&_:where(a:not([class]))]:font-medium [&_:where(a:not([class]))]:text-primary [&_:where(a:not([class]))]:underline [&_:where(a:not([class]))]:underline-offset-4\",\n\t\t\"[&_:where(ul:not([class]))]:my-[1.25em] [&_:where(ul:not([class]))]:list-disc [&_:where(ul:not([class]))]:ps-[1.6em]\",\n\t\t\"[&_:where(ol:not([class]))]:my-[1.25em] [&_:where(ol:not([class]))]:list-decimal [&_:where(ol:not([class]))]:ps-[1.6em]\",\n\t\t\"[&_:where(li:not([class]))]:my-[0.5em] [&_:where(li:not([class]))]:ps-[0.4em]\",\n\t\t\"[&_:where(blockquote:not([class]))]:my-[1.6em] [&_:where(blockquote:not([class]))]:border-s-4 [&_:where(blockquote:not([class]))]:border-border [&_:where(blockquote:not([class]))]:ps-[1em] [&_:where(blockquote:not([class]))]:text-muted-foreground\",\n\t\t\"[&_:where(code:not([class],pre_*))]:rounded [&_:where(code:not([class],pre_*))]:bg-muted [&_:where(code:not([class],pre_*))]:px-[0.35em] [&_:where(code:not([class],pre_*))]:py-[0.15em] [&_:where(code:not([class],pre_*))]:font-mono [&_:where(code:not([class],pre_*))]:text-[0.875em]\",\n\t\t\"[&_:where(pre:not([class]))]:my-[1.6em] [&_:where(pre:not([class]))]:overflow-x-auto [&_:where(pre:not([class]))]:rounded-md [&_:where(pre:not([class]))]:bg-muted [&_:where(pre:not([class]))]:p-[1em] [&_:where(pre:not([class]))]:font-mono [&_:where(pre:not([class]))]:text-[0.875em]\",\n\t\t\"[&_:where(img:not([class]))]:my-[1.6em] [&_:where(img:not([class]))]:h-auto [&_:where(img:not([class]))]:max-w-full [&_:where(img:not([class]))]:rounded-md\",\n\t\t\"[&_:where(hr:not([class]))]:my-[2.5em] [&_:where(hr:not([class]))]:border-border\",\n\t\t\"[&_:where(table:not([class]))]:my-[1.6em] [&_:where(table:not([class]))]:w-full [&_:where(table:not([class]))]:text-[0.875em]\",\n\t\t\"[&_:where(th:not([class]))]:border-b [&_:where(th:not([class]))]:border-border [&_:where(th:not([class]))]:p-[0.6em] [&_:where(th:not([class]))]:text-start [&_:where(th:not([class]))]:font-semibold\",\n\t\t\"[&_:where(td:not([class]))]:border-b [&_:where(td:not([class]))]:border-border [&_:where(td:not([class]))]:p-[0.6em]\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tsize: {\n\t\t\t\tsm: \"text-sm leading-6\",\n\t\t\t\tmd: \"text-base leading-7\",\n\t\t\t\tlg: \"text-lg leading-8\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: { size: \"md\" },\n\t},\n);\n\n/** Props for {@link Prose}. */\nexport interface ProseProps\n\textends React.HTMLAttributes<HTMLDivElement>,\n\t\tVariantProps<typeof proseVariants> {\n\t/** Forwarded ref onto the wrapper. */\n\tref?: React.Ref<HTMLDivElement>;\n}\n\n/**\n * Styles long rich content (CMS output, rendered Markdown) from one wrapper.\n *\n * Only elements without a `class` are styled, so Hex components placed inside\n * keep their own look. It does not sanitize: clean untrusted HTML first.\n * @returns A div with a readable line length and vertical rhythm.\n */\nexport function Prose({ size, className, ref, ...props }: ProseProps) {\n\treturn <div ref={ref} className={cn(proseVariants({ size }), className)} {...props} />;\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground",
+    "destructive",
+    "primary",
+    "border",
+    "muted"
+  ],
+  "examples": [
+    {
+      "title": "Page introduction",
+      "description": "A page title, its lead paragraph and body copy",
+      "code": "<div className=\"grid gap-4\">\n  <Heading level={1}>Backups</Heading>\n  <Lead>Every project is saved once an hour and kept for thirty days.</Lead>\n  <Text>Restoring replaces the current files. Export a copy first if you may need them.</Text>\n  <Muted>Last updated 4 March 2026</Muted>\n</div>",
+      "composition": [
+        "page-header",
+        "content"
+      ]
+    },
+    {
+      "title": "Small heading, correct level",
+      "description": "An h2 for the page outline that looks like a card title",
+      "code": "<div className=\"grid gap-1\">\n  <Heading level={2} size=\"sm\">Billing</Heading>\n  <Text size=\"sm\" tone=\"muted\">Invoices are sent on the first of the month.</Text>\n</div>",
+      "composition": [
+        "card",
+        "settings"
+      ]
+    },
+    {
+      "title": "Rich content",
+      "description": "Bare markup styled from one wrapper",
+      "code": "<Prose>\n  <h2>Before you start</h2>\n  <p>You need an account and a <a href=\"/docs/keys\">project key</a>.</p>\n  <ul>\n    <li>Install the package</li>\n    <li>Set the <code>API_KEY</code> variable</li>\n  </ul>\n  <blockquote>Keys are shown once. Store them safely.</blockquote>\n</Prose>",
+      "composition": [
+        "article",
+        "markdown",
+        "cms"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for page and section titles, body copy, introductions and captions, so sizes and colors come from one scale. Use the Prose wrapper for a block of markup you don't author element by element, such as CMS output.",
+    "whenNotToUse": "Don't use Prose for streamed model output or raw Markdown strings (use markdown). Don't use Text for form field names (use label). Don't use a heading only to make text big.",
+    "commonMistakes": [
+      "Choosing a heading level for its size: pick the level the outline needs, then set the size",
+      "Skipping levels, such as an h4 directly under an h2",
+      "Putting untrusted HTML in Prose without sanitizing it: Prose only styles",
+      "Expecting Prose to restyle elements that already have a class: those are left alone on purpose"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Parsing Markdown by hand and wrapping the result in Prose",
+        "insteadUse": "markdown",
+        "why": "Markdown parses, sanitizes and handles partial input while text is streaming."
+      },
+      {
+        "mistake": "Using muted Text as the visible name of an input",
+        "insteadUse": "label",
+        "why": "Only a real label is announced with the field and moves focus to it when clicked."
+      }
+    ],
+    "relatedComponents": [
+      "markdown",
+      "label",
+      "inline-code",
+      "blockquote",
+      "link"
+    ],
+    "accessibilityNotes": "Headings are real h1 to h6 elements, so screen reader users can move between them; keep one h1 per page and don't skip levels. Muted and destructive text keep at least 4.5:1 contrast on the page background. Destructive color alone carries no meaning, so say the consequence in words.",
+    "tokenBudget": 2523
+  },
+  "tags": [
+    "typography",
+    "heading",
+    "text",
+    "title",
+    "paragraph",
+    "lead",
+    "prose",
+    "article"
+  ]
+}

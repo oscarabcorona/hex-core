@@ -1,0 +1,163 @@
+import type { ComponentSchemaDefinition } from "@hex-core/registry";
+
+/** Machine-readable spec for TransferList. */
+export const transferListSchema: ComponentSchemaDefinition = {
+	name: "transfer-list",
+	displayName: "TransferList",
+	description: "Two lists with buttons that move items between them, with search, select all, and an announcement for every move.",
+	category: "component",
+	subcategory: "forms",
+	props: [
+		{
+			name: "items",
+			type: "object",
+			required: true,
+			description: "Every item, on either side: array of { value: string, label: string, disabled?: boolean }. A disabled item stays where it is",
+		},
+		{
+			name: "value",
+			type: "object",
+			required: false,
+			description: "Controlled values in the second list, in order (string[])",
+		},
+		{
+			name: "defaultValue",
+			type: "object",
+			required: false,
+			description: "Values in the second list on first render when uncontrolled (string[])",
+		},
+		{
+			name: "onValueChange",
+			type: "function",
+			required: false,
+			description: "Called after a move with the new second list: (value: string[]) => void",
+		},
+		{
+			name: "sourceTitle",
+			type: "string",
+			required: false,
+			default: "Available",
+			description: "Title of the first list",
+		},
+		{
+			name: "targetTitle",
+			type: "string",
+			required: false,
+			default: "Selected",
+			description: "Title of the second list",
+		},
+		{
+			name: "searchable",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Show a search box above each list",
+		},
+		{
+			name: "name",
+			type: "string",
+			required: false,
+			description: "Form field name. Each value in the second list is submitted under it",
+		},
+		{
+			name: "disabled",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Disable the control",
+		},
+		{
+			name: "labels",
+			type: "object",
+			required: false,
+			description: "Replacement texts for translation: selectAll, search, moveSelected, moveAll, moved, empty",
+		},
+		{
+			name: "aria-label",
+			type: "string",
+			required: false,
+			description: "Accessible name of the pair of lists",
+		},
+		{
+			name: "aria-labelledby",
+			type: "string",
+			required: false,
+			description: "Id of the visible element that labels the pair of lists",
+		},
+		{
+			name: "className",
+			type: "string",
+			required: false,
+			description: "Additional class names",
+		},
+	],
+	variants: [],
+	slots: [],
+	dependencies: {
+		npm: [
+			"@radix-ui/react-checkbox",
+			"@radix-ui/react-slot",
+			"@base-ui/react@~1.10.0",
+			"class-variance-authority",
+			"clsx",
+			"tailwind-merge",
+		],
+		internal: [
+			"primitives/button/button",
+			"primitives/checkbox/checkbox",
+			"primitives/input/input",
+			"components/listbox/listbox",
+			"lib/utils",
+		],
+		peer: ["react", "react-dom"],
+	},
+	tokensUsed: [
+		"background",
+		"foreground",
+		"input",
+		"accent",
+		"accent-foreground",
+		"muted-foreground",
+		"primary",
+		"ring",
+	],
+	examples: [
+		{
+			title: "Table columns",
+			description: "Choose visible columns, with search",
+			code: "<TransferList\n  aria-label=\"Table columns\"\n  searchable\n  sourceTitle=\"Hidden\"\n  targetTitle=\"Visible\"\n  defaultValue={[\"name\", \"email\"]}\n  items={[\n    { value: \"name\", label: \"Name\" },\n    { value: \"email\", label: \"Email\" },\n    { value: \"role\", label: \"Role\" },\n    { value: \"team\", label: \"Team\" },\n  ]}\n/>",
+			composition: ["settings", "data-table", "multi-select"],
+		},
+		{
+			title: "Role members",
+			description: "Submitted with a form, with one fixed member",
+			code: "<TransferList\n  aria-label=\"Members\"\n  name=\"members\"\n  sourceTitle=\"Everyone\"\n  targetTitle=\"Admins\"\n  defaultValue={[\"owner\"]}\n  items={[\n    { value: \"owner\", label: \"Workspace owner\", disabled: true },\n    { value: \"ada\", label: \"Ada\" },\n    { value: \"grace\", label: \"Grace\" },\n  ]}\n/>",
+			composition: ["form", "people", "settings"],
+		},
+	],
+	ai: {
+		whenToUse: "Use when building a set from a medium list and it matters to see both what is in and what is left: table columns, role members, report fields. It needs room for two lists.",
+		whenNotToUse: "Don't use for a handful of options (use CheckboxGroup). Don't use when only the result matters or space is tight (use MultiCombobox). Don't use to set an order by dragging (use Dnd).",
+		commonMistakes: [
+			"Passing only the unselected items: items must hold everything, and value says which side each is on",
+			"Treating the ticks as the value: an item counts only after it is moved",
+			"Hundreds of items without searchable",
+			"Using titles that do not say what the lists mean, since the buttons are named after them",
+		],
+		antiPatterns: [
+			{
+				mistake: "Using TransferList for five simple options",
+				insteadUse: "checkbox-group",
+				why: "Tick, then move, is two steps for each change. A checkbox is one.",
+			},
+			{
+				mistake: "Using TransferList in a narrow side panel",
+				insteadUse: "multi-combobox",
+				why: "The two lists stack and the result scrolls out of view. MultiCombobox takes one line.",
+			},
+		],
+		relatedComponents: ["listbox", "multi-combobox", "checkbox-group", "dnd", "data-table"],
+		accessibilityNotes: "The root is a role=\"group\"; name it with aria-label or aria-labelledby. Each side is a multi-select listbox named by its title, with a select-all checkbox that can be mixed. The move buttons are named \"Move selected to Visible\" and stay focusable with aria-disabled when they have nothing to move, so focus is not lost after a move. Moves are announced politely, such as \"2 items moved to Visible\".",
+	},
+	tags: ["transfer", "dual-list", "shuttle", "move", "multi-select", "columns", "form"],
+};

@@ -41,7 +41,7 @@ const REACT_LEAKS: ReadonlyArray<{ re: RegExp; label: string }> = [
  * ARIA role on anything but a native `<input>`.
  */
 const INERT_WIDGETS: ReadonlyArray<{ re: RegExp; label: string }> = [
-	{ re: /data-radix|--radix-/, label: "Radix internals" },
+	{ re: /data-radix|--radix-|\bid="radix-/, label: "Radix internals" },
 	{
 		re: /<(?!input\b)[a-z]+(?:\s+[^\s=>]+(?:="[^"]*")?)*?\s+role="(?:switch|checkbox|slider|radio|radiogroup|combobox|tab|menuitem)"/,
 		label: "an interactive ARIA role with no behavior behind it",
@@ -107,18 +107,25 @@ function stripRendererComments(html: string): string {
 }
 
 /**
- * Write `&` literally inside `class` attributes.
+ * Write class names literally inside `class` attributes.
  *
- * React escapes it as `&amp;`, which the browser decodes, but Tailwind
- * reads the file as text: `[&amp;_svg]:size-4` is a different candidate
- * from `[&_svg]:size-4` and would never be generated. A bare `&` before `_`
- * or `>` is not a character reference, so the markup stays valid HTML.
+ * React escapes `&`, `<`, `>` and `'`, which the browser decodes, but
+ * Tailwind reads the file as text: `[&amp;&gt;svg]:size-4` is a different
+ * candidate from `[&>svg]:size-4` and would never be generated. All four are
+ * valid as they are in a double-quoted attribute; `"` is not and stays
+ * escaped. `&amp;` goes last so an escaped entity is not decoded twice.
  * @param html - Rendered markup
  * @returns The markup with class values unescaped
  */
-function unescapeClassAmpersands(html: string): string {
+function unescapeClassNames(html: string): string {
 	return html.replace(/\sclass="([^"]*)"/g, (attr: string, value: string) =>
-		value.includes("&amp;") ? ` class="${value.replaceAll("&amp;", "&")}"` : attr,
+		value.includes("&")
+			? ` class="${value
+					.replaceAll("&lt;", "<")
+					.replaceAll("&gt;", ">")
+					.replaceAll("&#x27;", "'")
+					.replaceAll("&amp;", "&")}"`
+			: attr,
 	);
 }
 
@@ -205,7 +212,7 @@ export async function renderExample(code: string, scope: RenderScope): Promise<R
 		throw error;
 	}
 
-	const html = unescapeClassAmpersands(stripRendererComments(raw));
+	const html = unescapeClassNames(stripRendererComments(raw));
 	// A closed Dialog or Sheet renders nothing until it is opened, which a
 	// static page never does.
 	if (html.trim() === "") return { kind: "needs-data", reason: "renders nothing until opened" };

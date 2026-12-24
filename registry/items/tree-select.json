@@ -1,0 +1,265 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "tree-select",
+  "displayName": "TreeSelect",
+  "description": "Picks from a hierarchy in a popover: one node, or several with checkboxes where a branch shows whether all, some or none of its children are checked.",
+  "category": "component",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "data",
+      "type": "object",
+      "required": true,
+      "description": "Root nodes: array of { value: string, label: string, children?: TreeSelectNode[], disabled?: boolean }. Values are unique in the whole tree"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Select several nodes with checkboxes. Changes value from a string to a string[]"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Controlled value: string or null, or string[] when multiple. With multiple it holds only nodes without children. A value that is not in data is not shown and not submitted"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "description": "Value on first render when uncontrolled, in the same shape as value"
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the new value: (value: string) => void, or (value: string[]) => void when multiple"
+    },
+    {
+      "name": "leavesOnly",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Single mode only: branches open and close but cannot be selected"
+    },
+    {
+      "name": "formatCount",
+      "type": "function",
+      "required": false,
+      "description": "Multiple mode only. Trigger text for two or more values: (count: number) => string"
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "object",
+      "required": false,
+      "description": "Values of the branches that start open (string[])"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "default": "Select…",
+      "description": "Text on the trigger when nothing is selected"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "required": false,
+      "default": "No options.",
+      "description": "Text shown when there are no nodes"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Each selected value is submitted under it"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the control"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a selection before the form can be submitted"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "description": "Id of the trigger button, to pair with Label htmlFor"
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name, when there is no visible label"
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of the visible element that labels the control"
+    },
+    {
+      "name": "aria-describedby",
+      "type": "string",
+      "required": false,
+      "description": "Id of the element that describes the control"
+    },
+    {
+      "name": "aria-invalid",
+      "type": "boolean",
+      "required": false,
+      "description": "Mark the value as invalid"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional class names on the trigger"
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/tree-select.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { readFieldLabel } from \"../../_shared/field-label.js\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Popover, PopoverContent, PopoverTrigger } from \"../popover/popover.js\";\n\n/** One node of a {@link TreeSelect}. */\nexport interface TreeSelectNode {\n\t/** Value reported when the node is selected. Unique in the whole tree. */\n\tvalue: string;\n\t/** Text shown in the tree and in the trigger. */\n\tlabel: string;\n\t/** Child nodes. */\n\tchildren?: TreeSelectNode[];\n\t/** Make this node, and everything under it, unselectable. */\n\tdisabled?: boolean;\n}\n\ninterface TreeSelectBaseProps {\n\t/** Forwarded ref onto the trigger button. */\n\tref?: React.Ref<HTMLButtonElement>;\n\t/** Root nodes. */\n\tdata: TreeSelectNode[];\n\t/** Values of the branches that start open. Branches holding the selection always open too. */\n\tdefaultExpanded?: string[];\n\t/** Text on the trigger when nothing is selected. */\n\tplaceholder?: string;\n\t/** Text shown when there are no nodes. */\n\temptyText?: string;\n\t/** Form field name. Each selected value is submitted under it. */\n\tname?: string;\n\t/** Disable the control. */\n\tdisabled?: boolean;\n\t/** Require a selection before the surrounding form can be submitted. */\n\trequired?: boolean;\n\t/** Id of the trigger, for `<Label htmlFor>`. */\n\tid?: string;\n\t/** Additional class names on the trigger. */\n\tclassName?: string;\n\t/** Accessible name, when there is no visible label. */\n\t\"aria-label\"?: string;\n\t/** Id of the element that labels the control. */\n\t\"aria-labelledby\"?: string;\n\t/** Id of the element that describes the control. */\n\t\"aria-describedby\"?: string;\n\t/** Mark the value as invalid. */\n\t\"aria-invalid\"?: React.AriaAttributes[\"aria-invalid\"];\n}\n\n/** Props for a {@link TreeSelect} that holds one value. */\nexport interface TreeSelectSingleProps extends TreeSelectBaseProps {\n\t/** Select several nodes with checkboxes. Default `false`. */\n\tmultiple?: false;\n\t/** Controlled selected value, or `null` when nothing is selected. */\n\tvalue?: string | null;\n\t/** Selected value on first render when uncontrolled. */\n\tdefaultValue?: string | null;\n\t/** Called with the value the user picks. */\n\tonValueChange?: (value: string) => void;\n\t/** Only let nodes without children be selected; branches just open and close. */\n\tleavesOnly?: boolean;\n}\n\n/** Props for a {@link TreeSelect} that holds several values. */\nexport interface TreeSelectMultipleProps extends TreeSelectBaseProps {\n\t/** Select several nodes with checkboxes. Checking a branch checks everything under it. */\n\tmultiple: true;\n\t/** Controlled selected values. Only nodes without children: a branch's state is worked out from them. */\n\tvalue?: string[];\n\t/** Selected values on first render when uncontrolled. */\n\tdefaultValue?: string[];\n\t/** Called with the new list of selected values, never including a branch. */\n\tonValueChange?: (value: string[]) => void;\n\t/** Trigger text for two or more selected values. Default: `3 selected`. */\n\tformatCount?: (count: number) => string;\n}\n\n/** Props for {@link TreeSelect}. `multiple` decides whether values are strings or arrays. */\nexport type TreeSelectProps = TreeSelectSingleProps | TreeSelectMultipleProps;\n\ntype CheckState = boolean | \"mixed\";\n\n/** A visible row, with what its ARIA attributes need. */\ninterface TreeRow {\n\tnode: TreeSelectNode;\n\tlevel: number;\n\tposition: number;\n\tsiblings: number;\n\tparent: string | null;\n\t/** True when the node or any ancestor is disabled. */\n\tdisabled: boolean;\n}\n\n/**\n * Turn either value shape into a list; `undefined` means \"not provided\".\n * @returns The values as a list, or `undefined`\n */\nfunction toList(value: string | string[] | null | undefined): string[] | undefined {\n\tif (value === undefined) return undefined;\n\tif (value === null) return [];\n\treturn typeof value === \"string\" ? [value] : value;\n}\n\n/**\n * Whether a node has something to open.\n * @returns True when the node has children\n */\nfunction isBranch(node: TreeSelectNode): boolean {\n\treturn node.children !== undefined && node.children.length > 0;\n}\n\n/**\n * Every row the user can see, in order, given the open branches.\n * @returns The visible rows\n */\nfunction flattenRows(\n\tnodes: TreeSelectNode[],\n\texpanded: ReadonlySet<string>,\n\tlevel = 1,\n\tparent: string | null = null,\n\tparentDisabled = false,\n): TreeRow[] {\n\treturn nodes.flatMap((node, index) => {\n\t\tconst disabled = parentDisabled || node.disabled === true;\n\t\tconst row = { node, level, position: index + 1, siblings: nodes.length, parent, disabled };\n\t\tif (!node.children || !expanded.has(node.value)) return [row];\n\t\treturn [row, ...flattenRows(node.children, expanded, level + 1, node.value, disabled)];\n\t});\n}\n\n/**\n * The nodes without children under a node, itself included.\n * @returns The leaves in tree order\n */\nfunction leavesOf(\n\tnode: TreeSelectNode,\n\tenabledOnly: boolean,\n\tparentDisabled = false,\n): TreeSelectNode[] {\n\tconst disabled = parentDisabled || node.disabled === true;\n\tif (!node.children || !isBranch(node)) return enabledOnly && disabled ? [] : [node];\n\treturn node.children.flatMap((child) => leavesOf(child, enabledOnly, disabled));\n}\n\n/**\n * Whether all, some or none of the leaves under a node are selected.\n * @returns `true`, `false` or `\"mixed\"`\n */\nfunction checkStateOf(node: TreeSelectNode, selected: ReadonlySet<string>): CheckState {\n\tconst leaves = leavesOf(node, false);\n\tconst count = leaves.filter((leaf) => selected.has(leaf.value)).length;\n\tif (count === 0) return false;\n\treturn count === leaves.length ? true : \"mixed\";\n}\n\n/**\n * The nodes from the root down to a value, or `[]` when it is not in the tree.\n * @returns The nodes on the way, root first\n */\nfunction trailTo(nodes: TreeSelectNode[], value: string): TreeSelectNode[] {\n\tfor (const node of nodes) {\n\t\tif (node.value === value) return [node];\n\t\tconst rest = trailTo(node.children ?? [], value);\n\t\tif (rest.length > 0) return [node, ...rest];\n\t}\n\treturn [];\n}\n\n/**\n * The picture of a checkbox. The state itself is on the row's `aria-checked`.\n * @returns A decorative box\n */\nfunction CheckMark({ state }: { state: CheckState }) {\n\treturn (\n\t\t<span\n\t\t\taria-hidden=\"true\"\n\t\t\tclassName={cn(\n\t\t\t\t\"inline-flex size-4 shrink-0 items-center justify-center rounded-sm border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\tstate !== false && \"border-primary bg-primary text-primary-foreground\",\n\t\t\t)}\n\t\t>\n\t\t\t{state === false ? null : (\n\t\t\t\t<svg\n\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\tfill=\"none\"\n\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\tstrokeWidth=\"3\"\n\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\tclassName=\"size-3.5\"\n\t\t\t\t>\n\t\t\t\t\t<path d={state === true ? \"M20 6 9 17l-5-5\" : \"M5 12h14\"} />\n\t\t\t\t</svg>\n\t\t\t)}\n\t\t</span>\n\t);\n}\n\n/**\n * Picks from a hierarchy in a popover: one node, or several with checkboxes\n * where a branch shows whether all, some or none of its children are checked.\n * @example\n * ```tsx\n * <TreeSelect\n *   multiple\n *   aria-label=\"Teams\"\n *   data={[\n *     { value: \"eng\", label: \"Engineering\", children: [{ value: \"web\", label: \"Web\" }] },\n *   ]}\n *   onValueChange={(teams) => save(teams)}\n * />\n * ```\n * @returns A trigger button that opens the tree in a popover.\n */\nexport function TreeSelect(props: TreeSelectProps) {\n\tconst {\n\t\tref,\n\t\tdata,\n\t\tdefaultExpanded,\n\t\tplaceholder = \"Select…\",\n\t\temptyText = \"No options.\",\n\t\tname,\n\t\tdisabled = false,\n\t\trequired = false,\n\t\tid,\n\t\tclassName,\n\t\t\"aria-label\": ariaLabel,\n\t\t\"aria-labelledby\": ariaLabelledBy,\n\t\t\"aria-describedby\": ariaDescribedBy,\n\t\t\"aria-invalid\": ariaInvalid,\n\t} = props;\n\tconst treeId = React.useId();\n\tconst [innerValue, setInnerValue] = React.useState<string[]>(\n\t\t() => toList(props.defaultValue) ?? [],\n\t);\n\tconst [open, setOpen] = React.useState(false);\n\tconst [expanded, setExpanded] = React.useState<ReadonlySet<string>>(\n\t\t() => new Set(defaultExpanded),\n\t);\n\t/** Value of the row that holds focus. */\n\tconst [cursorValue, setCursor] = React.useState<string | null>(null);\n\tconst wrapperRef = React.useRef<HTMLSpanElement>(null);\n\tconst cursorRef = React.useRef<HTMLDivElement>(null);\n\t/** Text of the label tied to the trigger, read when the popover opens. */\n\tconst [fieldLabel, setFieldLabel] = React.useState<string>();\n\tconst typedRef = React.useRef({ text: \"\", at: 0 });\n\n\tconst values = toList(props.value) ?? innerValue;\n\tconst selected = new Set(values);\n\t// Values that are no longer in the tree are not shown, counted or submitted.\n\tconst present = values.filter((value) => trailTo(data, value).length > 0);\n\tconst rows = flattenRows(data, expanded);\n\t// Nodes can arrive or change while the popover is open, so keep one row focusable.\n\tconst cursor = rows.some((row) => row.node.value === cursorValue)\n\t\t? cursorValue\n\t\t: (rows[0]?.node.value ?? null);\n\tconst firstValue = present[0];\n\tconst firstLabel =\n\t\tfirstValue === undefined ? undefined : trailTo(data, firstValue).at(-1)?.label;\n\tconst text =\n\t\tprops.multiple && present.length > 1\n\t\t\t? (props.formatCount?.(present.length) ?? `${present.length} selected`)\n\t\t\t: firstLabel;\n\n\tReact.useEffect(() => {\n\t\tif (open) cursorRef.current?.focus();\n\t}, [open, cursor]);\n\n\t// A form reset does not reach React state, so go back to the default here.\n\tuseFormReset(wrapperRef, () => {\n\t\tsetInnerValue(toList(props.defaultValue) ?? []);\n\t\tsetExpanded(new Set(defaultExpanded));\n\t\tsetOpen(false);\n\t});\n\n\tconst handleOpenChange = (next: boolean) => {\n\t\tif (next) {\n\t\t\tconst trails = present.map((value) => trailTo(data, value));\n\t\t\tconst ancestors = trails.flatMap((trail) => trail.slice(0, -1).map((node) => node.value));\n\t\t\tsetExpanded((current) => new Set([...current, ...ancestors]));\n\t\t\tsetCursor(trails[0]?.at(-1)?.value ?? data[0]?.value ?? null);\n\t\t\tsetFieldLabel(readFieldLabel(wrapperRef.current?.querySelector(\"button\")));\n\t\t}\n\t\tsetOpen(next);\n\t};\n\n\tconst setBranchOpen = (value: string, isOpen: boolean) => {\n\t\tconst next = new Set(expanded);\n\t\tif (isOpen) next.add(value);\n\t\telse next.delete(value);\n\t\tsetExpanded(next);\n\t};\n\n\tconst activate = (row: TreeRow) => {\n\t\tconst { node } = row;\n\t\tif (props.multiple) {\n\t\t\tif (row.disabled) return;\n\t\t\t// Disabled leaves keep their state, so they do not count as \"still to check\".\n\t\t\tconst leaves = leavesOf(node, true).map((leaf) => leaf.value);\n\t\t\tif (leaves.length === 0) return;\n\t\t\tconst next = leaves.every((leaf) => selected.has(leaf))\n\t\t\t\t? values.filter((value) => !leaves.includes(value))\n\t\t\t\t: [...values, ...leaves.filter((leaf) => !selected.has(leaf))];\n\t\t\tsetInnerValue(next);\n\t\t\tprops.onValueChange?.(next);\n\t\t\treturn;\n\t\t}\n\t\tif (props.leavesOnly && isBranch(node)) {\n\t\t\tsetBranchOpen(node.value, !expanded.has(node.value));\n\t\t\treturn;\n\t\t}\n\t\tif (row.disabled) return;\n\t\tsetInnerValue([node.value]);\n\t\tprops.onValueChange?.(node.value);\n\t\tsetOpen(false);\n\t};\n\n\tconst handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n\t\tconst index = rows.findIndex((row) => row.node.value === cursor);\n\t\tconst row = rows[index];\n\t\tif (!row) return;\n\t\tconst branch = isBranch(row.node);\n\t\tconst isOpen = expanded.has(row.node.value);\n\t\tconst focusRow = (target: TreeRow | undefined) => {\n\t\t\tif (target) setCursor(target.node.value);\n\t\t};\n\t\tconst rtl = getComputedStyle(event.currentTarget).direction === \"rtl\";\n\n\t\tswitch (event.key) {\n\t\t\tcase \"ArrowDown\":\n\t\t\t\tfocusRow(rows[index + 1]);\n\t\t\t\tbreak;\n\t\t\tcase \"ArrowUp\":\n\t\t\t\tfocusRow(rows[index - 1]);\n\t\t\t\tbreak;\n\t\t\tcase \"Home\":\n\t\t\t\tfocusRow(rows[0]);\n\t\t\t\tbreak;\n\t\t\tcase \"End\":\n\t\t\t\tfocusRow(rows.at(-1));\n\t\t\t\tbreak;\n\t\t\tcase rtl ? \"ArrowLeft\" : \"ArrowRight\":\n\t\t\t\tif (branch && !isOpen) setBranchOpen(row.node.value, true);\n\t\t\t\telse if (branch) focusRow(rows[index + 1]);\n\t\t\t\tbreak;\n\t\t\tcase rtl ? \"ArrowRight\" : \"ArrowLeft\":\n\t\t\t\tif (branch && isOpen) setBranchOpen(row.node.value, false);\n\t\t\t\telse if (row.parent !== null) setCursor(row.parent);\n\t\t\t\tbreak;\n\t\t\tcase \"Enter\":\n\t\t\tcase \" \":\n\t\t\t\tactivate(row);\n\t\t\t\tbreak;\n\t\t\tdefault: {\n\t\t\t\tif (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;\n\t\t\t\t// Letters typed within half a second build one search text.\n\t\t\t\tconst typed = typedRef.current;\n\t\t\t\ttyped.text = event.timeStamp - typed.at < 500 ? typed.text + event.key : event.key;\n\t\t\t\ttyped.at = event.timeStamp;\n\t\t\t\tconst query = typed.text.toLowerCase();\n\t\t\t\t// A single letter moves on from the current row; more letters may stay on it.\n\t\t\t\tconst from = query.length === 1 ? index + 1 : index;\n\t\t\t\tconst ordered = [...rows.slice(from), ...rows.slice(0, from)];\n\t\t\t\tfocusRow(ordered.find((item) => item.node.label.toLowerCase().startsWith(query)));\n\t\t\t}\n\t\t}\n\t\tevent.preventDefault();\n\t};\n\n\tconst popupLabel = ariaLabel ?? (ariaLabelledBy ? undefined : (fieldLabel ?? placeholder));\n\n\treturn (\n\t\t<span ref={wrapperRef} className=\"relative inline-flex\">\n\t\t\t<Popover open={open} onOpenChange={handleOpenChange}>\n\t\t\t\t<PopoverTrigger asChild>\n\t\t\t\t\t<button\n\t\t\t\t\t\tref={ref}\n\t\t\t\t\t\tid={id}\n\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\trole=\"combobox\"\n\t\t\t\t\t\taria-haspopup=\"tree\"\n\t\t\t\t\t\taria-expanded={open}\n\t\t\t\t\t\taria-controls={open ? treeId : undefined}\n\t\t\t\t\t\taria-label={ariaLabel}\n\t\t\t\t\t\taria-labelledby={ariaLabelledBy}\n\t\t\t\t\t\taria-describedby={ariaDescribedBy}\n\t\t\t\t\t\taria-invalid={ariaInvalid}\n\t\t\t\t\t\taria-required={required || undefined}\n\t\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\t\tonKeyDown={(event) => {\n\t\t\t\t\t\t\tif (event.key !== \"ArrowDown\" && event.key !== \"ArrowUp\") return;\n\t\t\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\t\t\thandleOpenChange(true);\n\t\t\t\t\t\t}}\n\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\"inline-flex h-[var(--control-height-md,2.5rem)] w-64 items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive\",\n\t\t\t\t\t\t\ttext === undefined && \"text-muted-foreground\",\n\t\t\t\t\t\t\tclassName,\n\t\t\t\t\t\t)}\n\t\t\t\t\t>\n\t\t\t\t\t\t<span className=\"truncate\">{text ?? placeholder}</span>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\t\t\tclassName=\"size-4 shrink-0 opacity-60\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<polyline points=\"6 9 12 15 18 9\" />\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t</button>\n\t\t\t\t</PopoverTrigger>\n\t\t\t\t<PopoverContent\n\t\t\t\t\talign=\"start\"\n\t\t\t\t\tclassName=\"w-auto min-w-64 max-w-[calc(100vw-2rem)] p-0\"\n\t\t\t\t\taria-label={popupLabel}\n\t\t\t\t\taria-labelledby={ariaLabelledBy}\n\t\t\t\t\tonOpenAutoFocus={(event) => {\n\t\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\t\tcursorRef.current?.focus();\n\t\t\t\t\t}}\n\t\t\t\t>\n\t\t\t\t\t{rows.length === 0 ? (\n\t\t\t\t\t\t// Takes the focus the tree would have, so that the text is read out.\n\t\t\t\t\t\t<div\n\t\t\t\t\t\t\tid={treeId}\n\t\t\t\t\t\t\tref={cursorRef}\n\t\t\t\t\t\t\ttabIndex={-1}\n\t\t\t\t\t\t\tclassName=\"p-[var(--space-4,1rem)] text-sm text-muted-foreground outline-none\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{emptyText}\n\t\t\t\t\t\t</div>\n\t\t\t\t\t) : (\n\t\t\t\t\t\t<div\n\t\t\t\t\t\t\tid={treeId}\n\t\t\t\t\t\t\trole=\"tree\"\n\t\t\t\t\t\t\taria-label={popupLabel}\n\t\t\t\t\t\t\taria-labelledby={ariaLabelledBy}\n\t\t\t\t\t\t\taria-multiselectable={props.multiple || undefined}\n\t\t\t\t\t\t\tclassName=\"max-h-72 overflow-y-auto p-[var(--space-1,0.25rem)]\"\n\t\t\t\t\t\t\tonKeyDown={handleKeyDown}\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{rows.map((row) => {\n\t\t\t\t\t\t\t\tconst { node } = row;\n\t\t\t\t\t\t\t\tconst branch = isBranch(node);\n\t\t\t\t\t\t\t\tconst isOpen = expanded.has(node.value);\n\t\t\t\t\t\t\t\tconst isCursor = cursor === node.value;\n\t\t\t\t\t\t\t\tconst isSelected = !props.multiple && selected.has(node.value);\n\t\t\t\t\t\t\t\tconst checkState = props.multiple ? checkStateOf(node, selected) : undefined;\n\t\t\t\t\t\t\t\treturn (\n\t\t\t\t\t\t\t\t\t<div\n\t\t\t\t\t\t\t\t\t\tkey={node.value}\n\t\t\t\t\t\t\t\t\t\tref={isCursor ? cursorRef : undefined}\n\t\t\t\t\t\t\t\t\t\trole=\"treeitem\"\n\t\t\t\t\t\t\t\t\t\ttabIndex={isCursor ? 0 : -1}\n\t\t\t\t\t\t\t\t\t\taria-level={row.level}\n\t\t\t\t\t\t\t\t\t\taria-posinset={row.position}\n\t\t\t\t\t\t\t\t\t\taria-setsize={row.siblings}\n\t\t\t\t\t\t\t\t\t\taria-expanded={branch ? isOpen : undefined}\n\t\t\t\t\t\t\t\t\t\taria-checked={checkState}\n\t\t\t\t\t\t\t\t\t\taria-selected={props.multiple ? undefined : isSelected}\n\t\t\t\t\t\t\t\t\t\taria-disabled={row.disabled || undefined}\n\t\t\t\t\t\t\t\t\t\tonClick={() => {\n\t\t\t\t\t\t\t\t\t\t\tsetCursor(node.value);\n\t\t\t\t\t\t\t\t\t\t\tactivate(row);\n\t\t\t\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t\t\t\t\tstyle={{ paddingInlineStart: `${(row.level - 1) * 1.25 + 0.25}rem` }}\n\t\t\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\t\t\t\"flex min-h-8 cursor-pointer select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm py-1 pe-[var(--space-2,0.5rem)] text-sm outline-none\",\n\t\t\t\t\t\t\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\t\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\",\n\t\t\t\t\t\t\t\t\t\t\tisSelected && \"bg-accent font-medium text-accent-foreground\",\n\t\t\t\t\t\t\t\t\t\t\trow.disabled && \"cursor-not-allowed opacity-50 hover:bg-transparent\",\n\t\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t<span\n\t\t\t\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t\t\t\t\tdata-slot=\"toggle\"\n\t\t\t\t\t\t\t\t\t\t\tclassName=\"inline-flex size-6 shrink-0 items-center justify-center\"\n\t\t\t\t\t\t\t\t\t\t\tonClick={(event) => {\n\t\t\t\t\t\t\t\t\t\t\t\tif (!branch) return;\n\t\t\t\t\t\t\t\t\t\t\t\tevent.stopPropagation();\n\t\t\t\t\t\t\t\t\t\t\t\tsetCursor(node.value);\n\t\t\t\t\t\t\t\t\t\t\t\tsetBranchOpen(node.value, !isOpen);\n\t\t\t\t\t\t\t\t\t\t\t}}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t{branch ? (\n\t\t\t\t\t\t\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\t\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\"size-4 transition-transform duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tisOpen ? \"rotate-90\" : \"rtl:rotate-180\",\n\t\t\t\t\t\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t\t\t<polyline points=\"9 6 15 12 9 18\" />\n\t\t\t\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t\t\t\t{checkState === undefined ? null : <CheckMark state={checkState} />}\n\t\t\t\t\t\t\t\t\t\t<span className=\"flex-1 truncate\">{node.label}</span>\n\t\t\t\t\t\t\t\t\t\t{isSelected ? (\n\t\t\t\t\t\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\t\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\t\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\t\t\t\t\t\t\t\tclassName=\"size-4 shrink-0\"\n\t\t\t\t\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t\t<polyline points=\"20 6 9 17 4 12\" />\n\t\t\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t);\n\t\t\t\t\t\t\t})}\n\t\t\t\t\t\t</div>\n\t\t\t\t\t)}\n\t\t\t\t</PopoverContent>\n\t\t\t</Popover>\n\t\t\t{name\n\t\t\t\t? present.map((value) => (\n\t\t\t\t\t\t<input key={value} type=\"hidden\" name={name} value={value} disabled={disabled} />\n\t\t\t\t\t))\n\t\t\t\t: null}\n\t\t\t{required && !disabled ? (\n\t\t\t\t// Gives the browser something to validate; focus goes on to the trigger.\n\t\t\t\t<input\n\t\t\t\t\trequired\n\t\t\t\t\ttabIndex={-1}\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\tvalue={present.join(\",\")}\n\t\t\t\t\tonChange={() => {}}\n\t\t\t\t\tonFocus={(event) => {\n\t\t\t\t\t\tevent.currentTarget.parentElement?.querySelector(\"button\")?.focus();\n\t\t\t\t\t}}\n\t\t\t\t\tclassName=\"pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px w-full opacity-0\"\n\t\t\t\t/>\n\t\t\t) : null}\n\t\t</span>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/field-label.tsx",
+      "content": "/**\n * Text of the `<label>` elements of a control. A popup is another element, so a\n * label tied to its trigger with `htmlFor` does not name it.\n * @param control - The labelled control\n * @returns The text, without the text of the control itself when a label wraps\n *   it; undefined without a label\n * @internal\n */\nexport function readFieldLabel(control: HTMLButtonElement | null | undefined): string | undefined {\n\tconst own = control?.textContent ?? \"\";\n\tconst texts = Array.from(control?.labels ?? [], (label) => {\n\t\tconst text = label.textContent ?? \"\";\n\t\treturn (label.contains(control ?? null) ? text.replace(own, \"\") : text).trim();\n\t});\n\treturn texts.join(\" \").trim() || undefined;\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/popover.tsx",
+      "content": "\"use client\";\n\nimport * as PopoverPrimitive from \"@radix-ui/react-popover\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Root container for a popover. */\nconst Popover = PopoverPrimitive.Root;\n\n/** The element that anchors and opens the popover. */\nconst PopoverTrigger = PopoverPrimitive.Trigger;\n\n/** Helper to explicitly anchor the popover to a different element. */\nconst PopoverAnchor = PopoverPrimitive.Anchor;\n\n/** The floating popover content panel. */\nconst PopoverContent = React.forwardRef<\n\tReact.ComponentRef<typeof PopoverPrimitive.Content>,\n\tReact.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>\n>(({ className, align = \"center\", sideOffset = 4, ...props }, ref) => (\n\t<PopoverPrimitive.Portal>\n\t\t<PopoverPrimitive.Content\n\t\t\tref={ref}\n\t\t\talign={align}\n\t\t\tsideOffset={sideOffset}\n\t\t\tclassName={cn(\n\t\t\t\t\"z-50 w-72 rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-md outline-none\",\n\t\t\t\t\"data-[state=open]:animate-in data-[state=closed]:animate-out\",\n\t\t\t\t\"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\",\n\t\t\t\t\"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95\",\n\t\t\t\t\"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t</PopoverPrimitive.Portal>\n));\nPopoverContent.displayName = \"PopoverContent\";\n\nexport { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "components/popover/popover",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "input",
+    "popover",
+    "popover-foreground",
+    "accent",
+    "accent-foreground",
+    "primary",
+    "primary-foreground",
+    "muted-foreground",
+    "ring",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Several teams",
+      "description": "Checkboxes with a partly checked branch",
+      "code": "<TreeSelect\n  multiple\n  aria-label=\"Teams\"\n  defaultValue={[\"web\"]}\n  defaultExpanded={[\"eng\"]}\n  data={[\n    {\n      value: \"eng\",\n      label: \"Engineering\",\n      children: [\n        { value: \"web\", label: \"Web\" },\n        { value: \"infra\", label: \"Infrastructure\" },\n      ],\n    },\n    { value: \"legal\", label: \"Legal\" },\n  ]}\n/>",
+      "composition": [
+        "form",
+        "multi-select",
+        "hierarchy"
+      ]
+    },
+    {
+      "title": "One folder",
+      "description": "Single choice, required in a form",
+      "code": "<TreeSelect\n  name=\"folder\"\n  required\n  aria-label=\"Move to folder\"\n  placeholder=\"Choose a folder\"\n  data={[\n    { value: \"docs\", label: \"Documents\", children: [{ value: \"invoices\", label: \"Invoices\" }] },\n    { value: \"photos\", label: \"Photos\" },\n  ]}\n/>",
+      "composition": [
+        "form",
+        "tree",
+        "picker"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to pick from a hierarchy when the user should see the structure and open several branches at once: teams, folders, categories, permissions. With multiple, checking a branch checks everything under it.",
+    "whenNotToUse": "Don't use for a path the user walks level by level (use Cascader). Don't use for flat options (use Select or MultiCombobox). Don't use to always show the tree on the page (use Tree).",
+    "commonMistakes": [
+      "Putting branch values in value with multiple: a branch is never in the list, its state comes from its children",
+      "Repeating a value in two places of the tree: values must be unique in the whole tree",
+      "Expecting a branch to be fully checked while it holds a disabled, unchecked child",
+      "Leaving out a Label or aria-label: the trigger text is the value, not the name"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using TreeSelect for two flat groups of options",
+        "insteadUse": "select",
+        "why": "A tree adds open and close steps. Select shows grouped options at once."
+      },
+      {
+        "mistake": "Using TreeSelect to browse files on the page",
+        "insteadUse": "file-tree",
+        "why": "A popover closes and hides the structure. FileTree stays visible and has file icons."
+      }
+    ],
+    "relatedComponents": [
+      "tree",
+      "cascader",
+      "multi-combobox",
+      "select",
+      "checkbox-group"
+    ],
+    "accessibilityNotes": "The trigger has role=\"combobox\" with aria-haspopup=\"tree\" and opens with Enter, Space or an arrow key. The popup takes the name of the trigger, also from a label with htmlFor. Rows are role=\"treeitem\" with aria-level, aria-expanded, and aria-selected, or aria-checked with \"mixed\" when multiple. Up and down move, right opens a branch or enters it, left closes it or goes to the parent, Home, End and typed letters jump, Enter and Space select, and Escape closes and returns focus. Disabled nodes can be focused but not selected.",
+    "tokenBudget": 5945
+  },
+  "tags": [
+    "tree",
+    "select",
+    "hierarchy",
+    "multi-select",
+    "checkbox",
+    "nested",
+    "form"
+  ]
+}

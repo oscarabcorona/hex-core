@@ -1,0 +1,312 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "copy-button",
+  "displayName": "Copy Button",
+  "description": "Button that copies text to the clipboard, swaps its icon to confirm, and announces the result. Handles a refused or missing clipboard.",
+  "category": "primitive",
+  "subcategory": "actions",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "Text written to the clipboard"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "default": "Copy",
+      "description": "Accessible name while the button is icon-only; ignored when children are set"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Visible text beside the icon"
+    },
+    {
+      "name": "copiedMessage",
+      "type": "string",
+      "required": false,
+      "default": "Copied to clipboard",
+      "description": "Announcement after a successful copy"
+    },
+    {
+      "name": "errorMessage",
+      "type": "string",
+      "required": false,
+      "default": "Copy failed",
+      "description": "Announcement after a failed copy"
+    },
+    {
+      "name": "resetDelay",
+      "type": "number",
+      "required": false,
+      "default": 2000,
+      "description": "Milliseconds the copied or failed state stays visible"
+    },
+    {
+      "name": "onCopied",
+      "type": "function",
+      "required": false,
+      "description": "Called after the text reaches the clipboard: (value: string) => void"
+    },
+    {
+      "name": "onCopyError",
+      "type": "function",
+      "required": false,
+      "description": "Called when the copy fails: (error: unknown) => void"
+    },
+    {
+      "name": "variant",
+      "type": "enum",
+      "required": false,
+      "default": "ghost",
+      "description": "Visual style, shared with Button",
+      "enumValues": [
+        "default",
+        "destructive",
+        "outline",
+        "secondary",
+        "ghost",
+        "link"
+      ]
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "required": false,
+      "description": "Size, shared with Button. Defaults to icon without children and default with them",
+      "enumValues": [
+        "default",
+        "sm",
+        "lg",
+        "icon"
+      ]
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Prevents copying"
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the root element"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra classes, merged with the defaults"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Visual style, shared with Button",
+      "values": [
+        {
+          "value": "default",
+          "description": "Filled primary",
+          "useWhen": "copying is the main action on the surface"
+        },
+        {
+          "value": "destructive",
+          "description": "Filled destructive",
+          "useWhen": "almost never; only when the surrounding control row is destructive"
+        },
+        {
+          "value": "outline",
+          "description": "Bordered",
+          "useWhen": "the button has text and stands beside other bordered controls"
+        },
+        {
+          "value": "secondary",
+          "description": "Muted fill",
+          "useWhen": "copying is a secondary action next to a primary button"
+        },
+        {
+          "value": "ghost",
+          "description": "No fill until hover",
+          "useWhen": "an icon sits inside a field, code line or table row"
+        },
+        {
+          "value": "link",
+          "description": "Text only",
+          "useWhen": "the copy action belongs in a line of prose"
+        }
+      ],
+      "default": "ghost"
+    },
+    {
+      "name": "size",
+      "description": "Size, shared with Button",
+      "values": [
+        {
+          "value": "default",
+          "description": "Standard height with padding",
+          "useWhen": "the button has text in a normal form or toolbar"
+        },
+        {
+          "value": "sm",
+          "description": "Compact height",
+          "useWhen": "the button sits in a dense row or card footer"
+        },
+        {
+          "value": "lg",
+          "description": "Tall",
+          "useWhen": "the button stands alone as a call to action"
+        },
+        {
+          "value": "icon",
+          "description": "Square",
+          "useWhen": "the button shows only the icon"
+        }
+      ],
+      "default": "icon"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "Visible text beside the icon",
+      "required": false,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/copy-button.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Button, type ButtonProps } from \"../button/button.js\";\n\n/** Outcome of the most recent copy, `idle` before the first one and after the reset delay. */\nexport type CopyButtonState = \"idle\" | \"copied\" | \"error\";\n\n/** Props for {@link CopyButton}. */\nexport interface CopyButtonProps\n\textends Omit<ButtonProps, \"value\" | \"asChild\" | \"loading\" | \"onCopy\" | \"ref\"> {\n\t/** Forwarded ref onto the button element. */\n\tref?: React.Ref<HTMLButtonElement>;\n\t/** Text written to the clipboard. */\n\tvalue: string;\n\t/** Accessible name while the button shows only an icon. Ignored when `children` is set. */\n\tlabel?: string;\n\t/** Message announced to screen readers after a successful copy. */\n\tcopiedMessage?: string;\n\t/** Message announced to screen readers when the browser refuses the copy. */\n\terrorMessage?: string;\n\t/** Milliseconds the copied or failed state stays visible. */\n\tresetDelay?: number;\n\t/** Called with the text after it reaches the clipboard. */\n\tonCopied?: (value: string) => void;\n\t/** Called with the reason when the copy fails, for example on a page not served over HTTPS. */\n\tonCopyError?: (error: unknown) => void;\n\t/** Visible text beside the icon. Without it the button is icon-only. */\n\tchildren?: React.ReactNode;\n}\n\ninterface CopyResult {\n\tstate: CopyButtonState;\n\t/** Counts attempts, so a repeated copy re-announces and restarts the timer. */\n\tattempt: number;\n}\n\nconst GLYPHS = {\n\tidle: (\n\t\t<>\n\t\t\t<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\" />\n\t\t\t<path d=\"M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4\" />\n\t\t</>\n\t),\n\tcopied: <path d=\"m5 12.5 4.5 4.5L19 7.5\" />,\n\terror: (\n\t\t<>\n\t\t\t<circle cx=\"12\" cy=\"12\" r=\"9\" />\n\t\t\t<path d=\"M12 7.5v5M12 16v.01\" />\n\t\t</>\n\t),\n} as const;\n\n/**\n * Button that copies a string and confirms the result with an icon change and\n * a screen-reader announcement. The accessible name stays constant, so voice\n * control and focus are not disturbed by the state change.\n * @example\n * ```tsx\n * <CopyButton value=\"pnpm add @hex-core/components\" label=\"Copy install command\" />\n * ```\n * @returns The button followed by a visually hidden live region.\n */\nfunction CopyButton({\n\tvalue,\n\tlabel = \"Copy\",\n\tcopiedMessage = \"Copied to clipboard\",\n\terrorMessage = \"Copy failed\",\n\tresetDelay = 2000,\n\tonCopied,\n\tonCopyError,\n\tonClick,\n\tchildren,\n\tclassName,\n\tvariant = \"ghost\",\n\tsize,\n\tref,\n\t...props\n}: CopyButtonProps) {\n\tconst [result, setResult] = React.useState<CopyResult>({ state: \"idle\", attempt: 0 });\n\tconst attemptRef = React.useRef(0);\n\n\tReact.useEffect(() => {\n\t\tif (result.state === \"idle\") return;\n\t\tconst timer = setTimeout(\n\t\t\t() => setResult((current) => ({ ...current, state: \"idle\" })),\n\t\t\tresetDelay,\n\t\t);\n\t\treturn () => clearTimeout(timer);\n\t}, [result, resetDelay]);\n\n\t/**\n\t * Copy the value, ignoring the outcome if a newer click has started since.\n\t * @param event - The click, which a consumer handler may cancel\n\t */\n\tasync function handleClick(event: React.MouseEvent<HTMLButtonElement>): Promise<void> {\n\t\tonClick?.(event);\n\t\tif (event.defaultPrevented) return;\n\t\tattemptRef.current += 1;\n\t\tconst attempt = attemptRef.current;\n\t\tlet failure: { error: unknown } | null = null;\n\t\ttry {\n\t\t\t// `navigator.clipboard` is missing on insecure origins; the resulting\n\t\t\t// TypeError is a copy failure like any other.\n\t\t\tawait navigator.clipboard.writeText(value);\n\t\t} catch (error) {\n\t\t\tfailure = { error };\n\t\t}\n\t\tif (attempt === attemptRef.current) {\n\t\t\tsetResult({ state: failure ? \"error\" : \"copied\", attempt });\n\t\t}\n\t\tif (failure) onCopyError?.(failure.error);\n\t\telse onCopied?.(value);\n\t}\n\n\tconst hasText = children !== undefined && children !== null && children !== false;\n\n\treturn (\n\t\t<>\n\t\t\t<Button\n\t\t\t\tref={ref}\n\t\t\t\ttype=\"button\"\n\t\t\t\tvariant={variant}\n\t\t\t\tsize={size ?? (hasText ? \"default\" : \"icon\")}\n\t\t\t\taria-label={hasText ? undefined : label}\n\t\t\t\tdata-state={result.state}\n\t\t\t\tclassName={cn(\"motion-reduce:transition-none\", className)}\n\t\t\t\t{...props}\n\t\t\t\tonClick={handleClick}\n\t\t\t>\n\t\t\t\t<svg\n\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\tfill=\"none\"\n\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t>\n\t\t\t\t\t{GLYPHS[result.state]}\n\t\t\t\t</svg>\n\t\t\t\t{children}\n\t\t\t</Button>\n\t\t\t<span role=\"status\" className=\"sr-only\">\n\t\t\t\t{result.state === \"idle\" ? null : (\n\t\t\t\t\t<span key={result.attempt}>\n\t\t\t\t\t\t{result.state === \"copied\" ? copiedMessage : errorMessage}\n\t\t\t\t\t</span>\n\t\t\t\t)}\n\t\t\t</span>\n\t\t</>\n\t);\n}\n\nexport { CopyButton };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "content": "\"use client\";\n\nimport { Slot } from \"@radix-ui/react-slot\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\nimport { type ButtonVariantsProps, buttonVariants } from \"./button-variants.js\";\n\nexport interface ButtonProps\n\textends React.ButtonHTMLAttributes<HTMLButtonElement>,\n\t\tButtonVariantsProps {\n\tasChild?: boolean;\n\tloading?: boolean;\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n\t(\n\t\t{ className, variant, size, asChild = false, loading = false, children, disabled, ...props },\n\t\tref,\n\t) => {\n\t\tconst Comp = asChild ? Slot : \"button\";\n\t\treturn (\n\t\t\t<Comp\n\t\t\t\tclassName={cn(buttonVariants({ variant, size, className }))}\n\t\t\t\tref={ref}\n\t\t\t\tdisabled={disabled || loading}\n\t\t\t\taria-busy={loading || undefined}\n\t\t\t\t{...props}\n\t\t\t>\n\t\t\t\t{loading ? (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\tclassName=\"animate-spin h-4 w-4\"\n\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<circle\n\t\t\t\t\t\t\t\tclassName=\"opacity-25\"\n\t\t\t\t\t\t\t\tcx=\"12\"\n\t\t\t\t\t\t\t\tcy=\"12\"\n\t\t\t\t\t\t\t\tr=\"10\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"4\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t<path\n\t\t\t\t\t\t\t\tclassName=\"opacity-75\"\n\t\t\t\t\t\t\t\tfill=\"currentColor\"\n\t\t\t\t\t\t\t\td=\"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\"\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t{children}\n\t\t\t\t\t</>\n\t\t\t\t) : (\n\t\t\t\t\tchildren\n\t\t\t\t)}\n\t\t\t</Comp>\n\t\t);\n\t},\n);\nButton.displayName = \"Button\";\n\nexport { Button, buttonVariants };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/button-variants.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\n\n/**\n * CVA variants for the Button component.\n *\n * Lives in its own module so RSC-safe consumers (`Pagination`, future\n * link-styled buttons in static layouts) can import variants without\n * pulling in the full `Button` runtime — `Button` itself is client-only\n * because of `Slot` + `forwardRef` + the loading spinner. Splitting the\n * variants out keeps `dist/pagination.js` free of `@radix-ui/react-slot`.\n */\nexport const buttonVariants = cva(\n\t[\n\t\t\"inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium\",\n\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\"disabled:pointer-events-none disabled:opacity-50\",\n\t\t\"active:scale-[0.98]\",\n\t\t\"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n\t].join(\" \"),\n\t{\n\t\tvariants: {\n\t\t\tvariant: {\n\t\t\t\tdefault: [\n\t\t\t\t\t\"bg-primary text-primary-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-primary/20\",\n\t\t\t\t\t\"hover:bg-primary/90 hover:shadow-md hover:shadow-primary/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tdestructive: [\n\t\t\t\t\t\"bg-destructive text-destructive-foreground\",\n\t\t\t\t\t\"shadow-sm shadow-destructive/20\",\n\t\t\t\t\t\"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25\",\n\t\t\t\t].join(\" \"),\n\t\t\t\toutline: [\n\t\t\t\t\t\"border border-input bg-background\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tsecondary: [\n\t\t\t\t\t\"bg-secondary text-secondary-foreground\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.08]\",\n\t\t\t\t\t\"hover:bg-secondary/80 hover:shadow-md hover:inset-ring-foreground/15\",\n\t\t\t\t].join(\" \"),\n\t\t\t\tghost: \"hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\tlink: \"text-primary underline-offset-4 hover:underline\",\n\t\t\t},\n\t\t\tsize: {\n\t\t\t\tdefault:\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)]\",\n\t\t\t\tsm: \"h-[var(--control-height-sm,2.25rem)] rounded-md px-[var(--space-3,0.75rem)]\",\n\t\t\t\tlg: \"h-[var(--control-height-lg,2.75rem)] rounded-md px-[var(--space-8,2rem)] text-base\",\n\t\t\t\ticon: \"h-[var(--control-height-md,2.5rem)] w-[var(--control-height-md,2.5rem)]\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: {\n\t\t\tvariant: \"default\",\n\t\t\tsize: \"default\",\n\t\t},\n\t},\n);\n\nexport type ButtonVariantsProps = VariantProps<typeof buttonVariants>;\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils",
+      "primitives/button/button"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "foreground",
+    "accent",
+    "accent-foreground",
+    "ring",
+    "primary",
+    "input",
+    "background"
+  ],
+  "examples": [
+    {
+      "title": "Copy a command",
+      "description": "Icon-only button beside a command",
+      "code": "<div className=\"flex items-center gap-2 rounded-md border px-3\">\n  <code className=\"text-sm\">npm install zod</code>\n  <CopyButton value=\"npm install zod\" label=\"Copy install command\" />\n</div>",
+      "composition": [
+        "code",
+        "icon-only"
+      ]
+    },
+    {
+      "title": "Copy a link with text",
+      "description": "Labeled button for a share panel",
+      "code": "<CopyButton value=\"https://example.com/invite/7f3a\" variant=\"outline\">\n  Copy invite link\n</CopyButton>",
+      "composition": [
+        "share",
+        "form-action"
+      ]
+    },
+    {
+      "title": "Offer a fallback when copying fails",
+      "description": "Selects the field so the person can copy by hand",
+      "code": "<CopyButton\n  value={apiKey}\n  label=\"Copy API key\"\n  onCopyError={() => keyInputRef.current?.select()}\n/>",
+      "composition": [
+        "form",
+        "error-handling"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to copy one known string: an install command, an API key, an invite link, an invoice number.",
+    "whenNotToUse": "Don't use inside a code sample; CodeBlock has its own copy button. Don't use to open the system share sheet; use a Button that calls the Web Share API.",
+    "commonMistakes": [
+      "Leaving label as 'Copy' when a page has several copy buttons; name what each one copies",
+      "Adding a toast for the same event; the button already shows and announces the result",
+      "Expecting it to work on an insecure origin; browsers only expose the clipboard over HTTPS and localhost",
+      "Passing an object as value; format it to a string first"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Placing a CopyButton over a code sample",
+        "insteadUse": "code-block",
+        "why": "CodeBlock already copies its source, so the page would have two buttons for one job."
+      },
+      {
+        "mistake": "Using the copied state as an on and off switch",
+        "insteadUse": "toggle",
+        "why": "The state clears itself after a delay. Toggle keeps a pressed state and announces it."
+      }
+    ],
+    "relatedComponents": [
+      "button",
+      "code-block",
+      "sonner",
+      "input"
+    ],
+    "accessibilityNotes": "The accessible name never changes, so focus and voice control stay stable. The result goes to a polite live region beside the button, and copying twice announces twice. Success and failure use different icons, not only color.",
+    "tokenBudget": 2486
+  },
+  "tags": [
+    "copy",
+    "clipboard",
+    "button",
+    "share",
+    "code"
+  ]
+}

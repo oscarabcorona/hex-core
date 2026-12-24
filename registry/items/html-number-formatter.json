@@ -1,0 +1,118 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-number-formatter",
+  "displayName": "Number Formatter",
+  "description": "Formats a number for a locale as plain, currency, percent, compact, unit or bytes, with the same text on the server and in the browser.",
+  "category": "primitive",
+  "subcategory": "data-display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "format",
+      "description": "How the value is presented.",
+      "values": [
+        {
+          "value": "number",
+          "description": "Grouped digits, such as 12,480.",
+          "useWhen": "counts and quantities"
+        },
+        {
+          "value": "currency",
+          "description": "Symbol and the currency's decimals, such as $19.00.",
+          "useWhen": "prices, totals and balances"
+        },
+        {
+          "value": "percent",
+          "description": "A fraction times 100, such as 25%.",
+          "useWhen": "shares and rates stored as fractions"
+        },
+        {
+          "value": "compact",
+          "description": "Shortened, such as 1.2M.",
+          "useWhen": "tight space where the exact figure does not matter"
+        },
+        {
+          "value": "unit",
+          "description": "With a measurement unit, such as 12 km.",
+          "useWhen": "distance, weight, speed or duration"
+        },
+        {
+          "value": "bytes",
+          "description": "Scaled size, such as 1.5 MB.",
+          "useWhen": "file sizes and storage"
+        }
+      ],
+      "default": "number"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/number-formatter.html",
+      "content": "<!-- Example: Price in euros | German separators and symbol position -->\n<data value=\"1249.5\" class=\"tabular-nums\">1.249,50 €</data>\n\n<!-- Example: File size | Bytes scaled to a readable unit -->\n<data value=\"1536000\" class=\"tabular-nums\">1.5 MB</data>\n\n<!-- Example: Signed change | A percentage with its sign, one decimal kept -->\n<data value=\"0.0834\" class=\"tabular-nums\">+8.3%</data>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [],
+  "examples": [
+    {
+      "title": "Price in euros",
+      "description": "German separators and symbol position",
+      "code": "<data value=\"1249.5\" class=\"tabular-nums\">1.249,50 €</data>"
+    },
+    {
+      "title": "File size",
+      "description": "Bytes scaled to a readable unit",
+      "code": "<data value=\"1536000\" class=\"tabular-nums\">1.5 MB</data>"
+    },
+    {
+      "title": "Signed change",
+      "description": "A percentage with its sign, one decimal kept",
+      "code": "<data value=\"0.0834\" class=\"tabular-nums\">+8.3%</data>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use wherever a number is shown to people: prices, counts, rates, sizes and measurements. It gives the right separators for the locale and the same text in server and browser output.",
+    "whenNotToUse": "Don't use for numbers that are names, such as order ids, years and phone numbers: grouping would change them. Don't use to animate a number (use count-up). Don't use to edit a number (use input).",
+    "commonMistakes": [
+      "Passing 25 for 25%: percent expects a fraction, so 25 shows as 2,500%",
+      "Passing cents to currency: the value is in the main unit, so 1999 shows as $1,999.00",
+      "Leaving the default en-US locale on a page in another language",
+      "Changing the currency without converting the amount: only the symbol changes"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Placing formatted text in an input to edit it",
+        "insteadUse": "html-input",
+        "why": "Formatted text has separators and symbols that don't parse back to a number."
+      }
+    ],
+    "relatedComponents": [
+      "html-stat",
+      "html-data-list",
+      "html-table"
+    ],
+    "accessibilityNotes": "Renders a data element with the raw number in its value attribute and the formatted text as content, which screen readers read. A compact figure such as 1.2M hides detail, so give the exact number nearby when it matters. The fallback dash may be skipped by screen readers; use words such as Not available when a missing number is important.",
+    "tokenBudget": 110
+  },
+  "tags": [
+    "number",
+    "currency",
+    "percent",
+    "bytes",
+    "format",
+    "intl",
+    "locale",
+    "price",
+    "html",
+    "tailwind"
+  ]
+}

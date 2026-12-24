@@ -50,7 +50,7 @@ export const inlineCitationSchema: ComponentSchemaDefinition = {
 	slots: [],
 	dependencies: {
 		npm: ["@radix-ui/react-hover-card", "clsx", "tailwind-merge"],
-		internal: ["lib/utils"],
+		internal: ["lib/safe-url", "lib/utils"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: ["primary", "popover", "popover-foreground", "border", "muted-foreground", "foreground", "ring"],

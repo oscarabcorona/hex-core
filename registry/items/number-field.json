@@ -1,0 +1,264 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "number-field",
+  "displayName": "Number Field",
+  "description": "Number input with stepper buttons, min, max and step, and locale-aware formatting such as currency or percent. The value is a number, never a string.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "number",
+      "required": false,
+      "description": "Controlled number, or null when the field is empty."
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "required": false,
+      "description": "Initial number for uncontrolled usage."
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the parsed number on every change, or null when emptied: (value: number | null) => void"
+    },
+    {
+      "name": "onValueCommit",
+      "type": "function",
+      "required": false,
+      "description": "Called when an edit is finished: on blur, on a key step, or when a stepper is released: (value: number | null) => void"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "description": "Smallest allowed value. Home jumps to it, and typed text clamps to it on blur."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "description": "Largest allowed value. End jumps to it, and typed text clamps to it on blur."
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": false,
+      "default": 1,
+      "description": "Amount added or removed by the stepper buttons and the up and down arrow keys."
+    },
+    {
+      "name": "largeStep",
+      "type": "number",
+      "required": false,
+      "default": 10,
+      "description": "Amount added or removed by Page Up, Page Down and Shift with an arrow key."
+    },
+    {
+      "name": "formatOptions",
+      "type": "object",
+      "required": false,
+      "description": "Intl.NumberFormat options, such as { style: \"currency\", currency: \"EUR\" }."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "description": "BCP 47 locale used to format and parse, such as de-DE. Defaults to the runtime's locale, so set it when rendering on a server."
+    },
+    {
+      "name": "incrementLabel",
+      "type": "string",
+      "required": false,
+      "default": "Increase",
+      "description": "Accessible name of the plus button."
+    },
+    {
+      "name": "decrementLabel",
+      "type": "string",
+      "required": false,
+      "default": "Decrease",
+      "description": "Accessible name of the minus button."
+    },
+    {
+      "name": "hideSteppers",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Hide the stepper buttons. The keyboard steps keep working."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. The plain, unformatted number is submitted."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the input and both buttons."
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Show the value but do not let it be changed."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a value before the form can be submitted."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name. Needed when no visible label is linked to the control."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra CSS classes for the outer wrapper, for example a width."
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/number-field.tsx",
+      "content": "\"use client\";\n\nimport { NumberField as NumberFieldPrimitive } from \"@base-ui/react/number-field\";\nimport * as React from \"react\";\nimport { useFormReset } from \"../../_shared/use-form-reset.js\";\nimport { cn } from \"../../lib/utils.js\";\nimport { Input } from \"../input/input.js\";\n\nconst stepperClasses = cn(\n\t\"inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground\",\n\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\"hover:bg-accent hover:text-accent-foreground hover:shadow-sm\",\n\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\"active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50\",\n\t\"[&_svg]:size-3.5 [&_svg]:shrink-0\",\n);\n\n/** Props for {@link NumberField}. */\nexport interface NumberFieldProps extends Omit<\n\tReact.ComponentProps<\"input\">,\n\t\"value\" | \"defaultValue\" | \"onChange\" | \"min\" | \"max\" | \"step\" | \"type\" | \"role\" | \"size\"\n> {\n\t/** Controlled number, or `null` when the field is empty. */\n\tvalue?: number | null;\n\t/** Initial number for uncontrolled usage. */\n\tdefaultValue?: number;\n\t/** Called with the parsed number on every change, or `null` when emptied. */\n\tonValueChange?: (value: number | null) => void;\n\t/** Called when an edit is finished: on blur, on a key step, or when a stepper is released. */\n\tonValueCommit?: (value: number | null) => void;\n\t/** Smallest allowed value. Home jumps to it, and typed text clamps to it on blur. */\n\tmin?: number;\n\t/** Largest allowed value. End jumps to it, and typed text clamps to it on blur. */\n\tmax?: number;\n\t/** Amount added or removed by the stepper buttons and the up and down arrow keys. */\n\tstep?: number;\n\t/** Amount added or removed by Page Up, Page Down and Shift with an arrow key. */\n\tlargeStep?: number;\n\t/** `Intl.NumberFormat` options, such as `{ style: \"currency\", currency: \"EUR\" }`. */\n\tformatOptions?: Intl.NumberFormatOptions;\n\t/** BCP 47 locale used to format and parse. Set it when rendering on a server. */\n\tlocale?: string;\n\t/** Accessible name of the plus button. */\n\tincrementLabel?: string;\n\t/** Accessible name of the minus button. */\n\tdecrementLabel?: string;\n\t/** Hide the stepper buttons. The keyboard steps keep working. */\n\thideSteppers?: boolean;\n\t/** Extra classes for the outer wrapper, for example a width. */\n\tclassName?: string;\n\t/** Ref to the text input. */\n\tref?: React.Ref<HTMLInputElement>;\n}\n\n/**\n * Step by `largeStep` on Page Up and Page Down. The primitive already does that\n * for Shift + arrow, so the key is replayed as one: parsing, clamping, the\n * commit callback and field validation stay in a single place.\n * @param event - Key press on the text input.\n */\nfunction stepByPage(event: React.KeyboardEvent<HTMLInputElement>) {\n\tif (event.defaultPrevented || (event.key !== \"PageUp\" && event.key !== \"PageDown\")) return;\n\tevent.preventDefault();\n\tevent.currentTarget.dispatchEvent(\n\t\tnew KeyboardEvent(\"keydown\", {\n\t\t\tkey: event.key === \"PageUp\" ? \"ArrowUp\" : \"ArrowDown\",\n\t\t\tshiftKey: true,\n\t\t\tbubbles: true,\n\t\t\tcancelable: true,\n\t\t}),\n\t);\n}\n\n/**\n * A number input with stepper buttons, `min`/`max`/`step` and locale-aware\n * formatting. The value is a real number (or `null`), never a string. With a\n * `name`, the unformatted number is submitted with the form.\n * @example\n * ```tsx\n * <NumberField aria-label=\"Seats\" min={1} max={50} defaultValue={5} />\n * ```\n * @returns A spinbutton input with optional decrement and increment buttons.\n */\nexport function NumberField({\n\tvalue,\n\tdefaultValue,\n\tonValueChange,\n\tonValueCommit,\n\tmin,\n\tmax,\n\tstep = 1,\n\tlargeStep = 10,\n\tformatOptions,\n\tlocale,\n\tincrementLabel = \"Increase\",\n\tdecrementLabel = \"Decrease\",\n\thideSteppers = false,\n\tid,\n\tname,\n\tform,\n\tdisabled,\n\treadOnly,\n\trequired,\n\tclassName,\n\tonKeyDown,\n\tref,\n\t...props\n}: NumberFieldProps) {\n\tconst [resetCount, setResetCount] = React.useState(0);\n\tconst refocusRef = React.useRef(false);\n\tconst inputRef = React.useRef<HTMLInputElement>(null);\n\t// Follows the element when a reset replaces it.\n\tconst attachRef = React.useCallback(\n\t\t(node: HTMLInputElement | null) => {\n\t\t\tinputRef.current = node;\n\t\t\tif (typeof ref !== \"function\") {\n\t\t\t\tif (ref) ref.current = node;\n\t\t\t\treturn undefined;\n\t\t\t}\n\t\t\tconst cleanup = ref(node);\n\t\t\tif (typeof cleanup !== \"function\") return undefined;\n\t\t\treturn () => {\n\t\t\t\tinputRef.current = null;\n\t\t\t\tcleanup();\n\t\t\t};\n\t\t},\n\t\t[ref],\n\t);\n\tconst isControlled = value !== undefined;\n\n\t// The primitive ignores form resets. A new key makes it start over from the\n\t// default value, which also drops text that was not committed yet.\n\tuseFormReset(inputRef, () => {\n\t\tif (isControlled) return;\n\t\trefocusRef.current = inputRef.current?.matches(\":focus\") ?? false;\n\t\tsetResetCount((count) => count + 1);\n\t});\n\tReact.useEffect(() => {\n\t\tif (!refocusRef.current) return;\n\t\trefocusRef.current = false;\n\t\tinputRef.current?.focus();\n\t}, [resetCount]);\n\n\treturn (\n\t\t<NumberFieldPrimitive.Root\n\t\t\tkey={resetCount}\n\t\t\tid={id}\n\t\t\tname={name}\n\t\t\tform={form}\n\t\t\tvalue={value}\n\t\t\tdefaultValue={defaultValue}\n\t\t\tonValueChange={(next) => onValueChange?.(next)}\n\t\t\tonValueCommitted={(next) => onValueCommit?.(next)}\n\t\t\tmin={min}\n\t\t\tmax={max}\n\t\t\tstep={step}\n\t\t\tlargeStep={largeStep}\n\t\t\tformat={formatOptions}\n\t\t\tlocale={locale}\n\t\t\tdisabled={disabled}\n\t\t\treadOnly={readOnly}\n\t\t\trequired={required}\n\t\t\tclassName={cn(\"w-full\", className)}\n\t\t>\n\t\t\t<NumberFieldPrimitive.Group className=\"relative\">\n\t\t\t\t<NumberFieldPrimitive.Input\n\t\t\t\t\t{...props}\n\t\t\t\t\tref={attachRef}\n\t\t\t\t\tonKeyDown={(event) => {\n\t\t\t\t\t\tonKeyDown?.(event);\n\t\t\t\t\t\tstepByPage(event);\n\t\t\t\t\t}}\n\t\t\t\t\trender={(inputProps, state) => (\n\t\t\t\t\t\t<Input\n\t\t\t\t\t\t\t{...inputProps}\n\t\t\t\t\t\t\t// The value is exposed as a spinbutton, which replaces the\n\t\t\t\t\t\t\t// primitive's plain textbox with a role description.\n\t\t\t\t\t\t\trole=\"spinbutton\"\n\t\t\t\t\t\t\taria-roledescription={undefined}\n\t\t\t\t\t\t\taria-valuenow={state.value ?? undefined}\n\t\t\t\t\t\t\taria-valuemin={min}\n\t\t\t\t\t\t\taria-valuemax={max}\n\t\t\t\t\t\t\taria-valuetext={state.inputValue || undefined}\n\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\"tabular-nums aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive\",\n\t\t\t\t\t\t\t\t!hideSteppers && \"pe-[4.25rem]\",\n\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t/>\n\t\t\t\t\t)}\n\t\t\t\t/>\n\t\t\t\t{hideSteppers ? null : (\n\t\t\t\t\t<div className=\"absolute inset-y-0 end-1.5 flex items-center gap-0.5\">\n\t\t\t\t\t\t<NumberFieldPrimitive.Decrement aria-label={decrementLabel} className={stepperClasses}>\n\t\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\" />\n\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t</NumberFieldPrimitive.Decrement>\n\t\t\t\t\t\t<NumberFieldPrimitive.Increment aria-label={incrementLabel} className={stepperClasses}>\n\t\t\t\t\t\t\t<svg\n\t\t\t\t\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\t\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\t\t\t\t\tfill=\"none\"\n\t\t\t\t\t\t\t\tstroke=\"currentColor\"\n\t\t\t\t\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\t\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\" />\n\t\t\t\t\t\t\t\t<line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\" />\n\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t</NumberFieldPrimitive.Increment>\n\t\t\t\t\t</div>\n\t\t\t\t)}\n\t\t\t</NumberFieldPrimitive.Group>\n\t\t</NumberFieldPrimitive.Root>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/ui/input.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nexport type InputProps = React.InputHTMLAttributes<HTMLInputElement>;\n\nconst Input = React.forwardRef<HTMLInputElement, InputProps>(\n\t({ className, type, ...props }, ref) => {\n\t\treturn (\n\t\t\t<input\n\t\t\t\ttype={type}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"flex h-[var(--control-height-md,2.5rem)] w-full rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm\",\n\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out\",\n\t\t\t\t\t// inset-ring gives a self-borne edge so the input field is visible on flat\n\t\t\t\t\t// surfaces (token border alone is too low-contrast on bg-background=white).\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground\",\n\t\t\t\t\t\"placeholder:text-muted-foreground\",\n\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\"focus-visible:shadow-md focus-visible:border-ring/50\",\n\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\t\tclassName,\n\t\t\t\t)}\n\t\t\t\tref={ref}\n\t\t\t\t{...props}\n\t\t\t/>\n\t\t);\n\t},\n);\nInput.displayName = \"Input\";\n\nexport { Input };\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@base-ui/react@~1.10.0",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "primitives/input/input",
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "ring",
+    "foreground",
+    "muted-foreground",
+    "accent",
+    "accent-foreground",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Seat count",
+      "description": "A bounded whole number",
+      "code": "<NumberField aria-label=\"Seats\" min={1} max={50} defaultValue={5} />",
+      "composition": [
+        "form"
+      ]
+    },
+    {
+      "title": "Currency",
+      "description": "Formatted as euros while the value stays a plain number",
+      "code": "<NumberField\n  aria-label=\"Budget\"\n  locale=\"de-DE\"\n  formatOptions={{ style: \"currency\", currency: \"EUR\" }}\n  step={50}\n  defaultValue={1200}\n/>",
+      "composition": [
+        "form",
+        "checkout"
+      ]
+    },
+    {
+      "title": "Controlled",
+      "description": "Empty is null, not zero",
+      "code": "import { useState } from \"react\";\nimport { NumberField } from \"@/components/ui/number-field\";\n\nexport function Example() {\n  const [quantity, setQuantity] = useState<number | null>(1);\n  return <NumberField aria-label=\"Quantity\" min={1} value={quantity} onValueChange={setQuantity} />;\n}",
+      "composition": [
+        "form",
+        "controlled"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for amounts a person counts or measures: quantity, price, weight, percentage, duration. It fits when small steps up or down are common or the number needs currency, unit or grouping format.",
+    "whenNotToUse": "Don't use for digits that are not a quantity, such as card numbers, postal codes or PINs (use MaskInput or InputOtp). Don't use when a rough position in a range matters more than the exact number (use Slider).",
+    "commonMistakes": [
+      "Treating null as 0. An emptied field reports null, so decide what empty means before doing arithmetic",
+      "Formatting a percentage as 25 instead of 0.25. The Intl percent style multiplies by 100, so step is usually 0.01",
+      "Leaving locale unset in server-rendered pages. The server's locale can differ from the visitor's, and the text changes after load",
+      "Expecting onValueChange to clamp while typing. Text clamps to min and max on blur, so use onValueCommit for the final number"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Using NumberField for a card number, postal code or phone number",
+        "insteadUse": "mask-input",
+        "why": "Those are strings of digits: stepping makes no sense and leading zeros would be lost."
+      },
+      {
+        "mistake": "Using NumberField to pick a rough level such as volume or opacity",
+        "insteadUse": "slider",
+        "why": "Dragging to a position is faster when the exact number does not matter."
+      }
+    ],
+    "relatedComponents": [
+      "input",
+      "slider",
+      "mask-input",
+      "field"
+    ],
+    "accessibilityNotes": "The input has role=\"spinbutton\" with aria-valuenow, aria-valuemin, aria-valuemax and the formatted text as aria-valuetext. Arrow keys step, Page Up and Page Down take the large step, Home and End jump to min and max. The stepper buttons are named but skipped by Tab, because the keys do the same. Give the field a label.",
+    "tokenBudget": 2699
+  },
+  "tags": [
+    "number",
+    "stepper",
+    "quantity",
+    "currency",
+    "spinbutton",
+    "input"
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "date-field",
+  "displayName": "Date Field",
+  "description": "Typed date entry split into month, day and year segments in the locale's order. Each segment is a spinbutton: digits type and advance, arrows step.",
+  "category": "component",
+  "subcategory": "input",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "value",
+      "type": "object",
+      "required": false,
+      "description": "Controlled date. Pass `null` for an empty field; leave undefined for uncontrolled use. Type: Date | null."
+    },
+    {
+      "name": "defaultValue",
+      "type": "object",
+      "required": false,
+      "description": "Starting date when uncontrolled. A form reset returns to it. Type: Date | null."
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with a complete date inside `min` / `max`, or with `null` as soon as the field stops holding one. Dates are local midnight. Signature: (value: Date | null) => void."
+    },
+    {
+      "name": "min",
+      "type": "object",
+      "required": false,
+      "description": "Earliest allowed day. The time of day is ignored."
+    },
+    {
+      "name": "max",
+      "type": "object",
+      "required": false,
+      "description": "Latest allowed day. The time of day is ignored."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "default": "en-US",
+      "description": "BCP 47 locale that decides segment order, separators and segment names."
+    },
+    {
+      "name": "placeholders",
+      "type": "object",
+      "required": false,
+      "description": "Placeholder text per segment. Translate these together with `locale`. Type: Partial<Record<DateFieldSegment, string>>."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "description": "Disable every segment and leave the field out of form submission."
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "description": "Show the date without letting the user change it."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "description": "Block form submission while the field is empty."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name. Submits the date as `YYYY-MM-DD`."
+    },
+    {
+      "name": "form",
+      "type": "string",
+      "required": false,
+      "description": "Id of the form that owns the field, when it is rendered outside that form."
+    },
+    {
+      "name": "validationMessage",
+      "type": "string",
+      "required": false,
+      "default": "Enter a complete date in the allowed range.",
+      "description": "Browser validation message for an incomplete, impossible or out-of-range date."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "description": "Id of the first segment, so a `<label htmlFor>` click focuses it."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra class names on the field frame."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the field frame."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name of the whole field."
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "required": false,
+      "description": "Id of a visible label that names the whole field."
+    },
+    {
+      "name": "aria-describedby",
+      "type": "string",
+      "required": false,
+      "description": "Id of hint or error text."
+    },
+    {
+      "name": "aria-invalid",
+      "type": "boolean",
+      "required": false,
+      "description": "Mark the field invalid from outside, such as a server error."
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/date-field.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n\tDateFormInput,\n\tDateSegmentInput,\n\tdateFieldName,\n\tisoDay,\n\tuseDateState,\n} from \"../../_shared/date-control.js\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** The three editable parts of a date. */\nexport type DateFieldSegment = \"year\" | \"month\" | \"day\";\n\n/** Props for the DateField component. */\nexport interface DateFieldProps {\n\t/** Controlled date. Pass `null` for an empty field; leave undefined for uncontrolled use. */\n\tvalue?: Date | null;\n\t/** Starting date when uncontrolled. A form reset returns to it. */\n\tdefaultValue?: Date | null;\n\t/**\n\t * Called with a complete date inside `min` / `max`, or with `null` as soon as\n\t * the field stops holding one. Dates are local midnight.\n\t */\n\tonValueChange?: (value: Date | null) => void;\n\t/** Earliest allowed day. The time of day is ignored. */\n\tmin?: Date;\n\t/** Latest allowed day. The time of day is ignored. */\n\tmax?: Date;\n\t/** BCP 47 locale that decides segment order, separators and segment names. */\n\tlocale?: string;\n\t/** Placeholder text per segment. Translate these together with `locale`. */\n\tplaceholders?: Partial<Record<DateFieldSegment, string>>;\n\t/** Disable every segment and leave the field out of form submission. */\n\tdisabled?: boolean;\n\t/** Show the date without letting the user change it. */\n\treadOnly?: boolean;\n\t/** Block form submission while the field is empty. */\n\trequired?: boolean;\n\t/** Form field name. Submits the date as `YYYY-MM-DD`. */\n\tname?: string;\n\t/** Id of the form that owns the field, when it is rendered outside that form. */\n\tform?: string;\n\t/** Browser validation message for an incomplete, impossible or out-of-range date. */\n\tvalidationMessage?: string;\n\t/** Id of the first segment, so a `<label htmlFor>` click focuses it. */\n\tid?: string;\n\t/** Extra class names on the field frame. */\n\tclassName?: string;\n\t/** Ref to the field frame. */\n\tref?: React.Ref<HTMLDivElement>;\n\t/** Accessible name of the whole field. */\n\t\"aria-label\"?: string;\n\t/** Id of a visible label that names the whole field. */\n\t\"aria-labelledby\"?: string;\n\t/** Id of hint or error text. */\n\t\"aria-describedby\"?: string;\n\t/** Mark the field invalid from outside, such as a server error. */\n\t\"aria-invalid\"?: boolean;\n}\n\ntype DateDraft = Record<DateFieldSegment, number | null>;\n\nconst EMPTY_DRAFT: DateDraft = { year: null, month: null, day: null };\nconst DEFAULT_PLACEHOLDERS: Record<DateFieldSegment, string> = {\n\tyear: \"yyyy\",\n\tmonth: \"mm\",\n\tday: \"dd\",\n};\nconst MIN_YEAR = 1000;\nconst MAX_YEAR = 9999;\n\n/**\n * Days in a month (1-12). An unknown month has 31, an unknown year allows Feb 29.\n * @returns 28 to 31\n */\nfunction daysInMonth(year: number | null, month: number | null): number {\n\treturn month === null ? 31 : new Date(year ?? 2000, month, 0).getDate();\n}\n\n/**\n * Split a date into segments.\n * @returns The segments, all null without a date\n */\nfunction toDraft(date: Date | null): DateDraft {\n\tif (!date) return EMPTY_DRAFT;\n\treturn { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };\n}\n\n/**\n * Build the date, or null when a segment is empty or the day does not exist.\n * @returns Local midnight, or null\n */\nfunction draftToDate({ year, month, day }: DateDraft): Date | null {\n\tif (year === null || month === null || day === null) return null;\n\treturn day > daysInMonth(year, month) ? null : new Date(year, month - 1, day);\n}\n\n/**\n * Complete a two-digit year: at most 20 years ahead of today, otherwise in the\n * past. It moves a century when that brings it back inside the limits.\n * @returns The four-digit year\n */\nfunction expandYear(typed: number, min: Date | undefined, max: Date | undefined): number {\n\tconst now = new Date().getFullYear();\n\tlet year = now - (now % 100) + typed;\n\tif (year > now + 20) year -= 100;\n\telse if (year <= now - 80) year += 100;\n\tif (max && year > max.getFullYear()) return year - 100;\n\treturn min && year < min.getFullYear() ? year + 100 : year;\n}\n\ntype DateFieldPart = { literal: string } | { segment: DateFieldSegment };\n\n/**\n * Segments and separators in the order the locale writes them.\n * @returns Segments and separators\n */\nfunction localeParts(locale: string): DateFieldPart[] {\n\tconst formatter = new Intl.DateTimeFormat(locale, {\n\t\tcalendar: \"gregory\",\n\t\tnumberingSystem: \"latn\",\n\t\tyear: \"numeric\",\n\t\tmonth: \"2-digit\",\n\t\tday: \"2-digit\",\n\t});\n\tconst parts: DateFieldPart[] = [];\n\tfor (const { type, value } of formatter.formatToParts(new Date(2026, 11, 24))) {\n\t\tif (type === \"year\" || type === \"month\" || type === \"day\") {\n\t\t\tparts.push({ segment: type });\n\t\t} else if (type === \"literal\") {\n\t\t\t// Drop the invisible direction marks some locales put around separators.\n\t\t\tconst literal = value.replace(/[\\u200e\\u200f\\u061c]/g, \"\").trim();\n\t\t\tif (literal) parts.push({ literal });\n\t\t}\n\t}\n\treturn parts;\n}\n\n/**\n * Typed date entry split into month, day and year spinbuttons, in the order the\n * locale writes them.\n *\n * Digits type a value and move on when it is complete; Up and Down change it;\n * Left and Right move between segments. Pasting `YYYY-MM-DD` fills every segment.\n * A two-digit year is completed on leaving it: 26 becomes 2026, and a year more\n * than 20 years ahead goes to the past century.\n * @returns A group of three spinbuttons.\n * @example\n * ```tsx\n * <DateField aria-label=\"Start date\" name=\"start\" defaultValue={new Date(2026, 11, 24)} />\n * ```\n */\nfunction DateField({\n\tvalue,\n\tdefaultValue = null,\n\tonValueChange,\n\tmin,\n\tmax,\n\tlocale = \"en-US\",\n\tplaceholders,\n\tdisabled,\n\treadOnly,\n\trequired,\n\tname,\n\tform,\n\tvalidationMessage = \"Enter a complete date in the allowed range.\",\n\tid,\n\tclassName,\n\tref,\n\t\"aria-label\": ariaLabel,\n\t\"aria-labelledby\": ariaLabelledby,\n\t\"aria-describedby\": ariaDescribedby,\n\t\"aria-invalid\": ariaInvalid,\n}: DateFieldProps) {\n\tconst [current, setCurrent, resetCurrent] = useDateState(value, defaultValue, onValueChange);\n\tconst currentKey = isoDay(current);\n\tconst [draft, setDraft] = React.useState(() => toDraft(current));\n\tconst [syncedKey, setSyncedKey] = React.useState(currentKey);\n\tconst groupRef = React.useRef<HTMLDivElement>(null);\n\n\t// The value changed from outside, so the segments follow it. A half-typed date\n\t// also has no value, but there the keys match and the segments stay.\n\tif (currentKey !== syncedKey) {\n\t\tsetSyncedKey(currentKey);\n\t\tsetDraft(toDraft(current));\n\t}\n\n\tconst minKey = isoDay(min);\n\tconst maxKey = isoDay(max);\n\tconst inRange = (date: Date) => {\n\t\tconst key = isoDay(date);\n\t\treturn (!minKey || key >= minKey) && (!maxKey || key <= maxKey);\n\t};\n\tconst clamp = (date: Date) => {\n\t\tconst key = isoDay(date);\n\t\tif (min && key < minKey) return min;\n\t\treturn max && key > maxKey ? max : date;\n\t};\n\n\tconst apply = (next: DateDraft) => {\n\t\tconst date = draftToDate(next);\n\t\tconst valid = date && inRange(date) ? date : null;\n\t\tconst key = isoDay(valid);\n\t\tsetDraft(next);\n\t\tsetSyncedKey(key);\n\t\tif (key !== currentKey) setCurrent(valid);\n\t};\n\n\tconst applyStep = (next: DateDraft) => {\n\t\tconst day =\n\t\t\tnext.day === null ? null : Math.min(next.day, daysInMonth(next.year, next.month));\n\t\tconst date = draftToDate({ ...next, day });\n\t\tapply(date ? toDraft(clamp(date)) : { ...next, day });\n\t};\n\n\tconst reset = () => {\n\t\tconst next = value === undefined ? defaultValue : value;\n\t\tsetDraft(toDraft(next));\n\t\tsetSyncedKey(isoDay(next));\n\t\tresetCurrent();\n\t};\n\n\tconst focusFirst = () => {\n\t\tgroupRef.current?.querySelector<HTMLElement>(\"[data-segment]\")?.focus();\n\t};\n\n\tconst touched = draft.year !== null || draft.month !== null || draft.day !== null;\n\tconst complete = draft.year !== null && draft.month !== null && draft.day !== null;\n\tconst date = draftToDate(draft);\n\tconst usable = date !== null && inRange(date);\n\tconst invalid = ariaInvalid || (complete && !usable);\n\n\tconst limits: Record<\n\t\tDateFieldSegment,\n\t\t{ min: number; max: number; typeMax?: number; digits: number; pageStep: number }\n\t> = {\n\t\tyear: { min: MIN_YEAR, max: MAX_YEAR, digits: 4, pageStep: 10 },\n\t\tmonth: { min: 1, max: 12, digits: 2, pageStep: 3 },\n\t\t// Typing Feb 31 is kept and marked invalid instead of becoming another day.\n\t\tday: {\n\t\t\tmin: 1,\n\t\t\tmax: daysInMonth(draft.year, draft.month),\n\t\t\ttypeMax: 31,\n\t\t\tdigits: 2,\n\t\t\tpageStep: 7,\n\t\t},\n\t};\n\tconst parts = React.useMemo(() => localeParts(locale), [locale]);\n\tconst firstSegment = parts.findIndex((part) => \"segment\" in part);\n\tconst monthName =\n\t\tdraft.month === null\n\t\t\t? undefined\n\t\t\t: `${draft.month}, ${new Intl.DateTimeFormat(locale, { calendar: \"gregory\", month: \"long\" }).format(new Date(2026, draft.month - 1, 1))}`;\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\trole=\"group\"\n\t\t\taria-label={ariaLabel}\n\t\t\taria-labelledby={ariaLabelledby}\n\t\t\taria-describedby={ariaDescribedby}\n\t\t\tdata-invalid={invalid || undefined}\n\t\t\tdata-disabled={disabled || undefined}\n\t\t\tonClick={(event) => {\n\t\t\t\tconst target = event.target;\n\t\t\t\tif (target instanceof Element && !target.closest(\"[data-segment]\")) focusFirst();\n\t\t\t}}\n\t\t\tonPaste={(event) => {\n\t\t\t\tif (disabled || readOnly) return;\n\t\t\t\tconst match = /^\\s*(\\d{4})-(\\d{2})-(\\d{2})/.exec(event.clipboardData.getData(\"text\"));\n\t\t\t\tconst pasted =\n\t\t\t\t\tmatch &&\n\t\t\t\t\tdraftToDate({ year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) });\n\t\t\t\tif (!pasted) return;\n\t\t\t\tevent.preventDefault();\n\t\t\t\tapply(toDraft(pasted));\n\t\t\t}}\n\t\t\tclassName={cn(\n\t\t\t\t\"relative inline-flex h-[var(--control-height-md,2.5rem)] cursor-text items-center rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] text-sm\",\n\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:shadow-md\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background\",\n\t\t\t\t\"data-[invalid]:border-destructive data-[invalid]:inset-ring-destructive data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50\",\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t>\n\t\t\t<div ref={groupRef} data-segment-group=\"\" className=\"flex items-center\">\n\t\t\t\t{parts.map((part, index) => {\n\t\t\t\t\tif (\"literal\" in part) {\n\t\t\t\t\t\treturn (\n\t\t\t\t\t\t\t<span key={index} aria-hidden=\"true\" className=\"text-muted-foreground\">\n\t\t\t\t\t\t\t\t{part.literal}\n\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t);\n\t\t\t\t\t}\n\t\t\t\t\tconst { segment } = part;\n\t\t\t\t\treturn (\n\t\t\t\t\t\t<DateSegmentInput\n\t\t\t\t\t\t\tkey={segment}\n\t\t\t\t\t\t\t{...limits[segment]}\n\t\t\t\t\t\t\tid={index === firstSegment ? id : undefined}\n\t\t\t\t\t\t\tlabel={dateFieldName(locale, segment)}\n\t\t\t\t\t\t\tvalue={draft[segment]}\n\t\t\t\t\t\t\tvalueText={segment === \"month\" ? monthName : undefined}\n\t\t\t\t\t\t\tplaceholder={placeholders?.[segment] ?? DEFAULT_PLACEHOLDERS[segment]}\n\t\t\t\t\t\t\twrap={segment !== \"year\"}\n\t\t\t\t\t\t\texpand={segment === \"year\" ? (typed) => expandYear(typed, min, max) : undefined}\n\t\t\t\t\t\t\tgetStart={() => toDraft(clamp(new Date()))[segment] ?? limits[segment].min}\n\t\t\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\t\t\treadOnly={readOnly}\n\t\t\t\t\t\t\trequired={required}\n\t\t\t\t\t\t\tinvalid={invalid}\n\t\t\t\t\t\t\tdescribedBy={ariaDescribedby}\n\t\t\t\t\t\t\tonType={(next) => apply({ ...draft, [segment]: next })}\n\t\t\t\t\t\t\tonStep={(next) => applyStep({ ...draft, [segment]: next })}\n\t\t\t\t\t\t/>\n\t\t\t\t\t);\n\t\t\t\t})}\n\t\t\t</div>\n\t\t\t{name || required ? (\n\t\t\t\t<DateFormInput\n\t\t\t\t\tname={name}\n\t\t\t\t\tform={form}\n\t\t\t\t\tvalue={isoDay(current)}\n\t\t\t\t\trequired={required && !readOnly}\n\t\t\t\t\tdisabled={disabled}\n\t\t\t\t\terror={touched && !usable ? validationMessage : \"\"}\n\t\t\t\t\tonFocusRequest={focusFirst}\n\t\t\t\t\tonReset={reset}\n\t\t\t\t/>\n\t\t\t) : null}\n\t\t</div>\n\t);\n}\n\nexport { DateField };\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/date-control.tsx",
+      "content": "\"use client\";\n\n/*\n * State, form input and segments shared by the date components. Internal: each\n * component ships its own copy, and the package exports none of it.\n */\n\nimport * as React from \"react\";\nimport { cn } from \"../lib/utils.js\";\nimport { useFormReset } from \"../_shared/use-form-reset.js\";\n\n/**\n * Format a date as a local `YYYY-MM-DD` day. An empty date gives an empty string.\n * @returns The day, for form values and comparing\n * @internal\n */\nexport function isoDay(date: Date | null | undefined): string {\n\tif (!date) return \"\";\n\tconst year = String(date.getFullYear()).padStart(4, \"0\");\n\tconst month = String(date.getMonth() + 1).padStart(2, \"0\");\n\treturn `${year}-${month}-${String(date.getDate()).padStart(2, \"0\")}`;\n}\n\n/**\n * Localized name of a date or time part, such as \"month\" or \"minute\".\n * @returns The name in the given locale\n * @internal\n */\nexport function dateFieldName(locale: string, field: string): string {\n\treturn new Intl.DisplayNames(locale, { type: \"dateTimeField\" }).of(field) ?? field;\n}\n\n/**\n * State that follows `value` when controlled and keeps its own copy otherwise.\n * @returns The current value, its setter, and a reset to the default that\n *   reports nothing and leaves a controlled value alone\n * @internal\n */\nexport function useDateState<T>(\n\tvalue: T | undefined,\n\tdefaultValue: T,\n\tonChange: ((value: T) => void) | undefined,\n): [T, (value: T) => void, () => void] {\n\tconst [inner, setInner] = React.useState(defaultValue);\n\tconst update = (next: T) => {\n\t\tsetInner(next);\n\t\tonChange?.(next);\n\t};\n\treturn [value === undefined ? inner : value, update, () => setInner(defaultValue)];\n}\n\ninterface DateFormInputProps {\n\tname?: string;\n\tform?: string;\n\tvalue: string;\n\trequired?: boolean;\n\tdisabled?: boolean;\n\t/** Custom validity message; empty when the control is valid. */\n\terror?: string;\n\t/** Moves focus to the visible control when validation focuses this input. */\n\tonFocusRequest: () => void;\n\t/** Runs when the owning form is reset. */\n\tonReset: () => void;\n}\n\n/**\n * Visually hidden input that gives a composed date control native form\n * submission, `required` validation and reset. A `type=\"hidden\"` input would\n * skip validation.\n * @returns The hidden input\n * @internal\n */\nexport function DateFormInput({\n\terror = \"\",\n\tonFocusRequest,\n\tonReset,\n\t...props\n}: DateFormInputProps) {\n\tconst inputRef = React.useRef<HTMLInputElement>(null);\n\n\tReact.useEffect(() => {\n\t\tinputRef.current?.setCustomValidity(error);\n\t}, [error]);\n\n\tuseFormReset(inputRef, onReset);\n\n\treturn (\n\t\t<input\n\t\t\t{...props}\n\t\t\tref={inputRef}\n\t\t\ttype=\"text\"\n\t\t\ttabIndex={-1}\n\t\t\taria-hidden=\"true\"\n\t\t\tautoComplete=\"off\"\n\t\t\tonChange={() => {}}\n\t\t\tonFocus={onFocusRequest}\n\t\t\tclassName=\"pointer-events-none absolute bottom-0 start-1/2 h-px w-px opacity-0\"\n\t\t/>\n\t);\n}\n\ninterface DateSegmentInputProps {\n\tid?: string;\n\t/** Accessible name of the segment. */\n\tlabel: string;\n\tvalue: number | null;\n\tmin: number;\n\tmax: number;\n\t/** Largest value typing accepts, when it is more than stepping allows. */\n\ttypeMax?: number;\n\t/** Number of digits shown, padded with zeros. */\n\tdigits: number;\n\tplaceholder: string;\n\t/** Arrow key increment. */\n\tstep?: number;\n\t/** Page Up / Page Down increment. */\n\tpageStep: number;\n\t/** Continue from the other end when stepping past a limit. */\n\twrap?: boolean;\n\t/** First value used when stepping an empty segment. */\n\tgetStart: () => number;\n\t/** Turns a finished two-digit entry into a whole value, such as 26 into 2026. */\n\texpand?: (typed: number) => number;\n\t/** Spoken value, when the number alone is unclear. */\n\tvalueText?: string;\n\tdisabled?: boolean;\n\treadOnly?: boolean;\n\trequired?: boolean;\n\tinvalid?: boolean;\n\tdescribedBy?: string;\n\t/** Called with a finished typed value, or `null` when cleared. */\n\tonType: (value: number | null) => void;\n\t/** Called with a value reached by the arrow, page, Home or End keys. `onType` when omitted. */\n\tonStep?: (value: number) => void;\n}\n\n/**\n * Keep digits only, reading Arabic-Indic and Persian digits as Latin ones.\n * @returns The digits as Latin characters\n */\nfunction readDigits(text: string): string {\n\treturn text\n\t\t.replace(/[\\u0660-\\u0669\\u06F0-\\u06F9]/g, (digit) => String(digit.charCodeAt(0) & 0xf))\n\t\t.replace(/\\D/g, \"\");\n}\n\n/** Focus the segment `offset` places away inside the same segment group. */\nfunction focusSibling(input: HTMLInputElement, offset: number): void {\n\tconst group = input.closest(\"[data-segment-group]\");\n\tconst segments = [...(group?.querySelectorAll<HTMLElement>(\"[data-segment]\") ?? [])];\n\tsegments[segments.indexOf(input) + offset]?.focus();\n}\n\n/**\n * One numeric spinbutton of a segmented date or time field. A real text input\n * underneath, so phones show a number pad. Must sit inside an element with\n * `data-segment-group`.\n * @returns The spinbutton input\n * @internal\n */\nexport function DateSegmentInput({\n\tid,\n\tlabel,\n\tvalue,\n\tmin,\n\tmax,\n\ttypeMax = max,\n\tdigits,\n\tplaceholder,\n\tstep = 1,\n\tpageStep,\n\twrap = true,\n\tgetStart,\n\texpand,\n\tvalueText,\n\tdisabled,\n\treadOnly,\n\trequired,\n\tinvalid,\n\tdescribedBy,\n\tonType,\n\tonStep = onType,\n}: DateSegmentInputProps) {\n\t// Digits typed so far, before they form a finished value. The ref mirrors the\n\t// state because auto-advance blurs this input before React renders again.\n\tconst pending = React.useRef<string | null>(null);\n\tconst [buffer, setBuffer] = React.useState<string | null>(null);\n\tconst updateBuffer = (next: string | null) => {\n\t\tpending.current = next;\n\t\tsetBuffer(next);\n\t};\n\n\t// A value set by a paste, a reset or the parent replaces half-typed digits.\n\tReact.useEffect(() => {\n\t\tpending.current = null;\n\t\tsetBuffer(null);\n\t}, [value]);\n\n\tconst commitPending = () => {\n\t\tconst text = pending.current;\n\t\tupdateBuffer(null);\n\t\tif (!text) return;\n\t\tconst typed = expand && text.length === 2 ? expand(Number(text)) : Number(text);\n\t\tonType(typed >= min && typed <= typeMax ? typed : null);\n\t};\n\n\tconst clear = () => {\n\t\tupdateBuffer(\"\");\n\t\tif (value !== null) onType(null);\n\t};\n\n\t/** Take the digits typed so far as the content of the segment. */\n\tconst enter = (input: HTMLInputElement, digitsSoFar: string) => {\n\t\tlet text = digitsSoFar;\n\t\t// The extra digit starts the segment over: \"12\" then \"3\" means 3.\n\t\tif (text.length > digits || Number(text) > typeMax) text = text.slice(-1);\n\t\tconst typed = Number(text);\n\t\tif (typed >= min && (text.length === digits || typed * 10 > typeMax)) {\n\t\t\tupdateBuffer(null);\n\t\t\tonType(typed);\n\t\t\tfocusSibling(input, 1);\n\t\t} else {\n\t\t\tupdateBuffer(text);\n\t\t}\n\t};\n\n\t// Typed digits join the buffer, wherever the caret is: browsers do not agree on\n\t// what stays selected after a click.\n\tconst typeDigits = (input: HTMLInputElement, added: string) =>\n\t\tenter(input, (pending.current ?? \"\") + added);\n\n\t// Touch keyboards send no usable key, so their edits arrive here.\n\tconst handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n\t\tconst { target, nativeEvent } = event;\n\t\tconst typed =\n\t\t\tnativeEvent instanceof InputEvent && nativeEvent.inputType === \"insertText\"\n\t\t\t\t? readDigits(nativeEvent.data ?? \"\")\n\t\t\t\t: \"\";\n\t\tconst whole = readDigits(target.value);\n\t\tif (typed) typeDigits(target, typed);\n\t\telse if (whole) enter(target, whole);\n\t\telse clear();\n\t};\n\n\t// The last value that whole steps from `min` reach: 45, not 59, in steps of 15.\n\tconst last = max - ((max - min) % step);\n\tconst stepBy = (delta: number) => {\n\t\tconst from = pending.current ? Number(pending.current) : value;\n\t\tupdateBuffer(null);\n\t\tconst next = from === null ? getStart() : from + delta;\n\t\tif (next > max) onStep(wrap ? min : max);\n\t\telse if (next < min) onStep(wrap ? last : min);\n\t\telse onStep(next);\n\t};\n\n\tconst handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {\n\t\tif (event.altKey || event.ctrlKey || event.metaKey) return;\n\t\tconst input = event.currentTarget;\n\t\tconst { key } = event;\n\n\t\t// Not prevented: Enter still submits the form.\n\t\tif (key === \"Enter\") return commitPending();\n\t\tif (key === \"ArrowLeft\" || key === \"ArrowRight\") {\n\t\t\tevent.preventDefault();\n\t\t\tconst rtl = getComputedStyle(input).direction === \"rtl\";\n\t\t\tfocusSibling(input, (key === \"ArrowLeft\") === rtl ? 1 : -1);\n\t\t\treturn;\n\t\t}\n\t\tif (\"/.-: \".includes(key)) {\n\t\t\tevent.preventDefault();\n\t\t\tif (input.value !== \"\") focusSibling(input, 1);\n\t\t\treturn;\n\t\t}\n\t\tif (readOnly) return;\n\t\tconst digit = key.length === 1 ? readDigits(key) : \"\";\n\t\tif (digit) typeDigits(input, digit);\n\t\telse if (key === \"ArrowUp\") stepBy(step);\n\t\telse if (key === \"ArrowDown\") stepBy(-step);\n\t\telse if (key === \"PageUp\") stepBy(pageStep);\n\t\telse if (key === \"PageDown\") stepBy(-pageStep);\n\t\telse if (key === \"Home\" || key === \"End\") {\n\t\t\tupdateBuffer(null);\n\t\t\tonStep(key === \"Home\" ? min : last);\n\t\t} else if (key === \"Backspace\" || key === \"Delete\") {\n\t\t\tif (input.value === \"\") {\n\t\t\t\tif (key === \"Backspace\") focusSibling(input, -1);\n\t\t\t} else clear();\n\t\t} else return;\n\t\tevent.preventDefault();\n\t};\n\n\treturn (\n\t\t<input\n\t\t\tid={id}\n\t\t\tdata-segment=\"\"\n\t\t\ttype=\"text\"\n\t\t\trole=\"spinbutton\"\n\t\t\tinputMode=\"numeric\"\n\t\t\tautoComplete=\"off\"\n\t\t\tspellCheck={false}\n\t\t\tenterKeyHint=\"next\"\n\t\t\taria-label={label}\n\t\t\taria-valuemin={min}\n\t\t\taria-valuemax={max}\n\t\t\taria-valuenow={value ?? undefined}\n\t\t\taria-valuetext={value === null ? undefined : valueText}\n\t\t\taria-required={required || undefined}\n\t\t\taria-readonly={readOnly || undefined}\n\t\t\taria-invalid={invalid || undefined}\n\t\t\taria-describedby={describedBy}\n\t\t\tdisabled={disabled}\n\t\t\treadOnly={readOnly}\n\t\t\tplaceholder={placeholder}\n\t\t\tvalue={buffer ?? (value === null ? \"\" : String(value).padStart(digits, \"0\"))}\n\t\t\tonChange={handleChange}\n\t\t\tonKeyDown={handleKeyDown}\n\t\t\tonFocus={(event) => event.currentTarget.select()}\n\t\t\t// Browsers place a caret on a click and so drop the selection; do both by hand.\n\t\t\tonMouseDown={(event) => {\n\t\t\t\tevent.preventDefault();\n\t\t\t\t// A half-typed number ends here, so the next digit starts a new one.\n\t\t\t\tcommitPending();\n\t\t\t\tevent.currentTarget.focus();\n\t\t\t\tevent.currentTarget.select();\n\t\t\t}}\n\t\t\tonBlur={commitPending}\n\t\t\tstyle={{ width: `calc(${digits}ch + 0.75rem)` }}\n\t\t\tclassName={cn(\n\t\t\t\t\"h-7 rounded-sm bg-transparent p-0 text-center tabular-nums outline-none\",\n\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\"placeholder:text-muted-foreground hover:bg-accent hover:text-accent-foreground\",\n\t\t\t\t\"focus:bg-primary focus:text-primary-foreground focus:placeholder:text-primary-foreground\",\n\t\t\t\t\"disabled:cursor-not-allowed\",\n\t\t\t)}\n\t\t/>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "components/_shared/use-form-reset.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * Run a callback when the form that owns an element is reset.\n *\n * It listens on the root node, not on the form, so a handler that cancels the\n * reset (`onReset={(event) => event.preventDefault()}`) has already run. The\n * browser restores native inputs right after the callback.\n * @param ref - An element in the form. Point it at a form control when the\n *   component accepts the `form` attribute, since only a control knows its owner.\n * @param onReset - Set the inner state back to its default. Don't report a\n *   change, and leave a controlled value alone.\n * @example\n * ```tsx\n * useFormReset(inputRef, () => setInnerValue(defaultValue));\n * ```\n */\nexport function useFormReset(ref: React.RefObject<HTMLElement | null>, onReset: () => void): void {\n\tconst latest = React.useRef(onReset);\n\tReact.useEffect(() => {\n\t\tlatest.current = onReset;\n\t});\n\n\tReact.useEffect(() => {\n\t\tconst root = ref.current?.getRootNode();\n\t\tif (!root) return;\n\t\tconst handleReset = (event: Event) => {\n\t\t\tif (event.defaultPrevented || !ref.current) return;\n\t\t\tif (event.target === ownerForm(ref.current)) latest.current();\n\t\t};\n\t\troot.addEventListener(\"reset\", handleReset);\n\t\treturn () => root.removeEventListener(\"reset\", handleReset);\n\t}, [ref]);\n}\n\n/**\n * The form an element belongs to.\n * @param element - A form control, or any element inside a form\n * @returns The owning form, or null\n */\nfunction ownerForm(element: HTMLElement): HTMLFormElement | null {\n\tconst isControl =\n\t\telement instanceof HTMLInputElement ||\n\t\telement instanceof HTMLButtonElement ||\n\t\telement instanceof HTMLSelectElement ||\n\t\telement instanceof HTMLTextAreaElement;\n\treturn isControl ? element.form : element.closest(\"form\");\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "background",
+    "input",
+    "foreground",
+    "muted-foreground",
+    "accent",
+    "accent-foreground",
+    "primary",
+    "primary-foreground",
+    "destructive",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Birth date",
+      "description": "Fast typing for a date the user already knows, with a visible label and form name",
+      "code": "<div className=\"grid justify-items-start gap-1.5\">\n  <span id=\"birth-date\" className=\"text-sm font-medium\">Birth date</span>\n  <DateField aria-labelledby=\"birth-date\" name=\"birthDate\" defaultValue={new Date(1990, 4, 17)} max={new Date(2026, 11, 31)} />\n</div>",
+      "composition": [
+        "form",
+        "field"
+      ]
+    },
+    {
+      "title": "Day-first locale",
+      "description": "The locale decides order and separators; placeholders are translated by you",
+      "code": "<DateField\n  aria-label=\"Fecha de entrega\"\n  locale=\"es-ES\"\n  placeholders={{ day: \"dd\", month: \"mm\", year: \"aaaa\" }}\n/>",
+      "composition": [
+        "form",
+        "i18n"
+      ]
+    },
+    {
+      "title": "Controlled with an error",
+      "description": "null means the field does not hold a valid date in range yet",
+      "code": "import { useState } from \"react\";\nimport { DateField } from \"@/components/ui/date-field\";\n\nexport function DueDate() {\n  const [due, setDue] = useState<Date | null>(null);\n  return (\n    <>\n      <span id=\"due\">Due date</span>\n      <DateField aria-labelledby=\"due\" aria-describedby=\"due-hint\" value={due} onValueChange={setDue} min={new Date(2026, 0, 1)} required />\n      <p id=\"due-hint\">{due ? due.toDateString() : \"Enter a date from 2026 on.\"}</p>\n    </>\n  );\n}",
+      "composition": [
+        "form",
+        "field",
+        "validation"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when people know the date and typing beats browsing: birth dates, expiry dates, invoice dates, data entry. Works with the keyboard alone and shows a number pad on phones.",
+    "whenNotToUse": "Don't use when the weekday or nearby days matter (use DatePicker). Don't use for a start and end (use DateRangePicker), a date with a time (use DateTimePicker) or a whole month (use MonthPicker).",
+    "commonMistakes": [
+      "Reading onValueChange(null) as cleared by the user. It means the field is empty, incomplete or out of range",
+      "Passing a string to value. Build a local date with new Date(year, monthIndex, day); new Date('2026-12-24') is UTC and can show the day before",
+      "Leaving out aria-label and aria-labelledby, so the segments read as month, day and year with no field name",
+      "Setting locale without placeholders, which leaves English mm, dd and yyyy"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "DateField with the day ignored to ask for a month",
+        "insteadUse": "month-picker",
+        "why": "People must type a day that means nothing, and the form has to throw it away."
+      },
+      {
+        "mistake": "DateField for choosing an appointment day among nearby dates",
+        "insteadUse": "date-picker",
+        "why": "People need to see weekdays and neighbouring days, which only a calendar shows."
+      },
+      {
+        "mistake": "Two DateFields for a range without checking the order",
+        "insteadUse": "date-range-picker",
+        "why": "The range picker always returns ordered ends and shows the span."
+      }
+    ],
+    "relatedComponents": [
+      "date-picker",
+      "date-time-picker",
+      "date-range-picker",
+      "month-picker",
+      "input",
+      "form"
+    ],
+    "accessibilityNotes": "A role=group holds three role=spinbutton inputs named by the locale (month, day, year) with aria-valuenow, min and max. Up and Down step by 1, Page Up and Page Down by more, Home and End go to the limits, Left and Right move between segments, a two-digit year is completed on leaving it (up to 20 years ahead, otherwise in the past, and inside min and max), Backspace on an empty segment goes back. Name the group with aria-labelledby or aria-label; a label with htmlFor equal to id also focuses the first segment.",
+    "tokenBudget": 6178
+  },
+  "tags": [
+    "date",
+    "input",
+    "form",
+    "segmented",
+    "spinbutton",
+    "locale",
+    "birthday",
+    "keyboard"
+  ]
+}

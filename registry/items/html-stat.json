@@ -1,0 +1,122 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-stat",
+  "displayName": "Stat",
+  "description": "A key figure with its label, a trend shown by arrow, word and color, and help text. A group lays several out in equal columns.",
+  "category": "component",
+  "subcategory": "data-display",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "Surface behind the figure.",
+      "values": [
+        {
+          "value": "default",
+          "description": "No surface.",
+          "useWhen": "the figure sits in a card or header already"
+        },
+        {
+          "value": "card",
+          "description": "Bordered card surface with padding.",
+          "useWhen": "a row of figures at the top of a dashboard"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "name": "sentiment",
+      "description": "Color of the trend, separate from its direction.",
+      "values": [
+        {
+          "value": "positive",
+          "description": "Primary color.",
+          "useWhen": "the change is good, including a fall in errors or cost"
+        },
+        {
+          "value": "negative",
+          "description": "Destructive color.",
+          "useWhen": "the change is bad, including a rise in errors or cost"
+        },
+        {
+          "value": "neutral",
+          "description": "Muted color.",
+          "useWhen": "the change is neither good nor bad"
+        }
+      ],
+      "default": "follows direction"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/stat.html",
+      "content": "<!-- Example: Dashboard row | Three figures, one where a fall is good news -->\n<div\n\trole=\"group\"\n\tclass=\"grid w-full grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-[var(--space-4,1rem)]\"\n\taria-label=\"This month\"\n>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Revenue</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">$48,200</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-primary\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M8 13V3M3.5 7.5 8 3l4.5 4.5\"></path></svg\n\t\t\t><span class=\"sr-only\">Up </span>12%\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Compared with February</dd>\n\t</dl>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Error rate</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">0.4%</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-primary\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M8 3v10M3.5 8.5 8 13l4.5-4.5\"></path></svg\n\t\t\t><span class=\"sr-only\">Down </span>0.2 points\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Lower is better</dd>\n\t</dl>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Seats</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">320</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M3 8h10\"></path></svg\n\t\t\t>No change\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Since the last renewal</dd>\n\t</dl>\n</div>\n\n<!-- Example: Single figure | A figure without a surface, for use inside a card -->\n<dl\n\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)]\"\n>\n\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Storage used</dt>\n\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">64 GB</dd>\n\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Of 100 GB in your plan</dd>\n</dl>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "card",
+    "card-foreground",
+    "foreground",
+    "muted-foreground",
+    "primary",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Dashboard row",
+      "description": "Three figures, one where a fall is good news",
+      "code": "<div\n\trole=\"group\"\n\tclass=\"grid w-full grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-[var(--space-4,1rem)]\"\n\taria-label=\"This month\"\n>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Revenue</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">$48,200</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-primary\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M8 13V3M3.5 7.5 8 3l4.5 4.5\"></path></svg\n\t\t\t><span class=\"sr-only\">Up </span>12%\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Compared with February</dd>\n\t</dl>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Error rate</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">0.4%</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-primary\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M8 3v10M3.5 8.5 8 13l4.5-4.5\"></path></svg\n\t\t\t><span class=\"sr-only\">Down </span>0.2 points\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Lower is better</dd>\n\t</dl>\n\t<dl\n\t\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)] rounded-lg border border-foreground/[0.08] bg-card p-[var(--space-4,1rem)] text-card-foreground shadow-sm\"\n\t>\n\t\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Seats</dt>\n\t\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">320</dd>\n\t\t<dd class=\"m-0 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground\">\n\t\t\t<svg\n\t\t\t\tviewBox=\"0 0 16 16\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstroke-width=\"2\"\n\t\t\t\tstroke-linecap=\"round\"\n\t\t\t\tstroke-linejoin=\"round\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t\tclass=\"size-3.5 shrink-0\"\n\t\t\t>\n\t\t\t\t<path d=\"M3 8h10\"></path></svg\n\t\t\t>No change\n\t\t</dd>\n\t\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Since the last renewal</dd>\n\t</dl>\n</div>"
+    },
+    {
+      "title": "Single figure",
+      "description": "A figure without a surface, for use inside a card",
+      "code": "<dl\n\tclass=\"m-0 flex min-w-0 flex-wrap items-baseline gap-x-[var(--space-2,0.5rem)] gap-y-[var(--space-1,0.25rem)]\"\n>\n\t<dt class=\"basis-full text-sm font-medium text-muted-foreground\">Storage used</dt>\n\t<dd class=\"m-0 text-3xl font-semibold leading-9 tracking-tight tabular-nums\">64 GB</dd>\n\t<dd class=\"m-0 basis-full text-sm leading-5 text-muted-foreground\">Of 100 GB in your plan</dd>\n</dl>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for the few figures that matter most on a page: revenue, users, error rate, usage. Add a trend when the change matters and say what it is compared with.",
+    "whenNotToUse": "Don't use for a full row of figures from an array (use app-stats) or a marketing band (use marketing-stats). Don't use for ordinary fields of a record (use data-list). Don't use for a share of a limit (use progress).",
+    "commonMistakes": [
+      "Leaving a rise in cost or errors in the good color: set the sentiment when lower is better",
+      "A trend without a period: say what the change is compared with",
+      "Typing a plus or minus sign as well as the direction, so it is read twice",
+      "Showing more than about four figures in a row, so none stands out"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Listing a record's fields as large figures",
+        "insteadUse": "html-data-list",
+        "why": "Large type is for the one or two numbers people came to see."
+      }
+    ],
+    "relatedComponents": [
+      "html-app-stats",
+      "html-marketing-stats",
+      "html-data-list",
+      "html-card",
+      "html-number-formatter"
+    ],
+    "accessibilityNotes": "Each figure is a dl with the label as dt and the value, trend and help text as dd, so the value is read with its label. The trend is an arrow, a word and a color: the arrow is hidden from assistive tech and the word is read before the amount, as in Up 12%. Name the group with aria-label or aria-labelledby.",
+    "tokenBudget": 1136
+  },
+  "tags": [
+    "stat",
+    "metric",
+    "kpi",
+    "trend",
+    "dashboard",
+    "figure",
+    "html",
+    "tailwind"
+  ]
+}

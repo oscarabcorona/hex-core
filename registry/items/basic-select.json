@@ -1,0 +1,188 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "basic-select",
+  "displayName": "Basic Select",
+  "description": "The browser's own select element with Hex styling. Phones open their system picker, and forms, autofill and validation work with no extra code.",
+  "category": "primitive",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "option and optgroup elements."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Controlled selected option value."
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "description": "Initially selected option value for uncontrolled usage."
+    },
+    {
+      "name": "onValueChange",
+      "type": "function",
+      "required": false,
+      "description": "Called with the chosen option's value: (value: string) => void"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "description": "Text shown until something is chosen. It cannot be picked again, and its value is an empty string."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form field name."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable the select."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Require a value before the form can be submitted."
+    },
+    {
+      "name": "autoComplete",
+      "type": "string",
+      "required": false,
+      "description": "Autofill hint, such as country or cc-exp-month."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "description": "Accessible name. Needed when no visible label is linked to the control."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra CSS classes for the outer wrapper, for example a width."
+    }
+  ],
+  "variants": [],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/ui/basic-select.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\n/** Props for {@link BasicSelect}. */\nexport interface BasicSelectProps extends Omit<\n\tReact.ComponentProps<\"select\">,\n\t\"value\" | \"defaultValue\" | \"multiple\" | \"size\"\n> {\n\t/** `<option>` and `<optgroup>` elements. */\n\tchildren: React.ReactNode;\n\t/** Controlled selected option value. */\n\tvalue?: string;\n\t/** Initially selected option value for uncontrolled usage. */\n\tdefaultValue?: string;\n\t/** Called with the chosen option's value. */\n\tonValueChange?: (value: string) => void;\n\t/** Text shown until something is chosen. It cannot be picked again, and its value is `\"\"`. */\n\tplaceholder?: string;\n\t/** Extra classes for the outer wrapper, for example a width. */\n\tclassName?: string;\n\t/** Ref to the `<select>`. */\n\tref?: React.Ref<HTMLSelectElement>;\n}\n\n/**\n * The browser's own `<select>` with Hex styling. Phones open their system\n * picker, and forms, autofill and validation work without extra code.\n * @example\n * ```tsx\n * <BasicSelect aria-label=\"Plan\" name=\"plan\" placeholder=\"Choose a plan\">\n *   <option value=\"free\">Free</option>\n *   <option value=\"pro\">Pro</option>\n * </BasicSelect>\n * ```\n * @returns A styled native select with a chevron.\n */\nexport function BasicSelect({\n\tchildren,\n\tvalue,\n\tdefaultValue,\n\tonValueChange,\n\tonChange,\n\tplaceholder,\n\tclassName,\n\tref,\n\t...props\n}: BasicSelectProps) {\n\tconst selectRef = React.useRef<HTMLSelectElement>(null);\n\tReact.useImperativeHandle<HTMLSelectElement | null, HTMLSelectElement | null>(\n\t\tref,\n\t\t() => selectRef.current,\n\t\t[],\n\t);\n\n\t// The browser resets a select to its default option, and React does not mark\n\t// one when the value is controlled. Without this a reset shows another option.\n\tReact.useLayoutEffect(() => {\n\t\tif (value === undefined) return;\n\t\tfor (const option of selectRef.current?.options ?? []) {\n\t\t\toption.defaultSelected = option.value === value;\n\t\t}\n\t});\n\n\tconst startsEmpty = placeholder !== undefined && value === undefined;\n\n\treturn (\n\t\t<div className={cn(\"relative w-full\", className)}>\n\t\t\t<select\n\t\t\t\t{...props}\n\t\t\t\tref={selectRef}\n\t\t\t\tvalue={value}\n\t\t\t\tdefaultValue={defaultValue ?? (startsEmpty ? \"\" : undefined)}\n\t\t\t\tonChange={(event) => {\n\t\t\t\t\tonChange?.(event);\n\t\t\t\t\tonValueChange?.(event.currentTarget.value);\n\t\t\t\t}}\n\t\t\t\tclassName={cn(\n\t\t\t\t\t\"h-[var(--control-height-md,2.5rem)] w-full appearance-none truncate rounded-md border border-input bg-background ps-[var(--space-3,0.75rem)] pe-9 text-sm\",\n\t\t\t\t\t\"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none\",\n\t\t\t\t\t\"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]\",\n\t\t\t\t\t\"hover:border-ring/30 hover:shadow-md\",\n\t\t\t\t\t\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2\",\n\t\t\t\t\t\"disabled:cursor-not-allowed disabled:opacity-50\",\n\t\t\t\t\t\"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive\",\n\t\t\t\t\t// Muted while the placeholder is the selected option.\n\t\t\t\t\t\"has-[option[value='']:checked]:text-muted-foreground\",\n\t\t\t\t\t// Some systems paint the option list with these instead of their own colors.\n\t\t\t\t\t\"[&_optgroup]:bg-popover [&_optgroup]:text-popover-foreground [&_option]:bg-popover [&_option]:text-popover-foreground\",\n\t\t\t\t)}\n\t\t\t>\n\t\t\t\t{placeholder === undefined ? null : (\n\t\t\t\t\t<option value=\"\" disabled hidden>\n\t\t\t\t\t\t{placeholder}\n\t\t\t\t\t</option>\n\t\t\t\t)}\n\t\t\t\t{children}\n\t\t\t</select>\n\t\t\t<svg\n\t\t\t\txmlns=\"http://www.w3.org/2000/svg\"\n\t\t\t\tviewBox=\"0 0 24 24\"\n\t\t\t\tfill=\"none\"\n\t\t\t\tstroke=\"currentColor\"\n\t\t\t\tstrokeWidth=\"2\"\n\t\t\t\tstrokeLinecap=\"round\"\n\t\t\t\tstrokeLinejoin=\"round\"\n\t\t\t\tclassName=\"pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground\"\n\t\t\t\taria-hidden=\"true\"\n\t\t\t>\n\t\t\t\t<polyline points=\"6 9 12 15 18 9\" />\n\t\t\t</svg>\n\t\t</div>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "input",
+    "background",
+    "ring",
+    "foreground",
+    "muted-foreground",
+    "popover",
+    "popover-foreground",
+    "destructive"
+  ],
+  "examples": [
+    {
+      "title": "Plan picker",
+      "description": "Starts on a placeholder and must be answered",
+      "code": "<BasicSelect aria-label=\"Plan\" name=\"plan\" placeholder=\"Choose a plan\" required>\n  <option value=\"free\">Free</option>\n  <option value=\"pro\">Pro</option>\n  <option value=\"team\">Team</option>\n</BasicSelect>",
+      "composition": [
+        "form"
+      ]
+    },
+    {
+      "title": "Grouped options",
+      "description": "Groups use the native optgroup element",
+      "code": "<BasicSelect aria-label=\"Time zone\" defaultValue=\"utc\">\n  <option value=\"utc\">UTC</option>\n  <optgroup label=\"Americas\">\n    <option value=\"lima\">Lima</option>\n    <option value=\"toronto\">Toronto</option>\n  </optgroup>\n  <optgroup label=\"Europe\">\n    <option value=\"madrid\">Madrid</option>\n  </optgroup>\n</BasicSelect>",
+      "composition": [
+        "form",
+        "settings"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for a plain list of text options in a form, above all on phones, in long forms and wherever autofill matters, such as country or card month.",
+    "whenNotToUse": "Don't use when options need icons, descriptions or custom layout (use Select). Don't use for long lists that people search (use Combobox) or for several choices at once (use MultiCombobox).",
+    "commonMistakes": [
+      "Putting elements other than option and optgroup inside. The browser drops them",
+      "Using a real first option as the hint, such as \"Select...\". Use placeholder, so required can detect that nothing was chosen",
+      "Styling the open list. The operating system draws it, so only its colors can change",
+      "Expecting a number from onValueChange. Option values are always strings"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Rebuilding option layouts with icons inside BasicSelect",
+        "insteadUse": "select",
+        "why": "Browsers show option text only, so icons and second lines disappear."
+      },
+      {
+        "mistake": "Listing hundreds of options that users know by name",
+        "insteadUse": "combobox",
+        "why": "Typing to narrow the list is faster than scrolling it."
+      }
+    ],
+    "relatedComponents": [
+      "select",
+      "combobox",
+      "field",
+      "radio-group"
+    ],
+    "accessibilityNotes": "It is a native select, so its role, keyboard and type-ahead come from the browser and match the device. Give it a label. The chevron is decorative. When the placeholder is showing, screen readers read it as the current value.",
+    "tokenBudget": 979
+  },
+  "tags": [
+    "select",
+    "native select",
+    "dropdown",
+    "form",
+    "options"
+  ]
+}

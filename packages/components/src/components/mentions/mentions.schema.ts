@@ -1,0 +1,172 @@
+import type { ComponentSchemaDefinition } from "@hex-core/registry";
+
+/** Machine-readable spec for Mentions. */
+export const mentionsSchema: ComponentSchemaDefinition = {
+	name: "mentions",
+	displayName: "Mentions",
+	description: "Textarea that suggests people, issues or anything else while the user types after a trigger such as @. Returns the plain text and the list of mentions in it.",
+	category: "component",
+	subcategory: "forms",
+	props: [
+		{
+			name: "options",
+			type: "object",
+			required: true,
+			description: "What can be mentioned: array of { value: string, label: string, description?: string, icon?: ReactNode, disabled?: boolean }. Labels should be unique",
+		},
+		{ name: "value", type: "string", required: false, description: "Controlled text" },
+		{
+			name: "defaultValue",
+			type: "string",
+			required: false,
+			description: "Text on first render when uncontrolled",
+		},
+		{
+			name: "onValueChange",
+			type: "function",
+			required: false,
+			description: "Called on every change: (value: string, mentions: { value, label, start, end }[]) => void",
+		},
+		{
+			name: "trigger",
+			type: "string",
+			required: false,
+			default: "@",
+			description: "Text that opens the suggestions",
+		},
+		{
+			name: "onQueryChange",
+			type: "function",
+			required: false,
+			description: "Called with the text after the trigger, to load options, or null when the user is not typing a mention: (query: string | null) => void",
+		},
+		{
+			name: "suggestionsLabel",
+			type: "string",
+			required: false,
+			default: "Suggestions",
+			description: "Accessible name of the suggestion list",
+		},
+		{
+			name: "formatCount",
+			type: "function",
+			required: false,
+			description: "Announcement for the number of suggestions: (count: number) => string",
+		},
+		{
+			name: "name",
+			type: "string",
+			required: false,
+			description: "Form field name. The plain text is submitted",
+		},
+		{
+			name: "placeholder",
+			type: "string",
+			required: false,
+			description: "Hint shown while the text is empty",
+		},
+		{
+			name: "disabled",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Disable the textarea",
+		},
+		{
+			name: "readOnly",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Show the text without letting the user change it",
+		},
+		{
+			name: "required",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Require text before the form can be submitted",
+		},
+		{
+			name: "id",
+			type: "string",
+			required: false,
+			description: "Id of the textarea, to pair with Label htmlFor",
+		},
+		{
+			name: "aria-label",
+			type: "string",
+			required: false,
+			description: "Accessible name of the textarea",
+		},
+		{
+			name: "className",
+			type: "string",
+			required: false,
+			description: "Additional class names on the textarea",
+		},
+	],
+	variants: [],
+	slots: [
+		{
+			name: "icon",
+			description: "Decorative picture of an option, set per option",
+			required: false,
+			acceptedTypes: ["ReactNode"],
+		},
+	],
+	dependencies: {
+		npm: ["clsx", "tailwind-merge"],
+		internal: ["primitives/textarea/textarea", "components/popover/popover", "lib/utils"],
+		peer: ["react", "react-dom"],
+	},
+	tokensUsed: [
+		"background",
+		"input",
+		"popover",
+		"popover-foreground",
+		"accent",
+		"accent-foreground",
+		"muted-foreground",
+		"ring",
+		"destructive",
+	],
+	examples: [
+		{
+			title: "Comment box",
+			description: "Mention people with @",
+			code: "<Mentions\n  aria-label=\"Comment\"\n  placeholder=\"Write a comment, @ to mention\"\n  options={[\n    { value: \"u1\", label: \"Ada Lovelace\", description: \"Engineering\" },\n    { value: \"u2\", label: \"Grace Hopper\", description: \"Compilers\" },\n  ]}\n/>",
+			composition: ["form", "content", "people"],
+		},
+		{
+			title: "Link issues",
+			description: "Another trigger, saving the ids that were mentioned",
+			code: "<Mentions\n  aria-label=\"Release note\"\n  trigger=\"#\"\n  options={[\n    { value: \"issue-412\", label: \"412\", description: \"Focus ring clipped\" },\n    { value: \"issue-415\", label: \"415\", description: \"Add a dark theme\" },\n  ]}\n  onValueChange={(text, mentions) => saveDraft({ text, issues: mentions.map((item) => item.value) })}\n/>",
+			composition: ["form", "editor"],
+		},
+	],
+	ai: {
+		whenToUse: "Use for plain multi-line text where some words point at a known thing: @people in comments, #issues in notes, /commands in a prompt. You get the text and a list of ids with their positions, for notifications or links.",
+		whenNotToUse: "Don't use to pick people without writing text (use MultiCombobox). Don't use when mentions must look like styled chips inside the text: a textarea shows plain text only. Don't use for a one-line search (use Combobox).",
+		commonMistakes: [
+			"Two options with the same label: the text cannot tell them apart, so the first one wins",
+			"Matching names in the text yourself. Use the mentions argument, or the exported parseMentions on the server",
+			"Filtering options twice: the component already filters by label, so onQueryChange is only for loading",
+			"Leaving out a Label or aria-label for the textarea",
+		],
+		antiPatterns: [
+			{
+				mistake: "Using Mentions to choose the recipients of a message",
+				insteadUse: "multi-combobox",
+				why: "A free text field accepts anything. MultiCombobox returns only valid people.",
+			},
+			{
+				mistake: "Using Mentions for text without anything to mention",
+				insteadUse: "textarea",
+				why: "The suggestion wiring is announced as a popup that never opens.",
+			},
+		],
+		relatedComponents: ["textarea", "multi-combobox", "tags-input", "composer", "command"],
+		accessibilityNotes: "Focus never leaves the textarea. It keeps its native multi-line textbox role, because role=\"combobox\" is not allowed on a textarea, and carries aria-autocomplete=\"list\", aria-haspopup=\"listbox\", aria-controls and aria-activedescendant. The up and down keys move, Enter and Tab insert (the browser's undo takes a pick back), and Escape closes the list for that mention. The number of suggestions is announced politely.",
+	},
+	tags: ["mentions", "textarea", "autocomplete", "comment", "at", "hashtag", "form"],
+};

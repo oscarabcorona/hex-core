@@ -1,0 +1,106 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "html-link",
+  "displayName": "Link",
+  "description": "A styled text link with an external variant that shows an icon and says it opens in a new tab. Drops unsafe URL schemes, and can style the link of any router.",
+  "category": "primitive",
+  "subcategory": "navigation",
+  "version": "0.1.0",
+  "framework": "html",
+  "platform": "html",
+  "props": [],
+  "variants": [
+    {
+      "name": "variant",
+      "description": "How much the link stands out from the text around it.",
+      "values": [
+        {
+          "value": "default",
+          "description": "Primary color with an underline.",
+          "useWhen": "a link inside a sentence or paragraph"
+        },
+        {
+          "value": "subtle",
+          "description": "Inherits the text color; underlined on hover.",
+          "useWhen": "a title or nav entry whose position already shows it is a link"
+        },
+        {
+          "value": "muted",
+          "description": "Quiet color with an underline.",
+          "useWhen": "footers, captions and legal text"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "slots": [],
+  "files": [
+    {
+      "path": "components/hex/link.html",
+      "content": "<!-- Example: Inside a sentence | An underlined link in running text -->\n<p class=\"text-sm\">\n\tRead the\n\t<a\n\t\thref=\"/docs/install\"\n\t\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 font-medium text-primary underline decoration-primary/40 hover:decoration-primary\"\n\t\t>installation guide</a\n\t>\n\tfirst.\n</p>\n\n<!-- Example: External link | Opens a new tab and says so -->\n<a\n\thref=\"https://www.w3.org/WAI/\"\n\ttarget=\"_blank\"\n\trel=\"noopener noreferrer\"\n\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 font-medium text-primary underline decoration-primary/40 hover:decoration-primary\"\n\t>Accessibility guidelines<svg\n\t\tviewBox=\"0 0 24 24\"\n\t\tfill=\"none\"\n\t\tstroke=\"currentColor\"\n\t\tstroke-width=\"2\"\n\t\tstroke-linecap=\"round\"\n\t\tstroke-linejoin=\"round\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"ms-1 inline-block size-[0.85em] align-[-0.05em] rtl:-scale-x-100\"\n\t>\n\t\t<path\n\t\t\td=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"\n\t\t></path></svg\n\t><span class=\"sr-only\"> (opens in new tab)</span></a\n>\n\n<!-- Example: Router link | The same style on an anchor you supply, such as your router's link -->\n<a\n\thref=\"/settings\"\n\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-inherit no-underline hover:underline\"\n\t>Settings</a\n>\n",
+      "type": "component"
+    }
+  ],
+  "dependencies": {
+    "npm": [],
+    "internal": [],
+    "peer": []
+  },
+  "tokensUsed": [
+    "primary",
+    "muted-foreground",
+    "foreground",
+    "ring"
+  ],
+  "examples": [
+    {
+      "title": "Inside a sentence",
+      "description": "An underlined link in running text",
+      "code": "<p class=\"text-sm\">\n\tRead the\n\t<a\n\t\thref=\"/docs/install\"\n\t\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 font-medium text-primary underline decoration-primary/40 hover:decoration-primary\"\n\t\t>installation guide</a\n\t>\n\tfirst.\n</p>"
+    },
+    {
+      "title": "External link",
+      "description": "Opens a new tab and says so",
+      "code": "<a\n\thref=\"https://www.w3.org/WAI/\"\n\ttarget=\"_blank\"\n\trel=\"noopener noreferrer\"\n\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 font-medium text-primary underline decoration-primary/40 hover:decoration-primary\"\n\t>Accessibility guidelines<svg\n\t\tviewBox=\"0 0 24 24\"\n\t\tfill=\"none\"\n\t\tstroke=\"currentColor\"\n\t\tstroke-width=\"2\"\n\t\tstroke-linecap=\"round\"\n\t\tstroke-linejoin=\"round\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"ms-1 inline-block size-[0.85em] align-[-0.05em] rtl:-scale-x-100\"\n\t>\n\t\t<path\n\t\t\td=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"\n\t\t></path></svg\n\t><span class=\"sr-only\"> (opens in new tab)</span></a\n>"
+    },
+    {
+      "title": "Router link",
+      "description": "The same style on an anchor you supply, such as your router's link",
+      "code": "<a\n\thref=\"/settings\"\n\tclass=\"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-inherit no-underline hover:underline\"\n\t>Settings</a\n>"
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use for text that takes the user to another page, section or site. Turn on the external behavior when the destination opens in a new tab.",
+    "whenNotToUse": "Don't use for actions such as save, delete or open a dialog (use button). Don't use for site-wide menus (use navigation-menu) or a trail of parent pages (use breadcrumb). Don't use for the numbered source marks in an AI answer (use inline-citation).",
+    "commonMistakes": [
+      "Link text such as \"click here\" that says nothing out of context",
+      "Leaving out the destination and handling the click in script, which breaks keyboard use and opening in a new tab",
+      "Using the subtle style inside a paragraph, where only color would separate the link from the text",
+      "Expecting tel: or custom app schemes to work: only http, https, mailto and relative URLs pass the check",
+      "Router links that take their destination as `to` are not checked: pass untrusted URLs through safeUrl yourself"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Styling a link to submit a form or change data",
+        "insteadUse": "html-button",
+        "why": "Links are followed by crawlers, prefetchers and middle clicks; an action needs a button."
+      }
+    ],
+    "relatedComponents": [
+      "html-button",
+      "html-typography"
+    ],
+    "accessibilityNotes": "A native anchor, so Enter follows it and it appears in the screen reader's list of links. A new-tab link adds hidden text after its name, and the icon is hidden from assistive tech. The default and muted styles are underlined so links don't depend on color. An unsafe URL leaves the text in place without a destination, so it is no longer focusable.",
+    "tokenBudget": 513
+  },
+  "tags": [
+    "link",
+    "anchor",
+    "url",
+    "external",
+    "navigation",
+    "href",
+    "html",
+    "tailwind"
+  ]
+}

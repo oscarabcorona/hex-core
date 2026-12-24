@@ -85,7 +85,7 @@ describe("dist bundle shape", () => {
 		expect(schemasDts).toMatch(/dialogSchema/);
 	});
 
-	it("per-component bundles stay under 24KB raw (with markdown exception)", () => {
+	it("per-component bundles stay under 24KB raw (with named exceptions)", () => {
 		// 24KB default cap — sits comfortably above primitives + components
 		// (~12KB max for combobox/command) AND blocks (auth-sign-up-card
 		// composes Card + 4 form fields + terms + social section, ships
@@ -99,14 +99,28 @@ describe("dist bundle shape", () => {
 		// one file. If a 6th slot lands, prefer extracting the slots into a
 		// `slots/` subdir + restoring the 24KB default rather than bumping
 		// this further.
+		//
+		// The other exceptions are large in their own right, with no heavy
+		// library inside: chart draws four chart types without one, schedule
+		// has three calendar views, questionnaire four question types plus a
+		// parser for model output, rich-text its toolbar and link editor
+		// (Tiptap itself loads on demand), and date-time-picker holds a
+		// calendar, a popover and the typed time segments.
 		const PER_COMPONENT_LIMIT = 24 * 1024;
-		const MARKDOWN_LIMIT = 32 * 1024;
+		const LIMITS = new Map([
+			["markdown.js", 32 * 1024],
+			["chart.js", 36 * 1024],
+			["schedule.js", 36 * 1024],
+			["questionnaire.js", 30 * 1024],
+			["date-time-picker.js", 28 * 1024],
+			["rich-text.js", 30 * 1024],
+		]);
 		const all = fs
 			.readdirSync(distDir)
 			.filter((f) => f.endsWith(".js") && f !== "index.js" && f !== "schemas.js");
 		for (const file of all) {
 			const size = fs.statSync(path.join(distDir, file)).size;
-			const limit = file === "markdown.js" ? MARKDOWN_LIMIT : PER_COMPONENT_LIMIT;
+			const limit = LIMITS.get(file) ?? PER_COMPONENT_LIMIT;
 			expect(size, `${file} grew past ${limit / 1024}KB raw (${size} bytes)`).toBeLessThan(limit);
 		}
 	});

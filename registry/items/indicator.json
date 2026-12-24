@@ -1,0 +1,285 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "indicator",
+  "displayName": "Indicator",
+  "description": "A small dot or count pinned to a corner of another element, with text for screen readers and an optional pulse for ongoing activity.",
+  "category": "primitive",
+  "subcategory": "feedback",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "What the mark means, read by screen readers. Include the number, such as 3 unread messages."
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": false,
+      "description": "Number to show. Without it the mark is a dot. Zero hides the mark."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "default": 99,
+      "description": "Highest number shown before it becomes 99+."
+    },
+    {
+      "name": "showZero",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Show the mark when count is zero."
+    },
+    {
+      "name": "placement",
+      "type": "enum",
+      "required": false,
+      "default": "top-end",
+      "description": "Corner to pin to. Follows the text direction.",
+      "enumValues": [
+        "top-start",
+        "top-end",
+        "bottom-start",
+        "bottom-end"
+      ]
+    },
+    {
+      "name": "overlap",
+      "type": "enum",
+      "required": false,
+      "default": "square",
+      "description": "Shape of the child, so the mark sits on its edge.",
+      "enumValues": [
+        "square",
+        "circle"
+      ]
+    },
+    {
+      "name": "tone",
+      "type": "enum",
+      "required": false,
+      "default": "destructive",
+      "description": "Color of the mark.",
+      "enumValues": [
+        "primary",
+        "destructive",
+        "neutral"
+      ]
+    },
+    {
+      "name": "processing",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Pulse to show ongoing activity. Hidden when reduced motion is preferred."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "The element the mark is pinned to."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Additional CSS classes for the wrapper."
+    },
+    {
+      "name": "ref",
+      "type": "object",
+      "required": false,
+      "description": "Ref to the wrapper."
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "description": "Color of the mark.",
+      "values": [
+        {
+          "value": "primary",
+          "description": "Primary color.",
+          "useWhen": "something new that is not urgent"
+        },
+        {
+          "value": "destructive",
+          "description": "Destructive color.",
+          "useWhen": "unread items or problems that need attention"
+        },
+        {
+          "value": "neutral",
+          "description": "Gray.",
+          "useWhen": "a plain count, such as items in a cart"
+        }
+      ],
+      "default": "destructive"
+    },
+    {
+      "name": "placement",
+      "description": "Corner the mark is pinned to.",
+      "values": [
+        {
+          "value": "top-start",
+          "description": "Top corner at the start of the line.",
+          "useWhen": "the end corner already holds a control"
+        },
+        {
+          "value": "top-end",
+          "description": "Top corner at the end of the line.",
+          "useWhen": "counts and unread marks, where people expect them"
+        },
+        {
+          "value": "bottom-start",
+          "description": "Bottom corner at the start of the line.",
+          "useWhen": "the other corners are taken"
+        },
+        {
+          "value": "bottom-end",
+          "description": "Bottom corner at the end of the line.",
+          "useWhen": "presence on an avatar"
+        }
+      ],
+      "default": "top-end"
+    },
+    {
+      "name": "overlap",
+      "description": "Shape of the element underneath.",
+      "values": [
+        {
+          "value": "square",
+          "description": "Centers the mark on the corner of the box.",
+          "useWhen": "buttons, cards and square thumbnails"
+        },
+        {
+          "value": "circle",
+          "description": "Moves the mark in to the edge of the circle.",
+          "useWhen": "avatars and round buttons"
+        }
+      ],
+      "default": "square"
+    }
+  ],
+  "slots": [
+    {
+      "name": "children",
+      "description": "The element the mark is pinned to.",
+      "required": true,
+      "acceptedTypes": [
+        "ReactNode"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/indicator.tsx",
+      "content": "import { type VariantProps, cva } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\nconst indicatorVariants = cva(\"pointer-events-none absolute flex\", {\n\tvariants: {\n\t\tplacement: {\n\t\t\t\"top-start\": \"-translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2\",\n\t\t\t\"top-end\": \"translate-x-1/2 -translate-y-1/2 rtl:-translate-x-1/2\",\n\t\t\t\"bottom-start\": \"-translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2\",\n\t\t\t\"bottom-end\": \"translate-x-1/2 translate-y-1/2 rtl:-translate-x-1/2\",\n\t\t},\n\t\toverlap: { square: \"\", circle: \"\" },\n\t},\n\tcompoundVariants: [\n\t\t{ placement: \"top-start\", overlap: \"square\", className: \"start-0 top-0\" },\n\t\t{ placement: \"top-end\", overlap: \"square\", className: \"end-0 top-0\" },\n\t\t{ placement: \"bottom-start\", overlap: \"square\", className: \"bottom-0 start-0\" },\n\t\t{ placement: \"bottom-end\", overlap: \"square\", className: \"bottom-0 end-0\" },\n\t\t// 14.6% is where a circle's edge crosses the diagonal of its box.\n\t\t{ placement: \"top-start\", overlap: \"circle\", className: \"start-[14.6%] top-[14.6%]\" },\n\t\t{ placement: \"top-end\", overlap: \"circle\", className: \"end-[14.6%] top-[14.6%]\" },\n\t\t{ placement: \"bottom-start\", overlap: \"circle\", className: \"bottom-[14.6%] start-[14.6%]\" },\n\t\t{ placement: \"bottom-end\", overlap: \"circle\", className: \"bottom-[14.6%] end-[14.6%]\" },\n\t],\n\tdefaultVariants: { placement: \"top-end\", overlap: \"square\" },\n});\n\nconst indicatorMarkVariants = cva(\n\t\"relative flex items-center justify-center rounded-full ring-2 ring-background\",\n\t{\n\t\tvariants: {\n\t\t\ttone: {\n\t\t\t\tprimary: \"bg-primary text-primary-foreground\",\n\t\t\t\tdestructive: \"bg-destructive text-destructive-foreground\",\n\t\t\t\tneutral: \"bg-muted-foreground text-background\",\n\t\t\t},\n\t\t\tcounted: {\n\t\t\t\ttrue: \"h-5 min-w-5 px-1 text-[0.6875rem] font-semibold leading-none tabular-nums\",\n\t\t\t\tfalse: \"size-2.5\",\n\t\t\t},\n\t\t},\n\t\tdefaultVariants: { tone: \"destructive\", counted: false },\n\t},\n);\n\n/** Props for {@link Indicator}. */\nexport interface IndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {\n\t/** Forwarded ref onto the wrapper. */\n\tref?: React.Ref<HTMLSpanElement>;\n\t/** The element the mark is pinned to. */\n\tchildren: React.ReactNode;\n\t/** What the mark means, read by screen readers: \"3 unread messages\". */\n\tlabel: string;\n\t/** Number to show. Without it the mark is a dot. Zero hides the mark. */\n\tcount?: number;\n\t/** Highest number shown before it becomes `max+`. Defaults to 99. */\n\tmax?: number;\n\t/** Show the mark when `count` is zero. */\n\tshowZero?: boolean;\n\t/** Corner to pin to. Start and end follow the text direction. */\n\tplacement?: NonNullable<VariantProps<typeof indicatorVariants>[\"placement\"]>;\n\t/** Shape of the child, so the mark sits on its edge. */\n\toverlap?: NonNullable<VariantProps<typeof indicatorVariants>[\"overlap\"]>;\n\t/** Color of the mark. Defaults to `destructive`. */\n\ttone?: NonNullable<VariantProps<typeof indicatorMarkVariants>[\"tone\"]>;\n\t/** Pulse to show ongoing activity. Off when the user prefers reduced motion. */\n\tprocessing?: boolean;\n}\n\n/**\n * Pins a dot or count to a corner of its child.\n * @returns The child in a wrapper, with the mark and its text alternative.\n */\nexport function Indicator({\n\tchildren,\n\tlabel,\n\tcount,\n\tmax = 99,\n\tshowZero = false,\n\tplacement,\n\toverlap,\n\ttone,\n\tprocessing = false,\n\tclassName,\n\tref,\n\t...props\n}: IndicatorProps) {\n\tconst visible = count !== 0 || showZero;\n\tconst counted = count !== undefined;\n\treturn (\n\t\t<span ref={ref} className={cn(\"relative inline-flex w-fit shrink-0\", className)} {...props}>\n\t\t\t{children}\n\t\t\t{visible ? (\n\t\t\t\t<>\n\t\t\t\t\t<span aria-hidden=\"true\" className={indicatorVariants({ placement, overlap })}>\n\t\t\t\t\t\t{processing ? (\n\t\t\t\t\t\t\t<span\n\t\t\t\t\t\t\t\tdata-processing=\"\"\n\t\t\t\t\t\t\t\tclassName={cn(\n\t\t\t\t\t\t\t\t\tindicatorMarkVariants({ tone }),\n\t\t\t\t\t\t\t\t\t\"absolute inset-0 size-full animate-ping opacity-75 ring-0 motion-reduce:hidden\",\n\t\t\t\t\t\t\t\t)}\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t\t<span className={indicatorMarkVariants({ tone, counted })}>\n\t\t\t\t\t\t\t{counted ? (count > max ? `${max}+` : count) : null}\n\t\t\t\t\t\t</span>\n\t\t\t\t\t</span>\n\t\t\t\t\t<span className=\"sr-only\">{label}</span>\n\t\t\t\t</>\n\t\t\t) : null}\n\t\t</span>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "primary",
+    "primary-foreground",
+    "destructive",
+    "destructive-foreground",
+    "muted-foreground",
+    "background"
+  ],
+  "examples": [
+    {
+      "title": "Unread count",
+      "description": "A capped count on a button",
+      "code": "<Indicator count={120} label=\"120 unread messages\">\n  <Button variant=\"outline\">Inbox</Button>\n</Indicator>",
+      "composition": [
+        "notification",
+        "toolbar"
+      ]
+    },
+    {
+      "title": "Ongoing activity",
+      "description": "A pulsing dot while a job runs",
+      "code": "<Indicator processing tone=\"primary\" label=\"Deployment in progress\">\n  <div className=\"rounded-md border px-3 py-2 text-sm\">Production</div>\n</Indicator>",
+      "composition": [
+        "status",
+        "dashboard"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use to attach an unread count, a new mark or a live dot to a button, icon or avatar without changing its layout.",
+    "whenNotToUse": "Don't use for a label that stands on its own (use badge). Don't use for a state that needs words, such as a service being down (use status). Don't use to show that content is loading (use loading).",
+    "commonMistakes": [
+      "A label with only the number: write 3 unread messages, not 3",
+      "Capping the label as well as the count: the label can give the real number",
+      "Pinning a mark to every item in a list, so none of them stands out",
+      "Using the square overlap on an avatar, which leaves the mark floating outside the circle"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Showing whether a service is up with a dot alone",
+        "insteadUse": "status",
+        "why": "Sighted users can't read the hidden label, so they would depend on color. Status shows the words."
+      },
+      {
+        "mistake": "Showing a count that is not attached to anything",
+        "insteadUse": "badge",
+        "why": "Badge flows in the text; Indicator is positioned over a child."
+      }
+    ],
+    "relatedComponents": [
+      "badge",
+      "status",
+      "avatar",
+      "button"
+    ],
+    "accessibilityNotes": "The mark is hidden from assistive tech and the label is hidden text read right after the element it is pinned to. It is not part of a button's own name, so people who tab to the button won't hear it: also put the count in the button's aria-label when it matters. Changes are not announced; use a live region for that. The pulse is removed when reduced motion is preferred.",
+    "tokenBudget": 1174
+  },
+  "tags": [
+    "indicator",
+    "dot",
+    "count",
+    "notification",
+    "unread",
+    "badge",
+    "presence"
+  ]
+}

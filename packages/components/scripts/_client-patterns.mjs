@@ -21,6 +21,9 @@ import * as path from "node:path";
 export const CLIENT_PATTERNS = [
 	// Library imports that always force client
 	/from ['"]@radix-ui\//,
+	/from ['"]@base-ui\//,
+	/from ['"]embla-carousel-react['"]/,
+	/from ['"]@tiptap\//,
 	/from ['"]react-hook-form['"]/,
 	/from ['"]@hookform\//,
 	/from ['"]cmdk['"]/,
@@ -76,7 +79,8 @@ export const CLIENT_PATTERNS = [
  *
  * Must stay in sync with the entry globs and `ignore` list in
  * `tsdown.config.ts`: tests, demos and schemas are colocated with their
- * component but excluded from the build, so a source file here without a
+ * component, and `_shared/` helpers are inlined where they are used. Both are
+ * excluded from the build, so a source file here without a
  * `dist/` counterpart is a real entry-name regression rather than an
  * expected omission.
  * @param {string} dir
@@ -86,8 +90,9 @@ export function walkEntrySources(dir) {
 	const out = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) out.push(...walkEntrySources(full));
-		else if (entry.isFile() && isEntrySource(full)) out.push(full);
+		if (entry.isDirectory()) {
+			if (entry.name !== "_shared") out.push(...walkEntrySources(full));
+		} else if (entry.isFile() && isEntrySource(full)) out.push(full);
 	}
 	return out;
 }

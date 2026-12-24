@@ -8,7 +8,7 @@
 
 **The component layer for spec-driven UI development.**
 
-Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 213 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo. Another 53 items ship as plain HTML + Tailwind through the CLI.
+Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 290 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo. Another 75 items ship as plain HTML + Tailwind through the CLI.
 
 ## Why Hex Core?
 
@@ -19,7 +19,7 @@ shadcn/ui is built for humans browsing docs. Hex Core is built for **AI agents**
 - **Recipes** — spec-driven blueprints (auth flows, settings page, pricing table, data table, confirm-destructive, command palette, and the `layout-starter` layout-primitives bundle) with ordered install steps and post-install checklists
 - **MCP server** — 19 tools for component discovery, installation, theming, scaffolding, spec resolution, and emitting paste-into-LLM app context. `list_themes` renders an interactive theme browser in MCP Apps hosts (Claude, ChatGPT, VS Code)
 - **Agent surface over HTTP** — [`llms.txt`](https://hex-core.dev/llms.txt) (+ `llms-full.txt` with per-item `whenToUse`), `/registry.json`, `/recipes.json`, `/graph.json`, and `/r/{name}.json` in shadcn registry-item format, so `npx shadcn@latest add @hex/<slug>` works from the `@hex` namespace
-- **Three render targets, one catalog** — the same schemas, tokens and AI hints serve React DOM, React Native, and plain HTML + Tailwind v4 (53 items, installed with `hex add`). An agent building an Expo app gets the same guidance it gets on the web, and the CLI installs the right renderer's component without being told
+- **Three render targets, one catalog** — the same schemas, tokens and AI hints serve React DOM, React Native, and plain HTML + Tailwind v4 (75 items, installed with `hex add`). An agent building an Expo app gets the same guidance it gets on the web, and the CLI installs the right renderer's component without being told
 - **Token budgets** — each component declares its token cost for efficient LLM context usage
 
 > [!WARNING]
@@ -62,7 +62,7 @@ Items arrive in shadcn registry-item format with the machine-readable `ai` block
 
 ```bash
 npx @hex-core/cli init                    # detects Tailwind v3 vs v4, scaffolds globals.css, auto-installs peer deps
-npx @hex-core/cli add button input label  # writes components, auto-installs Radix peers, rewrites imports to your @/ alias
+npx @hex-core/cli add button input label  # writes components, auto-installs their npm packages, rewrites imports to your @/ alias
 npx @hex-core/cli init --platform html    # no React? plain HTML + Tailwind v4: markup plus tiny scripts
 npx @hex-core/cli doctor                  # diagnose what's missing if anything breaks
 npx @hex-core/cli map "a SaaS site with landing + pricing"   # brief → screens/install/warnings map
@@ -140,13 +140,13 @@ This copies the skills into `.claude/skills/` so any agent working in your repo 
 
 ## Components
 
-**266 registry items** across three render targets.
+**365 registry items** across three render targets.
 
-**187 for React DOM**: 27 primitives (Button, Input, Checkbox, Switch, Slider, …), 40 compounds (Combobox, DataTable, Command, Calendar, Date Picker, Kanban, DnD primitives, …), 43 section blocks (auth, pricing, settings, dashboard, …), 26 AI-native (Composer, Message, Reasoning, ToolCall, Terminal, Canvas, Diagram, AudioPlayer, AudioWaveform, SpeechRecognition, …), 23 artifact diagrams (sankey, mindmap, gantt, …), 26 motion primitives (Motion factory, Presence, Timeline composer, useAnimate, useScroll, …), and 2 hooks. DataTable rows and Tree top-level nodes also opt into drag-to-reorder via the shared DnD primitive set.
+**264 for React DOM**: 58 primitives (Button, Input, NumberField, SegmentedControl, Rating, …), 80 compounds (Combobox, DataTable, DateRangePicker, Schedule, Chart, Carousel, TreeSelect, RichText, Tour, …), 43 section blocks (auth, pricing, settings, dashboard, …), 32 AI-native (Composer, Message, Reasoning, ToolCall, Confirmation, Questionnaire, Trace, Terminal, Canvas, Diagram, AudioPlayer, AudioWaveform, SpeechRecognition, …), 23 artifact diagrams (sankey, mindmap, gantt, …), 26 motion primitives (Motion factory, Presence, Timeline composer, useAnimate, useScroll, …), and 2 hooks. DataTable rows and Tree top-level nodes also opt into drag-to-reorder via the shared DnD primitive set.
 
 **26 for React Native** (see below).
 
-**53 for plain HTML + Tailwind v4**, with no React: 43 rendered from the React components' own examples, and 10 hand-ported to native HTML (button, checkbox, switch, select, accordion, popover, dialog, tabs, dropdown-menu, tooltip). Install them with `npx @hex-core/cli init --platform html`, then `hex add button`.
+**75 for plain HTML + Tailwind v4**, with no React: 65 rendered from the React components' own examples, and 10 hand-ported to native HTML (button, checkbox, switch, select, accordion, popover, dialog, tabs, dropdown-menu, tooltip). Install them with `npx @hex-core/cli init --platform html`, then `hex add button`.
 
 Every item ships with a machine-readable `.schema.ts` containing props, variants, AI hints (`whenToUse`, `whenNotToUse`, `commonMistakes`, `accessibilityNotes`), and a token budget. `pnpm verify:schema-quality` gates the `ai` block on every push — placeholder prose, unresolvable slugs, and missing examples fail CI, and on a native item it also fails DOM idioms that would not run on a device.
 
@@ -194,7 +194,7 @@ hex-core/
 ```
 
 Each component has two files:
-- `{name}.tsx` — React component (Radix UI + Tailwind + CVA)
+- `{name}.tsx` — React component (Radix UI or Base UI + Tailwind + CVA)
 - `{name}.schema.ts` — Machine-readable spec with props, variants, AI hints
 
 ## Releases

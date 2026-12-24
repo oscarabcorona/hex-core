@@ -42,14 +42,14 @@ export const formSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use for any form that needs validation, per-field errors, and accessible aria-describedby/aria-invalid wiring. Pair with zod schemas via @hookform/resolvers/zod.",
 		whenNotToUse:
-			"Don't use for trivial single-input forms that don't need validation (render a plain Input + Button). Don't use for server actions forms in Next.js 16 (consider useActionState + useFormStatus instead).",
+			"Don't use for trivial single-input forms that don't need validation (render a plain Input + Button). Don't use for server action forms in Next.js 16 (use Field with useActionState and useFormStatus, no react-hook-form needed).",
 		commonMistakes: [
 			"Forgetting to spread {...field} into the form control (connects value/onChange)",
 			"Putting FormLabel outside FormItem (loses htmlFor wiring)",
 			"Using useForm without a resolver when zod validation is desired",
 			"Calling form.handleSubmit without a callback",
 		],
-		relatedComponents: ["input", "textarea", "select", "checkbox", "radio-group", "switch"],
+		relatedComponents: ["input", "textarea", "select", "checkbox", "radio-group", "switch", "field", "fieldset"],
 		accessibilityNotes:
 			"FormControl automatically wires id, aria-describedby, and aria-invalid. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
 		tokenBudget: 676,

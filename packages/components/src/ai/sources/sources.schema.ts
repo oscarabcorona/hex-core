@@ -32,7 +32,7 @@ export const sourcesSchema: ComponentSchemaDefinition = {
 	slots: [],
 	dependencies: {
 		npm: ["@radix-ui/react-collapsible", "clsx", "tailwind-merge"],
-		internal: ["lib/utils", "components/citation/citation"],
+		internal: ["lib/safe-url", "lib/utils", "components/citation/citation"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: ["card", "card-foreground", "border", "muted-foreground", "foreground", "ring"],

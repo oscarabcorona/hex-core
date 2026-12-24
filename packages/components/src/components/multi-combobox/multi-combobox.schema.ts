@@ -118,7 +118,7 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 		whenToUse:
 			"Use to pick multiple items from a list of >~8 options where users benefit from typing to narrow. Common for tags, recipients, filters. Trigger shows count, each option exposes aria-selected.",
 		whenNotToUse:
-			"Don't use for single-select (use Combobox). Don't use for free-text entry (use Input or a tag input). Don't use for very large lists (>500 options) without server-side filtering — cmdk filters in-memory.",
+			"Don't use for single-select (use Combobox). Don't use for free-text entry (use TagsInput). Don't use for very large lists (>500 options) without server-side filtering — cmdk filters in-memory.",
 		commonMistakes: [
 			"Passing duplicate option values — Set-based selection treats them as one",
 			"Two options with identical labels — cmdk dedupes by the Item's filter value (the label here), so one will be dropped from the list",
@@ -127,7 +127,7 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 			"Missing aria-label / aria-labelledby — role='combobox' does not derive its name from contents, so the trigger has no accessible name without one",
 			"Relying on maxSelected to enforce business rules — the cap is a UX hint; always validate the array length on submit",
 		],
-		relatedComponents: ["combobox", "command", "popover", "select"],
+		relatedComponents: ["combobox", "command", "popover", "select", "tags-input", "listbox", "transfer-list", "tree-select"],
 		accessibilityNotes:
 			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList only when open. Each option carries aria-selected; capped/disabled options carry aria-disabled. A visually-hidden aria-live='polite' region inside the trigger announces selection-count changes.",
 		tokenBudget: 1311,

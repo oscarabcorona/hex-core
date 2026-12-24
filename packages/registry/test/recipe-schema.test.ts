@@ -7,7 +7,7 @@
  * section-block slug validation can't regress without a red test.
  */
 import { describe, expect, it } from "vitest";
-import { recipeSchemaDefinition } from "../src/index.js";
+import { internalDepToSlug, recipeSchemaDefinition } from "../src/index.js";
 
 const baseFields = {
 	slug: "demo",
@@ -80,5 +80,19 @@ describe("recipeSchemaDefinition — kind + invariants", () => {
 			sections: oneSection,
 		});
 		expect(result.success).toBe(false);
+	});
+});
+
+describe("internalDepToSlug", () => {
+	it.each([
+		["primitives/button/button", "button"],
+		["components/command/command", "command"],
+		["ai/message/message", "message"],
+		["blocks/app-shell/app-shell", "app-shell"],
+		["lib/utils", null],
+		["_shared/use-form-reset", null],
+		["hooks/a/b", null],
+	])("%s is %s", (dep, slug) => {
+		expect(internalDepToSlug(dep)).toBe(slug);
 	});
 });

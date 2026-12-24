@@ -33,7 +33,7 @@ export const markdownSchema: ComponentSchemaDefinition = {
 	dependencies: {
 		npm: ["react-markdown", "remark-gfm", "rehype-raw", "rehype-sanitize", "unist-util-visit", "clsx", "tailwind-merge"],
 		internal: [
-			"lib/utils",
+			"lib/safe-url", "lib/utils",
 			"components/inline-citation/inline-citation",
 			"components/sources/sources",
 			"components/tool-call/tool-call",

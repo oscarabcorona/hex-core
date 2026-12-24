@@ -49,7 +49,7 @@
   ],
   "ai": {
     "whenToUse": "Use for choosing one option from a known, finite list (<= ~20 items): timezones, categories, roles, country codes. Pair with Label.",
-    "whenNotToUse": "Don't use for large searchable lists (use Combobox). Don't use for boolean choices (use Switch/Checkbox). Don't use for action menus (use DropdownMenu). Don't use for multi-select (needs a different component).",
+    "whenNotToUse": "Don't use for large searchable lists (use Combobox). Don't use for boolean choices (use Switch/Checkbox). Don't use for action menus (use DropdownMenu). Don't use for multi-select (use MultiCombobox or Listbox). Don't use for nested options (use Cascader or TreeSelect). On phones, or in a form that must work without JavaScript, use BasicSelect.",
     "commonMistakes": [
       "Removing appearance-none, so the browser draws its own arrow beside the icon",
       "A select with no <label for> or aria-label",

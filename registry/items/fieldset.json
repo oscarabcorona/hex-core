@@ -1,0 +1,145 @@
+{
+  "$schema": "https://hex-core.dev/schema/registry-item.json",
+  "name": "fieldset",
+  "displayName": "Fieldset",
+  "description": "Groups related fields under a shared legend and description, and can disable all of them at once.",
+  "category": "component",
+  "subcategory": "forms",
+  "version": "0.1.0",
+  "framework": "react",
+  "props": [
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Disable every control inside, including nested fieldsets."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "description": "A FieldsetLegend, an optional FieldsetDescription, and the fields."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "description": "Extra CSS classes, accepted by every part."
+    }
+  ],
+  "variants": [],
+  "slots": [
+    {
+      "name": "FieldsetLegend",
+      "description": "The visible name of the group.",
+      "required": true
+    },
+    {
+      "name": "FieldsetDescription",
+      "description": "Help text for the whole group.",
+      "required": false
+    }
+  ],
+  "files": [
+    {
+      "path": "components/ui/fieldset.tsx",
+      "content": "\"use client\";\n\nimport { Fieldset as FieldsetPrimitive } from \"@base-ui/react/fieldset\";\nimport * as React from \"react\";\nimport { cn } from \"../../lib/utils.js\";\n\ninterface FieldsetContextValue {\n\tdescriptionId: string;\n\tsetHasDescription: (present: boolean) => void;\n}\n\nconst FieldsetContext = React.createContext<FieldsetContextValue | null>(null);\n\n/** Props for {@link Fieldset}. */\nexport interface FieldsetProps extends React.ComponentProps<\"fieldset\"> {\n\t/** Disable every control inside, including nested fieldsets. */\n\tdisabled?: boolean;\n}\n\n/**\n * Groups related fields under one shared name, such as the parts of an address.\n * @example\n * ```tsx\n * <Fieldset>\n *   <FieldsetLegend>Billing address</FieldsetLegend>\n *   <Field name=\"street\">...</Field>\n * </Fieldset>\n * ```\n * @returns A fieldset named by its legend and described by its description.\n */\nexport function Fieldset({ className, \"aria-describedby\": describedBy, ...props }: FieldsetProps) {\n\tconst descriptionId = React.useId();\n\tconst [hasDescription, setHasDescription] = React.useState(false);\n\tconst context = React.useMemo(() => ({ descriptionId, setHasDescription }), [descriptionId]);\n\tconst description = [describedBy, hasDescription ? descriptionId : undefined]\n\t\t.filter(Boolean)\n\t\t.join(\" \");\n\n\treturn (\n\t\t<FieldsetContext.Provider value={context}>\n\t\t\t<FieldsetPrimitive.Root\n\t\t\t\t{...props}\n\t\t\t\taria-describedby={description || undefined}\n\t\t\t\tclassName={cn(\"m-0 grid w-full min-w-0 gap-[var(--space-4,1rem)] border-0 p-0\", className)}\n\t\t\t/>\n\t\t</FieldsetContext.Provider>\n\t);\n}\n\n/** Props for {@link FieldsetLegend}. */\nexport type FieldsetLegendProps = React.ComponentProps<\"div\">;\n\n/**\n * The name of the group. It is a `div` linked by id, so unlike a native\n * legend it follows the layout of the fieldset.\n * @returns The group's visible name.\n */\nexport function FieldsetLegend({ className, ...props }: FieldsetLegendProps) {\n\treturn (\n\t\t<FieldsetPrimitive.Legend\n\t\t\t{...props}\n\t\t\tclassName={cn(\"text-base font-semibold leading-none data-disabled:opacity-70\", className)}\n\t\t/>\n\t);\n}\n\n/** Props for {@link FieldsetDescription}. */\nexport type FieldsetDescriptionProps = Omit<React.ComponentProps<\"p\">, \"id\">;\n\n/**\n * Help text for the whole group, read when focus enters it.\n * @returns A paragraph referenced by the fieldset's `aria-describedby`.\n */\nexport function FieldsetDescription({ className, ...props }: FieldsetDescriptionProps) {\n\tconst context = React.useContext(FieldsetContext);\n\tconst setHasDescription = context?.setHasDescription;\n\tReact.useEffect(() => {\n\t\tsetHasDescription?.(true);\n\t\treturn () => setHasDescription?.(false);\n\t}, [setHasDescription]);\n\n\treturn (\n\t\t<p\n\t\t\t{...props}\n\t\t\tid={context?.descriptionId}\n\t\t\tclassName={cn(\"-mt-[var(--space-2,0.5rem)] text-sm text-muted-foreground\", className)}\n\t\t/>\n\t);\n}\n",
+      "type": "component"
+    },
+    {
+      "path": "lib/chart-palette.ts",
+      "content": "/**\n * Categorical chart palette for diagram primitives that encode categorical\n * data (sunburst, treemap, sankey, chord, funnel, pyramid, venn, matrix).\n * Cycled by an integer key — node index, leaf index, depth-1 ancestor, etc.\n *\n * The values reach into `--chart-1` through `--chart-6`, the dedicated\n * diagram-encoding tokens added in `@hex-core/tokens` 1.4. Each token has a\n * `var(--primary)` fallback so consumers on theme presets that haven't been\n * updated to ship `--chart-N` (or who run a custom theme without the chart\n * family) still see a coherent monochrome rendering instead of black SVG\n * fills.\n *\n * Why a chart palette and not the semantic tokens: `--primary`, `--accent`,\n * `--secondary`, and `--muted` collapse to a single hue family in the\n * default monochrome theme — adjacent segments of a chart end up\n * indistinguishable. Chart tokens are tuned for perceptual differentiation.\n */\nexport const CHART_PALETTE = [\n\t\"hsl(var(--chart-1, var(--primary)))\",\n\t\"hsl(var(--chart-2, var(--primary)))\",\n\t\"hsl(var(--chart-3, var(--primary)))\",\n\t\"hsl(var(--chart-4, var(--primary)))\",\n\t\"hsl(var(--chart-5, var(--primary)))\",\n\t\"hsl(var(--chart-6, var(--primary)))\",\n] as const;\n\n/**\n * Return the chart hue at a stable index. Cycles modulo `CHART_PALETTE.length`\n * so the caller doesn't have to range-check.\n *\n * @param index - Integer key (node index, leaf index, depth-1 ancestor index, …).\n * @returns A `hsl(var(...))` string suitable for SVG `fill` / `stroke`.\n */\nexport function pickChartHue(index: number): string {\n\tconst safe = ((index % CHART_PALETTE.length) + CHART_PALETTE.length) % CHART_PALETTE.length;\n\t// `safe` is provably 0..CHART_PALETTE.length-1 — the assertion documents that.\n\treturn CHART_PALETTE[safe] as string;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/color.ts",
+      "content": "/**\n * Color conversion utilities for the HSL-triplet token format used across\n * `@hex-core/tokens` themes (`H S% L%`, e.g. `\"240 5.9% 10%\"` — no `hsl()`\n * wrapper, no commas).\n *\n * The triplet is the round-trip-safe serialization for Hex Core: tokens flow\n * triplet → CSS `hsl(var(--token))` → rendered color, and the ColorPicker\n * component edits triplets directly. Hex/RGB conversions are display\n * adapters, not the source of truth.\n */\n\n/** Parsed HSL components. `h` is degrees (0–360); `s` and `l` are percentages (0–100). */\nexport interface HslTriplet {\n\th: number;\n\ts: number;\n\tl: number;\n}\n\n/** Parsed RGB components. Each channel is 0–255. */\nexport interface RgbColor {\n\tr: number;\n\tg: number;\n\tb: number;\n}\n\n/**\n * Parse an HSL triplet string into numeric components.\n *\n * Note: malformed input silently coerces to `{0,0,0}` (pure black) rather than\n * returning an error signal. Callers that need to distinguish \"user typed\n * black\" from \"user typed garbage\" should validate the input format first.\n * `hexToHslTriplet` returns `null` for malformed hex; this asymmetry is\n * intentional — triplets feed CSS variables where any non-color value would\n * already break rendering.\n *\n * @param triplet - String in the form `\"<H> <S>% <L>%\"` (e.g. `\"240 5.9% 10%\"`).\n * @returns Numeric components, or `{0,0,0}` if the input is malformed.\n */\nexport function parseHslTriplet(triplet: string): HslTriplet {\n\tconst parts = triplet.trim().split(/\\s+/);\n\treturn {\n\t\th: Number.parseFloat(parts[0]) || 0,\n\t\ts: Number.parseFloat(parts[1]) || 0,\n\t\tl: Number.parseFloat(parts[2]) || 0,\n\t};\n}\n\n/**\n * Format HSL components into an HSL triplet string (the canonical token format).\n * @param hsl - Numeric components.\n * @returns Triplet in the form `\"<H> <S>% <L>%\"`.\n */\nexport function formatHslTriplet({ h, s, l }: HslTriplet): string {\n\t// Tolerant integer check: rgbToHsl can produce values like 5.0000000001 due\n\t// to float arithmetic; format those as \"5\" rather than \"5.0\".\n\tconst round = (n: number) =>\n\t\tMath.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);\n\treturn `${Math.round(h)} ${round(s)}% ${round(l)}%`;\n}\n\n/**\n * Convert HSL components to RGB.\n * @param h - Hue (0–360).\n * @param s - Saturation (0–100).\n * @param l - Lightness (0–100).\n * @returns RGB channels (0–255, rounded).\n */\nexport function hslToRgb(h: number, s: number, l: number): RgbColor {\n\tconst sN = s / 100;\n\tconst lN = l / 100;\n\tconst k = (n: number) => (n + h / 30) % 12;\n\tconst a = sN * Math.min(lN, 1 - lN);\n\tconst f = (n: number) => lN - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));\n\treturn {\n\t\tr: Math.round(255 * f(0)),\n\t\tg: Math.round(255 * f(8)),\n\t\tb: Math.round(255 * f(4)),\n\t};\n}\n\n/**\n * Convert RGB components to HSL.\n * @param r - Red (0–255).\n * @param g - Green (0–255).\n * @param b - Blue (0–255).\n * @returns HSL components (h: 0–360, s: 0–100, l: 0–100).\n */\nexport function rgbToHsl(r: number, g: number, b: number): HslTriplet {\n\tconst rN = r / 255;\n\tconst gN = g / 255;\n\tconst bN = b / 255;\n\tconst max = Math.max(rN, gN, bN);\n\tconst min = Math.min(rN, gN, bN);\n\tlet h = 0;\n\tlet s = 0;\n\tconst l = (max + min) / 2;\n\tif (max !== min) {\n\t\tconst d = max - min;\n\t\ts = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n\t\tif (max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0);\n\t\telse if (max === gN) h = (bN - rN) / d + 2;\n\t\telse h = (rN - gN) / d + 4;\n\t\th /= 6;\n\t}\n\treturn { h: h * 360, s: s * 100, l: l * 100 };\n}\n\n/**\n * Convert an HSL triplet to a 6-digit hex string.\n * @param triplet - HSL triplet (e.g. `\"240 5.9% 10%\"`).\n * @returns Lowercase hex string with leading `#` (e.g. `\"#181a1f\"`).\n */\nexport function hslTripletToHex(triplet: string): string {\n\tconst { h, s, l } = parseHslTriplet(triplet);\n\tconst { r, g, b } = hslToRgb(h, s, l);\n\tconst toHex = (n: number) => n.toString(16).padStart(2, \"0\");\n\treturn `#${toHex(r)}${toHex(g)}${toHex(b)}`;\n}\n\n/**\n * Convert a hex string to an HSL triplet.\n * Accepts 3-digit (`#abc`) or 6-digit (`#aabbcc`) hex with optional `#`.\n * @param hex - Hex color string.\n * @returns HSL triplet, or `null` if the input is malformed.\n */\nexport function hexToHslTriplet(hex: string): string | null {\n\tconst clean = hex.trim().replace(/^#/, \"\");\n\tlet normalized: string;\n\tif (/^[0-9a-fA-F]{3}$/.test(clean)) {\n\t\tnormalized = clean\n\t\t\t.split(\"\")\n\t\t\t.map((c) => c + c)\n\t\t\t.join(\"\");\n\t} else if (/^[0-9a-fA-F]{6}$/.test(clean)) {\n\t\tnormalized = clean;\n\t} else {\n\t\treturn null;\n\t}\n\tconst r = Number.parseInt(normalized.slice(0, 2), 16);\n\tconst g = Number.parseInt(normalized.slice(2, 4), 16);\n\tconst b = Number.parseInt(normalized.slice(4, 6), 16);\n\treturn formatHslTriplet(rgbToHsl(r, g, b));\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/safe-url.ts",
+      "content": "const SAFE_URL_SCHEMES = [\"http:\", \"https:\", \"mailto:\", \"tel:\"] as const;\n\n/**\n * Allowlist a URL for use as an `<a href>` against untrusted input.\n *\n * Returns the raw string when it's `http(s):` / `mailto:` / `tel:` / a\n * relative URL (no scheme); returns `undefined` otherwise. Defends against\n * `javascript:` / `data:` / `vbscript:` injection from streamed model\n * output or third-party JSON payloads that flow into citation chips.\n *\n * Inside a Markdown render path, `rehype-sanitize` already strips\n * `javascript:` from inline-link hrefs — but it does NOT introspect\n * JSON nested inside attribute values (e.g. `<sources data='[…]'/>`),\n * so the components that consume that data must guard themselves.\n *\n * @param raw - The candidate URL, or `undefined` when none was supplied.\n * @returns The URL when safe to render, otherwise `undefined`.\n */\nexport function safeUrl(raw: string | undefined): string | undefined {\n\tif (raw === undefined || raw === \"\") return undefined;\n\t// Resolved against a base, a relative URL takes the base's `https:`, even\n\t// with a colon in its path or query (`/a?t=10:30`). An absolute one keeps\n\t// its own scheme, and the parser drops the tabs, newlines and leading\n\t// spaces used to disguise `javascript:`.\n\tlet parsed: URL;\n\ttry {\n\t\tparsed = new URL(raw, \"https://relative.invalid\");\n\t} catch {\n\t\treturn undefined;\n\t}\n\treturn SAFE_URL_SCHEMES.some((scheme) => scheme === parsed.protocol) ? raw : undefined;\n}\n",
+      "type": "lib"
+    },
+    {
+      "path": "lib/utils.ts",
+      "content": "import { type ClassValue, clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merge class names with Tailwind CSS conflict resolution.\n * @param inputs - Class values (strings, arrays, objects) to merge\n * @returns A single merged class string with Tailwind conflicts resolved\n */\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n\nexport { safeUrl } from \"./safe-url.js\";\n",
+      "type": "lib"
+    }
+  ],
+  "dependencies": {
+    "npm": [
+      "@base-ui/react@~1.10.0",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "internal": [
+      "lib/utils"
+    ],
+    "peer": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "tokensUsed": [
+    "foreground",
+    "muted-foreground"
+  ],
+  "examples": [
+    {
+      "title": "Billing address",
+      "description": "A legend, help text and two fields",
+      "code": "<Fieldset>\n  <FieldsetLegend>Billing address</FieldsetLegend>\n  <FieldsetDescription>It must match your card statement.</FieldsetDescription>\n  <Field name=\"street\">\n    <FieldLabel>Street</FieldLabel>\n    <FieldControl autoComplete=\"billing street-address\" />\n  </Field>\n  <Field name=\"city\">\n    <FieldLabel>City</FieldLabel>\n    <FieldControl autoComplete=\"billing address-level2\" />\n  </Field>\n</Fieldset>",
+      "composition": [
+        "form",
+        "checkout"
+      ]
+    },
+    {
+      "title": "Disabled as a whole",
+      "description": "One prop turns off every control inside",
+      "code": "<Fieldset disabled>\n  <FieldsetLegend>Shipping</FieldsetLegend>\n  <Field name=\"postcode\">\n    <FieldLabel>Postcode</FieldLabel>\n    <FieldControl defaultValue=\"SW1A 1AA\" />\n  </Field>\n</Fieldset>",
+      "composition": [
+        "form"
+      ]
+    }
+  ],
+  "ai": {
+    "whenToUse": "Use when several controls answer one question or only make sense together: an address, a date range, a set of notification settings.",
+    "whenNotToUse": "Don't use for a single control (use Field). Don't use only to draw a box around content (use Card).",
+    "commonMistakes": [
+      "Leaving out FieldsetLegend. The group then has no name and adds noise for screen readers",
+      "Repeating the legend in each label, such as \"Billing address street\". The legend is already read with the control",
+      "Nesting several levels. People lose track of the group they are in",
+      "Expecting disabled fields to be submitted. Browsers leave them out of the form data"
+    ],
+    "antiPatterns": [
+      {
+        "mistake": "Wrapping one input in a Fieldset to give it a title",
+        "insteadUse": "field",
+        "why": "A single control needs a label tied to it, not a group name."
+      },
+      {
+        "mistake": "Using Fieldset for visual grouping of read-only content",
+        "insteadUse": "card",
+        "why": "A group role with no controls inside is meaningless to assistive technology."
+      }
+    ],
+    "relatedComponents": [
+      "field",
+      "form",
+      "radio-group",
+      "card"
+    ],
+    "accessibilityNotes": "It renders a native fieldset, which has role=\"group\" and is named by the legend and described by the description. The legend is linked by id rather than a legend element, so layout is predictable. Keep the legend short, because it is read when focus enters the group.",
+    "tokenBudget": 682
+  },
+  "tags": [
+    "fieldset",
+    "legend",
+    "group",
+    "form",
+    "address"
+  ]
+}

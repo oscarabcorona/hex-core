@@ -42,9 +42,9 @@ export const badgeSchema: ComponentSchemaDefinition = {
 	],
 	ai: {
 		whenToUse: "Use for status indicators, tags, counts, categories. Place next to headings, in lists, or in table cells.",
-		whenNotToUse: "Don't use for interactive actions (use Button). Don't use for long text content.",
+		whenNotToUse: "Don't use for interactive actions (use Button), for a live state such as online or offline (use Status), or for a dot or count on the corner of another element (use Indicator). Don't use for long text content.",
 		commonMistakes: ["Using destructive variant for non-error states", "Badge text too long"],
-		relatedComponents: ["button", "card"],
+		relatedComponents: ["button", "card", "status", "indicator"],
 		accessibilityNotes: "Purely decorative by default. Add role='status' for dynamic status badges.",
 		tokenBudget: 538,
 	},
