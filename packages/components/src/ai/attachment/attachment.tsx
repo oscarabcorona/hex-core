@@ -62,9 +62,12 @@ export interface AttachmentProps
  */
 function formatSize(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
-	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-	if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-	return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+	const kilobytes = (bytes / 1024).toFixed(1);
+	const megabytes = (bytes / 1024 ** 2).toFixed(1);
+	// Compare the rounded size, so one byte under a megabyte reads 1.0 MB and not 1024.0 KB.
+	if (Number(kilobytes) < 1024) return `${kilobytes} KB`;
+	if (Number(megabytes) < 1024) return `${megabytes} MB`;
+	return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
 
 /**

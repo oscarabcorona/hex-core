@@ -76,7 +76,7 @@ export const inputSchema: ComponentSchemaDefinition = {
 		{
 			title: "File upload",
 			description: "File input with styled file button",
-			code: '<Input type="file" />',
+			code: '<Input type="file" aria-label="Attachment" />',
 		},
 		{
 			title: "With label",

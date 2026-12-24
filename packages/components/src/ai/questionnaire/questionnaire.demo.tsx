@@ -38,7 +38,7 @@ export function QuestionnaireDemo() {
 		<div className="flex w-full max-w-lg flex-col gap-6">
 			<Questionnaire title="Before I write the report" questions={QUESTIONS} defaultAnswers={{ audience: { type: "single", value: "board" } }} />
 			<Questionnaire
-				title="Before I write the report"
+				title="Your answers for the report"
 				questions={QUESTIONS}
 				submitted
 				answers={{

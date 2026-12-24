@@ -143,6 +143,7 @@ function Sankey({
 		return (
 			<div
 				data-hex-sankey-loading
+				role="img"
 				aria-busy="true"
 				aria-label="Loading Sankey diagram"
 				className={cn("inline-block bg-muted/20", className)}

@@ -120,7 +120,10 @@ export function Autocomplete({
 			value={value}
 			onValueChange={change}
 			open={isOpen}
-			onOpenChange={(next) => setOpen(next)}
+			onOpenChange={(next, { reason }) => {
+				// Our Popover decides what is outside. Base UI doesn't know it, and takes its padding and scrollbar for outside.
+				if (reason !== "outside-press") setOpen(next);
+			}}
 			openOnInputClick={openOnClick}
 			autoHighlight={autoHighlight}
 			id={id}
@@ -190,7 +193,8 @@ export function Autocomplete({
 					role="presentation"
 					align="start"
 					className="max-h-[min(18rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1"
-					// Focus stays in the input the whole time.
+					// Focus stays in the input the whole time, also when the padding or the scrollbar is pressed.
+					onMouseDown={(event) => event.preventDefault()}
 					onOpenAutoFocus={(event) => event.preventDefault()}
 					onCloseAutoFocus={(event) => event.preventDefault()}
 					onInteractOutside={(event) => {

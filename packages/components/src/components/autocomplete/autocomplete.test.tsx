@@ -42,6 +42,16 @@ describe("Autocomplete", () => {
 		await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
 	});
 
+	it("stays open, with the keyboard in the input, when the list's padding is pressed", async () => {
+		render(<Autocomplete aria-label="City" suggestions={cities} />);
+		await userEvent.type(input(), "li");
+		const popup = screen.getByRole("listbox").parentElement;
+		if (!popup) throw new Error("The list has no popup");
+		await userEvent.click(popup);
+		expect(input()).toHaveFocus();
+		expect(input()).toHaveAttribute("aria-expanded", "true");
+	});
+
 	it("picks a suggestion with the pointer", async () => {
 		render(<Autocomplete aria-label="City" suggestions={cities} />);
 		await userEvent.type(input(), "lo");

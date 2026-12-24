@@ -55,6 +55,13 @@ describe("Drawer", () => {
 		expect(onOpenChange).toHaveBeenLastCalledWith(false);
 	});
 
+	it("moves the keyboard inside when it opens, not to the page behind it", async () => {
+		const user = userEvent.setup();
+		setup();
+		await user.click(button("Open"));
+		expect(screen.getByRole("dialog")).toHaveFocus();
+	});
+
 	it("keeps the handle in view while long content scrolls", async () => {
 		setup();
 		await userEvent.click(button("Open"));

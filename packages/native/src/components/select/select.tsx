@@ -34,19 +34,24 @@ export function Select(props: SelectProps) {
 export type SelectTriggerProps = ComponentProps<typeof SelectPrimitive.Trigger>;
 
 /**
- * The closed control showing the current value.
+ * The closed control showing the current value. Off when either it or the
+ * whole {@link Select} is `disabled`: the primitive announces the root's
+ * `disabled` but still opens, so the wrapper passes it down.
  * @param props - {@link SelectTriggerProps}
  * @returns The trigger
  */
-export function SelectTrigger({ className, ...props }: SelectTriggerProps) {
+export function SelectTrigger({ className, disabled, ...props }: SelectTriggerProps) {
+	const root = SelectPrimitive.useRootContext();
+	const inactive = disabled === true || root.disabled === true;
 	return (
 		<TextClassContext.Provider value="text-base text-foreground">
 			<SelectPrimitive.Trigger
 				className={cn(
 					"h-10 w-full flex-row items-center justify-between rounded-md border border-input bg-background px-3",
-					props.disabled && "opacity-50",
+					inactive && "opacity-50",
 					className,
 				)}
+				disabled={inactive}
 				{...props}
 			/>
 		</TextClassContext.Provider>

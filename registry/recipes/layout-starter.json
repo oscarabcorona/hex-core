@@ -334,6 +334,12 @@
       "source": "derived-mistake"
     },
     {
+      "id": "tag-removing-the-tag-in-onremove-without-moving-focu",
+      "check": "[Tag] Avoid: Removing the tag in onRemove without moving focus — its button is gone, so keyboard users start again at the top of the page. Focus the next tag's button",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "tag-a11y",
       "check": "[Tag] A11y: Close button gets aria-label derived from children when they're a string ('Remove Urgent'). Override via removeLabel. Tag itself is a span — wrap in a list (`role='list'` + `role='listitem'`) when rendering N tags as a collection.",
       "severity": "warn",

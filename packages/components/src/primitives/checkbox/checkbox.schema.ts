@@ -24,11 +24,11 @@ export const checkboxSchema: ComponentSchemaDefinition = {
 	tokensUsed: ["input", "primary", "primary-foreground", "ring"],
 	examples: [
 		{ title: "Basic", description: "Checkbox with label", code: '<div className="flex items-center gap-2">\n  <Checkbox id="terms" />\n  <Label htmlFor="terms">Accept terms</Label>\n</div>' },
-		{ title: "Controlled", description: "Controlled checkbox", code: 'const [checked, setChecked] = useState(false);\n<Checkbox checked={checked} onCheckedChange={setChecked} />' },
+		{ title: "Controlled", description: "Controlled checkbox", code: 'const [checked, setChecked] = useState(false);\n<Checkbox aria-label="Accept terms" checked={checked} onCheckedChange={setChecked} />' },
 		{
 			title: "Indeterminate (parent/children)",
 			description: "Parent renders a dash when some (but not all) children are selected",
-			code: 'const [items, setItems] = useState({ email: true, push: false });\nconst count = Object.values(items).filter(Boolean).length;\nconst parent = count === 0 ? false : count === 2 ? true : "indeterminate";\n\n<Checkbox\n  checked={parent}\n  onCheckedChange={(v) => setItems({ email: v === true, push: v === true })}\n/>',
+			code: 'const [items, setItems] = useState({ email: true, push: false });\nconst count = Object.values(items).filter(Boolean).length;\nconst parent = count === 0 ? false : count === 2 ? true : "indeterminate";\n\n<Checkbox\n  aria-label="All notifications"\n  checked={parent}\n  onCheckedChange={(v) => setItems({ email: v === true, push: v === true })}\n/>',
 		},
 	],
 	ai: {

@@ -187,7 +187,9 @@ function layout(stages: FunnelStage[], width: number, height: number, gap: numbe
 
 function formatPct(ratio: number): string {
 	if (!Number.isFinite(ratio)) return "—";
-	return `${(ratio * 100).toFixed(ratio < 0.1 ? 1 : 0)}%`;
+	// Compare the rounded share, so 9.96% reads 10% and not 10.0%.
+	const precise = (ratio * 100).toFixed(1);
+	return `${Number(precise) < 10 ? precise : (ratio * 100).toFixed(0)}%`;
 }
 
 function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {

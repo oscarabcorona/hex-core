@@ -59,8 +59,8 @@ describe("Command", () => {
 		await userEvent.type(input(), "mail");
 		expect(optionNames()).toEqual(["Mail"]);
 		await userEvent.type(input(), "zz");
-		expect(optionNames()).toEqual([]);
-		expect(screen.getByText("Nothing found")).toBeInTheDocument();
+		expect(optionNames()).toEqual(["Nothing found"]);
+		expect(screen.getByRole("option")).toHaveAttribute("aria-disabled", "true");
 		expect(input()).not.toHaveAttribute("aria-activedescendant");
 	});
 

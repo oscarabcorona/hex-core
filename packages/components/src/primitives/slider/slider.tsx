@@ -57,6 +57,10 @@ const Slider = React.forwardRef<
 				className,
 			)}
 			{...props}
+			// The thumbs carry the name. The root may only have one as a group.
+			role={props.role ?? (values.length > 1 ? "group" : undefined)}
+			aria-label={values.length > 1 ? rootLabel : undefined}
+			aria-labelledby={values.length > 1 ? rootLabelledBy : undefined}
 			value={values}
 			onValueChange={setValues}
 		>

@@ -107,6 +107,7 @@ function Meter({
 	ref,
 	...props
 }: MeterProps) {
+	const labelId = React.useId();
 	const zone = getMeterZone(value, { min, max, low, high, optimum });
 	const zoneText = zone ? (zoneLabels?.[zone] ?? DEFAULT_ZONE_LABELS[zone]) : null;
 	const thresholds = [low, high].filter(
@@ -123,13 +124,15 @@ function Meter({
 			locale={locale}
 			getAriaValueText={(formatted) => (zoneText ? `${formatted}, ${zoneText}` : formatted)}
 			data-zone={zone ?? undefined}
+			// The primitive adds the name only once scripts run, so give it here too.
+			aria-labelledby={label && !props["aria-label"] ? labelId : undefined}
 			className={cn("flex w-full flex-col gap-[var(--space-2,0.5rem)] text-sm", className)}
 			{...props}
 		>
 			{label || showValue || zoneText ? (
 				<div className="flex items-baseline gap-[var(--gap-sm,0.5rem)]">
 					{label ? (
-						<MeterPrimitive.Label className="min-w-0 font-medium text-foreground">
+						<MeterPrimitive.Label id={labelId} className="min-w-0 font-medium text-foreground">
 							{label}
 						</MeterPrimitive.Label>
 					) : null}

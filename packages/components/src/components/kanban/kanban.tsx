@@ -195,7 +195,7 @@ function KanbanColumn({ id, title, children, className, ...rest }: KanbanColumnP
 				className,
 			)}
 		>
-			<header className="text-sm font-medium text-muted-foreground">{title}</header>
+			<div className="text-sm font-medium text-muted-foreground">{title}</div>
 			<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
 				<div className="flex min-h-[2rem] flex-col gap-2">{children}</div>
 			</SortableContext>

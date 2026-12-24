@@ -28,7 +28,7 @@ export const progressSchema: ComponentSchemaDefinition = {
 		{
 			title: "Basic progress",
 			description: "At 60%",
-			code: "<Progress value={60} />",
+			code: '<Progress value={60} aria-label="Upload" />',
 		},
 	],
 	ai: {

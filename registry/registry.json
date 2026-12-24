@@ -529,7 +529,7 @@
         "lib/utils",
         "lib/chart-palette"
       ],
-      "tokenBudget": 1524
+      "tokenBudget": 1575
     },
     {
       "name": "number-field",
@@ -874,7 +874,7 @@
         "input"
       ],
       "internalDeps": [],
-      "tokenBudget": 1368
+      "tokenBudget": 1441
     },
     {
       "name": "spacer",
@@ -1143,7 +1143,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 3570
+      "tokenBudget": 3634
     },
     {
       "name": "avatar-group",
@@ -1355,7 +1355,7 @@
         "lib/color",
         "lib/utils"
       ],
-      "tokenBudget": 4461
+      "tokenBudget": 4534
     },
     {
       "name": "combobox",
@@ -1375,7 +1375,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6218
+      "tokenBudget": 6277
     },
     {
       "name": "command",
@@ -1394,7 +1394,7 @@
         "components/dialog/dialog",
         "lib/utils"
       ],
-      "tokenBudget": 4234
+      "tokenBudget": 4293
     },
     {
       "name": "compare-slider",
@@ -1630,7 +1630,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1110
+      "tokenBudget": 1200
     },
     {
       "name": "dropdown-menu",
@@ -2012,7 +2012,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1477
+      "tokenBudget": 1568
     },
     {
       "name": "month-picker",
@@ -2055,7 +2055,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6671
+      "tokenBudget": 6737
     },
     {
       "name": "navigation-menu",
@@ -3350,7 +3350,7 @@
         "multimodal"
       ],
       "internalDeps": [],
-      "tokenBudget": 2131
+      "tokenBudget": 2167
     },
     {
       "name": "audio-player",
@@ -3447,7 +3447,7 @@
         "lib/utils",
         "components/reasoning/reasoning"
       ],
-      "tokenBudget": 1894
+      "tokenBudget": 1921
     },
     {
       "name": "citation",
@@ -3657,7 +3657,7 @@
         "components/tool-call/tool-call",
         "components/reasoning/reasoning"
       ],
-      "tokenBudget": 15420
+      "tokenBudget": 15447
     },
     {
       "name": "marker",
@@ -3816,7 +3816,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1019
+      "tokenBudget": 1046
     },
     {
       "name": "shimmer",
@@ -3911,7 +3911,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2234
+      "tokenBudget": 2261
     },
     {
       "name": "terminal",
@@ -4011,7 +4011,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 3071
+      "tokenBudget": 3077
     },
     {
       "name": "cloze",
@@ -4140,7 +4140,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1698
+      "tokenBudget": 1736
     },
     {
       "name": "gantt",
@@ -4289,7 +4289,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 3106
+      "tokenBudget": 3112
     },
     {
       "name": "sequence",
@@ -4811,7 +4811,7 @@
         "lib/utils",
         "lib/text-context"
       ],
-      "tokenBudget": 1088
+      "tokenBudget": 1156
     },
     {
       "name": "native-tabs",
@@ -4900,7 +4900,7 @@
         "lib/utils",
         "primitives/text/text"
       ],
-      "tokenBudget": 3556
+      "tokenBudget": 3560
     },
     {
       "name": "native-message",
@@ -6117,7 +6117,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 806
+      "tokenBudget": 812
     },
     {
       "name": "html-item",
@@ -6698,7 +6698,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 950
+      "tokenBudget": 975
     },
     {
       "name": "html-stat",

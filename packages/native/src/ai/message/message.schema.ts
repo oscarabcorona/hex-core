@@ -18,6 +18,14 @@ export const nativeMessageSchema = deriveNativeSchema(messageSchema, {
 			enumValues: ["user", "assistant", "system", "tool"],
 		},
 		{
+			name: "accessible",
+			type: "boolean",
+			required: false,
+			default: true,
+			description:
+				"Read the bubble as one element. Set it to false when the body holds something to reach on its own, such as Markdown with links or a ToolCall.",
+		},
+		{
 			name: "children",
 			type: "ReactNode",
 			required: false,
@@ -63,6 +71,7 @@ export const nativeMessageSchema = deriveNativeSchema(messageSchema, {
 		whenNotToUse:
 			"Don't use it for a tool invocation with arguments and a result (use ToolCall). Don't use it for a list row or a notification. Don't nest one message inside another.",
 		commonMistakes: [
+			"Leaving accessible on when the body holds a link or a button — VoiceOver then reads the bubble as one element and nothing inside it can be opened",
 			"Passing a bare string as the child — React Native throws; wrap the body in Text or Markdown",
 			"Styling the body text directly instead of letting the role publish its colour, which breaks the contrast pairing on user bubbles",
 			"Rendering raw markdown as plain Text, so an assistant reply shows literal asterisks and backticks",
@@ -70,6 +79,6 @@ export const nativeMessageSchema = deriveNativeSchema(messageSchema, {
 		],
 		relatedComponents: ["native-text", "native-message-list", "native-tool-call", "native-markdown"],
 		accessibilityNotes:
-			"Each bubble is grouped as one accessibility element so VoiceOver reads a turn as a unit rather than word by word. Alignment and colour both encode the speaker, but neither is available to a screen-reader user, so include the speaker in the surrounding structure — a preceding label, or the accessible name of the list row. The role colour pairings are contrast-audited in light and dark.",
+			"Each bubble is grouped as one accessibility element so VoiceOver reads a turn as a unit rather than word by word; pass accessible={false} when the body has links or buttons. Alignment and colour both encode the speaker, but neither is available to a screen-reader user, so include the speaker in the surrounding structure — a preceding label, or the accessible name of the list row. The role colour pairings are contrast-audited in light and dark.",
 	},
 });

@@ -13,13 +13,13 @@ export const nativeMarkdownSchema = deriveNativeSchema(markdownSchema, {
 		{
 			title: "An assistant reply",
 			description: "Markdown inside a message bubble",
-			code: "<Message role=\"assistant\">\n  <Markdown>{message.content}</Markdown>\n</Message>",
+			code: "<Message role=\"assistant\" accessible={false}>\n  <Markdown>{message.content}</Markdown>\n</Message>",
 			composition: ["chat"],
 		},
 		{
 			title: "Streaming",
 			description: "Pass the partial text straight through — an unterminated ** or fence parses as literal text",
-			code: "<Message role=\"assistant\">\n  <Markdown>{partialText}</Markdown>\n</Message>",
+			code: "<Message role=\"assistant\" accessible={false}>\n  <Markdown>{partialText}</Markdown>\n</Message>",
 			composition: ["chat", "streaming"],
 		},
 		{
@@ -35,6 +35,7 @@ export const nativeMarkdownSchema = deriveNativeSchema(markdownSchema, {
 		whenNotToUse:
 			"Don't use it for plain text with no markup; a Text is cheaper. Don't use it to render untrusted HTML — raw HTML is shown as text, never interpreted. Don't use it for syntax-highlighted code with a language picker; that is a dedicated component.",
 		commonMistakes: [
+			"Leaving out accessible={false} on the Message around it — a bubble is read as one element by default, so VoiceOver users could hear a link but never open it",
 			"Wrapping it in a Text — it renders View containers for blocks, and React Native cannot nest a View inside a Text",
 			"Passing an object or a message part instead of a string; the child must be the markdown source",
 			"Expecting tables and images to render — both fall back to their text content in this version",

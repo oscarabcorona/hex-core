@@ -293,7 +293,7 @@ export interface MarkdownProps {
  * @returns The rendered document
  * @example
  * ```tsx
- * <Message role="assistant">
+ * <Message role="assistant" accessible={false}>
  *   <Markdown>{message.content}</Markdown>
  * </Message>
  * ```

@@ -1,0 +1,16 @@
+---
+"@hex-core/components": patch
+---
+
+- `Menubar`: the left and right arrow keys move from one open menu to the next. The menu that was closing took the next one with it.
+- `Autocomplete`: pressing the list's padding or scrollbar keeps the list open and the keyboard in the field.
+- `Drawer`: opening moves the keyboard into the panel. It used to stay on the button behind it.
+- `Command` and `Combobox`: the empty message is now a disabled option in the list, because a listbox may hold only options. Tests that look for it by role need `option`.
+- `MultiCombobox`: the list says that it takes several choices.
+- `Slider`: with several thumbs the root is a named group. With one, only the thumb carries the label.
+- `Meter`: has its name in server-rendered HTML.
+- `Kanban`: column titles are no longer page headers.
+- `Chord` and `Sankey`: the loading box has a role, so its label is read.
+- `Attachment`, `Reasoning`, `Task` and `Funnel`: labels just under a round number no longer read `1024.0 KB`, `10.0s` or `10.0%`.
+- `Tag` and `Attachment`: the AI hints say to move focus after a removal, and the demos do it.
+- Documented examples of `Input`, `Select`, `Checkbox`, `Progress` and `Stack` have labels.

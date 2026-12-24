@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { PortalHost } from "@rn-primitives/portal";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
 
@@ -55,5 +55,20 @@ describe("Select", () => {
 		const trigger = screen.getByRole("combobox", { name: "Plan" });
 		await fireEvent.press(trigger);
 		expect(trigger.props.accessibilityState.expanded).toBe(true);
+	});
+
+	it("stays closed when the whole select is disabled", async () => {
+		await render(
+			<Select disabled>
+				<SelectTrigger aria-label="Plan">
+					<SelectValue placeholder="Pick a plan" />
+				</SelectTrigger>
+			</Select>,
+		);
+		const trigger = screen.getByRole("combobox", { name: "Plan" });
+		// A screen reader's tap goes straight to the handler.
+		await act(async () => trigger.props.onClick({ nativeEvent: {} }));
+		expect(trigger.props.accessibilityState).toEqual({ disabled: true, expanded: false });
+		expect(trigger.props.className).toContain("opacity-50");
 	});
 });

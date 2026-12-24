@@ -102,7 +102,8 @@ describe("Combobox list", () => {
 		]);
 		await userEvent.clear(screen.getByPlaceholderText("Search…"));
 		await userEvent.keyboard("ma");
-		expect(screen.queryByRole("option")).not.toBeInTheDocument();
+		// Only the message is left, as an option that can't be chosen.
+		expect(screen.getByRole("option")).toHaveAttribute("aria-disabled", "true");
 	});
 
 	it("opens on the current option and marks it as checked", async () => {

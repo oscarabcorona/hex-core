@@ -156,7 +156,7 @@ function MultiCombobox({
 				>
 					<Command filter={filterByLabel}>
 						<CommandInput placeholder={searchPlaceholder} />
-						<CommandList ref={setList}>
+						<CommandList ref={setList} aria-multiselectable="true">
 							<CommandEmpty>{emptyText}</CommandEmpty>
 							<CommandGroup>
 								{options.map((option) => {

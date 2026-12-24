@@ -25,7 +25,7 @@ See the [release guide](https://hex-core.dev/docs) for the rest.
 export function MarkdownDemo() {
 	return (
 		<View className="w-full max-w-md">
-			<Message role="assistant" className="max-w-full">
+			<Message role="assistant" accessible={false} className="max-w-full">
 				<Markdown>{SAMPLE}</Markdown>
 			</Message>
 		</View>

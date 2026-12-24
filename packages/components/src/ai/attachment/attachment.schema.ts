@@ -96,6 +96,7 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 			"Forgetting URL.createObjectURL on a native File — preview won't render and the variant falls back to file",
 			"Not revoking object URLs when the attachment is removed — leaks memory",
 			"Using Attachment without onRemove inside a Composer — leaves the user unable to remove",
+			"Removing the attachment in onRemove without moving focus — its button is gone, so keyboard users start again at the top of the page",
 		],
 		antiPatterns: [
 			{

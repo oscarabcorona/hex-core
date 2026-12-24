@@ -195,7 +195,7 @@
     {
       "title": "Form sections",
       "description": "Lg gap separates labelled groups; nested Stack with sm gap groups label+input.",
-      "code": "<Stack gap=\"lg\">\n  <Stack gap=\"sm\"><Label>Email</Label><Input /></Stack>\n  <Stack gap=\"sm\"><Label>Password</Label><Input type=\"password\" /></Stack>\n  <Button>Submit</Button>\n</Stack>"
+      "code": "<Stack gap=\"lg\">\n  <Stack gap=\"sm\"><Label htmlFor=\"email\">Email</Label><Input id=\"email\" type=\"email\" /></Stack>\n  <Stack gap=\"sm\"><Label htmlFor=\"password\">Password</Label><Input id=\"password\" type=\"password\" /></Stack>\n  <Button>Submit</Button>\n</Stack>"
     },
     {
       "title": "Centered hero",

@@ -117,8 +117,8 @@
   "examples": [
     {
       "title": "Basic select",
-      "description": "Choose a timezone",
-      "code": "<Select>\n  <SelectTrigger className=\"w-[180px]\">\n    <SelectValue placeholder=\"Select a fruit\" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectGroup>\n      <SelectLabel>Fruits</SelectLabel>\n      <SelectItem value=\"apple\">Apple</SelectItem>\n      <SelectItem value=\"banana\">Banana</SelectItem>\n      <SelectItem value=\"orange\">Orange</SelectItem>\n    </SelectGroup>\n  </SelectContent>\n</Select>"
+      "description": "Choose a fruit",
+      "code": "<Select>\n  <SelectTrigger aria-label=\"Fruit\" className=\"w-[180px]\">\n    <SelectValue placeholder=\"Select a fruit\" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectGroup>\n      <SelectLabel>Fruits</SelectLabel>\n      <SelectItem value=\"apple\">Apple</SelectItem>\n      <SelectItem value=\"banana\">Banana</SelectItem>\n      <SelectItem value=\"orange\">Orange</SelectItem>\n    </SelectGroup>\n  </SelectContent>\n</Select>"
     }
   ],
   "ai": {
