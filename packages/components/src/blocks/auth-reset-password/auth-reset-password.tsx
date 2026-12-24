@@ -100,7 +100,7 @@ export function AuthResetPassword({
 
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t update password</AlertTitle>
+						<AlertTitle as="h2">Couldn&rsquo;t update password</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}

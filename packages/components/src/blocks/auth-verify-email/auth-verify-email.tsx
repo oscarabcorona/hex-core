@@ -107,7 +107,7 @@ export function AuthVerifyEmail({
 			<div className="w-full max-w-sm space-y-4">
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t resend the link</AlertTitle>
+						<AlertTitle as="h2">Couldn&rsquo;t resend the link</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}
@@ -117,7 +117,7 @@ export function AuthVerifyEmail({
 					// is announced politely rather than interrupting the screen
 					// reader (the action succeeded — it's not urgent).
 					<Alert role="status" aria-live="polite">
-						<AlertTitle>Link resent</AlertTitle>
+						<AlertTitle as="h2">Link resent</AlertTitle>
 						<AlertDescription>{confirmation}</AlertDescription>
 					</Alert>
 				) : null}

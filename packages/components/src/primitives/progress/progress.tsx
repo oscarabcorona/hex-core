@@ -30,7 +30,7 @@ const Progress = React.forwardRef<
 		>
 			<ProgressPrimitive.Indicator
 				// `scale` itself, as Tailwind 3 mirrors with the transform set inline below.
-				className="h-full w-full flex-1 bg-primary transition-transform duration-500 ease-out rtl:[scale:-1_1] forced-colors:bg-[Highlight]"
+				className="h-full w-full flex-1 bg-primary transition-transform duration-500 ease-out rtl:[scale:-1_1] forced-colors:bg-[Highlight] motion-reduce:transition-none"
 				style={{ transform: `translateX(-${100 - (amount / safeMax) * 100}%)` }}
 			/>
 		</ProgressPrimitive.Root>

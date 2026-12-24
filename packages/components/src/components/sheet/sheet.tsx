@@ -26,7 +26,7 @@ const SheetOverlay = React.forwardRef<
 		ref={ref}
 		className={cn(
 			"fixed inset-0 z-50 bg-background/80 backdrop-blur-sm",
-			"data-[state=open]:animate-in data-[state=closed]:animate-out",
+			"data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:!animate-none",
 			"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 			className,
 		)}
@@ -39,7 +39,7 @@ const sheetVariants = cva(
 	cn(
 		"fixed z-50 overflow-y-auto gap-[var(--gap-md,1rem)] bg-background p-[var(--space-6,1.5rem)] shadow-lg",
 		"border-foreground/[0.08]",
-		"transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out",
+		"transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:!animate-none",
 		"data-[state=closed]:duration-[var(--duration-slow,300ms)] data-[state=open]:duration-500",
 	),
 	{

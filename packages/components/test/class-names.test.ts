@@ -31,3 +31,16 @@ it.each([
 ])("no class uses %s", (_, pattern) => {
 	expect(uses(pattern)).toEqual([]);
 });
+
+/** Every double-quoted string that matches `moves` but not `still`, with the file it is in. */
+function moving(moves: RegExp, still: RegExp): string[] {
+	return uses(/"[^"\n]*"/g).filter((entry) => moves.test(entry) && !still.test(entry));
+}
+
+// `animate-none` alone loses to `data-[state=open]:animate-in`, which is more specific.
+it("popups, chevrons and spinners hold still under reduced motion", () => {
+	expect(moving(/\bdata-\[[^\s"]*\]:animate-/, /motion-reduce:!animate-none/)).toEqual([]);
+	expect(moving(/["\s]transition-(?:transform|\[[^\s"]*width)/, /motion-reduce:transition-none/)).toEqual([]);
+	expect(moving(/"[^"]*\btransition\b[^"]*rotate-\d+[^"]*"/, /motion-reduce:transition-none/)).toEqual([]);
+	expect(moving(/["\s]animate-(?:spin|bounce|ping)\b[^"]*"/, /motion-reduce:(?:animate-none|hidden)|"animate-spin"/)).toEqual([]);
+});

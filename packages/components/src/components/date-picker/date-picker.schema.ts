@@ -120,7 +120,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["calendar", "popover", "input", "date-field", "date-range-picker", "date-time-picker", "month-picker"],
 		accessibilityNotes:
 			"Trigger is a real <button> with focus ring. When rendered without a visible label, pass aria-label. The popover portals and traps keyboard focus inside Calendar until the user selects or presses Escape. Picking the chosen day again keeps it.",
-		tokenBudget: 1293,
+		tokenBudget: 1333,
 	},
 	tags: ["date-picker", "date", "input", "popover", "calendar"],
 };

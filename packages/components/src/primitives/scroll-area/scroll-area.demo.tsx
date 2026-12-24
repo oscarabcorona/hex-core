@@ -22,7 +22,7 @@ export function ScrollAreaDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">Vertical</p>
 				<ScrollArea className="h-72 w-48 rounded-md border">
 					<div className="p-4">
-						<h4 className="mb-4 text-sm font-medium leading-none">Tags</h4>
+						<h3 className="mb-4 text-sm font-medium leading-none">Tags</h3>
 						{tags.map((tag) => (
 							<div key={tag} className="text-sm">
 								{tag}

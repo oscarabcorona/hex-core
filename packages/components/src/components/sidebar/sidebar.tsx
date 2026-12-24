@@ -84,7 +84,7 @@ const sidebarVariants = cva(
 	cn(
 		"flex h-full shrink-0 flex-col border-foreground/[0.08] border-e bg-background text-foreground",
 		// Visibility is part of the transition so the content stays in view while it closes.
-		"transition-[width,visibility] duration-[var(--duration-normal,200ms)] ease-out",
+		"transition-[width,visibility] duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 	),
 	{
 		variants: {

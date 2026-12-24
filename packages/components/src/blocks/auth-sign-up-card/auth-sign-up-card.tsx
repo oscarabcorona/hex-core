@@ -149,7 +149,7 @@ export function AuthSignUpCard({
 				<CardContent className="space-y-6">
 					{error ? (
 						<Alert variant="destructive">
-							<AlertTitle>Couldn&rsquo;t create account</AlertTitle>
+							<AlertTitle as="h2">Couldn&rsquo;t create account</AlertTitle>
 							<AlertDescription>{error.message}</AlertDescription>
 						</Alert>
 					) : null}

@@ -31,7 +31,7 @@
         "faq"
       ],
       "compositionTags": [],
-      "tokenBudget": 692,
+      "tokenBudget": 710,
       "degree": 12,
       "exports": [
         "Accordion",
@@ -68,7 +68,7 @@
         "selection",
         "table"
       ],
-      "tokenBudget": 2761,
+      "tokenBudget": 2764,
       "degree": 11,
       "exports": [
         "ActionBar",
@@ -99,7 +99,7 @@
         "warning"
       ],
       "compositionTags": [],
-      "tokenBudget": 540,
+      "tokenBudget": 619,
       "degree": 31,
       "exports": [
         "Alert",
@@ -131,7 +131,7 @@
         "overlay"
       ],
       "compositionTags": [],
-      "tokenBudget": 1439,
+      "tokenBudget": 1451,
       "degree": 17,
       "exports": [
         "AlertDialog",
@@ -343,7 +343,7 @@
         "layout",
         "shell"
       ],
-      "tokenBudget": 2723,
+      "tokenBudget": 2735,
       "degree": 13,
       "exports": [
         "AppShell",
@@ -557,7 +557,7 @@
         "removable",
         "upload"
       ],
-      "tokenBudget": 2125,
+      "tokenBudget": 2131,
       "degree": 7,
       "exports": [
         "Attachment",
@@ -655,7 +655,7 @@
         "form",
         "transactional"
       ],
-      "tokenBudget": 6802,
+      "tokenBudget": 6888,
       "degree": 14,
       "exports": [
         "Alert",
@@ -716,7 +716,7 @@
         "next-app-router",
         "reset-password"
       ],
-      "tokenBudget": 5497,
+      "tokenBudget": 5583,
       "degree": 12,
       "exports": [
         "Alert",
@@ -775,7 +775,7 @@
         "sign-in",
         "split-screen"
       ],
-      "tokenBudget": 7674,
+      "tokenBudget": 7774,
       "degree": 18,
       "exports": [
         "Alert",
@@ -839,7 +839,7 @@
         "form",
         "sign-up"
       ],
-      "tokenBudget": 8536,
+      "tokenBudget": 8622,
       "degree": 18,
       "exports": [
         "Alert",
@@ -913,7 +913,7 @@
         "transactional",
         "verify-email"
       ],
-      "tokenBudget": 5908,
+      "tokenBudget": 5998,
       "degree": 10,
       "exports": [
         "Alert",
@@ -969,7 +969,7 @@
         "sign-in",
         "verify-otp"
       ],
-      "tokenBudget": 7312,
+      "tokenBudget": 7398,
       "degree": 10,
       "exports": [
         "Alert",
@@ -1032,7 +1032,7 @@
         "form",
         "search"
       ],
-      "tokenBudget": 3564,
+      "tokenBudget": 3570,
       "degree": 11,
       "exports": [
         "Autocomplete",
@@ -1144,7 +1144,7 @@
         "panel",
         "scroll"
       ],
-      "tokenBudget": 2210,
+      "tokenBudget": 2213,
       "degree": 9,
       "exports": [
         "BackToTop",
@@ -1387,7 +1387,7 @@
         "showcase",
         "toolbar"
       ],
-      "tokenBudget": 1342,
+      "tokenBudget": 1345,
       "degree": 93,
       "exports": [
         "Button",
@@ -1559,7 +1559,7 @@
         "panel",
         "testimonial"
       ],
-      "tokenBudget": 6685,
+      "tokenBudget": 6688,
       "degree": 10,
       "exports": [
         "Button",
@@ -1612,7 +1612,7 @@
         "picker",
         "taxonomy"
       ],
-      "tokenBudget": 5191,
+      "tokenBudget": 5197,
       "degree": 10,
       "exports": [
         "Cascader",
@@ -1655,7 +1655,7 @@
         "react",
         "reasoning"
       ],
-      "tokenBudget": 1888,
+      "tokenBudget": 1894,
       "degree": 6,
       "exports": [
         "ChainOfThought",
@@ -2082,7 +2082,7 @@
         "theme-editor"
       ],
       "compositionTags": [],
-      "tokenBudget": 4455,
+      "tokenBudget": 4461,
       "degree": 11,
       "exports": [
         "ColorPicker",
@@ -2170,7 +2170,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 6200,
+      "tokenBudget": 6218,
       "degree": 21,
       "exports": [
         "Combobox",
@@ -2248,7 +2248,7 @@
         "search"
       ],
       "compositionTags": [],
-      "tokenBudget": 4222,
+      "tokenBudget": 4234,
       "degree": 17,
       "exports": [
         "Command",
@@ -2350,7 +2350,7 @@
         "navigation",
         "storefront"
       ],
-      "tokenBudget": 786,
+      "tokenBudget": 795,
       "degree": 5,
       "exports": [
         "CommerceCategory"
@@ -2381,7 +2381,7 @@
         "filters",
         "storefront"
       ],
-      "tokenBudget": 721,
+      "tokenBudget": 727,
       "degree": 9,
       "exports": [
         "CommerceCategoryFilters"
@@ -2604,7 +2604,7 @@
         "product-grid",
         "storefront"
       ],
-      "tokenBudget": 808,
+      "tokenBudget": 817,
       "degree": 13,
       "exports": [
         "CommerceProductGrid"
@@ -2861,7 +2861,7 @@
         "history",
         "preview"
       ],
-      "tokenBudget": 7650,
+      "tokenBudget": 7653,
       "degree": 15,
       "exports": [
         "Button",
@@ -2963,7 +2963,7 @@
         "right-click"
       ],
       "compositionTags": [],
-      "tokenBudget": 1701,
+      "tokenBudget": 1707,
       "degree": 3,
       "exports": [
         "ContextMenu",
@@ -3019,7 +3019,7 @@
         "shell",
         "streaming"
       ],
-      "tokenBudget": 6645,
+      "tokenBudget": 6651,
       "degree": 13,
       "exports": [
         "Citation",
@@ -3072,7 +3072,7 @@
         "icon-only",
         "share"
       ],
-      "tokenBudget": 2641,
+      "tokenBudget": 2644,
       "degree": 11,
       "exports": [
         "Button",
@@ -3263,7 +3263,7 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 5218,
+      "tokenBudget": 5227,
       "degree": 21,
       "exports": [
         "Button",
@@ -3312,7 +3312,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 10530,
+      "tokenBudget": 10539,
       "degree": 19,
       "exports": [
         "Button",
@@ -3381,7 +3381,7 @@
         "form",
         "validation"
       ],
-      "tokenBudget": 11391,
+      "tokenBudget": 11400,
       "degree": 18,
       "exports": [
         "Button",
@@ -3544,7 +3544,7 @@
         "form",
         "form-action"
       ],
-      "tokenBudget": 1485,
+      "tokenBudget": 1497,
       "degree": 30,
       "exports": [
         "Dialog",
@@ -3665,7 +3665,7 @@
         "vaul"
       ],
       "compositionTags": [],
-      "tokenBudget": 1082,
+      "tokenBudget": 1110,
       "degree": 7,
       "exports": [
         "Drawer",
@@ -3709,7 +3709,7 @@
         "overflow"
       ],
       "compositionTags": [],
-      "tokenBudget": 2359,
+      "tokenBudget": 2365,
       "degree": 22,
       "exports": [
         "DropdownMenu",
@@ -3998,7 +3998,7 @@
         "tree"
       ],
       "compositionTags": [],
-      "tokenBudget": 3566,
+      "tokenBudget": 3572,
       "degree": 6,
       "exports": [
         "FileTree"
@@ -4060,7 +4060,7 @@
         "mobile",
         "primary-action"
       ],
-      "tokenBudget": 5158,
+      "tokenBudget": 5167,
       "degree": 9,
       "exports": [
         "Button",
@@ -4396,7 +4396,7 @@
         "rich-tooltip"
       ],
       "compositionTags": [],
-      "tokenBudget": 399,
+      "tokenBudget": 405,
       "degree": 4,
       "exports": [
         "HoverCard",
@@ -4533,7 +4533,7 @@
         "sources",
         "streaming"
       ],
-      "tokenBudget": 1169,
+      "tokenBudget": 1175,
       "degree": 8,
       "exports": [
         "InlineCitation"
@@ -4622,7 +4622,7 @@
         "form",
         "with-action"
       ],
-      "tokenBudget": 3969,
+      "tokenBudget": 3972,
       "degree": 14,
       "exports": [
         "Button",
@@ -4873,7 +4873,7 @@
         "grid",
         "routing"
       ],
-      "tokenBudget": 7291,
+      "tokenBudget": 7306,
       "degree": 12,
       "exports": [
         "Button",
@@ -5115,7 +5115,7 @@
         "streaming",
         "tool-use"
       ],
-      "tokenBudget": 15396,
+      "tokenBudget": 15420,
       "degree": 27,
       "exports": [
         "Citation",
@@ -5268,7 +5268,7 @@
         "landing",
         "marketing"
       ],
-      "tokenBudget": 1011,
+      "tokenBudget": 1020,
       "degree": 5,
       "exports": [
         "MarketingContent"
@@ -5330,7 +5330,7 @@
         "landing",
         "marketing"
       ],
-      "tokenBudget": 1513,
+      "tokenBudget": 1531,
       "degree": 6,
       "exports": [
         "Accordion",
@@ -5812,7 +5812,7 @@
         "form",
         "people"
       ],
-      "tokenBudget": 5896,
+      "tokenBudget": 5902,
       "degree": 11,
       "exports": [
         "Mentions",
@@ -5854,7 +5854,7 @@
         "navigation"
       ],
       "compositionTags": [],
-      "tokenBudget": 1471,
+      "tokenBudget": 1477,
       "degree": 7,
       "exports": [
         "Menubar",
@@ -6210,7 +6210,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 6653,
+      "tokenBudget": 6671,
       "degree": 22,
       "exports": [
         "Command",
@@ -7243,7 +7243,7 @@
         "site"
       ],
       "compositionTags": [],
-      "tokenBudget": 1417,
+      "tokenBudget": 1441,
       "degree": 16,
       "exports": [
         "NavigationMenu",
@@ -7402,7 +7402,7 @@
         "tags",
         "toolbar"
       ],
-      "tokenBudget": 2330,
+      "tokenBudget": 2336,
       "degree": 10,
       "exports": [
         "OverflowList",
@@ -7561,7 +7561,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 8394,
+      "tokenBudget": 8397,
       "degree": 10,
       "exports": [
         "Button",
@@ -7624,7 +7624,7 @@
         "read-only",
         "task"
       ],
-      "tokenBudget": 2528,
+      "tokenBudget": 2531,
       "degree": 9,
       "exports": [
         "Button",
@@ -7662,7 +7662,7 @@
         "popover",
         "table"
       ],
-      "tokenBudget": 3127,
+      "tokenBudget": 3136,
       "degree": 11,
       "exports": [
         "Button",
@@ -7700,7 +7700,7 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 415,
+      "tokenBudget": 421,
       "degree": 38,
       "exports": [
         "Popover",
@@ -7783,7 +7783,7 @@
         "progress"
       ],
       "compositionTags": [],
-      "tokenBudget": 399,
+      "tokenBudget": 406,
       "degree": 24,
       "exports": [
         "Progress"
@@ -7934,7 +7934,7 @@
         "settings",
         "tool-use"
       ],
-      "tokenBudget": 12261,
+      "tokenBudget": 12264,
       "degree": 16,
       "exports": [
         "Button",
@@ -8128,7 +8128,7 @@
         "anthropic",
         "reasoning"
       ],
-      "tokenBudget": 1013,
+      "tokenBudget": 1019,
       "degree": 10,
       "exports": [
         "Collapsible",
@@ -8220,7 +8220,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 12358,
+      "tokenBudget": 12367,
       "degree": 14,
       "exports": [
         "Button",
@@ -8362,7 +8362,7 @@
         "dashboard",
         "dialog"
       ],
-      "tokenBudget": 13627,
+      "tokenBudget": 13630,
       "degree": 17,
       "exports": [
         "Button",
@@ -8563,7 +8563,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 2192,
+      "tokenBudget": 2198,
       "degree": 25,
       "exports": [
         "Select",
@@ -8682,7 +8682,7 @@
         "side-panel"
       ],
       "compositionTags": [],
-      "tokenBudget": 1408,
+      "tokenBudget": 1420,
       "degree": 10,
       "exports": [
         "Sheet",
@@ -8777,7 +8777,7 @@
         "sidebar"
       ],
       "compositionTags": [],
-      "tokenBudget": 2807,
+      "tokenBudget": 2813,
       "degree": 8,
       "exports": [
         "Sidebar",
@@ -8970,7 +8970,7 @@
         "sources",
         "streaming"
       ],
-      "tokenBudget": 2040,
+      "tokenBudget": 2046,
       "degree": 10,
       "exports": [
         "Citation",
@@ -9099,7 +9099,7 @@
         "content",
         "controlled"
       ],
-      "tokenBudget": 2825,
+      "tokenBudget": 2828,
       "degree": 8,
       "exports": [
         "Button",
@@ -9357,7 +9357,7 @@
         "preference-row",
         "settings"
       ],
-      "tokenBudget": 1033,
+      "tokenBudget": 1039,
       "degree": 15,
       "exports": [
         "Switch",
@@ -9570,7 +9570,7 @@
         "reasoning",
         "task"
       ],
-      "tokenBudget": 2228,
+      "tokenBudget": 2234,
       "degree": 9,
       "exports": [
         "Collapsible",
@@ -9810,7 +9810,7 @@
         "streaming",
         "tool-use"
       ],
-      "tokenBudget": 1891,
+      "tokenBudget": 1897,
       "degree": 14,
       "exports": [
         "Collapsible",
@@ -9886,7 +9886,7 @@
         "tooltip"
       ],
       "compositionTags": [],
-      "tokenBudget": 387,
+      "tokenBudget": 393,
       "degree": 12,
       "exports": [
         "Tooltip",
@@ -9925,7 +9925,7 @@
         "persistence",
         "welcome"
       ],
-      "tokenBudget": 7977,
+      "tokenBudget": 7980,
       "degree": 12,
       "exports": [
         "Button",
@@ -10024,7 +10024,7 @@
         "people",
         "settings"
       ],
-      "tokenBudget": 9297,
+      "tokenBudget": 9300,
       "degree": 13,
       "exports": [
         "Button",
@@ -10099,7 +10099,7 @@
         "picker",
         "tree"
       ],
-      "tokenBudget": 7145,
+      "tokenBudget": 7151,
       "degree": 11,
       "exports": [
         "DndProvider",
@@ -10179,7 +10179,7 @@
         "picker",
         "tree"
       ],
-      "tokenBudget": 6104,
+      "tokenBudget": 6110,
       "degree": 12,
       "exports": [
         "Popover",

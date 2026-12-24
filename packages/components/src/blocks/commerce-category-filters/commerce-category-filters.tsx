@@ -56,7 +56,7 @@ export function CommerceCategoryFilters({
 								viewBox="0 0 20 20"
 								fill="currentColor"
 								aria-hidden="true"
-								className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-open/filter:rotate-180"
+								className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-open/filter:rotate-180 motion-reduce:transition-none"
 							>
 								<path
 									fillRule="evenodd"

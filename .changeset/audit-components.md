@@ -25,6 +25,7 @@ Fixes from a full audit in Chromium, Firefox, WebKit and iOS Safari, on React 18
 - Toasts follow the page's theme and can be clicked over an open Dialog.
 - `useAIChat` uses `api`, `headers` and `body`, and shows restored conversations.
 - Auth blocks let a Next.js `redirect()` from your adapter through.
+- With "reduce motion" on, popups, drawers, accordions, chevrons and switches change without sliding, zooming or turning.
 - Cancelling a form reset no longer changes any field.
 - Sankey, Chord and LineChart no longer crash on cyclic, empty or extreme data.
 
@@ -42,4 +43,4 @@ On React 18, `ref` stays empty on the newer components that take it as a plain p
 - `useSortableItem` returns `onMouseDown` and `onTouchStart` listeners instead of `onPointerDown`.
 - Some state classes are spelled so that Tailwind 3 knows them too. To override one, use the same spelling: `aria-[invalid=true]:` instead of `aria-invalid:`, `data-[disabled]:` instead of `data-disabled:`, and `[&>*:not(:first-child)]:` for the overlap of `AvatarGroup`.
 
-New: `titleAs` on `Empty` (now with `h1`), `CommerceProductDetail`, `CommerceCheckout` and `AuthSignInSplit`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DndProvider touchActivation`, `inputGroupInputClasses`.
+New: `titleAs` on `Empty` (now with `h1`), `CommerceProductDetail`, `CommerceCheckout` and `AuthSignInSplit`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DndProvider touchActivation`, `inputGroupInputClasses`, and `as` on `AlertTitle` for its heading level.

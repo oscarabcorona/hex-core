@@ -176,6 +176,12 @@
       "source": "derived-mistake"
     },
     {
+      "id": "alert-leaving-alerttitle-at-its-default-h5-under-an-h2",
+      "check": "[Alert] Avoid: Leaving AlertTitle at its default h5 under an h2, which skips heading levels; pass as='h3'",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "alert-stacking-multiple-alerts-on-the-same-page-instea",
       "check": "[Alert] Avoid: Stacking multiple Alerts on the same page instead of grouping",
       "severity": "warn",

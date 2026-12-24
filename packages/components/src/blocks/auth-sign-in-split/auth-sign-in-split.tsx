@@ -136,7 +136,7 @@ export function AuthSignInSplit({
 
 					{error ? (
 						<Alert variant="destructive">
-							<AlertTitle>Sign-in failed</AlertTitle>
+							<AlertTitle as={Title === "h1" ? "h2" : "h3"}>Sign-in failed</AlertTitle>
 							<AlertDescription>{error.message}</AlertDescription>
 						</Alert>
 					) : null}

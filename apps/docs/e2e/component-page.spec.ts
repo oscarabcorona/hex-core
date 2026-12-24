@@ -105,3 +105,32 @@ test.describe("date components on a page built weeks ago", () => {
 		});
 	}
 });
+
+test.describe("popups with reduced motion", () => {
+	test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+	for (const slug of ["accordion", "dialog", "drawer", "dropdown-menu", "popover", "select", "sheet"]) {
+		test(`${slug} opens without moving`, async ({ page }) => {
+			await page.goto(`/docs/components/${slug}`);
+			await page.evaluate(() => {
+				const seen: string[] = [];
+				Object.assign(window, { seen });
+				document.addEventListener(
+					"animationstart",
+					(event) => {
+						if (event.target instanceof HTMLElement) seen.push(event.animationName);
+					},
+					true,
+				);
+			});
+			const trigger = page
+				.locator('[role="tabpanel"][data-state="active"]')
+				.locator('[aria-haspopup], [aria-expanded="false"], [role="combobox"]')
+				.first();
+			await trigger.click();
+			await expect(page.locator('[data-state="open"]').first()).toBeVisible();
+			await page.waitForTimeout(100);
+			expect(await page.evaluate(() => Reflect.get(window, "seen"))).toEqual([]);
+		});
+	}
+});

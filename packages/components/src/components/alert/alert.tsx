@@ -35,17 +35,22 @@ const Alert = React.forwardRef<
 ));
 Alert.displayName = "Alert";
 
+/** Props for {@link AlertTitle}. */
+interface AlertTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+	/** Heading level. Use the one that follows the heading above the alert. */
+	as?: "h2" | "h3" | "h4" | "h5" | "h6";
+}
+
 /** The alert title heading. */
-const AlertTitle = React.forwardRef<
-	HTMLHeadingElement,
-	React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-	<h5
-		ref={ref}
-		className={cn("mb-[var(--space-1,0.25rem)] font-medium leading-none tracking-tight", className)}
-		{...props}
-	/>
-));
+const AlertTitle = React.forwardRef<HTMLHeadingElement, AlertTitleProps>(
+	({ as: Heading = "h5", className, ...props }, ref) => (
+		<Heading
+			ref={ref}
+			className={cn("mb-[var(--space-1,0.25rem)] font-medium leading-none tracking-tight", className)}
+			{...props}
+		/>
+	),
+);
 AlertTitle.displayName = "AlertTitle";
 
 /** The alert description. Renders a div so paragraph children can be styled via [&_p]. */
@@ -57,3 +62,4 @@ const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
 AlertDescription.displayName = "AlertDescription";
 
 export { Alert, AlertTitle, AlertDescription, alertVariants };
+export type { AlertTitleProps };

@@ -126,7 +126,7 @@ function Chevron({ expanded }: { expanded: boolean }) {
 			strokeLinecap="round"
 			strokeLinejoin="round"
 			className={cn(
-				"h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-[var(--duration-normal,200ms)] ease-out",
+				"h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				expanded ? "rotate-90" : "",
 			)}
 			aria-hidden="true"

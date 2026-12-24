@@ -38,7 +38,7 @@ const Switch = React.forwardRef<React.ComponentRef<typeof SwitchPrimitive.Root>,
 			<SwitchPrimitive.Thumb
 				className={cn(
 					"pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0",
-					"transition-transform duration-[var(--duration-normal,200ms)] ease-out",
+					"transition-transform duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 					"data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0 rtl:data-[state=checked]:-translate-x-5",
 					// High contrast mode would paint the thumb the same color as the track.
 					"forced-colors:bg-[CanvasText] forced-colors:data-[disabled]:bg-[GrayText]",

@@ -134,7 +134,7 @@ export function AuthForgotPassword({
 
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t send reset link</AlertTitle>
+						<AlertTitle as="h2">Couldn&rsquo;t send reset link</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}

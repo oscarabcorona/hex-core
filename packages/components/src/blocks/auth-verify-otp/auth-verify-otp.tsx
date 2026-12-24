@@ -170,7 +170,7 @@ export function AuthVerifyOtp({
 
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>{error.title}</AlertTitle>
+						<AlertTitle as="h2">{error.title}</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}

@@ -514,7 +514,7 @@ function TreeItem({
 							strokeLinecap="round"
 							strokeLinejoin="round"
 							className={cn(
-								"h-3 w-3 transition-transform duration-[var(--duration-normal,200ms)] ease-out",
+								"h-3 w-3 transition-transform duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 								isExpanded ? "rotate-90" : "rotate-0",
 							)}
 						>

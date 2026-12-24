@@ -98,7 +98,7 @@ function InlineCitation({
 					sideOffset={4}
 					className={cn(
 						"z-50 max-w-xs rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md",
-						"data-[state=open]:animate-in data-[state=closed]:animate-out",
+						"data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:!animate-none",
 						"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 						"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
 					)}

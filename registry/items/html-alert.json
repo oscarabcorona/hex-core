@@ -63,6 +63,7 @@
     "commonMistakes": [
       "Using destructive for non-error messages",
       "Missing AlertTitle (reduces scannability)",
+      "Leaving AlertTitle at its default h5 under an h2, which skips heading levels; pass as='h3'",
       "Stacking multiple Alerts on the same page instead of grouping"
     ],
     "relatedComponents": [],

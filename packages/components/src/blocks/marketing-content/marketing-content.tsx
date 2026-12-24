@@ -41,7 +41,7 @@ function ContentCardBody({ post }: { post: MarketingContentPost }) {
 	return (
 		<>
 			{post.image ? (
-				<div className="aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105">
+				<div className="aspect-[16/10] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105 motion-reduce:[&_img]:transition-none">
 					{post.image}
 				</div>
 			) : null}

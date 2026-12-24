@@ -42,7 +42,7 @@ const DrawerOverlay = React.forwardRef<
 	<DrawerPrimitive.Overlay
 		ref={ref}
 		className={cn(
-			"fixed inset-0 z-50 bg-background/80 backdrop-blur-sm",
+			"fixed inset-0 z-50 bg-background/80 backdrop-blur-sm motion-reduce:!animate-none motion-reduce:!transition-none",
 			className,
 		)}
 		{...props}
@@ -63,6 +63,7 @@ const DrawerContent = React.forwardRef<
 				ref={ref}
 				className={cn(
 					"fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col rounded-t-[10px] border border-foreground/[0.08] bg-background",
+					"motion-reduce:!animate-none motion-reduce:!transition-none",
 					fullHeight ? "max-h-[100dvh]" : "max-h-[calc(100dvh-6rem)]",
 					className,
 				)}

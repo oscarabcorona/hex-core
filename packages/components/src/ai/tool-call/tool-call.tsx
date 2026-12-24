@@ -186,7 +186,7 @@ function Chevron() {
 			strokeWidth="1.5"
 			strokeLinecap="round"
 			strokeLinejoin="round"
-			className="shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
+			className="shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
 		>
 			<path d="M4 6l4 4 4-4" />
 		</svg>

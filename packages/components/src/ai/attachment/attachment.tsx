@@ -169,7 +169,7 @@ function Attachment({
 					className="absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-md bg-muted"
 				>
 					<div
-						className="h-full bg-primary transition-[width] duration-[var(--duration-normal,200ms)] ease-out"
+						className="h-full bg-primary transition-[width] duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none"
 						style={{ width: `${progressPercent}%` }}
 					/>
 				</div>

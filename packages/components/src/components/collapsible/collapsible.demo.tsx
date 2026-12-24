@@ -43,7 +43,7 @@ export function CollapsibleDemo() {
 									strokeWidth="2"
 									strokeLinecap="round"
 									strokeLinejoin="round"
-									className="h-4 w-4 transition-transform duration-200"
+									className="h-4 w-4 transition-transform duration-200 motion-reduce:transition-none"
 									aria-hidden="true"
 								>
 									<polyline points="6 9 12 15 18 9" />

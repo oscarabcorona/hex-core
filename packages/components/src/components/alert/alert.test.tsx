@@ -97,4 +97,15 @@ describe("Alert composition", () => {
 		expect(region).toHaveTextContent("Heads up");
 		expect(region).toHaveTextContent("You can change this later.");
 	});
+
+	it("renders the title at the heading level it is given", () => {
+		render(
+			<>
+				<AlertTitle>Default</AlertTitle>
+				<AlertTitle as="h3">Third level</AlertTitle>
+			</>,
+		);
+		expect(screen.getByRole("heading", { name: "Default", level: 5 })).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: "Third level", level: 3 })).toBeInTheDocument();
+	});
 });

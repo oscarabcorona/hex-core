@@ -66,7 +66,7 @@ export { VisuallyHidden, type VisuallyHiddenProps } from "./primitives/visually-
 // ─── components ───
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/accordion/accordion.js";
 export { ActionBar, type ActionBarProps } from "./components/action-bar/action-bar.js";
-export { Alert, AlertDescription, AlertTitle, alertVariants } from "./components/alert/alert.js";
+export { Alert, AlertDescription, AlertTitle, alertVariants, type AlertTitleProps } from "./components/alert/alert.js";
 export { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger } from "./components/alert-dialog/alert-dialog.js";
 export { Autocomplete, type AutocompleteProps, type AutocompleteSuggestion } from "./components/autocomplete/autocomplete.js";
 export { AvatarGroup, type AvatarGroupProps } from "./components/avatar-group/avatar-group.js";

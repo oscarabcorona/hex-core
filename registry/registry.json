@@ -127,7 +127,7 @@
         "click"
       ],
       "internalDeps": [],
-      "tokenBudget": 1342
+      "tokenBudget": 1345
     },
     {
       "name": "checkbox",
@@ -258,7 +258,7 @@
         "lib/utils",
         "primitives/button/button"
       ],
-      "tokenBudget": 2641
+      "tokenBudget": 2644
     },
     {
       "name": "empty",
@@ -624,7 +624,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 399
+      "tokenBudget": 406
     },
     {
       "name": "progress-circle",
@@ -808,7 +808,7 @@
         "choose"
       ],
       "internalDeps": [],
-      "tokenBudget": 2192
+      "tokenBudget": 2198
     },
     {
       "name": "separator",
@@ -947,7 +947,7 @@
         "setting"
       ],
       "internalDeps": [],
-      "tokenBudget": 1033
+      "tokenBudget": 1039
     },
     {
       "name": "tag",
@@ -1069,7 +1069,7 @@
         "expandable"
       ],
       "internalDeps": [],
-      "tokenBudget": 692
+      "tokenBudget": 710
     },
     {
       "name": "action-bar",
@@ -1088,7 +1088,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 2761
+      "tokenBudget": 2764
     },
     {
       "name": "alert",
@@ -1107,7 +1107,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 540
+      "tokenBudget": 619
     },
     {
       "name": "alert-dialog",
@@ -1123,7 +1123,7 @@
         "overlay"
       ],
       "internalDeps": [],
-      "tokenBudget": 1439
+      "tokenBudget": 1451
     },
     {
       "name": "autocomplete",
@@ -1143,7 +1143,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 3564
+      "tokenBudget": 3570
     },
     {
       "name": "avatar-group",
@@ -1182,7 +1182,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 2210
+      "tokenBudget": 2213
     },
     {
       "name": "breadcrumb",
@@ -1271,7 +1271,7 @@
         "lib/utils",
         "primitives/button/button"
       ],
-      "tokenBudget": 6685
+      "tokenBudget": 6688
     },
     {
       "name": "cascader",
@@ -1292,7 +1292,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 5191
+      "tokenBudget": 5197
     },
     {
       "name": "chart",
@@ -1355,7 +1355,7 @@
         "lib/color",
         "lib/utils"
       ],
-      "tokenBudget": 4455
+      "tokenBudget": 4461
     },
     {
       "name": "combobox",
@@ -1375,7 +1375,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6200
+      "tokenBudget": 6218
     },
     {
       "name": "command",
@@ -1394,7 +1394,7 @@
         "components/dialog/dialog",
         "lib/utils"
       ],
-      "tokenBudget": 4222
+      "tokenBudget": 4234
     },
     {
       "name": "compare-slider",
@@ -1429,7 +1429,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1701
+      "tokenBudget": 1707
     },
     {
       "name": "data-list",
@@ -1510,7 +1510,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 5218
+      "tokenBudget": 5227
     },
     {
       "name": "date-range-picker",
@@ -1535,7 +1535,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 10530
+      "tokenBudget": 10539
     },
     {
       "name": "date-time-picker",
@@ -1559,7 +1559,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 11391
+      "tokenBudget": 11400
     },
     {
       "name": "dialog",
@@ -1575,7 +1575,7 @@
         "form"
       ],
       "internalDeps": [],
-      "tokenBudget": 1485
+      "tokenBudget": 1497
     },
     {
       "name": "direction-provider",
@@ -1630,7 +1630,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1082
+      "tokenBudget": 1110
     },
     {
       "name": "dropdown-menu",
@@ -1646,7 +1646,7 @@
         "contextual"
       ],
       "internalDeps": [],
-      "tokenBudget": 2359
+      "tokenBudget": 2365
     },
     {
       "name": "dropzone",
@@ -1738,7 +1738,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 3566
+      "tokenBudget": 3572
     },
     {
       "name": "floating-action-button",
@@ -1758,7 +1758,7 @@
         "components/dropdown-menu/dropdown-menu",
         "lib/utils"
       ],
-      "tokenBudget": 5158
+      "tokenBudget": 5167
     },
     {
       "name": "floating-panel",
@@ -1813,7 +1813,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 399
+      "tokenBudget": 405
     },
     {
       "name": "input-group",
@@ -1835,7 +1835,7 @@
         "primitives/textarea/textarea",
         "lib/utils"
       ],
-      "tokenBudget": 3969
+      "tokenBudget": 3972
     },
     {
       "name": "input-otp",
@@ -1915,7 +1915,7 @@
         "components/dialog/dialog",
         "primitives/button/button"
       ],
-      "tokenBudget": 7291
+      "tokenBudget": 7306
     },
     {
       "name": "listbox",
@@ -1994,7 +1994,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 5896
+      "tokenBudget": 5902
     },
     {
       "name": "menubar",
@@ -2012,7 +2012,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1471
+      "tokenBudget": 1477
     },
     {
       "name": "month-picker",
@@ -2055,7 +2055,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6653
+      "tokenBudget": 6671
     },
     {
       "name": "navigation-menu",
@@ -2073,7 +2073,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1417
+      "tokenBudget": 1441
     },
     {
       "name": "overflow-list",
@@ -2095,7 +2095,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 2330
+      "tokenBudget": 2336
     },
     {
       "name": "pagination",
@@ -2132,7 +2132,7 @@
         "components/input-group/input-group",
         "lib/utils"
       ],
-      "tokenBudget": 8394
+      "tokenBudget": 8397
     },
     {
       "name": "popconfirm",
@@ -2154,7 +2154,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 3127
+      "tokenBudget": 3136
     },
     {
       "name": "popover",
@@ -2170,7 +2170,7 @@
         "anchored"
       ],
       "internalDeps": [],
-      "tokenBudget": 415
+      "tokenBudget": 421
     },
     {
       "name": "resizable",
@@ -2212,7 +2212,7 @@
         "components/popover/popover",
         "components/toolbar/toolbar"
       ],
-      "tokenBudget": 12358
+      "tokenBudget": 12367
     },
     {
       "name": "schedule",
@@ -2239,7 +2239,7 @@
         "lib/chart-palette",
         "lib/utils"
       ],
-      "tokenBudget": 13627
+      "tokenBudget": 13630
     },
     {
       "name": "sheet",
@@ -2257,7 +2257,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1408
+      "tokenBudget": 1420
     },
     {
       "name": "sidebar",
@@ -2274,7 +2274,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2807
+      "tokenBudget": 2813
     },
     {
       "name": "sonner",
@@ -2309,7 +2309,7 @@
         "lib/utils",
         "primitives/button/button"
       ],
-      "tokenBudget": 2825
+      "tokenBudget": 2828
     },
     {
       "name": "stat",
@@ -2485,7 +2485,7 @@
         "overlay"
       ],
       "internalDeps": [],
-      "tokenBudget": 387
+      "tokenBudget": 393
     },
     {
       "name": "tour",
@@ -2507,7 +2507,7 @@
         "primitives/portal/portal",
         "lib/utils"
       ],
-      "tokenBudget": 7977
+      "tokenBudget": 7980
     },
     {
       "name": "transfer-list",
@@ -2531,7 +2531,7 @@
         "components/listbox/listbox",
         "lib/utils"
       ],
-      "tokenBudget": 9297
+      "tokenBudget": 9300
     },
     {
       "name": "tree",
@@ -2549,7 +2549,7 @@
       "internalDeps": [
         "dnd"
       ],
-      "tokenBudget": 7145
+      "tokenBudget": 7151
     },
     {
       "name": "tree-select",
@@ -2570,7 +2570,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6104
+      "tokenBudget": 6110
     },
     {
       "name": "watermark",
@@ -2673,7 +2673,7 @@
       "internalDeps": [
         "components/sheet/sheet"
       ],
-      "tokenBudget": 2723
+      "tokenBudget": 2735
     },
     {
       "name": "app-sidebar-nav",
@@ -2745,7 +2745,7 @@
         "primitives/input/input",
         "primitives/label/label"
       ],
-      "tokenBudget": 6802
+      "tokenBudget": 6888
     },
     {
       "name": "auth-reset-password",
@@ -2766,7 +2766,7 @@
         "primitives/input/input",
         "primitives/label/label"
       ],
-      "tokenBudget": 5497
+      "tokenBudget": 5583
     },
     {
       "name": "auth-sign-in-split",
@@ -2790,7 +2790,7 @@
         "primitives/label/label",
         "primitives/separator/separator"
       ],
-      "tokenBudget": 7674
+      "tokenBudget": 7774
     },
     {
       "name": "auth-sign-up-card",
@@ -2815,7 +2815,7 @@
         "primitives/label/label",
         "primitives/separator/separator"
       ],
-      "tokenBudget": 8536
+      "tokenBudget": 8622
     },
     {
       "name": "auth-verify-email",
@@ -2835,7 +2835,7 @@
         "primitives/button/button",
         "primitives/empty/empty"
       ],
-      "tokenBudget": 5908
+      "tokenBudget": 5998
     },
     {
       "name": "auth-verify-otp",
@@ -2856,7 +2856,7 @@
         "components/input-otp/input-otp",
         "primitives/button/button"
       ],
-      "tokenBudget": 7312
+      "tokenBudget": 7398
     },
     {
       "name": "commerce-cart",
@@ -2890,7 +2890,7 @@
         "navigation"
       ],
       "internalDeps": [],
-      "tokenBudget": 786
+      "tokenBudget": 795
     },
     {
       "name": "commerce-category-filters",
@@ -2906,7 +2906,7 @@
         "storefront"
       ],
       "internalDeps": [],
-      "tokenBudget": 721
+      "tokenBudget": 727
     },
     {
       "name": "commerce-checkout",
@@ -3024,7 +3024,7 @@
         "shop"
       ],
       "internalDeps": [],
-      "tokenBudget": 808
+      "tokenBudget": 817
     },
     {
       "name": "commerce-promo",
@@ -3136,7 +3136,7 @@
         "landing"
       ],
       "internalDeps": [],
-      "tokenBudget": 1011
+      "tokenBudget": 1020
     },
     {
       "name": "marketing-cta",
@@ -3170,7 +3170,7 @@
       "internalDeps": [
         "components/accordion/accordion"
       ],
-      "tokenBudget": 1513
+      "tokenBudget": 1531
     },
     {
       "name": "marketing-feature-grid",
@@ -3350,7 +3350,7 @@
         "multimodal"
       ],
       "internalDeps": [],
-      "tokenBudget": 2125
+      "tokenBudget": 2131
     },
     {
       "name": "audio-player",
@@ -3447,7 +3447,7 @@
         "lib/utils",
         "components/reasoning/reasoning"
       ],
-      "tokenBudget": 1888
+      "tokenBudget": 1894
     },
     {
       "name": "citation",
@@ -3530,7 +3530,7 @@
         "primitives/label/label",
         "primitives/textarea/textarea"
       ],
-      "tokenBudget": 7650
+      "tokenBudget": 7653
     },
     {
       "name": "context",
@@ -3575,7 +3575,7 @@
         "components/shimmer/shimmer",
         "components/sources/sources"
       ],
-      "tokenBudget": 6645
+      "tokenBudget": 6651
     },
     {
       "name": "diagram",
@@ -3614,7 +3614,7 @@
         "lib/safe-url",
         "lib/utils"
       ],
-      "tokenBudget": 1169
+      "tokenBudget": 1175
     },
     {
       "name": "loading-indicator",
@@ -3657,7 +3657,7 @@
         "components/tool-call/tool-call",
         "components/reasoning/reasoning"
       ],
-      "tokenBudget": 15396
+      "tokenBudget": 15420
     },
     {
       "name": "marker",
@@ -3771,7 +3771,7 @@
         "lib/utils",
         "primitives/button/button"
       ],
-      "tokenBudget": 2528
+      "tokenBudget": 2531
     },
     {
       "name": "questionnaire",
@@ -3797,7 +3797,7 @@
         "primitives/radio-group/radio-group",
         "primitives/textarea/textarea"
       ],
-      "tokenBudget": 12261
+      "tokenBudget": 12264
     },
     {
       "name": "reasoning",
@@ -3816,7 +3816,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1013
+      "tokenBudget": 1019
     },
     {
       "name": "shimmer",
@@ -3854,7 +3854,7 @@
         "lib/utils",
         "components/citation/citation"
       ],
-      "tokenBudget": 2040
+      "tokenBudget": 2046
     },
     {
       "name": "speech-recognition",
@@ -3911,7 +3911,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2228
+      "tokenBudget": 2234
     },
     {
       "name": "terminal",
@@ -3951,7 +3951,7 @@
         "lib/utils",
         "ai/types"
       ],
-      "tokenBudget": 1891
+      "tokenBudget": 1897
     },
     {
       "name": "trace",
@@ -5473,7 +5473,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 1695
+      "tokenBudget": 1810
     },
     {
       "name": "html-alert",
@@ -5804,7 +5804,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 549
+      "tokenBudget": 567
     },
     {
       "name": "html-commerce-checkout",
@@ -5922,7 +5922,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 608
+      "tokenBudget": 626
     },
     {
       "name": "html-commerce-promo",
@@ -6020,7 +6020,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 1904
+      "tokenBudget": 1910
     },
     {
       "name": "html-dropdown-menu",
@@ -6039,7 +6039,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 2314
+      "tokenBudget": 2321
     },
     {
       "name": "html-highlight",
@@ -6272,7 +6272,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 677
+      "tokenBudget": 695
     },
     {
       "name": "html-marketing-cta",
@@ -6581,7 +6581,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 599
+      "tokenBudget": 606
     },
     {
       "name": "html-progress-circle",
@@ -6758,7 +6758,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 1073
+      "tokenBudget": 1094
     },
     {
       "name": "html-table",
@@ -6852,7 +6852,7 @@
         "tailwind"
       ],
       "internalDeps": [],
-      "tokenBudget": 1299
+      "tokenBudget": 1306
     },
     {
       "name": "html-typography",
