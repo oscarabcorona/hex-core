@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { fileURLToPath } from "node:url";
 import { init } from "z3-solver";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { record } from "./record.js";
 import { type Num, SymbolicModule, type Truth, type Value } from "./symbolic.js";
 
@@ -73,8 +73,14 @@ async function prove(law: Truth, ...given: Truth[]): Promise<void> {
 beforeAll(() => {
 	facts = [];
 });
+let failed = false;
+beforeEach(({ onTestFailed }) => {
+	onTestFailed(() => {
+		failed = true;
+	});
+});
 afterAll(() => {
-	record({ component: "chart", kind: "solver", cases: proved });
+	if (!failed) record({ component: "chart", kind: "solver", cases: proved, what: "scales, pointer and labels of its axes" });
 });
 
 describe("chart: laws hold for every input", { timeout: 130_000 }, () => {

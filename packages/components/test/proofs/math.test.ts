@@ -77,7 +77,7 @@ describe("color", { timeout: 300_000 }, () => {
 			faults.check(back.r === r && back.g === g && back.b === b, () => `#${color.toString(16)} comes back as ${JSON.stringify(back)}`);
 		}
 		faults.none();
-		record({ component: "color-picker", kind: "inputs", cases: 0x1000000 });
+		record({ component: "color-picker", kind: "inputs", cases: 0x1000000, what: "every color through HSL and back" });
 	});
 
 	it("every color typed as hex comes back as the same hex", () => {
@@ -88,7 +88,7 @@ describe("color", { timeout: 300_000 }, () => {
 			faults.check(back === hex, () => `${hex} comes back as ${back}`);
 		}
 		faults.none();
-		record({ component: "color-picker", kind: "inputs", cases: 0x1000000 });
+		record({ component: "color-picker", kind: "inputs", cases: 0x1000000, what: "every color typed as hex" });
 	});
 
 	it("every whole hue, saturation and lightness gives a real color", () => {
@@ -102,7 +102,7 @@ describe("color", { timeout: 300_000 }, () => {
 			}
 		}
 		faults.none();
-		record({ component: "color-picker", kind: "inputs", cases: 361 * 101 * 101 });
+		record({ component: "color-picker", kind: "inputs", cases: 361 * 101 * 101, what: "every whole hue, saturation and lightness" });
 	});
 });
 
@@ -137,7 +137,7 @@ describe("schedule", { timeout: 600_000 }, () => {
 			}
 		}
 		faults.none();
-		record({ component: "schedule", kind: "inputs", cases });
+		record({ component: "schedule", kind: "inputs", cases, what: "up to four overlapping events" });
 	});
 
 	it("any two events stay readable, uncovered and inside the day, at every quarter hour", () => {
@@ -157,7 +157,7 @@ describe("schedule", { timeout: 600_000 }, () => {
 			if (one && other && one.startMinute < other.endMinute && other.startMinute < one.endMinute) faults.check(one.column !== other.column, what);
 		}
 		faults.none();
-		record({ component: "schedule", kind: "inputs", cases });
+		record({ component: "schedule", kind: "inputs", cases, what: "any two events at every quarter hour" });
 	});
 
 	it("up to three bars never cover each other in a week, in every arrangement and order", () => {
@@ -185,7 +185,7 @@ describe("schedule", { timeout: 600_000 }, () => {
 			}
 		}
 		faults.none();
-		record({ component: "schedule", kind: "inputs", cases });
+		record({ component: "schedule", kind: "inputs", cases, what: "up to three bars in a week" });
 	});
 
 	describe("the calendar", () => {
@@ -223,7 +223,7 @@ describe("schedule", { timeout: 600_000 }, () => {
 				}
 			}
 			faults.none();
-			record({ component: "schedule", kind: "inputs", cases });
+			record({ component: "schedule", kind: "inputs", cases, what: "every day of 2024 to 2027 in every time zone" });
 		});
 	});
 
@@ -242,7 +242,7 @@ describe("schedule", { timeout: 600_000 }, () => {
 			}
 		}
 		faults.none();
-		record({ component: "schedule", kind: "inputs", cases: 4800 * 7 });
+		record({ component: "schedule", kind: "inputs", cases: 4800 * 7, what: "every month of 400 years" });
 	});
 });
 
@@ -267,7 +267,7 @@ describe("overflow list", () => {
 			}
 		}
 		faults.none();
-		record({ component: "overflow-list", kind: "inputs", cases });
+		record({ component: "overflow-list", kind: "inputs", cases, what: "every list of up to five small items" });
 	});
 });
 
@@ -281,8 +281,9 @@ describe("labels", { timeout: 300_000 }, () => {
 	 * @param label - Writes the label
 	 * @param limits - The largest number that may stand before each unit, and what the unit is worth
 	 * @param upTo - Largest input
+	 * @param what - The range, in words
 	 */
-	const readsRight = (item: string, label: (value: number) => unknown, limits: Readonly<Record<string, { most: number; worth: number }>>, upTo: number) => {
+	const readsRight = (item: string, label: (value: number) => unknown, limits: Readonly<Record<string, { most: number; worth: number }>>, upTo: number, what: string) => {
 		const faults = new Faults();
 		const spelled = new Map<number, string>();
 		let before = -1;
@@ -300,23 +301,23 @@ describe("labels", { timeout: 300_000 }, () => {
 			if (known === undefined && spelled.size < 100_000) spelled.set(worth, text);
 		}
 		faults.none();
-		record({ component: item, kind: "inputs", cases: upTo + 1 });
+		record({ component: item, kind: "inputs", cases: upTo + 1, what });
 	};
 	const SECONDS = { ms: { most: 999, worth: 1 }, s: { most: Number.POSITIVE_INFINITY, worth: 1000 } };
 
 	it("attachment: every size up to 3 MB", () => {
 		const KB = 1024;
-		readsRight("attachment", shipped("ai/attachment/attachment.tsx", "formatSize"), { B: { most: 1023, worth: 1 }, KB: { most: 1023.9, worth: KB }, MB: { most: 1023.9, worth: KB * KB } }, 3 * KB * KB);
+		readsRight("attachment", shipped("ai/attachment/attachment.tsx", "formatSize"), { B: { most: 1023, worth: 1 }, KB: { most: 1023.9, worth: KB }, MB: { most: 1023.9, worth: KB * KB } }, 3 * KB * KB, "every size up to 3 MB");
 	});
 
 	it("number-formatter: every size up to 3 MB", () => {
 		const names = { byte: { most: 999, worth: 1 }, bytes: { most: 999, worth: 1 }, kB: { most: 999.9, worth: 1000 }, MB: { most: 999.9, worth: 1_000_000 } };
-		readsRight("number-formatter", (value) => formatNumber(value, { format: "bytes", locale: "en-US" }), names, 3_000_000);
+		readsRight("number-formatter", (value) => formatNumber(value, { format: "bytes", locale: "en-US" }), names, 3_000_000, "every size up to 3 MB");
 	});
 
 	it("reasoning and task: every length up to 5 minutes", () => {
-		readsRight("reasoning", shipped("ai/reasoning/reasoning.tsx", "formatThoughtFor"), SECONDS, 300_000);
-		readsRight("task", shipped("ai/task/task.tsx", "formatDuration"), SECONDS, 300_000);
+		readsRight("reasoning", shipped("ai/reasoning/reasoning.tsx", "formatThoughtFor"), SECONDS, 300_000, "every length up to 5 minutes");
+		readsRight("task", shipped("ai/task/task.tsx", "formatDuration"), SECONDS, 300_000, "every length up to 5 minutes");
 	});
 
 	it("audio-player and trace: every second of a day, and every millisecond of 10 minutes", () => {
@@ -326,7 +327,8 @@ describe("labels", { timeout: 300_000 }, () => {
 			const [, m = "", s = ""] = /^(\d+):(\d\d)$/.exec(String(time(second))) ?? [];
 			faults.check(m !== "" && Number(s) < 60 && Number(m) * 60 + Number(s) === second, () => `${second} reads "${String(time(second))}"`);
 		}
-		record({ component: "audio-player", kind: "inputs", cases: 86_400 });
+		faults.none();
+		record({ component: "audio-player", kind: "inputs", cases: 86_400, what: "every second of a day" });
 		const span = shipped("ai/trace/trace.tsx", "formatMs");
 		for (let ms = 0; ms <= 600_000; ms += 1) {
 			const text = String(span(ms));
@@ -338,14 +340,14 @@ describe("labels", { timeout: 300_000 }, () => {
 			faults.check(tidy && Math.abs(worth - ms) <= near, () => `${ms} reads "${text}"`);
 		}
 		faults.none();
-		record({ component: "trace", kind: "inputs", cases: 600_001 });
+		record({ component: "trace", kind: "inputs", cases: 600_001, what: "every millisecond of 10 minutes" });
 	});
 
 	it("funnel and context: every ten-thousandth from 0 to 1", () => {
 		const funnel = shipped("artifacts/funnel/funnel.tsx", "formatPct");
-		readsRight("funnel", (value) => funnel(value / 10_000), { "%": { most: 100, worth: 1 } }, 10_000);
+		readsRight("funnel", (value) => funnel(value / 10_000), { "%": { most: 100, worth: 1 } }, 10_000, "every ten-thousandth from 0 to 1");
 		const context = shipped("ai/context/context.tsx", "formatPercent");
-		readsRight("context", (value) => String(context(value / 10_000)).replace("<1%", "0.5%"), { "%": { most: 100, worth: 1 } }, 10_000);
+		readsRight("context", (value) => String(context(value / 10_000)).replace("<1%", "0.5%"), { "%": { most: 100, worth: 1 } }, 10_000, "every ten-thousandth from 0 to 1");
 	});
 });
 
@@ -377,6 +379,6 @@ describe("typed text", { timeout: 300_000 }, () => {
 			}
 		}
 		faults.none();
-		record({ component: "mask-input", kind: "inputs", cases });
+		record({ component: "mask-input", kind: "inputs", cases, what: "any typed text of up to five characters" });
 	});
 });

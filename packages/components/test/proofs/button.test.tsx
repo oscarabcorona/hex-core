@@ -33,5 +33,5 @@ it("button: every combination renders, is accessible, and clicks only when activ
 		expect(violations.map(({ id }) => id), `axe ${label}`).toEqual([]);
 		cleanup();
 	}
-	record({ component: "button", kind: "options", cases: sets.length });
+	record({ component: "button", kind: "settings", cases: sets.length, what: "clicks, `disabled` and `loading` with every combination of options" });
 }, 120_000);

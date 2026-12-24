@@ -79,8 +79,8 @@ export function contradictions(): string[] {
 		if (inside) {
 			const all = [...element.querySelectorAll(inside)];
 			const items = all.filter((item) => !item.matches(":disabled, [aria-disabled=true]"));
-			// A disabled item may still be the stop, so that a screen reader can find it.
-			const stops = all.filter((item) => item.matches("[tabindex='0'], input, button:not([tabindex])"));
+			// An item with aria-disabled may still be the stop, so that a screen reader can find it. A browser skips a natively disabled one.
+			const stops = all.filter((item) => !item.matches(":disabled") && item.matches("[tabindex='0'], input, button:not([tabindex])"));
 			// Radix makes the group itself the stop until something in it has focus.
 			const isStop = element.getAttribute("tabindex") === "0" || element.closest("[role=toolbar]") !== null;
 			if (items.length > 0 && stops.length === 0 && !isStop) wrong.push(`the keyboard can't reach a ${role}`);
@@ -123,9 +123,10 @@ export function universalLaws(escapable: boolean): Law<Reading>[] {
 			},
 		},
 		{
+			// A press on it may still close what is open, as a press anywhere outside does.
 			name: "a disabled control does nothing",
 			holds: ({ before, action, after }) =>
-				!before || before.busy || !before.disabled.some((name) => action === `click ${name}`) || before.layers !== after.layers || before.facts === after.facts,
+				!before || before.busy || !before.disabled.some((name) => action === `click ${name}`) || after.layers < before.layers || (after.layers === before.layers && before.facts === after.facts),
 		},
 		{ name: "something modal keeps the keyboard", holds: ({ after }) => after.modal !== "lost focus" },
 		{

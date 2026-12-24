@@ -39,6 +39,22 @@ export function reached(): boolean {
 }
 
 /**
+ * Whether an element on the screen belongs to a component that the options were forced on to.
+ * @param host - The element
+ * @returns True when it was drawn by one
+ */
+export function isForced(host: { unstable_fiber: unknown }): boolean {
+	let at: unknown = host.unstable_fiber;
+	while (typeof at === "object" && at !== null) {
+		const props: unknown = Reflect.get(at, "memoizedProps");
+		const ours = target !== null && [Reflect.get(at, "type"), Reflect.get(at, "elementType")].includes(target);
+		if (ours && typeof props === "object" && props !== null && Object.entries(options).every(([name, value]) => Reflect.get(props, name) === value)) return true;
+		at = Reflect.get(at, "return");
+	}
+	return false;
+}
+
+/**
  * Wrap one of React's functions, to add the forced options when a demo calls it.
  * @param create - React's function
  * @returns The wrapped one

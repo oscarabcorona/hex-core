@@ -67,26 +67,85 @@ export function scopeOf(container: Element, types: readonly unknown[]): Scope {
 	return all.find(hasControls) ?? (hasControls("demo") ? "demo" : (all[0] ?? "demo"));
 }
 
+/** Things in front of the page. */
+export const LAYER = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+
+/**
+ * Find what covers the rest of the page.
+ * @returns The modal opened last, if one is open
+ */
+export function openModal(): Element | undefined {
+	return [...document.querySelectorAll("[aria-modal=true]:not([data-state=closed], [hidden]), dialog[data-test-modal]")].at(-1);
+}
+
+/**
+ * Whether an element is in a modal, or in a list or menu that was opened from it.
+ * @param modal - What covers the page
+ * @param element - The element
+ * @returns False when it is behind the modal
+ */
+export function isInFrontOf(modal: Element, element: Element): boolean {
+	if (modal.contains(element)) return true;
+	const layer = element.closest(LAYER);
+	// What opens later is put later on the page.
+	return layer !== null && Boolean(modal.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+/** What an element and everything around it let a pointer do. */
+interface Surface {
+	/** Whether it is on the screen. */
+	shown: boolean;
+	/** Whether it takes the pointer. */
+	takesPointer: boolean;
+}
+
+/** What is known of the page at one moment. Reading styles is slow, and a page's controls share their parents. */
+export interface Look {
+	modal: Element | undefined;
+	surfaces: Map<Element, Surface>;
+}
+
+/**
+ * Start to look at the page as it is now.
+ * @returns What to pass to each question about this same page
+ */
+export function look(): Look {
+	return { modal: openModal(), surfaces: new Map() };
+}
+
+/**
+ * Read whether an element is shown and takes the pointer, with what is around it.
+ * @param node - The element
+ * @param surfaces - What was read before
+ * @returns What it lets a pointer do
+ */
+function surfaceOf(node: Element, surfaces: Map<Element, Surface>): Surface {
+	const known = surfaces.get(node);
+	if (known) return known;
+	const around = node.parentElement ? surfaceOf(node.parentElement, surfaces) : { shown: true, takesPointer: true };
+	const { display, visibility, pointerEvents } = getComputedStyle(node);
+	const own = node instanceof HTMLElement ? node.style.pointerEvents : "";
+	const surface = {
+		shown: around.shown && display !== "none" && visibility !== "hidden",
+		takesPointer: own !== "" ? own !== "none" : !(node instanceof HTMLElement && pointerEvents === "none") && around.takesPointer,
+	};
+	surfaces.set(node, surface);
+	return surface;
+}
+
 /**
  * Whether a pointer can reach an element: it is not hidden, and nothing modal covers it.
  * @param element - The element
+ * @param now - The page at this moment
  * @returns True when a click lands on it
  */
-export function isReachable(element: Element): boolean {
+export function isReachable(element: Element, now: Look = look()): boolean {
+	const { modal, surfaces } = now;
 	if (!element.isConnected) return false;
-	// The rest of the page is behind it. Lists and menus it opened are not.
-	if (document.querySelector("[aria-modal=true]") && !element.closest("[role=dialog], [role=alertdialog], [role=menu], [role=listbox]")) return false;
+	if (modal && !isInFrontOf(modal, element)) return false;
 	if (element.closest("[inert], [hidden], [data-aria-hidden=true], [data-radix-focus-guard], [data-base-ui-inert]")) return false;
-	let decided = false;
-	for (let node: Element | null = element; node; node = node.parentElement) {
-		const { display, visibility, pointerEvents } = getComputedStyle(node);
-		if (display === "none" || visibility === "hidden") return false;
-		if (decided || !(node instanceof HTMLElement)) continue;
-		const own = node.style.pointerEvents;
-		if (own === "none" || (own === "" && pointerEvents === "none")) return false;
-		decided = own !== "";
-	}
-	return true;
+	const { shown, takesPointer } = surfaceOf(element, surfaces);
+	return shown && takesPointer;
 }
 
 /**
@@ -139,8 +198,9 @@ export interface Controls {
  * @returns The controls, in page order
  */
 export function controlsIn(elements: ReadonlySet<Element>): Controls {
+	const now = look();
 	// Radix puts hidden stops around some menus that only pass focus on.
-	const all = [...document.querySelectorAll(CONTROL)].filter((element) => elements.has(element) && !element.matches("span[aria-hidden=true]") && isReachable(element));
+	const all = [...document.querySelectorAll(CONTROL)].filter((element) => elements.has(element) && !element.matches("span[aria-hidden=true]") && isReachable(element, now));
 	const kinds = new Map<string, Element[]>();
 	for (const element of all) {
 		const flags = ["disabled", "aria-disabled", "aria-selected", "aria-checked", "aria-pressed", "aria-expanded", "aria-current", "aria-haspopup"]

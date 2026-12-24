@@ -57,6 +57,7 @@
 		"audit:use-client": "node scripts/audit-use-client.mjs",
 		"prepack": "pnpm run build",
 		"test": "vitest run",
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit -p test/proofs/tsconfig.json",
 		"test:proofs": "PROOFS=1 vitest run test/proofs"
 	},
 	"dependencies": {

@@ -221,8 +221,9 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # Only the items this pull request changes. The whole catalog takes
-      # about 10 minutes on a fast Mac, so it is run locally before a release: `pnpm prove`.
+      # At most 20 of the items this pull request changes, with a warning that
+      # names the rest. A green check is not a proof of the whole catalog: that
+      # takes about 10 minutes on a fast Mac, so run `pnpm prove` before a release.
       - name: Prove the changed items
         run: pnpm prove --changed "origin/$BASE"
         env:

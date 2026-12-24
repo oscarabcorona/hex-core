@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { describe, expect, inject, it, vi } from "vitest";
 import { type Action, type Breach, type Exploration, explore, type Law, type Subject } from "../explore.js";
 import { record } from "../record.js";
-import { controlsIn, elementsOf, handles, isReachable, type Scope, scopeOf } from "./controls.js";
+import { controlsIn, elementsOf, handles, isInFrontOf, isReachable, LAYER, openModal, type Scope, scopeOf } from "./controls.js";
 import { type Forced, force, reached } from "./inject.js";
 import { type Item, PUBLIC, readCatalog, subjectsOf } from "./items.js";
 import { contradictions, ITEM_LAWS, offLaw, type Reading, universalLaws } from "./laws.js";
@@ -33,9 +33,6 @@ const ANIMATION = 200;
 /** How long timers may run on after a component is gone, so that libraries put their own away. */
 const UNMOUNT_REST = 10_000;
 
-/** Things in front of the page. */
-const LAYER = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
-
 /** Keys that work anywhere. */
 const ANYWHERE = ["Tab", "Shift+Tab", "Escape"];
 
@@ -57,6 +54,8 @@ interface Exception {
 	law: string;
 	/** What it looks like, so that nothing else slips through. */
 	seen: RegExp;
+	/** The action that leads to it, when only some do. */
+	after?: RegExp;
 	/** Why it is accepted. */
 	why: string;
 }
@@ -75,27 +74,40 @@ const OFF_EXCEPTIONS: Readonly<Record<string, string>> = {
 	"rich-text disabled": "the toolbar marks the formatting at the caret, which a click on the text moves. The text itself never changes",
 };
 
+/** Accepted breaches of the other laws while an option is on. */
+const OFF_BREACHES: Readonly<Record<string, readonly Exception[]>> = {
+	"rich-text disabled": [
+		{
+			law: "a disabled control does nothing",
+			seen: /^After: \{"focus":"a /m,
+			after: /^click a "/,
+			why: "a click on a link in the text moves the caret, and the toolbar marks the formatting there",
+		},
+	],
+};
+
+/** The law about messages, which are excused one by one. */
+const NEVER_WARNS = "it never fails or warns";
+
 /** Accepted breaches by item. */
 const EXCEPTIONS: Readonly<Record<string, readonly Exception[]>> = {
 	"floating-panel": ["using a control never leaves the keyboard nowhere", "a key never drops the keyboard's place"].map((law) => ({
 		law,
-		seen: /"focus":"body"/,
+		seen: /^After: \{"focus":"body"/m,
+		after: /^(?:click button "Close panel"|press (?:Escape|Enter|Space))$/,
 		why: "Documented: a panel that is open from the start has no opener to give focus back to",
 	})),
 	"context-menu": ["using a control never leaves the keyboard nowhere", "a key never drops the keyboard's place"].map((law) => ({
 		law,
 		seen: /^After: \{"focus":"body"/m,
+		after: /^(?:click menuitem|press )/,
 		why: "A right-click opens it from an area that can't take focus, so nothing had focus before to give it back to",
-	})),
-	canvas: ["using a control never leaves the keyboard nowhere", "a key never drops the keyboard's place"].map((law) => ({
-		law,
-		seen: /"focus":"button \\"zoom (?:in|out)\\""/,
-		why: "React Flow disables its own zoom button at the limit, while it has focus",
 	})),
 	sonner: [
 		{
 			law: "using a control never leaves the keyboard nowhere",
-			seen: /"focus":"body"/,
+			seen: /^After: \{"focus":"body"/m,
+			after: /^click button "/,
 			why: "sonner removes a toast when its button is used, and gives focus back only if it came from the page",
 		},
 	],
@@ -195,6 +207,8 @@ export interface Stage {
 	laws?: readonly Law<Reading>[];
 	/** State and action pairs to try. */
 	steps?: number;
+	/** Breaches that are known and accepted. */
+	exceptions?: readonly Exception[];
 }
 
 /**
@@ -204,8 +218,15 @@ export interface Stage {
  */
 export async function exploreItem(stage: Stage): Promise<Findings> {
 	const logged: string[] = [];
+	const { exceptions = [] } = stage;
+	/** Messages that were excused. Taken out one by one, so that another message in the same step still counts. */
+	const excusedLogs = new Map<string, { law: string; why: string }>();
 	const log = (...parts: unknown[]) => {
-		if (!TEST_ADVICE.test(String(parts[0]))) logged.push(brief(parts));
+		if (TEST_ADVICE.test(String(parts[0]))) return;
+		const text = brief(parts);
+		const known = exceptions.find(({ law, seen }) => law === NEVER_WARNS && seen.test(text));
+		if (known) excusedLogs.set(known.why, { law: known.law, why: known.why });
+		else logged.push(text);
 	};
 	const spies = [vi.spyOn(console, "error").mockImplementation(log), vi.spyOn(console, "warn").mockImplementation(log)];
 	const onError = (event: ErrorEvent) => log(event.error ?? event.message);
@@ -254,7 +275,10 @@ export async function exploreItem(stage: Stage): Promise<Findings> {
 			const elements = scope();
 			const controls = controlsIn(elements).tried;
 			const active = document.activeElement;
-			const covered = document.querySelector("[data-aria-hidden=true], [data-base-ui-inert]") !== null;
+			// Either it says it is modal, or it hides the rest of the page from screen readers.
+			const modal = openModal();
+			const covered = document.querySelector("[data-aria-hidden=true], [data-base-ui-inert]") !== null && document.querySelector(`:is(${LAYER}):not([data-state=closed])`) !== null;
+			const inFront = active !== null && (modal ? isInFrontOf(modal, active) : active.closest(`:is(${LAYER}):not([data-aria-hidden=true] *)`) !== null);
 			const isDisabled = (element: Element) => element.closest(":disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])") !== null;
 			return {
 				focus: active === null || active === document.body ? "body" : pathName(active),
@@ -265,7 +289,7 @@ export async function exploreItem(stage: Stage): Promise<Findings> {
 				focusable: controls.filter(({ element }) => element.matches("button, input, textarea, select, [tabindex]") && !isDisabled(element)).map(({ name }) => name),
 				busy: vi.getTimerCount() > 0,
 				layers: [...document.querySelectorAll(LAYER)].filter((layer) => elements.has(layer) && !container.contains(layer) && layer.getAttribute("data-state") !== "closed").length,
-				modal: !covered || !document.querySelector(`:is(${LAYER}):not([data-state=closed])`) ? "none" : active?.closest(`:is(${LAYER}):not([data-aria-hidden=true] *)`) ? "has focus" : "lost focus",
+				modal: !modal && !covered ? "none" : inFront ? "has focus" : "lost focus",
 				wrong: contradictions(),
 				logged: logged.splice(0),
 				disabled: controls.filter(({ element }) => isDisabled(element)).map(({ name }) => name),
@@ -278,6 +302,7 @@ export async function exploreItem(stage: Stage): Promise<Findings> {
 		const result = await explore(mount, [...universalLaws(true), ...(stage.laws ?? [])], {
 			steps: stage.steps ?? STEPS,
 			collect: true,
+			excuse: ({ law, steps, detail }) => exceptions.find((entry) => entry.law === law && entry.seen.test(detail) && (!entry.after || entry.after.test(steps.at(-1) ?? "")))?.why,
 			plain: stage.plain,
 			settle,
 			onState: () => pages.add(withoutIds(document.body.innerHTML)),
@@ -298,7 +323,7 @@ export async function exploreItem(stage: Stage): Promise<Findings> {
 				return left.length > 0 ? left.join(" and ") : null;
 			},
 		});
-		return { ...result, ...most, pages };
+		return { ...result, excused: [...result.excused, ...excusedLogs.values()], ...most, pages };
 	} finally {
 		for (const spy of spies) spy.mockRestore();
 		window.removeEventListener("error", onError);
@@ -460,6 +485,7 @@ export function proveStates(share: number, shares: number): void {
 					mount: () => render(<Demo />).container,
 					scope: (container) => elementsOf(container, (scope ??= scopeOf(container, types))),
 					laws: ITEM_LAWS[item.name],
+					exceptions: EXCEPTIONS[item.name],
 				});
 			} catch (error) {
 				write({ error: brief([error instanceof Error ? error.message : error]).slice(0, 300), full: error instanceof Error ? error.message.slice(0, 1500) : "" });
@@ -468,11 +494,8 @@ export function proveStates(share: number, shares: number): void {
 				flatten();
 				stopTestClock();
 			}
-			const accepted = found.broken.flatMap(({ law, detail }) =>
-				(EXCEPTIONS[item.name] ?? []).filter((entry) => entry.law === law && entry.seen.test(detail)).map(({ why }) => ({ law, why })),
-			);
-			const broken = found.broken.filter(({ law }) => !accepted.some((entry) => entry.law === law));
-			broken.push(...(await inspectStates(found.pages)));
+			const accepted = found.excused;
+			const broken = [...found.broken, ...(await inspectStates(found.pages))];
 			const { states, steps, complete, depth, tried, total } = found;
 			write({ states, steps, complete, depth: complete ? null : depth, tried, total, broken });
 			expect(broken).toEqual([]);
@@ -503,7 +526,7 @@ export function proveStates(share: number, shares: number): void {
 			const flatten = layOut(item.name);
 			let used = false;
 			try {
-				const { broken, states, steps, complete, depth } = await exploreItem({
+				const { broken, excused, states, steps, complete, depth } = await exploreItem({
 					mount: () => {
 						force(forced);
 						const { container } = render(<Demo />);
@@ -514,11 +537,12 @@ export function proveStates(share: number, shares: number): void {
 					scope: (container) => elementsOf(container, { type: PUBLIC[part], nth: 0 }),
 					laws: [law],
 					steps: OFF_STEPS,
+					exceptions: [...(EXCEPTIONS[item.name] ?? []), ...(OFF_BREACHES[`${item.name} ${option}`] ?? [])],
 				});
 				if (process.env.PROOF_FAULTS) appendFileSync(process.env.PROOF_FAULTS, `${JSON.stringify({ item: item.name, off: option, states, steps, broken })}\n`);
 				expect(used, `the demo never uses ${item.name}`).toBe(true);
-				expect(broken.filter((breach) => breach.law === law.name)).toEqual([]);
-				record({ component: item.name, kind: "off", option, cases: steps, states, ...(complete ? {} : { depth }), ...(why ? { accepted: [{ law: law.name, why }] } : {}) });
+				expect(broken).toEqual([]);
+				record({ component: item.name, kind: "off", option, cases: steps, states, ...(complete ? {} : { depth }), ...(why || excused.length > 0 ? { accepted: [...(why ? [{ law: law.name, why }] : []), ...excused] } : {}) });
 			} finally {
 				force(new Map());
 				flatten();

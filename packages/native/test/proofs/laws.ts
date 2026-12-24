@@ -141,12 +141,25 @@ export const LAWS: readonly Law[] = [
 ];
 
 /**
- * Compare the screen with `disabled` set to the same screen without it.
- * @param on - The screen without it
- * @param off - The screen with it
- * @returns What is wrong, or null when more controls are announced as unavailable
+ * Find what a component leaves usable while it is disabled.
+ * @param off - The screen with `disabled` forced on
+ * @returns What is wrong, or null when each of its controls says it is unavailable
  */
-export function ignoresDisabled(on: Reading, off: Reading): string | null {
-	const count = ({ controls }: Reading) => controls.filter(({ disabled }) => disabled).length;
-	return unless(count(off) > count(on), "`disabled` is set, but no control says it is unavailable");
+export function ignoresDisabled({ controls }: Reading): string | null {
+	const inside = controls.filter(({ forced, accessible }) => forced && accessible);
+	// The label of a control can be tapped too, but only the control has a role. A component that is just a label has none.
+	const withRole = inside.filter(({ role }) => role);
+	const own = withRole.length > 0 ? withRole : inside;
+	if (own.length === 0) return "`disabled` is set, but the component has no control on the screen";
+	const usable = own.filter(({ disabled }) => !disabled);
+	return unless(usable.length === 0, `\`disabled\` is set, but these don't say they are unavailable: ${JSON.stringify(usable)}`);
 }
+
+/** What must also hold while a component is disabled, whatever is done to the rest of the screen. */
+export const STAYS_OFF: Law = {
+	name: "with `disabled` set, nothing changes what it holds",
+	broken: ({ before, after }) => {
+		const held = ({ controls }: Reading) => JSON.stringify(controls.filter(({ forced }) => forced).map(({ role, name, checked, selected, expanded, value, disabled }) => [role, name, checked, selected, expanded, value, disabled]));
+		return unless(!before || held(before) === held(after), `${before && held(before)}\n${held(after)}`);
+	},
+};

@@ -39,10 +39,15 @@ function describe(value: unknown, depth = 6): string {
 	if (typeof value === "string") return JSON.stringify(value);
 	if (!isRecord(value)) return String(value);
 	if ("$$typeof" in value) return "element";
+	if (Object.prototype.toString.call(value) === "[object Date]") return `date:${Number(value)}`;
 	if (isFiber(value) || "unstable_fiber" in value) return "host";
 	// An animated value: where it is now.
 	if (typeof value.__getValue === "function") return `animated:${describe(value.__getValue(), depth - 1)}`;
-	if (depth === 0) return "deep";
+	// Too deep to open further. Its plain values still tell two states apart.
+	if (depth === 0) {
+		const plain = Object.keys(value).sort().filter((key) => !isRecord(value[key]) && typeof value[key] !== "function");
+		return `deep{${plain.map((key) => `${key}:${String(value[key])}`).join()}}`;
+	}
 	if (value instanceof Map || value instanceof Set) return `all${describe([...value], depth - 1)}`;
 	if (Array.isArray(value)) return `[${value.map((item) => describe(item, depth - 1)).join()}]`;
 	return `{${Object.keys(value)

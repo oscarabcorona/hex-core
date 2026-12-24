@@ -5,7 +5,7 @@ import fg from "fast-glob";
 import type { ComponentType } from "react";
 import { explore, mount, unmount } from "./explore.js";
 import { force, reached } from "./jsx-runtime.js";
-import { ignoresDisabled, LAWS } from "./laws.js";
+import { ignoresDisabled, LAWS, STAYS_OFF } from "./laws.js";
 import { read, startDevice } from "./screen.js";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -121,16 +121,12 @@ describe.each(items)("$name", (item) => {
 	const canBeOff = item.props.some(({ name, type }) => name === "disabled" && type === "boolean");
 	(canBeOff ? it : it.skip)("is off in every state when disabled", async () => {
 		const { main, Demo } = load(item.name);
-		force(main, { disabled: false });
-		await mount(Demo);
-		const on = read();
-		await unmount();
 		force(main, { disabled: true });
 		await mount(Demo);
-		const fault = ignoresDisabled(on, read());
+		const fault = ignoresDisabled(read());
 		await unmount();
 		// What says it is unavailable must then do nothing, which is one of the laws.
-		const { states, steps, complete, depth, broken } = await explore(Demo, { steps: LIMIT });
+		const { states, steps, complete, depth, broken } = await explore(Demo, { steps: LIMIT, laws: [...LAWS, STAYS_OFF] });
 		force(null, {});
 		expect(fault).toBeNull();
 		expect(broken).toEqual([]);

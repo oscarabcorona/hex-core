@@ -133,6 +133,6 @@ describe("dialog: laws hold after every sequence of actions", () => {
 		];
 		const result = await explore(mount, laws, { settle });
 		expect(result.complete).toBe(true);
-		record({ component: "dialog", kind: "states", cases: result.steps, states: result.states });
+		record({ component: "dialog", kind: "settings", cases: result.steps, what: "every sequence of actions with every combination of its settings" });
 	}, 120_000);
 });

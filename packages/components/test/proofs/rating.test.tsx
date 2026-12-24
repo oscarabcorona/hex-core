@@ -138,6 +138,6 @@ describe("rating: laws hold after every sequence of actions", () => {
 		];
 		const result = await explore(mount, laws);
 		expect(result.complete).toBe(true);
-		record({ component: "rating", kind: "states", cases: result.steps, states: result.states });
+		record({ component: "rating", kind: "settings", cases: result.steps, what: "every sequence of actions with every combination of its settings" });
 	}, 120_000);
 });

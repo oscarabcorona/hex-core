@@ -1,5 +1,6 @@
 import { act, screen } from "@testing-library/react-native";
 import { BackHandler, Linking } from "react-native";
+import { isForced } from "./jsx-runtime.js";
 
 /** One element of the host tree. */
 export type Host = ReturnType<typeof screen.container.queryAll>[number];
@@ -26,6 +27,8 @@ export interface Control {
 	accessible: boolean;
 	/** Whether something around it is itself a stop, which hides it from VoiceOver. */
 	buried: boolean;
+	/** Whether it belongs to the component that has options forced on to it. */
+	forced: boolean;
 	/** Nearest radio group, as a position in the tree, or -1. */
 	group: number;
 }
@@ -235,6 +238,7 @@ export function read(): Reading {
 				value: host.props.value ?? null,
 				accessible: host.type === "TextInput" || host.props.accessible !== false,
 				buried: isBuried(host),
+				forced: isForced(host),
 				group: group ? all.indexOf(group) : -1,
 			};
 		}),

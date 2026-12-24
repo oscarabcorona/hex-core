@@ -20,9 +20,12 @@ const ONLY_WITH: Readonly<Record<string, { prop: string; needs: string; value: s
 };
 
 /** Faults in a library we build on, by item. Nothing else is excused. */
-const LIBRARY_FAULTS: Readonly<Record<string, RegExp>> = {
+const LIBRARY_FAULTS: Readonly<Record<string, { seen: RegExp; why: string }>> = {
 	// react-resizable-panels works out the sizes, and so `aria-valuenow`, only once scripts run.
-	resizable: /^before scripts: aria-required-attr: <div aria-orientation="\w+".*role="separator"/,
+	resizable: {
+		seen: /^before scripts: aria-required-attr: <div aria-orientation="\w+".*role="separator"/,
+		why: "react-resizable-panels gives the handle its value only once scripts run",
+	},
 };
 
 /** Examples that show a piece of a larger page, so they can't run alone, and why. */
@@ -138,7 +141,7 @@ function proveExamples(share: number, shares: number): void {
 			}
 			if (process.env.PROOF_FAULTS) appendFileSync(process.env.PROOF_FAULTS, `${JSON.stringify({ item: item.name, examples: cases, of: item.examples?.length ?? 0, faults })}\n`);
 			expect(faults).toEqual([]);
-			record({ component: item.name, kind: "examples", cases, total: item.examples?.length ?? 0 });
+			record({ component: item.name, kind: "examples", cases, total: item.examples?.length ?? 0, what: FRAGMENTS[item.name] && `one ${FRAGMENTS[item.name]}` });
 		}, 120_000);
 	});
 }
@@ -161,6 +164,7 @@ export function proveOptions(share: number, shares: number): void {
 			const axes = owners[item.name] ?? [];
 			const faults = new Map<string, { count: number; first: string }>();
 			const seen = new Set<unknown>();
+			let excused: string | undefined;
 			const logged = vi.spyOn(console, "error").mockImplementation(() => {});
 			const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 			const sets = combinations(axes);
@@ -173,7 +177,10 @@ export function proveOptions(share: number, shares: number): void {
 			for (const values of sets) {
 				const label = axes.map(({ prop }, index) => `${prop}=${values[index]}`).join(" ");
 				const fault = (text: string) => {
-					if (LIBRARY_FAULTS[item.name]?.test(text)) return;
+					if (LIBRARY_FAULTS[item.name]?.seen.test(text)) {
+						excused = LIBRARY_FAULTS[item.name]?.why;
+						return;
+					}
 					const known = faults.get(text);
 					if (known) known.count += 1;
 					else faults.set(text, { count: 1, first: label });
@@ -249,7 +256,7 @@ export function proveOptions(share: number, shares: number): void {
 			}
 			expect([...faults].map(([text, { count, first }]) => `${text} (${count} of ${sets.length}, first with ${first || "no options"})`)).toEqual([]);
 			expect(unused, "options no demo element takes").toEqual([]);
-			record({ component: item.name, kind: "options", cases: sets.length });
+			record({ component: item.name, kind: "options", cases: sets.length, silent, ...(excused ? { accepted: [{ law: "every combination follows the accessibility rules", why: excused }] } : {}) });
 		}, 1_200_000);
 	});
 }

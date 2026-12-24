@@ -53,6 +53,8 @@ export interface Exploration {
 	depth: number;
 	/** Laws broken, when they are collected instead of thrown. */
 	broken: Breach[];
+	/** Broken laws that were excused, each reason once. */
+	excused: { law: string; why: string }[];
 }
 
 /** One broken law, with the shortest known way to break it. */
@@ -73,6 +75,8 @@ export interface ExploreOptions {
 	steps?: number;
 	/** Report broken laws in the result instead of throwing at the first. */
 	collect?: boolean;
+	/** Gives the reason when a breach is a known and accepted one. Asked for every breach, so that one excuse never hides another fault. */
+	excuse?: (breach: Breach) => string | undefined;
 	/** Wait for the page to come to rest after an action. */
 	settle?: () => Promise<void>;
 	/** Set for markup without React, whose state is all in the page and its scripts. */
@@ -165,12 +169,20 @@ function pathOf(node: Node | null): string {
  * @returns Equal text for equal values
  */
 function describe(value: unknown, depth = 4): string {
+	// The test clock has a Date of its own, so ask for the kind and not the class.
+	if (Object.prototype.toString.call(value) === "[object Date]") return `date:${Number(value)}`;
 	if (value instanceof Node) return `node:${pathOf(value)}`;
 	if (typeof value === "function") return "fn";
 	if (typeof value === "string") return JSON.stringify(value);
 	if (!isRecord(value)) return String(value);
 	if ("$$typeof" in value) return "element";
-	if (depth === 0) return "deep";
+	// TanStack's list of who listens to a value. It counts every read, which changes nothing.
+	if ("nextSub" in value && "prevSub" in value) return "listeners";
+	// Too deep to open further. Its plain values still tell two states apart.
+	if (depth === 0) {
+		const plain = Object.keys(value).sort().filter((key) => !isRecord(value[key]) && typeof value[key] !== "function");
+		return `deep{${plain.map((key) => `${key}:${String(value[key])}`).join()}}`;
+	}
 	// Where a motion timeline started. The time it has run for is kept beside it.
 	if (Object.keys(value).sort().join() === "clock,t") return `{t:${String(value.t)}}`;
 	if (value instanceof Map) return `map${describe([...value], depth - 1)}`;
@@ -344,7 +356,7 @@ const REMOUNT_COST = 3;
 export async function explore<Reading>(
 	mount: () => { container: Element; subject: Subject<Reading> },
 	laws: readonly Law<Reading>[],
-	{ states: stateLimit = 5000, steps: stepLimit = Number.POSITIVE_INFINITY, collect = false, settle = tick, plain = false, onState, onUnmount }: ExploreOptions = {},
+	{ states: stateLimit = 5000, steps: stepLimit = Number.POSITIVE_INFINITY, collect = false, excuse, settle = tick, plain = false, onState, onUnmount }: ExploreOptions = {},
 ): Promise<Exploration> {
 	/** Known moves: state, then action name, then the state it leads to. */
 	const graph = new Map<string, Map<string, string>>();
@@ -353,6 +365,7 @@ export async function explore<Reading>(
 	/** Fewest actions known to reach each state. */
 	const distance = new Map<string, number>();
 	const broken = new Map<string, Breach>();
+	const excused = new Map<string, { law: string; why: string }>();
 	let pointer: Node | null = null;
 	const onPointer = (event: Event) => {
 		pointer = event.target instanceof Node ? event.target : null;
@@ -381,6 +394,11 @@ export async function explore<Reading>(
 		return [...(wayTo((at) => at === current) ?? trail.slice(0, -1)), last];
 	};
 	const report = (law: string, steps: string[], detail: string) => {
+		const why = excuse?.({ law, steps, detail });
+		if (why !== undefined) {
+			excused.set(`${law}\n${why}`, { law, why });
+			return;
+		}
 		if (!collect) throw new Error(`Broken: ${law}\nSteps: ${steps.join(" → ") || "just mounted"}\n${detail}`);
 		const known = broken.get(law);
 		if (!known || known.steps.length > steps.length) broken.set(law, { law, steps, detail });
@@ -468,7 +486,7 @@ export async function explore<Reading>(
 			// Finish everything near the start first, so that stopping early still covers all short sequences.
 			const near = frontier();
 			if (near === null || steps >= stepLimit || graph.size > stateLimit) {
-				return { states: graph.size, steps, complete: near === null, depth: near ?? Number.POSITIVE_INFINITY, broken: [...broken.values()] };
+				return { states: graph.size, steps, complete: near === null, depth: near ?? Number.POSITIVE_INFINITY, broken: [...broken.values()], excused: [...excused.values()] };
 			}
 			const wanted = (state: string) => untried(state) && distance.get(state) === near;
 			let path = wayTo(wanted, current);

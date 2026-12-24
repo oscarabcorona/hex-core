@@ -5,11 +5,13 @@ export interface ProofRecord {
 	/** Catalog name of the component. */
 	component: string;
 	/** How it was proved. */
-	kind: "options" | "examples" | "states" | "solver" | "inputs" | "off";
+	kind: "options" | "examples" | "states" | "settings" | "solver" | "inputs" | "off";
 	/** The option that switched it off, for an `off` proof. */
 	option?: string;
 	/** Combinations, state and action pairs, laws, or inputs checked. */
 	cases: number;
+	/** What a hand-written proof covered, or why some examples were left out. */
+	what?: string;
 	/** Distinct states reached, for a state proof. */
 	states?: number;
 	/** Set when some states were left: every sequence of up to this many actions was covered. */
@@ -20,8 +22,10 @@ export interface ProofRecord {
 	accepted?: { law: string; why: string }[];
 	/** Most controls tried in one state. */
 	tried?: number;
-	/** Most controls there were in one state. */
+	/** Most controls there were in one state, or how many examples there are. */
 	total?: number;
+	/** Options that never change the page. */
+	silent?: string[];
 }
 
 /**

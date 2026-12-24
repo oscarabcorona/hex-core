@@ -51,7 +51,7 @@
 		"build": "tsdown --config-loader tsx",
 		"clean": "rm -rf dist",
 		"test": "jest",
-		"typecheck": "node ../../scripts/tsgo.mjs --noEmit"
+		"typecheck": "node ../../scripts/tsgo.mjs --noEmit && node ../../scripts/tsgo.mjs --noEmit -p test/proofs/tsconfig.json"
 	},
 	"dependencies": {
 		"@hex-core/registry": "workspace:^",
