@@ -6,13 +6,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RichText, type RichTextJSON, type RichTextProps } from "./rich-text.js";
 
 /**
+ * Waits for the text box and for the end of loading: Tiptap adds the box just
+ * before React draws the toolbar.
+ * @returns The text box.
+ */
+async function findEditor() {
+	const editor = await screen.findByRole("textbox");
+	await waitFor(() => expect(document.querySelector('[data-state="loading"]')).toBeNull());
+	return editor;
+}
+
+/**
  * Renders the editor and waits until the libraries are loaded.
  * @returns The render result and the text box.
  */
 async function open(props: RichTextProps = {}) {
 	const view = render(<RichText aria-label="Body" {...props} />);
-	const editor = await screen.findByRole("textbox", { name: "Body" });
-	return { ...view, editor };
+	return { ...view, editor: await findEditor() };
 }
 
 const DOCUMENT: RichTextJSON = {
@@ -44,7 +54,7 @@ describe("RichText loading", () => {
 		expect(renderToString(<RichText defaultValue="<p>x</p>" />)).toContain("Loading editor");
 		render(<RichText aria-label="Body" />);
 		expect(screen.getByRole("status")).toHaveTextContent("Loading editor");
-		expect(await screen.findByRole("textbox")).toHaveAttribute("contenteditable", "true");
+		expect(await findEditor()).toHaveAttribute("contenteditable", "true");
 		expect(screen.queryByRole("status")).toBeNull();
 	});
 
@@ -55,7 +65,7 @@ describe("RichText loading", () => {
 			</form>,
 		);
 		expect(formHtml(container)).toBe("<p>early</p>");
-		await screen.findByRole("textbox");
+		await findEditor();
 	});
 
 	it("creates one working editor in strict mode", async () => {
@@ -118,7 +128,7 @@ describe("RichText loading", () => {
 		// Missing and not empty, so nobody takes it for a cleared document.
 		expect(formHtml(container)).toBeNull();
 		expect(form?.checkValidity()).toBe(false);
-		await screen.findByRole("textbox");
+		await findEditor();
 		expect(formHtml(container)).toBe("<p>stored</p>");
 		expect(form?.checkValidity()).toBe(true);
 	});
@@ -333,7 +343,7 @@ describe("RichText links", () => {
 				<RichText aria-label="Body" defaultValue="<p>text</p>" />
 			</form>,
 		);
-		await screen.findByRole("textbox", { name: "Body" });
+		await findEditor();
 		await userEvent.click(tool("Add link"));
 		await userEvent.type(screen.getByRole("textbox", { name: "Link address" }), "example.com{Enter}");
 		await userEvent.click(tool("Bold"));
@@ -364,7 +374,7 @@ describe("RichText value", () => {
 			return <RichText aria-label="Body" value={html} onValueChange={setHtml} />;
 		}
 		render(<Host />);
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		await selectAll(editor);
 		await userEvent.click(tool("Bold"));
 		// A lost selection would leave Italic with nothing to format.
@@ -397,7 +407,7 @@ describe("RichText value", () => {
 			</form>
 		);
 		const { container, rerender } = render(view("<p>text</p>"));
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		await selectAll(editor);
 		await userEvent.click(tool("H2, Heading 2"));
 		expect(onValueChange).toHaveBeenCalledTimes(1);
@@ -439,7 +449,7 @@ describe("RichText in a form", () => {
 				<RichText aria-label="Body" name="body" defaultValue="<p>text</p>" />
 			</form>,
 		);
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		await selectAll(editor);
 		await userEvent.click(tool("Bold"));
 		expect(formHtml(container)).toBe("<p><strong>text</strong></p>");
@@ -456,7 +466,7 @@ describe("RichText in a form", () => {
 				<RichText aria-label="Body" name="body" required />
 			</form>,
 		);
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		expect(editor).toHaveAttribute("aria-required", "true");
 		expect(container.querySelector("form")?.checkValidity()).toBe(false);
 	});
@@ -467,7 +477,7 @@ describe("RichText in a form", () => {
 				<RichText aria-label="Body" name="body" defaultValue="<p>text</p>" />
 			</form>,
 		);
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		await selectAll(editor);
 		await userEvent.click(tool("Bold"));
 		await act(async () => container.querySelector("form")?.reset());
@@ -480,7 +490,7 @@ describe("RichText in a form", () => {
 				<RichText aria-label="Body" name="body" disabled defaultValue="<p>text</p>" />
 			</form>,
 		);
-		const editor = await screen.findByRole("textbox", { name: "Body" });
+		const editor = await findEditor();
 		expect(editor).toHaveAttribute("contenteditable", "false");
 		expect(editor).toHaveAttribute("aria-disabled", "true");
 		expect(tool("Bold")).toBeDisabled();
