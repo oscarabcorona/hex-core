@@ -97,7 +97,7 @@ export function Listbox(props: ListboxProps) {
 			ref={setRoot}
 			aria-required={required || undefined}
 			className={cn(
-				"flex max-h-72 w-full gap-0.5 overflow-auto rounded-md border border-input bg-background p-[var(--space-1,0.25rem)] text-sm text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+				"flex max-h-72 w-full gap-0.5 overflow-auto rounded-md border border-input bg-background p-[var(--space-1,0.25rem)] text-sm text-foreground shadow-xs",
 				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"aria-[invalid=true]:border-destructive data-[disabled]:opacity-50",
 				orientation === "vertical" ? "flex-col" : "flex-row",

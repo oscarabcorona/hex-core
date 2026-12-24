@@ -138,8 +138,8 @@ CommandList.displayName = "CommandList";
 const CommandEmpty = React.forwardRef<
 	React.ComponentRef<typeof CommandPrimitive.Empty>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->(({ children, ...props }, ref) => (
-	<CommandPrimitive.Empty ref={ref} className="py-[var(--space-6,1.5rem)] text-center text-sm" {...props}>
+>(({ className, children, ...props }, ref) => (
+	<CommandPrimitive.Empty ref={ref} className={cn("py-[var(--space-6,1.5rem)] text-center text-sm", className)} {...props} asChild>
 		{/* A listbox may only hold options, so the message is one that can't be chosen. */}
 		<div role="option" aria-disabled="true" aria-selected="false">
 			{children}

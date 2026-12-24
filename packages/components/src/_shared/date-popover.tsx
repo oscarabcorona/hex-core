@@ -42,7 +42,7 @@ export function useDateTrigger({
 			className={cn(
 				buttonVariants({ variant: "outline" }),
 				"justify-start px-[var(--space-3,0.75rem)] text-start font-normal motion-reduce:transition-none",
-				"aria-[invalid=true]:border-destructive aria-[invalid=true]:inset-ring-destructive",
+				"aria-[invalid=true]:border-destructive",
 				empty && "text-muted-foreground",
 				className,
 			)}

@@ -71,8 +71,11 @@ const DrawerContent = React.forwardRef<
 				onOpenAutoFocus={(event) => {
 					onOpenAutoFocus?.(event);
 					// vaul leaves focus on the trigger, behind the drawer. The panel takes it
-					// rather than a field in it, so that a phone's keyboard stays closed.
-					if (!event.defaultPrevented && event.target instanceof HTMLElement) event.target.focus({ preventScroll: true });
+					// rather than a field in it, so that a phone's keyboard stays closed. Focus
+					// that is already inside was put there on purpose.
+					const panel = event.target;
+					if (event.defaultPrevented || !(panel instanceof HTMLElement) || panel.contains(document.activeElement)) return;
+					panel.focus({ preventScroll: true });
 				}}
 			>
 				<div className="mx-auto mt-[var(--space-4,1rem)] h-2 w-[100px] shrink-0 rounded-full bg-muted" aria-hidden="true" />

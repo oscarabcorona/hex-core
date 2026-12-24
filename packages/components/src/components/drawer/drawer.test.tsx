@@ -62,6 +62,20 @@ describe("Drawer", () => {
 		expect(screen.getByRole("dialog")).toHaveFocus();
 	});
 
+	it("leaves focus where onOpenAutoFocus put it", async () => {
+		render(
+			<Drawer>
+				<DrawerTrigger>Open</DrawerTrigger>
+				<DrawerContent onOpenAutoFocus={() => screen.getByLabelText("Name").focus()}>
+					<DrawerTitle>Edit profile</DrawerTitle>
+					<input aria-label="Name" />
+				</DrawerContent>
+			</Drawer>,
+		);
+		await userEvent.click(button("Open"));
+		expect(screen.getByLabelText("Name")).toHaveFocus();
+	});
+
 	it("keeps the handle in view while long content scrolls", async () => {
 		setup();
 		await userEvent.click(button("Open"));

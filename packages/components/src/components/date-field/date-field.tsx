@@ -308,10 +308,10 @@ function DateField({
 			}}
 			className={cn(
 				"relative inline-flex h-[var(--control-height-md,2.5rem)] cursor-text items-center rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] text-base md:text-sm",
-				"shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:shadow-md",
+				"shadow-xs hover:shadow-sm",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
-				"data-[invalid]:border-destructive data-[invalid]:inset-ring-destructive data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+				"data-[invalid]:border-destructive data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
 				className,
 			)}
 		>

@@ -31,9 +31,9 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
 			className={cn(
 				"flex w-full flex-wrap items-center rounded-md border border-input bg-background text-sm",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-				"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
-				"hover:border-ring/30 hover:shadow-md",
-				"has-[[data-input-group-control]:focus-visible]:border-ring/50 has-[[data-input-group-control]:focus-visible]:shadow-md",
+				"shadow-xs",
+				"hover:border-ring/30 hover:shadow-sm",
+				"has-[[data-input-group-control]:focus-visible]:border-ring/50 has-[[data-input-group-control]:focus-visible]:shadow-sm",
 				"has-[[data-input-group-control]:focus-visible]:ring-2 has-[[data-input-group-control]:focus-visible]:ring-ring has-[[data-input-group-control]:focus-visible]:ring-offset-2",
 				"has-[[data-input-group-control][aria-invalid=true]]:border-destructive has-[[data-input-group-control][aria-invalid=true]:focus-visible]:ring-destructive",
 				"has-[[data-input-group-control]:disabled]:cursor-not-allowed has-[[data-input-group-control]:disabled]:opacity-50",
@@ -45,7 +45,7 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
 
 // The group draws the border, shadow and ring, so the control gives up its own.
 const controlClasses = cn(
-	"min-w-0 flex-1 border-0 bg-transparent shadow-none inset-ring-0",
+	"min-w-0 flex-1 border-0 bg-transparent shadow-none",
 	"hover:shadow-none focus-visible:shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
 	"disabled:opacity-100",
 );

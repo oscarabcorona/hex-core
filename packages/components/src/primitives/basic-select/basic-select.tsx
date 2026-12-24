@@ -79,8 +79,8 @@ export function BasicSelect({
 				className={cn(
 					"h-[var(--control-height-md,2.5rem)] w-full appearance-none truncate rounded-md border border-input bg-background ps-[var(--space-3,0.75rem)] pe-9 text-base md:text-sm",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-					"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
-					"hover:border-ring/30 hover:shadow-md",
+					"shadow-xs",
+					"hover:border-ring/30 hover:shadow-sm",
 					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					"disabled:cursor-not-allowed disabled:opacity-50",
 					"aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",

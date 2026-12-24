@@ -330,9 +330,9 @@ export function TagsInput({
 				data-invalid={ariaInvalid === true || ariaInvalid === "true" || error !== null || undefined}
 				className={cn(
 					"flex min-h-[var(--control-height-md,2.5rem)] w-full cursor-text flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-[var(--space-2,0.5rem)] py-1.5 text-sm text-foreground",
-					"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+					"shadow-xs",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-					"hover:border-ring/30 hover:shadow-md",
+					"hover:border-ring/30 hover:shadow-sm",
 					"has-[[data-tag-draft]:focus-visible]:border-ring/50 has-[[data-tag-draft]:focus-visible]:ring-2 has-[[data-tag-draft]:focus-visible]:ring-ring has-[[data-tag-draft]:focus-visible]:ring-offset-2",
 					"forced-colors:has-[[data-tag-draft]:focus-visible]:[outline:2px_solid_CanvasText]",
 					"data-[invalid]:border-destructive",

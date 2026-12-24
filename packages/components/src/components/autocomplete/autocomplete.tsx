@@ -83,6 +83,7 @@ export function Autocomplete({
 	const [open, setOpen] = React.useState(false);
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	const boxRef = React.useRef<HTMLDivElement>(null);
+	const popupRef = React.useRef<HTMLDivElement>(null);
 	React.useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
 		ref,
 		() => inputRef.current,
@@ -120,9 +121,10 @@ export function Autocomplete({
 			value={value}
 			onValueChange={change}
 			open={isOpen}
-			onOpenChange={(next, { reason }) => {
-				// Our Popover decides what is outside. Base UI doesn't know it, and takes its padding and scrollbar for outside.
-				if (reason !== "outside-press") setOpen(next);
+			onOpenChange={(next, { reason, event }) => {
+				// Base UI doesn't know our Popover, and takes its padding and scrollbar for outside.
+				const inPopup = event.target instanceof Node && popupRef.current?.contains(event.target);
+				if (reason !== "outside-press" || !inPopup) setOpen(next);
 			}}
 			openOnInputClick={openOnClick}
 			autoHighlight={autoHighlight}
@@ -190,6 +192,7 @@ export function Autocomplete({
 					</div>
 				</PopoverAnchor>
 				<PopoverContent
+					ref={popupRef}
 					role="presentation"
 					align="start"
 					className="max-h-[min(18rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1"

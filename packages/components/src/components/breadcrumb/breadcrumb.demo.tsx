@@ -38,7 +38,7 @@ export function BreadcrumbDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Truncated (ellipsis)
 				</p>
-				<Breadcrumb aria-label="Breadcrumb, second example">
+				<Breadcrumb aria-label="Breadcrumb, truncated">
 					<BreadcrumbList>
 						<BreadcrumbItem>
 							<BreadcrumbLink href="/">Home</BreadcrumbLink>
@@ -63,7 +63,7 @@ export function BreadcrumbDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Custom separator
 				</p>
-				<Breadcrumb aria-label="Breadcrumb, third example">
+				<Breadcrumb aria-label="Breadcrumb, custom separator">
 					<BreadcrumbList>
 						<BreadcrumbItem>
 							<BreadcrumbLink href="/">Home</BreadcrumbLink>

@@ -99,6 +99,13 @@ describe("Slider thumbLabels length validation", () => {
 	});
 });
 
+describe("Slider root", () => {
+	it("keeps its label when you give it a role of your own", () => {
+		render(<Slider aria-label="Volume" role="group" />);
+		expect(screen.getByRole("group", { name: "Volume" })).toBeInTheDocument();
+	});
+});
+
 describe("Slider layout", () => {
 	it("draws a column when vertical", () => {
 		render(<Slider aria-label="Volume" orientation="vertical" defaultValue={[40]} data-testid="root" />);
