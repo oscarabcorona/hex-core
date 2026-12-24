@@ -14,7 +14,7 @@ concurrency:
 permissions:
   contents: read
 
-# Three independent parallel jobs. Lint surfaces in <30s; build runs
+# Independent parallel jobs. Lint surfaces in <30s; build runs
 # its own readme-sync check; test re-builds packages locally and runs
 # the suite. Wall-clock is set by the slowest job (test). Both jobs
 # build, so both restore Turbo's local cache from the last run (see the
@@ -199,6 +199,34 @@ jobs:
       - name: Prune Turbo cache
         if: always()
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
+
+  proofs:
+    name: Proofs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `--changed` compares with the branch this will merge into.
+          fetch-depth: 0
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Only the items this pull request changes. The whole catalog takes
+      # about 10 minutes on a fast Mac, so it is run locally before a release: `pnpm prove`.
+      - name: Prove the changed items
+        run: pnpm prove --changed "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
 
   audit:
     name: Audit

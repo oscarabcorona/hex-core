@@ -1,0 +1,35 @@
+{
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"rootDir": "../../../..",
+		"noEmit": true,
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"types": [
+			"node",
+			"@testing-library/jest-dom/vitest"
+		],
+		"lib": [
+			"ES2023",
+			"DOM",
+			"DOM.Iterable"
+		],
+		"paths": {
+			"@hex-core/components": [
+				"../../src/index.ts"
+			],
+			"@hex-core/motion": [
+				"../../../motion/src/index.ts"
+			],
+			"@hex-core/motion/adapters/motion": [
+				"../../../motion/src/adapters/motion/index.ts"
+			],
+			"@hex-core/motion/timeline": [
+				"../../../motion/src/timeline/index.ts"
+			]
+		}
+	},
+	"include": [
+		"."
+	]
+}

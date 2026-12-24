@@ -35,6 +35,7 @@ pnpm run version
 git switch -c chore/release-YYYY-MM-DD
 git diff            # inspect version bumps and CHANGELOGs
 pnpm regression     # local a11y + visual gate, not part of CI
+pnpm prove          # every option and state of the whole catalog; CI proves only changed items
 git add -A
 git commit -m "chore(release): version packages"
 git push -u origin HEAD
