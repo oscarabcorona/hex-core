@@ -43,9 +43,10 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
 	);
 }
 
-// The group draws the border, shadow and ring, so the control gives up its own.
+// The group draws the border and shadow, so the control gives up its own. An
+// `Input` added by an earlier release also has an inner ring.
 const controlClasses = cn(
-	"min-w-0 flex-1 border-0 bg-transparent shadow-none",
+	"min-w-0 flex-1 border-0 bg-transparent shadow-none inset-ring-0",
 	"hover:shadow-none focus-visible:shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
 	"disabled:opacity-100",
 );

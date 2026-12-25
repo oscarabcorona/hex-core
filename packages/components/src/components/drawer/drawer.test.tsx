@@ -62,12 +62,13 @@ describe("Drawer", () => {
 		expect(screen.getByRole("dialog")).toHaveFocus();
 	});
 
-	it("leaves focus where onOpenAutoFocus put it", async () => {
+	it.each([false, true])("leaves focus where onOpenAutoFocus put it, with autoFocus=%s", async (autoFocus) => {
 		render(
-			<Drawer>
+			<Drawer autoFocus={autoFocus}>
 				<DrawerTrigger>Open</DrawerTrigger>
 				<DrawerContent onOpenAutoFocus={() => screen.getByLabelText("Name").focus()}>
 					<DrawerTitle>Edit profile</DrawerTitle>
+					<input aria-label="First" />
 					<input aria-label="Name" />
 				</DrawerContent>
 			</Drawer>,

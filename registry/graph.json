@@ -2082,7 +2082,7 @@
         "theme-editor"
       ],
       "compositionTags": [],
-      "tokenBudget": 4516,
+      "tokenBudget": 4532,
       "degree": 11,
       "exports": [
         "ColorPicker",
@@ -3312,7 +3312,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 10529,
+      "tokenBudget": 10562,
       "degree": 19,
       "exports": [
         "Button",
@@ -3381,7 +3381,7 @@
         "form",
         "validation"
       ],
-      "tokenBudget": 11377,
+      "tokenBudget": 11410,
       "degree": 18,
       "exports": [
         "Button",
@@ -3665,7 +3665,7 @@
         "vaul"
       ],
       "compositionTags": [],
-      "tokenBudget": 1231,
+      "tokenBudget": 1256,
       "degree": 7,
       "exports": [
         "Drawer",
@@ -4622,7 +4622,7 @@
         "form",
         "with-action"
       ],
-      "tokenBudget": 3912,
+      "tokenBudget": 3931,
       "degree": 14,
       "exports": [
         "Button",
@@ -6210,7 +6210,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 6746,
+      "tokenBudget": 6748,
       "degree": 22,
       "exports": [
         "Command",
@@ -7561,7 +7561,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 8337,
+      "tokenBudget": 8356,
       "degree": 10,
       "exports": [
         "Button",
@@ -8220,7 +8220,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 12323,
+      "tokenBudget": 12349,
       "degree": 14,
       "exports": [
         "Button",
@@ -8908,7 +8908,7 @@
         "settings",
         "with-display"
       ],
-      "tokenBudget": 1455,
+      "tokenBudget": 1471,
       "degree": 23,
       "exports": [
         "Slider",
@@ -9693,7 +9693,7 @@
         "time-picker"
       ],
       "compositionTags": [],
-      "tokenBudget": 771,
+      "tokenBudget": 773,
       "degree": 5,
       "exports": [
         "TimePicker"

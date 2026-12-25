@@ -47,6 +47,9 @@ const Slider = React.forwardRef<
 		);
 	}
 
+	// The thumbs carry the name. The root may only have one as a group, or in a role of your own that takes one.
+	const named = props.role ? !/^(?:none|presentation|generic)$/.test(props.role) : values.length > 1;
+
 	return (
 		<SliderPrimitive.Root
 			ref={ref}
@@ -57,10 +60,9 @@ const Slider = React.forwardRef<
 				className,
 			)}
 			{...props}
-			// The thumbs carry the name. The root may only have one as a group, or in a role of your own.
 			role={props.role ?? (values.length > 1 ? "group" : undefined)}
-			aria-label={values.length > 1 || props.role ? rootLabel : undefined}
-			aria-labelledby={values.length > 1 || props.role ? rootLabelledBy : undefined}
+			aria-label={named ? rootLabel : undefined}
+			aria-labelledby={named ? rootLabelledBy : undefined}
 			value={values}
 			onValueChange={setValues}
 		>

@@ -74,8 +74,10 @@ const DrawerContent = React.forwardRef<
 					// rather than a field in it, so that a phone's keyboard stays closed. Focus
 					// that is already inside was put there on purpose.
 					const panel = event.target;
-					if (event.defaultPrevented || !(panel instanceof HTMLElement) || panel.contains(document.activeElement)) return;
-					panel.focus({ preventScroll: true });
+					if (event.defaultPrevented || !(panel instanceof HTMLElement)) return;
+					// With `autoFocus`, Radix would still move it to the first field.
+					if (panel.contains(document.activeElement)) event.preventDefault();
+					else panel.focus({ preventScroll: true });
 				}}
 			>
 				<div className="mx-auto mt-[var(--space-4,1rem)] h-2 w-[100px] shrink-0 rounded-full bg-muted" aria-hidden="true" />

@@ -70,7 +70,7 @@ const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
 				aria-label={ariaLabel}
 				onChange={(e) => onChange?.(e.target.value)}
 				className={cn(
-					"inline-flex h-[var(--control-height-md,2.5rem)] w-[160px] items-center rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-base font-normal transition-all md:text-sm duration-[var(--duration-normal,200ms)] ease-out",
+					"inline-flex h-[var(--control-height-md,2.5rem)] w-[160px] items-center rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-base font-normal shadow-xs transition-all md:text-sm duration-[var(--duration-normal,200ms)] ease-out",
 					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					"disabled:pointer-events-none disabled:opacity-50",
 					"[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100",

@@ -113,10 +113,10 @@ function ColorPicker({
 					disabled={disabled}
 					aria-label={`${ariaLabel}, ${hex.toUpperCase()}`}
 					className={cn(
-						"inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm shadow-sm",
+						"inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm shadow-xs",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-						"hover:shadow-md disabled:pointer-events-none disabled:opacity-50",
+						"hover:shadow-sm disabled:pointer-events-none disabled:opacity-50",
 						className,
 					)}
 				>

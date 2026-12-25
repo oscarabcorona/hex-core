@@ -72,15 +72,13 @@ describe("Schedule", () => {
 		]);
 	});
 
-	it("walks slots with the keyboard, into the next week too, and selects with Enter", async () => {
+	it("walks slots with the keyboard and selects with Enter", async () => {
 		const onSlotSelect = vi.fn();
-		const onDateChange = vi.fn();
 		render(
 			<Schedule
 				defaultDate={DAY}
 				events={[]}
 				onSlotSelect={onSlotSelect}
-				onDateChange={onDateChange}
 			/>,
 		);
 		cell("Thursday, December 24, 2026, 8:00 AM").focus();
@@ -92,7 +90,13 @@ describe("Schedule", () => {
 			end: at(9, 0, 25),
 			allDay: false,
 		});
-		await userEvent.keyboard("{Home}{ArrowUp}");
+	});
+
+	it("walks into the next week and back with the keyboard", async () => {
+		const onDateChange = vi.fn();
+		render(<Schedule defaultDate={DAY} events={[]} onSlotSelect={() => {}} onDateChange={onDateChange} />);
+		cell("Thursday, December 24, 2026, 8:00 AM").focus();
+		await userEvent.keyboard("{ArrowDown}{Home}{ArrowUp}");
 		expect(cell("Sunday, December 20, 2026, 8:00 AM")).toHaveFocus();
 		await userEvent.keyboard("{End}{ArrowRight}");
 		expect(cell("Sunday, December 27, 2026, 8:00 AM")).toHaveFocus();

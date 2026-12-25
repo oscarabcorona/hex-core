@@ -27,7 +27,7 @@ pnpm add @hex-core/components
 @import "@hex-core/components/tailwind.css";
 ```
 
-Without it, classes like `inset-ring-foreground/[0.06]` (used by Button outline, Input, Card, etc.) appear in the rendered HTML but have no CSS rule, and components render unstyled. Tailwind v4 doesn't auto-scan `node_modules`.
+Without it, classes like `inset-ring-foreground/[0.06]` (used by Button outline, Checkbox, etc.) appear in the rendered HTML but have no CSS rule, and components render unstyled. Tailwind v4 doesn't auto-scan `node_modules`.
 
 ## Imports — barrel vs deep (RSC)
 

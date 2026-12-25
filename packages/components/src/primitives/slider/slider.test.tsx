@@ -104,6 +104,13 @@ describe("Slider root", () => {
 		render(<Slider aria-label="Volume" role="group" />);
 		expect(screen.getByRole("group", { name: "Volume" })).toBeInTheDocument();
 	});
+
+	it("keeps aria-labelledby too, but not in a role that takes no name", () => {
+		const { rerender } = render(<Slider aria-labelledby="title" role="group" data-testid="root" />);
+		expect(screen.getByTestId("root")).toHaveAttribute("aria-labelledby", "title");
+		rerender(<Slider aria-labelledby="title" role="presentation" data-testid="root" />);
+		expect(screen.getByTestId("root")).not.toHaveAttribute("aria-labelledby");
+	});
 });
 
 describe("Slider layout", () => {

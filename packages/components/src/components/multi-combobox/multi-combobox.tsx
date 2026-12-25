@@ -124,7 +124,7 @@ function MultiCombobox({
 						title={selectedLabels.length > 0 ? selectedLabels.join(", ") : undefined}
 						disabled={disabled}
 						className={cn(
-							"inline-flex h-[var(--control-height-md,2.5rem)] w-[240px] items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm font-normal transition-all duration-[var(--duration-normal,200ms)] ease-out",
+							"inline-flex h-[var(--control-height-md,2.5rem)] w-[240px] items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm font-normal shadow-xs transition-all duration-[var(--duration-normal,200ms)] ease-out",
 							"hover:bg-accent hover:text-accent-foreground",
 							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 							"disabled:pointer-events-none disabled:opacity-50",

@@ -874,7 +874,7 @@
         "input"
       ],
       "internalDeps": [],
-      "tokenBudget": 1455
+      "tokenBudget": 1471
     },
     {
       "name": "spacer",
@@ -1355,7 +1355,7 @@
         "lib/color",
         "lib/utils"
       ],
-      "tokenBudget": 4516
+      "tokenBudget": 4532
     },
     {
       "name": "combobox",
@@ -1535,7 +1535,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 10529
+      "tokenBudget": 10562
     },
     {
       "name": "date-time-picker",
@@ -1559,7 +1559,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 11377
+      "tokenBudget": 11410
     },
     {
       "name": "dialog",
@@ -1630,7 +1630,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1231
+      "tokenBudget": 1256
     },
     {
       "name": "dropdown-menu",
@@ -1835,7 +1835,7 @@
         "primitives/textarea/textarea",
         "lib/utils"
       ],
-      "tokenBudget": 3912
+      "tokenBudget": 3931
     },
     {
       "name": "input-otp",
@@ -2055,7 +2055,7 @@
         "components/popover/popover",
         "lib/utils"
       ],
-      "tokenBudget": 6746
+      "tokenBudget": 6748
     },
     {
       "name": "navigation-menu",
@@ -2132,7 +2132,7 @@
         "components/input-group/input-group",
         "lib/utils"
       ],
-      "tokenBudget": 8337
+      "tokenBudget": 8356
     },
     {
       "name": "popconfirm",
@@ -2212,7 +2212,7 @@
         "components/popover/popover",
         "components/toolbar/toolbar"
       ],
-      "tokenBudget": 12323
+      "tokenBudget": 12349
     },
     {
       "name": "schedule",
@@ -2436,7 +2436,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 771
+      "tokenBudget": 773
     },
     {
       "name": "timeline",

@@ -510,6 +510,7 @@ function RichText({
 		<div
 			ref={ref}
 			data-state={ready ? "ready" : failed ? "failed" : "loading"}
+			data-invalid={ariaInvalid === true || ariaInvalid === "true" ? "" : undefined}
 			className={cn(
 				"relative w-full rounded-md border border-input bg-background text-sm text-foreground shadow-xs",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
@@ -517,7 +518,8 @@ function RichText({
 				"forced-colors:has-[[role=textbox]:focus-visible]:[outline:2px_solid_CanvasText]",
 				editable && "hover:border-ring/30 hover:shadow-sm",
 				disabled && "cursor-not-allowed opacity-50",
-				(ariaInvalid === true || ariaInvalid === "true") && "border-destructive",
+				// As a variant, so that it holds while hovered and focused.
+				"data-[invalid]:border-destructive",
 				className,
 			)}
 			{...props}
