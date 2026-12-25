@@ -11,7 +11,7 @@
     "test": "playwright test e2e/agent-surface.spec.ts e2e/component-page.spec.ts e2e/docs-chrome.spec.ts e2e/new-components.spec.ts e2e/search.spec.ts e2e/skills.spec.ts e2e/spec-driven.spec.ts",
     "test:ui": "playwright test --ui",
     "test:visual": "playwright test e2e/visual.spec.ts",
-    "test:visual:update": "playwright test e2e/visual.spec.ts --update-snapshots"
+    "test:visual:update": "PLAYWRIGHT_PROD=1 playwright test e2e/visual.spec.ts --update-snapshots=all"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

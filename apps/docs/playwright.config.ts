@@ -41,7 +41,7 @@ export default defineConfig({
 	 * Local worker cap. Playwright defaults to `ceil(cpus/2)`, so the pool
 	 * scales with whatever machine the suite lands on — 6 on a 12-core box,
 	 * more on a bigger one. Past ~4 the workers contend for CPU and
-	 * `toHaveScreenshot`'s 5s stability window starts expiring on the heavier
+	 * a picture no longer settles in time (5s when this was measured) on the heavier
 	 * demos, so the run gets slower AND flakier: 6 workers measured 3.3m with
 	 * `input` flaking in both themes, 4 workers 2.1m fully green. Matches the
 	 * concurrency ceiling `scripts/a11y-audit.ts` already applies. CI keeps the
@@ -55,13 +55,15 @@ export default defineConfig({
 		// without breaking interaction-driven e2e specs.
 		reducedMotion: "reduce",
 	},
-	// Visual regression tolerance — soaks up subpixel font-AA jitter on
-	// the SAME platform. Real visual changes blow past 1% easily, so this
-	// stays specific enough. Cross-platform diffs (linux ↔ darwin) far
-	// exceed 1% on the same render, which is why per-platform baselines
-	// are kept (Playwright default `*-chromium-<os>.png` suffix).
+	// Visual regression tolerance. On one machine, two runs differ by at most 4
+	// of 255 levels in a color, and `threshold` sits just above that. The looser
+	// values before (0.2, with 1% of the pixels) let a new page background and a
+	// missing error border pass for eight months. Playwright still skips most of a
+	// faint one-pixel line, as smoothing, so a test of the classes has to hold
+	// those. Another platform draws text differently, so only macOS baselines are
+	// committed (`*-chromium-darwin.png`).
 	expect: {
-		toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+		toHaveScreenshot: { threshold: 0.02 },
 	},
 	projects: [
 		{ name: "chromium", use: { ...devices["Desktop Chrome"] } },
