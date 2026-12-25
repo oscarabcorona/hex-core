@@ -41,7 +41,7 @@ export default defineConfig({
 	 * Local worker cap. Playwright defaults to `ceil(cpus/2)`, so the pool
 	 * scales with whatever machine the suite lands on — 6 on a 12-core box,
 	 * more on a bigger one. Past ~4 the workers contend for CPU and
-	 * `toHaveScreenshot`'s 5s stability window starts expiring on the heavier
+	 * a picture no longer settles in time (5s when this was measured) on the heavier
 	 * demos, so the run gets slower AND flakier: 6 workers measured 3.3m with
 	 * `input` flaking in both themes, 4 workers 2.1m fully green. Matches the
 	 * concurrency ceiling `scripts/a11y-audit.ts` already applies. CI keeps the
@@ -60,8 +60,8 @@ export default defineConfig({
 	// values before (0.2, with 1% of the pixels) let a new page background and a
 	// missing error border pass for eight months. Playwright still skips most of a
 	// faint one-pixel line, as smoothing, so a test of the classes has to hold
-	// those. Another platform draws text differently, so baselines are kept per
-	// platform (`*-chromium-<os>.png`).
+	// those. Another platform draws text differently, so only macOS baselines are
+	// committed (`*-chromium-darwin.png`).
 	expect: {
 		toHaveScreenshot: { threshold: 0.02 },
 	},

@@ -1,52 +1,32 @@
 # Visual regression baselines
 
-These PNGs are the source of truth for the visual regression spec at
-[`../visual.spec.ts`](../visual.spec.ts). One baseline per component
-slug × theme (`light`, `dark`) × platform (`darwin`, `linux`).
+These PNGs are what [`../visual.spec.ts`](../visual.spec.ts) compares with: one
+per component and theme (`light`, `dark`), drawn on macOS. Another platform draws
+text differently, so the suite passes only on a Mac. Run it with `pnpm regression`
+before a release. The CI of a pull request does not run it.
 
-## When to update
+## When to refresh
 
-Whenever a change intentionally shifts how a component renders — token
-edit, CSS refactor, demo rewrite, dependency upgrade. Update both
-platforms or the next CI run will fail on the platform you skipped.
-
-## Refresh on darwin (your laptop)
+Whenever a change is meant to alter how a component looks: a token, CSS, a demo or
+an upgrade. A new version of Playwright or macOS can also need it.
 
 ```bash
+pnpm build                                 # the pictures are taken of the built docs
 pnpm --filter docs test:visual:update
 ```
 
-Generates `*-chromium-darwin.png`.
+Set `PLAYWRIGHT_PORT` if port 3000 is in use. The command retakes every picture, so
+some change by a rounding error that nobody can see. Look at the diff and commit only
+the pictures you meant to change.
 
-## Refresh on linux (matches CI's ubuntu runner)
+## What counts as a difference
 
-The CI runner is x86_64 Ubuntu; rendering differs from darwin enough
-that the per-platform suffix is necessary. Use the official Playwright
-Docker image to regenerate locally:
+Any pixel whose color moves by more than about 5 of 255 levels of grey. Playwright
+leaves out pixels that it takes for smoothed edges, and that includes most of a faint
+one-pixel line. Cover such a line with a test of its classes, like
+`packages/components/src/_shared/one-edge.test.tsx`.
 
-```bash
-docker run --rm --network host \
-  -v "$(pwd)":/host:ro \
-  -v "$(pwd)/apps/docs/e2e/visual.spec.ts-snapshots":/snapshots \
-  -w /work \
-  mcr.microsoft.com/playwright:v1.59.1-jammy bash -c '
-    set -e
-    corepack enable pnpm
-    cp -r /host/. /work/
-    rm -rf /work/node_modules /work/apps/*/node_modules /work/packages/*/node_modules
-    cd /work
-    pnpm install --frozen-lockfile
-    pnpm --filter @hex-core/components build
-    pnpm --filter docs build
-    cd apps/docs
-    CI=1 pnpm exec playwright test e2e/visual.spec.ts --update-snapshots
-    cp e2e/visual.spec.ts-snapshots/*-chromium-linux.png /snapshots/
-  '
-```
+## When the comparison fails
 
-## When CI fails on visual diff
-
-The workflow uploads `apps/docs/playwright-report/` as the
-`playwright-report` artifact. Download, unzip, open `index.html`,
-inspect the diff. If the change was intentional, run the refresh
-commands above. If unintentional, fix the regression.
+Open `apps/docs/playwright-report/index.html` to see the difference. If it was meant,
+refresh. If not, fix the regression.
