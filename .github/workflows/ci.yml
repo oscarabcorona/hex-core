@@ -201,8 +201,9 @@ jobs:
       - name: Install Playwright browsers
         if: matrix.suite == 'docs' && steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm --filter docs exec playwright install --with-deps chromium
+      # Beside the docs, because one of them opens a browser.
       - name: Tests of the build scripts
-        if: matrix.suite == 'rest'
+        if: matrix.suite == 'docs'
         run: pnpm test:scripts
       - name: Unit + E2E tests
         run: pnpm turbo test ${{ matrix.filter }}
