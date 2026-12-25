@@ -25,6 +25,9 @@ playwright-report/
 # Vitest run reports
 .vitest/
 .playwright/
+# Written by `pnpm prove`.
+proof-report.json
+proof-report.md
 a11y-report.json
 a11y-report.md
 CLAUDE.md

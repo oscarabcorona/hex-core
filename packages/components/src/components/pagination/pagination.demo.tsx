@@ -19,7 +19,7 @@ export function PaginationDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Short (3 pages)
 				</p>
-				<Pagination>
+				<Pagination aria-label="Pagination, first example">
 					<PaginationContent>
 						<PaginationItem>
 							<PaginationPrevious href="#" />
@@ -46,7 +46,7 @@ export function PaginationDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Long range with ellipsis
 				</p>
-				<Pagination>
+				<Pagination aria-label="Pagination, second example">
 					<PaginationContent>
 						<PaginationItem>
 							<PaginationPrevious href="#" />

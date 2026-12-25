@@ -54,7 +54,7 @@ DrawerOverlay.displayName = "DrawerOverlay";
 const DrawerContent = React.forwardRef<
 	React.ComponentRef<typeof DrawerPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+>(({ className, children, onOpenAutoFocus, ...props }, ref) => {
 	const fullHeight = React.useContext(FullHeightContext);
 	return (
 		<DrawerPortal>
@@ -62,12 +62,23 @@ const DrawerContent = React.forwardRef<
 			<DrawerPrimitive.Content
 				ref={ref}
 				className={cn(
-					"fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col rounded-t-[10px] border border-foreground/[0.08] bg-background",
+					"fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col rounded-t-[10px] border border-foreground/[0.08] bg-background outline-hidden",
 					"motion-reduce:!animate-none motion-reduce:!transition-none",
 					fullHeight ? "max-h-[100dvh]" : "max-h-[calc(100dvh-6rem)]",
 					className,
 				)}
 				{...props}
+				onOpenAutoFocus={(event) => {
+					onOpenAutoFocus?.(event);
+					// vaul leaves focus on the trigger, behind the drawer. The panel takes it
+					// rather than a field in it, so that a phone's keyboard stays closed. Focus
+					// that is already inside was put there on purpose.
+					const panel = event.target;
+					if (event.defaultPrevented || !(panel instanceof HTMLElement)) return;
+					// With `autoFocus`, Radix would still move it to the first field.
+					if (panel.contains(document.activeElement)) event.preventDefault();
+					else panel.focus({ preventScroll: true });
+				}}
 			>
 				<div className="mx-auto mt-[var(--space-4,1rem)] h-2 w-[100px] shrink-0 rounded-full bg-muted" aria-hidden="true" />
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>

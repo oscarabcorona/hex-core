@@ -557,7 +557,7 @@
         "removable",
         "upload"
       ],
-      "tokenBudget": 2131,
+      "tokenBudget": 2167,
       "degree": 7,
       "exports": [
         "Attachment",
@@ -655,7 +655,7 @@
         "form",
         "transactional"
       ],
-      "tokenBudget": 6888,
+      "tokenBudget": 6856,
       "degree": 14,
       "exports": [
         "Alert",
@@ -716,7 +716,7 @@
         "next-app-router",
         "reset-password"
       ],
-      "tokenBudget": 5583,
+      "tokenBudget": 5551,
       "degree": 12,
       "exports": [
         "Alert",
@@ -775,7 +775,7 @@
         "sign-in",
         "split-screen"
       ],
-      "tokenBudget": 7774,
+      "tokenBudget": 7742,
       "degree": 18,
       "exports": [
         "Alert",
@@ -839,7 +839,7 @@
         "form",
         "sign-up"
       ],
-      "tokenBudget": 8622,
+      "tokenBudget": 8590,
       "degree": 18,
       "exports": [
         "Alert",
@@ -969,7 +969,7 @@
         "sign-in",
         "verify-otp"
       ],
-      "tokenBudget": 7398,
+      "tokenBudget": 7382,
       "degree": 10,
       "exports": [
         "Alert",
@@ -1032,7 +1032,7 @@
         "form",
         "search"
       ],
-      "tokenBudget": 3570,
+      "tokenBudget": 3639,
       "degree": 11,
       "exports": [
         "Autocomplete",
@@ -1205,7 +1205,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 992,
+      "tokenBudget": 980,
       "degree": 9,
       "exports": [
         "BasicSelect"
@@ -1612,7 +1612,7 @@
         "picker",
         "taxonomy"
       ],
-      "tokenBudget": 5197,
+      "tokenBudget": 5185,
       "degree": 10,
       "exports": [
         "Cascader",
@@ -1655,7 +1655,7 @@
         "react",
         "reasoning"
       ],
-      "tokenBudget": 1894,
+      "tokenBudget": 1921,
       "degree": 6,
       "exports": [
         "ChainOfThought",
@@ -1874,7 +1874,7 @@
         "trade-flow",
         "weighted"
       ],
-      "tokenBudget": 3071,
+      "tokenBudget": 3077,
       "degree": 7,
       "exports": [
         "Chord"
@@ -2082,7 +2082,7 @@
         "theme-editor"
       ],
       "compositionTags": [],
-      "tokenBudget": 4461,
+      "tokenBudget": 4532,
       "degree": 11,
       "exports": [
         "ColorPicker",
@@ -2170,7 +2170,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 6218,
+      "tokenBudget": 6274,
       "degree": 21,
       "exports": [
         "Combobox",
@@ -2248,7 +2248,7 @@
         "search"
       ],
       "compositionTags": [],
-      "tokenBudget": 4234,
+      "tokenBudget": 4302,
       "degree": 17,
       "exports": [
         "Command",
@@ -2861,7 +2861,7 @@
         "history",
         "preview"
       ],
-      "tokenBudget": 7653,
+      "tokenBudget": 7641,
       "degree": 15,
       "exports": [
         "Button",
@@ -3225,7 +3225,7 @@
         "i18n",
         "validation"
       ],
-      "tokenBudget": 6591,
+      "tokenBudget": 6569,
       "degree": 14,
       "exports": [
         "DateField",
@@ -3263,7 +3263,7 @@
         "popover"
       ],
       "compositionTags": [],
-      "tokenBudget": 5227,
+      "tokenBudget": 5215,
       "degree": 21,
       "exports": [
         "Button",
@@ -3312,7 +3312,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 10539,
+      "tokenBudget": 10562,
       "degree": 19,
       "exports": [
         "Button",
@@ -3381,7 +3381,7 @@
         "form",
         "validation"
       ],
-      "tokenBudget": 11400,
+      "tokenBudget": 11410,
       "degree": 18,
       "exports": [
         "Button",
@@ -3665,7 +3665,7 @@
         "vaul"
       ],
       "compositionTags": [],
-      "tokenBudget": 1110,
+      "tokenBudget": 1256,
       "degree": 7,
       "exports": [
         "Drawer",
@@ -3792,7 +3792,7 @@
         "edit-in-place",
         "settings"
       ],
-      "tokenBudget": 3899,
+      "tokenBudget": 3867,
       "degree": 7,
       "exports": [
         "Editable",
@@ -3923,7 +3923,7 @@
         "form",
         "settings"
       ],
-      "tokenBudget": 3842,
+      "tokenBudget": 3810,
       "degree": 19,
       "exports": [
         "Field",
@@ -4272,7 +4272,7 @@
         "interactive",
         "stages"
       ],
-      "tokenBudget": 1698,
+      "tokenBudget": 1736,
       "degree": 10,
       "exports": [
         "Funnel"
@@ -4589,7 +4589,7 @@
         "text-field"
       ],
       "compositionTags": [],
-      "tokenBudget": 645,
+      "tokenBudget": 613,
       "degree": 68,
       "exports": [
         "Input",
@@ -4622,7 +4622,7 @@
         "form",
         "with-action"
       ],
-      "tokenBudget": 3972,
+      "tokenBudget": 3931,
       "degree": 14,
       "exports": [
         "Button",
@@ -4671,7 +4671,7 @@
         "verification"
       ],
       "compositionTags": [],
-      "tokenBudget": 2027,
+      "tokenBudget": 2011,
       "degree": 11,
       "exports": [
         "InputOTP",
@@ -4964,7 +4964,7 @@
         "multi-select",
         "single-answer"
       ],
-      "tokenBudget": 2966,
+      "tokenBudget": 2954,
       "degree": 12,
       "exports": [
         "Listbox",
@@ -5115,7 +5115,7 @@
         "streaming",
         "tool-use"
       ],
-      "tokenBudget": 15420,
+      "tokenBudget": 15447,
       "degree": 27,
       "exports": [
         "Citation",
@@ -5706,7 +5706,7 @@
         "checkout",
         "form"
       ],
-      "tokenBudget": 3907,
+      "tokenBudget": 3875,
       "degree": 12,
       "exports": [
         "Input",
@@ -5812,7 +5812,7 @@
         "form",
         "people"
       ],
-      "tokenBudget": 5902,
+      "tokenBudget": 5890,
       "degree": 11,
       "exports": [
         "Mentions",
@@ -5854,7 +5854,7 @@
         "navigation"
       ],
       "compositionTags": [],
-      "tokenBudget": 1477,
+      "tokenBudget": 1568,
       "degree": 7,
       "exports": [
         "Menubar",
@@ -6037,7 +6037,7 @@
         "status",
         "validation"
       ],
-      "tokenBudget": 1524,
+      "tokenBudget": 1575,
       "degree": 11,
       "exports": [
         "Meter",
@@ -6210,7 +6210,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 6671,
+      "tokenBudget": 6748,
       "degree": 22,
       "exports": [
         "Command",
@@ -6722,7 +6722,7 @@
         "document",
         "streaming"
       ],
-      "tokenBudget": 3556,
+      "tokenBudget": 3560,
       "degree": 6,
       "exports": [
         "Markdown",
@@ -6932,7 +6932,7 @@
         "form",
         "state"
       ],
-      "tokenBudget": 1088,
+      "tokenBudget": 1156,
       "degree": 3,
       "exports": [
         "Select",
@@ -7290,7 +7290,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 3460,
+      "tokenBudget": 3428,
       "degree": 11,
       "exports": [
         "Input",
@@ -7525,7 +7525,7 @@
         "sign-in",
         "sign-up"
       ],
-      "tokenBudget": 2622,
+      "tokenBudget": 2590,
       "degree": 8,
       "exports": [
         "Input",
@@ -7561,7 +7561,7 @@
         "controlled",
         "form"
       ],
-      "tokenBudget": 8397,
+      "tokenBudget": 8356,
       "degree": 10,
       "exports": [
         "Button",
@@ -7934,7 +7934,7 @@
         "settings",
         "tool-use"
       ],
-      "tokenBudget": 12264,
+      "tokenBudget": 12220,
       "degree": 16,
       "exports": [
         "Button",
@@ -8128,7 +8128,7 @@
         "anthropic",
         "reasoning"
       ],
-      "tokenBudget": 1019,
+      "tokenBudget": 1046,
       "degree": 10,
       "exports": [
         "Collapsible",
@@ -8220,7 +8220,7 @@
         "form",
         "read-only"
       ],
-      "tokenBudget": 12367,
+      "tokenBudget": 12349,
       "degree": 14,
       "exports": [
         "Button",
@@ -8285,7 +8285,7 @@
         "sankey",
         "tooltip"
       ],
-      "tokenBudget": 3106,
+      "tokenBudget": 3112,
       "degree": 12,
       "exports": [
         "Sankey"
@@ -8489,7 +8489,7 @@
         "form",
         "search"
       ],
-      "tokenBudget": 2659,
+      "tokenBudget": 2627,
       "degree": 11,
       "exports": [
         "Input",
@@ -8563,7 +8563,7 @@
         "select"
       ],
       "compositionTags": [],
-      "tokenBudget": 2198,
+      "tokenBudget": 2186,
       "degree": 25,
       "exports": [
         "Select",
@@ -8908,7 +8908,7 @@
         "settings",
         "with-display"
       ],
-      "tokenBudget": 1368,
+      "tokenBudget": 1471,
       "degree": 23,
       "exports": [
         "Slider",
@@ -9531,7 +9531,7 @@
         "people",
         "removable"
       ],
-      "tokenBudget": 5947,
+      "tokenBudget": 5935,
       "degree": 9,
       "exports": [
         "Tag",
@@ -9570,7 +9570,7 @@
         "reasoning",
         "task"
       ],
-      "tokenBudget": 2234,
+      "tokenBudget": 2261,
       "degree": 9,
       "exports": [
         "Collapsible",
@@ -9635,7 +9635,7 @@
         "textarea"
       ],
       "compositionTags": [],
-      "tokenBudget": 609,
+      "tokenBudget": 597,
       "degree": 20,
       "exports": [
         "Textarea",
@@ -9693,7 +9693,7 @@
         "time-picker"
       ],
       "compositionTags": [],
-      "tokenBudget": 771,
+      "tokenBudget": 773,
       "degree": 5,
       "exports": [
         "TimePicker"
@@ -10024,7 +10024,7 @@
         "people",
         "settings"
       ],
-      "tokenBudget": 9300,
+      "tokenBudget": 9252,
       "degree": 13,
       "exports": [
         "Button",
@@ -10179,7 +10179,7 @@
         "picker",
         "tree"
       ],
-      "tokenBudget": 6110,
+      "tokenBudget": 6098,
       "degree": 12,
       "exports": [
         "Popover",

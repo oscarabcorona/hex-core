@@ -175,6 +175,16 @@
 			],
 			"outputs": []
 		},
+		"@hex-core/components#typecheck": {
+			"dependsOn": [
+				"^build"
+			],
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"../motion/src/**"
+			],
+			"outputs": []
+		},
 		"lint": {}
 	}
 }

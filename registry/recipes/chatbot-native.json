@@ -127,6 +127,12 @@
       "source": "derived-a11y"
     },
     {
+      "id": "native-message-leaving-accessible-on-when-the-body-holds-a-link",
+      "check": "[Message] Avoid: Leaving accessible on when the body holds a link or a button — VoiceOver then reads the bubble as one element and nothing inside it can be opened",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
       "id": "native-message-passing-a-bare-string-as-the-child-react-native-",
       "check": "[Message] Avoid: Passing a bare string as the child — React Native throws; wrap the body in Text or Markdown",
       "severity": "warn",
@@ -152,9 +158,15 @@
     },
     {
       "id": "native-message-a11y",
-      "check": "[Message] A11y: Each bubble is grouped as one accessibility element so VoiceOver reads a turn as a unit rather than word by word. Alignment and colour both encode the speaker, but neither is available to a screen-reader user, so include the speaker in the surrounding structure — a preceding label, or the accessible name of the list row. The role colour pairings are contrast-audited in light and dark.",
+      "check": "[Message] A11y: Each bubble is grouped as one accessibility element so VoiceOver reads a turn as a unit rather than word by word; pass accessible={false} when the body has links or buttons. Alignment and colour both encode the speaker, but neither is available to a screen-reader user, so include the speaker in the surrounding structure — a preceding label, or the accessible name of the list row. The role colour pairings are contrast-audited in light and dark.",
       "severity": "warn",
       "source": "derived-a11y"
+    },
+    {
+      "id": "native-markdown-leaving-out-accessible-false-on-the-message-arou",
+      "check": "[Markdown] Avoid: Leaving out accessible={false} on the Message around it — a bubble is read as one element by default, so VoiceOver users could hear a link but never open it",
+      "severity": "warn",
+      "source": "derived-mistake"
     },
     {
       "id": "native-markdown-wrapping-it-in-a-text-it-renders-view-containers",

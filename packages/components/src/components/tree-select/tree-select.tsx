@@ -402,9 +402,9 @@ export function TreeSelect(props: TreeSelectProps) {
 							handleOpenChange(true);
 						}}
 						className={cn(
-							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 min-w-0 max-w-full items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 min-w-0 max-w-full items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-xs",
 							"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-							"hover:border-ring/30 hover:shadow-md",
+							"hover:border-ring/30 hover:shadow-sm",
 							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 							"disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive",
 							text === undefined && "text-muted-foreground",

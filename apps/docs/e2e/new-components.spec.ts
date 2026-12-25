@@ -110,4 +110,46 @@ test.describe("new components", () => {
 		await expect(group.getByRole("spinbutton").nth(1)).toHaveValue("02");
 		await expect(group.getByRole("spinbutton").nth(2)).toHaveValue("2026");
 	});
+
+	test("removing a tag or an attachment keeps the keyboard's place", async ({ page }) => {
+		const tags = await openPreview(page, "tag");
+		await tags.getByRole("button", { name: /remove.*urgent/i }).focus();
+		await page.keyboard.press("Enter");
+		await expect(tags.getByRole("button", { name: /remove.*design/i })).toBeFocused();
+		const files = await openPreview(page, "attachment");
+		await files.getByRole("button", { name: /remove/i }).focus();
+		await page.keyboard.press("Enter");
+		await expect(files.getByRole("button", { name: "Undo remove" })).toBeFocused();
+	});
+
+	test("autocomplete stays open when its list's padding is pressed, and closes outside it", async ({ page }) => {
+		const preview = await openPreview(page, "autocomplete");
+		const input = preview.getByRole("combobox").first();
+		await input.click();
+		await input.press("ArrowDown");
+		const popup = page.getByRole("listbox").locator("..");
+		await popup.click({ position: { x: 100, y: 3 } });
+		await expect(input).toBeFocused();
+		await expect(page.getByRole("listbox")).toBeVisible();
+		await page.mouse.click(5, 5);
+		await expect(page.getByRole("listbox")).toHaveCount(0);
+	});
+});
+
+test.describe("with animations on", () => {
+	test.use({ reducedMotion: "no-preference" });
+
+	// The menu that animates out used to take the next one with it.
+	test("menubar arrow keys move from one open menu to the next", async ({ page }) => {
+		const preview = await openPreview(page, "menubar");
+		const trigger = (name: string) => preview.getByRole("menuitem", { name, exact: true });
+		await trigger("File").focus();
+		await page.keyboard.press("Enter");
+		await expect(page.getByRole("menuitem", { name: /new window/i })).toBeVisible();
+		await page.keyboard.press("ArrowRight");
+		await expect(page.getByRole("menuitem", { name: /undo/i })).toBeVisible();
+		await expect(trigger("Edit")).toHaveAttribute("aria-expanded", "true");
+		await page.keyboard.press("ArrowLeft");
+		await expect(page.getByRole("menuitem", { name: /new window/i })).toBeVisible();
+	});
 });

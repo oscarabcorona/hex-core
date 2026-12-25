@@ -55,6 +55,28 @@ describe("Drawer", () => {
 		expect(onOpenChange).toHaveBeenLastCalledWith(false);
 	});
 
+	it("moves the keyboard inside when it opens, not to the page behind it", async () => {
+		const user = userEvent.setup();
+		setup();
+		await user.click(button("Open"));
+		expect(screen.getByRole("dialog")).toHaveFocus();
+	});
+
+	it.each([false, true])("leaves focus where onOpenAutoFocus put it, with autoFocus=%s", async (autoFocus) => {
+		render(
+			<Drawer autoFocus={autoFocus}>
+				<DrawerTrigger>Open</DrawerTrigger>
+				<DrawerContent onOpenAutoFocus={() => screen.getByLabelText("Name").focus()}>
+					<DrawerTitle>Edit profile</DrawerTitle>
+					<input aria-label="First" />
+					<input aria-label="Name" />
+				</DrawerContent>
+			</Drawer>,
+		);
+		await userEvent.click(button("Open"));
+		expect(screen.getByLabelText("Name")).toHaveFocus();
+	});
+
 	it("keeps the handle in view while long content scrolls", async () => {
 		setup();
 		await userEvent.click(button("Open"));

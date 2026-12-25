@@ -3,7 +3,7 @@
  *
  * Tailwind v4 doesn't auto-scan node_modules — without an explicit @source,
  * utility classes embedded in this package's published JS bundle (e.g.
- * `inset-ring-foreground/[0.06]` used by Button, Input, Checkbox, etc.)
+ * `inset-ring-foreground/[0.06]` used by Button, Checkbox, etc.)
  * appear in the rendered HTML but have no matching CSS rule, so components
  * render unstyled.
  *

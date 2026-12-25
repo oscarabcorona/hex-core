@@ -138,6 +138,7 @@ function Chord({
 		return (
 			<div
 				data-hex-chord-loading
+				role="img"
 				aria-busy="true"
 				aria-label="Loading chord diagram"
 				className={cn("inline-block bg-muted/20", className)}

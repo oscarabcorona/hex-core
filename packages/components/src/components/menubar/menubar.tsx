@@ -60,10 +60,18 @@ MenubarTrigger.displayName = "MenubarTrigger";
 const MenubarContent = React.forwardRef<
 	React.ComponentRef<typeof MenubarPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Content>
->(({ className, align = "start", alignOffset = -4, sideOffset = 8, ...props }, ref) => (
+>(({ className, align = "start", alignOffset = -4, sideOffset = 8, onFocusOutside, ...props }, ref) => (
 	<MenubarPrimitive.Portal>
 		<MenubarPrimitive.Content
 			ref={ref}
+			onFocusOutside={(event) => {
+				onFocusOutside?.(event);
+				// While this menu animates out, focus moves into the next one. Without this
+				// it counts as leaving the menubar, and the menu that just opened closes too.
+				if (event.target instanceof Element && event.target.closest("[data-radix-menubar-content]")) {
+					event.preventDefault();
+				}
+			}}
 			align={align}
 			alignOffset={alignOffset}
 			sideOffset={sideOffset}

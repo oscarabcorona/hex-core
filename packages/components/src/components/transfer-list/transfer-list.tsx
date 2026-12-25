@@ -153,7 +153,7 @@ function TransferPanel({
 					value={checked}
 					onValueChange={onCheckedChange}
 					disabled={disabled}
-					className="h-56 border-0 p-0 shadow-none inset-ring-0"
+					className="h-56 border-0 p-0 shadow-none"
 				>
 					{visible.map((item) => (
 						<ListboxItem key={item.value} value={item.value} disabled={item.disabled}>

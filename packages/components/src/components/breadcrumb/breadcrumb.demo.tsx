@@ -17,7 +17,7 @@ export function BreadcrumbDemo() {
 		<div className="grid w-full max-w-md gap-6">
 			<div>
 				<p className="mb-2 text-xs font-medium text-muted-foreground">Standard</p>
-				<Breadcrumb>
+				<Breadcrumb aria-label="Breadcrumb, standard">
 					<BreadcrumbList>
 						<BreadcrumbItem>
 							<BreadcrumbLink href="/">Home</BreadcrumbLink>
@@ -38,7 +38,7 @@ export function BreadcrumbDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Truncated (ellipsis)
 				</p>
-				<Breadcrumb>
+				<Breadcrumb aria-label="Breadcrumb, truncated">
 					<BreadcrumbList>
 						<BreadcrumbItem>
 							<BreadcrumbLink href="/">Home</BreadcrumbLink>
@@ -63,7 +63,7 @@ export function BreadcrumbDemo() {
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Custom separator
 				</p>
-				<Breadcrumb>
+				<Breadcrumb aria-label="Breadcrumb, custom separator">
 					<BreadcrumbList>
 						<BreadcrumbItem>
 							<BreadcrumbLink href="/">Home</BreadcrumbLink>

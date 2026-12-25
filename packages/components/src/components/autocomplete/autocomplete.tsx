@@ -83,6 +83,7 @@ export function Autocomplete({
 	const [open, setOpen] = React.useState(false);
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	const boxRef = React.useRef<HTMLDivElement>(null);
+	const popupRef = React.useRef<HTMLDivElement>(null);
 	React.useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
 		ref,
 		() => inputRef.current,
@@ -120,7 +121,11 @@ export function Autocomplete({
 			value={value}
 			onValueChange={change}
 			open={isOpen}
-			onOpenChange={(next) => setOpen(next)}
+			onOpenChange={(next, { reason, event }) => {
+				// Base UI doesn't know our Popover, and takes its padding and scrollbar for outside.
+				const inPopup = event.target instanceof Node && popupRef.current?.contains(event.target);
+				if (reason !== "outside-press" || !inPopup) setOpen(next);
+			}}
 			openOnInputClick={openOnClick}
 			autoHighlight={autoHighlight}
 			id={id}
@@ -187,10 +192,12 @@ export function Autocomplete({
 					</div>
 				</PopoverAnchor>
 				<PopoverContent
+					ref={popupRef}
 					role="presentation"
 					align="start"
 					className="max-h-[min(18rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1"
-					// Focus stays in the input the whole time.
+					// Focus stays in the input the whole time, also when the padding or the scrollbar is pressed.
+					onMouseDown={(event) => event.preventDefault()}
 					onOpenAutoFocus={(event) => event.preventDefault()}
 					onCloseAutoFocus={(event) => event.preventDefault()}
 					onInteractOutside={(event) => {

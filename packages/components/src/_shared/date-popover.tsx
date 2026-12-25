@@ -41,8 +41,10 @@ export function useDateTrigger({
 			aria-labelledby={ariaLabelledby ? `${ariaLabelledby} ${textId}` : undefined}
 			className={cn(
 				buttonVariants({ variant: "outline" }),
+				// A field and not a button: one edge, as on the other fields.
+				"shadow-xs inset-ring-0 hover:shadow-sm",
 				"justify-start px-[var(--space-3,0.75rem)] text-start font-normal motion-reduce:transition-none",
-				"aria-[invalid=true]:border-destructive aria-[invalid=true]:inset-ring-destructive",
+				"aria-[invalid=true]:border-destructive",
 				empty && "text-muted-foreground",
 				className,
 			)}

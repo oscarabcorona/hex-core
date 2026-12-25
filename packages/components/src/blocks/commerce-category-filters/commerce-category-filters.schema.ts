@@ -42,7 +42,7 @@ export const commerceCategoryFiltersSchema: ComponentSchemaDefinition = {
   groups={[
     {
       title: "Price",
-      content: <Slider defaultValue={[0, 200]} max={500} step={10} />,
+      content: <Slider aria-label="Price" defaultValue={[0, 200]} max={500} step={10} />,
     },
     {
       title: "Color",

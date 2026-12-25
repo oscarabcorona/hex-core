@@ -150,7 +150,8 @@ function formatDuration(ms: number): string {
 	const rounded = Math.round(ms);
 	if (rounded < 1000) return `${rounded}ms`;
 	const seconds = ms / 1000;
-	const formatted = seconds >= 10 ? Math.round(seconds).toString() : seconds.toFixed(1);
+	// From 9.95 on, one decimal would read 10.0 next to the 10 that follows.
+	const formatted = seconds >= 9.95 ? Math.round(seconds).toString() : seconds.toFixed(1);
 	return `${formatted}s`;
 }
 

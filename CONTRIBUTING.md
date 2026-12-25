@@ -226,6 +226,7 @@ Hex Core uses **[Vitest](https://vitest.dev/)** for unit tests + **[Playwright](
 - `pnpm run a11y-audit` — full axe-core scan of every component demo in light + dark. **Local-only gate before releasing**; not in CI by default (the audit takes ~10 min and exceeded the workflow timeout the only time we wired it to push). Fails on critical/serious violations.
 - `pnpm --filter docs test:visual` — Playwright screenshot diff against committed baselines under `apps/docs/e2e/visual.spec.ts-snapshots/`. Per-platform suffixes; refresh runbook at `apps/docs/e2e/visual.spec.ts-snapshots/README.md`.
 - `pnpm regression` — composes `build` + `build:registry` + `a11y-audit` + `test:visual`. The canonical pre-release gate; run it before invoking `/release`.
+- `pnpm prove [items]` — checks the source of every catalog item: each combination of its on/off and fixed-choice options, and the states that clicks and keys reach in its demo, up to a step limit. `proof-report.md` says for each item how far that went, and what was left out. On pull requests CI runs `pnpm prove --changed`, which covers at most 20 changed items in four parallel jobs, warns about the rest and does not block merging. Run the whole catalog before a release. A proof written by hand for one item is listed in `HAND_PROOFS` in `scripts/lib/proof-plan.ts`.
 
 Templates:
 

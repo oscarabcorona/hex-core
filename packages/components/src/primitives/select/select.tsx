@@ -40,11 +40,11 @@ const SelectTrigger = React.forwardRef<
 		ref={ref}
 		className={cn(
 			"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm",
-			"transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+			"transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-xs",
 			"placeholder:text-muted-foreground",
 			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-			"focus-visible:shadow-md focus-visible:border-ring/50",
-			"hover:border-ring/30 hover:shadow-md",
+			"focus-visible:shadow-sm focus-visible:border-ring/50",
+			"hover:border-ring/30 hover:shadow-sm",
 			"disabled:cursor-not-allowed disabled:opacity-50",
 			"[&>span]:line-clamp-1",
 			className,

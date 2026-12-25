@@ -13,6 +13,7 @@ import {
 	MarketingHero,
 	MarketingStats,
 	MarketingTeam,
+	Textarea,
 } from "@hex-core/components";
 
 export const metadata: Metadata = {
@@ -238,10 +239,9 @@ export default function AboutShowcasePage() {
 								</div>
 								<div className="flex flex-col gap-2">
 									<Label htmlFor="message">Message</Label>
-									<textarea
+									<Textarea
 										id="message"
 										rows={5}
-										className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-sm md:text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 										placeholder="Tell us what you're building…"
 									/>
 								</div>

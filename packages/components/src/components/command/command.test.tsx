@@ -54,13 +54,29 @@ describe("Command", () => {
 		expect(optionNames()).toEqual(["Calendar", "Camera", "Mail", "Profile"]);
 	});
 
+	it("puts className and other props of CommandEmpty on the option itself", () => {
+		render(
+			<Command label="Commands">
+				<CommandList>
+					<CommandEmpty className="extra" data-testid="empty">
+						Nothing found
+					</CommandEmpty>
+				</CommandList>
+			</Command>,
+		);
+		const empty = screen.getByRole("option", { name: "Nothing found" });
+		expect(empty).toHaveClass("extra", "text-center");
+		expect(empty).toBe(screen.getByTestId("empty"));
+		expect(empty).toHaveAttribute("aria-disabled", "true");
+	});
+
 	it("filters while typing, and says when nothing matches", async () => {
 		render(<Menu />);
 		await userEvent.type(input(), "mail");
 		expect(optionNames()).toEqual(["Mail"]);
 		await userEvent.type(input(), "zz");
-		expect(optionNames()).toEqual([]);
-		expect(screen.getByText("Nothing found")).toBeInTheDocument();
+		expect(optionNames()).toEqual(["Nothing found"]);
+		expect(screen.getByRole("option")).toHaveAttribute("aria-disabled", "true");
 		expect(input()).not.toHaveAttribute("aria-activedescendant");
 	});
 

@@ -99,7 +99,7 @@
     {
       "title": "Sidebar with price + color filters",
       "description": "Two collapsible groups with caller-supplied controls.",
-      "code": "import { CommerceCategoryFilters, Checkbox, Label, Slider } from \"@hex-core/components\";\n\n<CommerceCategoryFilters\n  title=\"Filters\"\n  actions={<a href=\"?reset\" className=\"text-xs text-muted-foreground hover:text-foreground\">Clear all</a>}\n  groups={[\n    {\n      title: \"Price\",\n      content: <Slider defaultValue={[0, 200]} max={500} step={10} />,\n    },\n    {\n      title: \"Color\",\n      content: (\n        <div className=\"flex flex-col gap-2\">\n          {[\"Natural\", \"Black\", \"Charcoal\"].map((c) => (\n            <label key={c} className=\"flex items-center gap-2 text-sm\"><Checkbox /> <span>{c}</span></label>\n          ))}\n        </div>\n      ),\n    },\n  ]}\n/>",
+      "code": "import { CommerceCategoryFilters, Checkbox, Label, Slider } from \"@hex-core/components\";\n\n<CommerceCategoryFilters\n  title=\"Filters\"\n  actions={<a href=\"?reset\" className=\"text-xs text-muted-foreground hover:text-foreground\">Clear all</a>}\n  groups={[\n    {\n      title: \"Price\",\n      content: <Slider aria-label=\"Price\" defaultValue={[0, 200]} max={500} step={10} />,\n    },\n    {\n      title: \"Color\",\n      content: (\n        <div className=\"flex flex-col gap-2\">\n          {[\"Natural\", \"Black\", \"Charcoal\"].map((c) => (\n            <label key={c} className=\"flex items-center gap-2 text-sm\"><Checkbox /> <span>{c}</span></label>\n          ))}\n        </div>\n      ),\n    },\n  ]}\n/>",
       "composition": [
         "commerce",
         "filters",

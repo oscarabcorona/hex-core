@@ -265,8 +265,8 @@ function DateTimePicker({
 							role="group"
 							aria-label={`${hourLabel}, ${minuteLabel}`}
 							className={cn(
-								"inline-flex h-[var(--control-height-sm,2.25rem)] items-center rounded-md border border-input bg-background px-[var(--space-1,0.25rem)] text-base shadow-sm inset-ring-1 inset-ring-foreground/[0.06] md:text-sm",
-								"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:shadow-md motion-reduce:transition-none",
+								"inline-flex h-[var(--control-height-sm,2.25rem)] items-center rounded-md border border-input bg-background px-[var(--space-1,0.25rem)] text-base shadow-xs md:text-sm",
+								"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:shadow-sm motion-reduce:transition-none",
 								"focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
 							)}
 						>

@@ -42,6 +42,30 @@ describe("Autocomplete", () => {
 		await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
 	});
 
+	it("stays open, with the keyboard in the input, when the list's padding is pressed", async () => {
+		render(<Autocomplete aria-label="City" suggestions={cities} />);
+		await userEvent.type(input(), "li");
+		const popup = screen.getByRole("listbox").parentElement;
+		if (!popup) throw new Error("The list has no popup");
+		await userEvent.click(popup);
+		expect(input()).toHaveFocus();
+		expect(input()).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("closes when something outside is pressed, also when that hides the press from the page", async () => {
+		render(
+			<>
+				<Autocomplete aria-label="City" suggestions={cities} />
+				{/* Takes no focus, so only the press itself can close the list. */}
+				<div onPointerDown={(event) => event.nativeEvent.stopPropagation()}>Next</div>
+			</>,
+		);
+		await userEvent.type(input(), "li");
+		expect(input()).toHaveAttribute("aria-expanded", "true");
+		await userEvent.click(screen.getByText("Next"));
+		expect(input()).toHaveAttribute("aria-expanded", "false");
+	});
+
 	it("picks a suggestion with the pointer", async () => {
 		render(<Autocomplete aria-label="City" suggestions={cities} />);
 		await userEvent.type(input(), "lo");

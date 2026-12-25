@@ -120,6 +120,7 @@ export const tagSchema: ComponentSchemaDefinition = {
 			"Forgetting onRemove on a tag the user CAN dismiss — leaves the affordance invisible",
 			"Calling it Tag but rendering inside a list of static labels — confuses Tag (interactive) vs Badge (decorative) semantics",
 			"Wrapping the tag itself in a <button> — the dismiss button already handles its own click; double-button breaks accessibility",
+			"Removing the tag in onRemove without moving focus — its button is gone, so keyboard users start again at the top of the page. Focus the next tag's button",
 		],
 		antiPatterns: [
 			{
