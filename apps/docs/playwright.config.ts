@@ -55,13 +55,15 @@ export default defineConfig({
 		// without breaking interaction-driven e2e specs.
 		reducedMotion: "reduce",
 	},
-	// Visual regression tolerance — soaks up subpixel font-AA jitter on
-	// the SAME platform. Real visual changes blow past 1% easily, so this
-	// stays specific enough. Cross-platform diffs (linux ↔ darwin) far
-	// exceed 1% on the same render, which is why per-platform baselines
-	// are kept (Playwright default `*-chromium-<os>.png` suffix).
+	// Visual regression tolerance. On one machine, two runs differ by at most 4
+	// of 255 levels in a color, and `threshold` sits just above that. The looser
+	// values before (0.2, with 1% of the pixels) let a new page background and a
+	// missing error border pass for eight months. Playwright still skips most of a
+	// faint one-pixel line, as smoothing, so a test of the classes has to hold
+	// those. Another platform draws text differently, so baselines are kept per
+	// platform (`*-chromium-<os>.png`).
 	expect: {
-		toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+		toHaveScreenshot: { threshold: 0.02 },
 	},
 	projects: [
 		{ name: "chromium", use: { ...devices["Desktop Chrome"] } },

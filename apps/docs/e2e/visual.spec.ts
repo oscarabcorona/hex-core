@@ -94,15 +94,16 @@ const HAS_DEMO = (slug: string): boolean => DEMO_SLUGS.has(slug);
  *
  * Empty, and it should stay that way. Non-determinism has a better answer
  * than skipping: `calendar` renders the current month, and the suite pins
- * the page clock for it via {@link TIME_SENSITIVE} rather than dropping
- * the coverage. Add an entry only with the reason inline.
+ * the page clock via {@link NOW} rather than dropping the coverage. Add an
+ * entry only with the reason inline.
  */
 const SKIP_DESPITE_DEMO = new Set<string>();
 
-// Demos that read `new Date()` at render time churn their baselines daily:
-// Calendar defaults to the current month and flags "today". For these we pin
-// the page clock to a fixed instant (below) so the screenshot is deterministic.
-const TIME_SENSITIVE = new Set(["calendar"]);
+/** What every page takes for "now", so that a demo that shows today looks the same tomorrow. */
+const NOW = new Date("2026-06-10T12:00:00Z");
+
+/** A stable picture needs two equal frames in a row, which takes longer on a busy machine. */
+const SCREENSHOT_TIMEOUT = 15_000;
 
 const themes = [
 	{ name: "light", html: "" },
@@ -143,15 +144,8 @@ for (const { name: slug, displayName } of registry.items) {
 				}
 			}, theme.html);
 
-			// Pin the page clock for time-sensitive demos so the rendered date
-			// and the "today" marker stay identical across runs. Set before
-			// navigation so the very first render already sees the frozen time;
-			// scoped per-slug so the other baselines (captured under real time)
-			// are untouched. Live docs keep showing the real month — only the
-			// test's view of "now" is frozen.
-			if (TIME_SENSITIVE.has(slug)) {
-				await page.clock.setFixedTime(new Date("2026-06-10T12:00:00Z"));
-			}
+			// Before navigation, so that the first render already sees it.
+			await page.clock.setFixedTime(NOW);
 
 			await page.goto(`/docs/components/${slug}`, { waitUntil: "networkidle" });
 			await page.addStyleTag({ content: FREEZE_CSS });
@@ -195,7 +189,7 @@ for (const { name: slug, displayName } of registry.items) {
 				});
 
 			await expect(preview).toHaveScreenshot(`${slug}-${theme.name}.png`, {
-				maxDiffPixelRatio: 0.01,
+				timeout: SCREENSHOT_TIMEOUT,
 				animations: "disabled",
 			});
 
@@ -233,6 +227,7 @@ for (const { slug, route } of SHOWCASES) {
 				}
 			}, theme.html);
 
+			await page.clock.setFixedTime(NOW);
 			await page.goto(route, { waitUntil: "networkidle" });
 			await page.addStyleTag({ content: FREEZE_CSS });
 			await page.evaluate((cls) => {
@@ -258,7 +253,7 @@ for (const { slug, route } of SHOWCASES) {
 
 			await expect(page).toHaveScreenshot(`${slug}-${theme.name}.png`, {
 				fullPage: true,
-				maxDiffPixelRatio: 0.01,
+				timeout: SCREENSHOT_TIMEOUT,
 				animations: "disabled",
 			});
 		});
