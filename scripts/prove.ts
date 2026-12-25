@@ -5,14 +5,15 @@
  * Usage:
  *   pnpm prove                       every item, before a release (about 10 minutes)
  *   pnpm prove dialog native-select  some items
+ *   pnpm prove --changed [base] --part 1/4   one of four equal parts of those, to run side by side
  *   pnpm prove --changed [base]      items that changed since a branch, for a pull request (20 at most)
  */
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { affectedBy, HAND_PROOFS } from "./lib/proof-plan.js";
-import { type Item, markdown, type Proof, rowOf } from "./lib/proof-report.js";
+import { affectedBy, HAND_PROOFS, readPlan } from "./lib/proof-plan.js";
+import { type Item, markdown, parseProof, type Proof, rowOf } from "./lib/proof-report.js";
 
 const REPO = path.resolve(import.meta.dirname, "..");
 const ITEMS = path.join(REPO, "registry/items");
@@ -23,6 +24,14 @@ const MOST_CHANGED = 20;
 const catalog = readdirSync(ITEMS)
 	.sort()
 	.map((file): Item => JSON.parse(readFileSync(path.join(ITEMS, file), "utf8")));
+
+const args = process.argv.slice(2);
+const at = args.indexOf("--part");
+const [part = 1, parts = 1] = at < 0 ? [] : args.splice(at, 2)[1]?.split("/").map(Number) ?? [];
+if (!(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts)) {
+	console.error("--part needs a number such as 1/4");
+	process.exit(1);
+}
 
 /**
  * Say something that a reader of the pull request should see.
@@ -48,12 +57,14 @@ function changedFiles(base: string): string[] {
  * @returns Their catalog names
  */
 function changedSince(base: string): string[] {
-	const { own, dependents, everywhere } = affectedBy(changedFiles(base), catalog);
+	const { own, dependents, everywhere } = affectedBy(changedFiles(base), readPlan(REPO));
 	const all = [...own, ...dependents];
 	const left = all.slice(MOST_CHANGED);
-	if (left.length > 0) warn(`${left.length} of ${all.length} items that this changes are not proved here, because only ${MOST_CHANGED} fit in a pull request's check. Run \`pnpm prove\` before a release. Left out: ${left.slice(0, 30).join(", ")}${left.length > 30 ? ", …" : ""}`);
-	if (everywhere.length > 0) warn(`These files can change any item, and only a full \`pnpm prove\` covers that: ${everywhere.join(", ")}`);
-	return all.slice(0, MOST_CHANGED);
+	// Once is enough when several parts run side by side.
+	if (part === 1 && left.length > 0) warn(`${left.length} of ${all.length} items that this changes are not proved here, because only ${MOST_CHANGED} fit in a pull request's check. Run \`pnpm prove\` before a release. Left out: ${left.slice(0, 30).join(", ")}${left.length > 30 ? ", …" : ""}`);
+	if (part === 1 && everywhere.length > 0) warn(`These files can change any item, and only a full \`pnpm prove\` covers that. A sample is proved instead: ${everywhere.join(", ")}`);
+	const kept = all.slice(0, MOST_CHANGED);
+	return kept.filter((_, index) => index % parts === part - 1);
 }
 
 /**
@@ -70,7 +81,6 @@ function handProofs(names: readonly string[]): string[][] {
 	return [...files].map(([file, tests]) => [`test/proofs/${file}`, ...(tests.has("") ? [] : ["-t", `^(?:${[...tests].join("|")})`])]);
 }
 
-const args = process.argv.slice(2);
 const changed = args[0] === "--changed";
 const only = changed ? changedSince(args[1] ?? "origin/main") : args;
 const unknown = only.filter((name) => !catalog.some((item) => item.name === name));
@@ -79,10 +89,12 @@ if (unknown.length > 0) {
 	process.exit(1);
 }
 if (changed && only.length === 0) {
-	console.error("No item changed, so there is nothing to prove.");
+	console.error("No item changed in this part, so there is nothing to prove.");
 	process.exit(0);
 }
 const chosen = only.length > 0 ? catalog.filter(({ name }) => only.includes(name)) : catalog;
+// If this run is cut short, an old report must not pass for its result.
+for (const file of ["proof-report.json", "proof-report.md"]) rmSync(path.join(REPO, file), { force: true });
 const scratch = mkdtempSync(path.join(tmpdir(), "prove-"));
 const lines = path.join(scratch, "proofs.jsonl");
 const env = { ...process.env, PROOFS: "1", PROOF_REPORT: lines, ...(only.length > 0 ? { PROOF_ONLY: only.join(",") } : {}) };
@@ -103,7 +115,7 @@ const passed = await Promise.all([
 	!chosen.some(({ platform }) => platform === "native") || run("native", ["jest", "-c", "jest.proofs.config.cjs"]),
 ]);
 
-const proofs: Proof[] = existsSync(lines) ? readFileSync(lines, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
+const proofs: Proof[] = existsSync(lines) ? readFileSync(lines, "utf8").split("\n").filter(Boolean).map(parseProof) : [];
 rmSync(scratch, { recursive: true });
 const rows = chosen.map((item) => rowOf(item, proofs.filter(({ component }) => component === item.name)));
 // "Not proved" with a stated reason is a result. A failed or missing proof is not.
@@ -112,6 +124,8 @@ const failed = passed.includes(false) || incomplete.length > 0;
 writeFileSync(path.join(REPO, "proof-report.json"), `${JSON.stringify({ failed, rows }, null, "\t")}\n`);
 const report = markdown(rows, failed);
 writeFileSync(path.join(REPO, "proof-report.md"), report);
+// Shown on the page of the CI run.
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
 for (const { name, notes } of incomplete) console.error(`No full result for ${name}: ${notes.join("; ")}`);
 console.error(report.split("\n").find((line) => line.startsWith(`${rows.length} items`)));
 if (failed) process.exit(1);

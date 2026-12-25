@@ -17,6 +17,7 @@
 		"prove": "tsx scripts/prove.ts",
 		"validate": "turbo validate",
 		"test": "turbo test",
+		"typecheck:scripts": "node scripts/tsgo.mjs -p scripts/tsconfig.json",
 		"test:scripts": "tsx --test scripts/lib/*.test.ts",
 		"lint": "eslint . && turbo lint",
 		"lint:fix": "eslint . --fix && turbo lint -- --fix",

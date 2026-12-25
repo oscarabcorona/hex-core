@@ -84,7 +84,6 @@ describe.each(items)("$name", (item) => {
 		const { main, Demo } = load(item.name);
 		const sets = everyOptionSet(item);
 		const faults: string[] = [];
-		let actions = 0;
 		const looks = new Map<string, string>();
 		for (const set of sets) {
 			const label = JSON.stringify(set);
@@ -102,8 +101,7 @@ describe.each(items)("$name", (item) => {
 			// Then every single action, with these options on.
 			force(main, set);
 			const forced = "checked" in set || "open" in set;
-			const { broken, steps } = await explore(Demo, { steps: LIMIT, depth: 1, laws: LAWS.filter(({ own }) => !own || !forced) });
-			actions += steps;
+			const { broken } = await explore(Demo, { steps: LIMIT, depth: 1, laws: LAWS.filter(({ own }) => !own || !forced) });
 			faults.push(...broken.map((breach) => `${label}: ${JSON.stringify(breach)}`));
 		}
 		force(null, {});
@@ -115,7 +113,7 @@ describe.each(items)("$name", (item) => {
 			}))
 			.map(({ name }) => name);
 		expect(faults).toEqual([]);
-		record({ component: item.name, kind: "options", cases: sets.length, actions, silent });
+		record({ component: item.name, kind: "options", cases: sets.length, silent });
 	});
 
 	const canBeOff = item.props.some(({ name, type }) => name === "disabled" && type === "boolean");

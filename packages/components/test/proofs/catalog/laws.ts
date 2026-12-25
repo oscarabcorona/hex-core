@@ -92,7 +92,8 @@ export function contradictions(): string[] {
 		if (role === "radiogroup" && Math.max(...chosen) > 1) {
 			wrong.push("two radios are chosen");
 		}
-		if (role === "listbox" && element.getAttribute("aria-multiselectable") !== "true" && element.querySelectorAll("[role=option][aria-checked=true]").length > 1) {
+		// cmdk writes aria-selected on the highlighted option, and aria-checked on the chosen one.
+		if (role === "listbox" && element.getAttribute("aria-multiselectable") !== "true" && ["[role=option][aria-checked=true]", "[role=option][aria-selected=true]:not([cmdk-item])"].some((chosen) => element.querySelectorAll(chosen).length > 1)) {
 			wrong.push("two options are chosen in a single-choice list");
 		}
 	}

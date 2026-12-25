@@ -111,10 +111,14 @@ async function pickSubject(item: Item, axes: readonly Axis[]): Promise<Component
  */
 function proveExamples(share: number, shares: number): void {
 	const only = process.env.PROOF_ONLY?.split(",");
-	const items = readCatalog().filter((item) => !item.platform && !SERVER_ONLY.has(item.name) && (!only || only.includes(item.name)));
+	const items = readCatalog().filter((item) => !item.platform && (!only || only.includes(item.name)));
 
 	describe("examples: every one that stands on its own renders cleanly", () => {
 		it.each(items.filter((_, index) => index % shares === share))("$name", async (item) => {
+			if (SERVER_ONLY.has(item.name)) {
+				record({ component: item.name, kind: "examples", cases: 0, total: item.examples?.length ?? 0, what: "it runs on the server only" });
+				return;
+			}
 			const faults: string[] = [];
 			let cases = 0;
 			for (const { title, code } of item.examples ?? []) {

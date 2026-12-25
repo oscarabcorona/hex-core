@@ -37,6 +37,48 @@ export interface Row {
 	notes: string[];
 }
 
+/** What a record may hold, and as what. A name that is misspelled in a test would otherwise drop a limit from the report. */
+const FIELDS: Readonly<Record<keyof Proof, "string" | "number" | "object">> = {
+	component: "string",
+	kind: "string",
+	option: "string",
+	cases: "number",
+	what: "string",
+	states: "number",
+	depth: "number",
+	unproved: "string",
+	accepted: "object",
+	tried: "number",
+	total: "number",
+	silent: "object",
+};
+
+const KINDS: ReadonlySet<unknown> = new Set<Proof["kind"]>(["options", "examples", "states", "settings", "solver", "inputs", "off"]);
+
+/**
+ * Whether a value is a record that the report understands.
+ * @param value - One parsed line
+ * @returns True when every field is known and has the right type
+ */
+function isProof(value: unknown): value is Proof {
+	if (typeof value !== "object" || value === null) return false;
+	const fields = new Map<string, string>(Object.entries(FIELDS));
+	const right = Object.entries(value).every(([name, held]) => fields.get(name) === typeof held);
+	return right && "component" in value && "cases" in value && "kind" in value && KINDS.has(value.kind);
+}
+
+/**
+ * Read one line that a proof wrote.
+ * @param line - The line
+ * @returns The record
+ * @throws When the report would not understand a part of it
+ */
+export function parseProof(line: string): Proof {
+	const value: unknown = JSON.parse(line);
+	if (!isProof(value)) throw new Error(`A proof wrote a record that the report does not know: ${line}`);
+	return value;
+}
+
 /** Kinds that a component has one of. A second one would hide the first. */
 const ONLY_ONE: ReadonlySet<Proof["kind"]> = new Set(["options", "examples", "states", "off"]);
 
@@ -88,10 +130,14 @@ export function rowOf(item: Item, proofs: readonly Proof[]): Row {
 		if (kind === "solver") notes.push(`${what}: ${cases} laws, for all exact numbers at once, with the Z3 solver`);
 		if (kind === "settings") notes.push(`${what}: ${written(cases)} checks, written by hand`);
 	}
-	const unwritten = item.name in HAND_PROOFS && hand.length === 0;
-	if (unwritten) notes.push("its own hand-written proof: no result");
+	const wanted = item.name in HAND_PROOFS ? (HAND_PROOFS[item.name]?.results ?? 1) : 0;
+	const unwritten = totals.size < wanted;
+	if (unwritten) notes.push(`its own hand-written proof: ${totals.size === 0 ? "no result" : `${totals.size} of ${wanted} results`}`);
 	const examples = proofs.find(({ kind }) => kind === "examples");
-	if (examples && examples.cases < (examples.total ?? 0)) notes.push(`${examples.cases} of ${examples.total} examples run on their own (${examples.what ?? "the others need code or data from the reader"})`);
+	const noExamples = platform === "web" && !examples;
+	if (noExamples) notes.push("examples: no result");
+	const someExamples = examples !== undefined && examples.cases < (examples.total ?? 0);
+	if (examples && someExamples) notes.push(`${examples.cases} of ${examples.total} examples run on their own (${examples.what ?? "the others need code or data from the reader"})`);
 	const silent = proofs.flatMap((proof) => proof.silent ?? []);
 	if (silent.length > 0) notes.push(`no visible effect in the demo: ${[...new Set(silent)].join(", ")}`);
 	const off = proofs.filter(({ kind }) => kind === "off");
@@ -104,8 +150,8 @@ export function rowOf(item: Item, proofs: readonly Proof[]): Row {
 	if (untested.length > 0) notes.push(`no result with ${untested.map((name) => `\`${name}\``).join(" or ")} set`);
 	const accepted = proofs.flatMap(({ option, accepted: list = [] }) => list.map(({ law, why }) => `exception to "${law}"${option ? ` with \`${option}\`` : ""}: ${why}`));
 	notes.push(...new Set(accepted));
-	const limited = accepted.length > 0 || (states?.tried ?? 0) < (states?.total ?? 0) || [states, ...off].some((proof) => proof?.depth !== undefined);
-	const incomplete = missing || unwritten || untested.length > 0 || !states;
+	const limited = accepted.length > 0 || someExamples || (states?.tried ?? 0) < (states?.total ?? 0) || [states, ...off].some((proof) => proof?.depth !== undefined);
+	const incomplete = missing || unwritten || noExamples || untested.length > 0 || !states;
 	return {
 		name: item.name,
 		platform,
@@ -136,7 +182,7 @@ export function markdown(rows: readonly Row[], failed: boolean): string {
 		"",
 		"**Options.** Every combination of an item's on/off and fixed-choice options, forced on to its demo, renders without an error and follows the accessibility rules.",
 		"",
-		"**Sequences.** The demo as it is written, without forced options. When it shows the component several times, the first one that has a control is explored. After every sequence of clicks and keys, the laws in `packages/components/test/proofs/catalog/laws.ts` and `packages/native/test/proofs/laws.ts` hold. *Proved* means no new state was left to visit. *Up to a limit* names the longest sequence that was covered in full, the controls that were left out, or an accepted exception.",
+		"**Sequences.** The demo as it is written, without forced options. When it shows the component several times, the first one that has a control is explored. After every sequence of clicks and keys, the laws in `packages/components/test/proofs/catalog/laws.ts` and `packages/native/test/proofs/laws.ts` hold. *Proved* means no new state was left to visit. *Up to a limit* names the longest sequence that was covered in full, the controls or examples that were left out, or an accepted exception.",
 		"",
 		"**Switched off.** With `disabled` or `readOnly` forced on, the same laws hold and no action changes what the component holds.",
 		"",

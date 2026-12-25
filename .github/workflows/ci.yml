@@ -15,9 +15,8 @@ permissions:
   contents: read
 
 # Independent parallel jobs. Lint surfaces in <30s; build runs
-# its own readme-sync check; test re-builds packages locally and runs
-# the suite. Wall-clock is set by the slowest job (test). Both jobs
-# build, so both restore Turbo's local cache from the last run (see the
+# its own readme-sync check; the test suites re-build packages and run side
+# by side. Wall-clock is set by the slowest of them. All of these jobs build, so each restores Turbo's local cache from the last run (see the
 # `Restore Turbo cache` step): packages whose inputs did not change
 # replay instead of rebuilding. The slow regression suite (a11y + visual) lives in its own
 # workflow at regression.yml — workflow_dispatch only; the canonical
@@ -83,7 +82,7 @@ jobs:
       # also ignores `apps/**`. This runs `typecheck` for every package that
       # defines one.
       - name: Typecheck
-        run: pnpm turbo typecheck
+        run: pnpm turbo typecheck && pnpm typecheck:scripts
       - name: Build registry
         run: pnpm run build:registry
       # The mcp build's prebuild step regenerates packages/mcp-server/README.md
@@ -137,10 +136,23 @@ jobs:
         if: always()
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
 
-  test:
-    name: Test
+  # One runner for all of it came within a second of the five minutes, so each
+  # slow suite has its own. `Test` below is the check that branch rules require.
+  suites:
+    name: Test (${{ matrix.suite }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      # One failing suite must not hide the result of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - suite: components
+            filter: --filter=@hex-core/components
+          - suite: docs
+            filter: --filter=docs
+          - suite: rest
+            filter: --filter=!@hex-core/components --filter=!docs
     steps:
       - uses: actions/checkout@v7
       - name: Install pnpm
@@ -162,12 +174,12 @@ jobs:
       # vitest.base.ts, tsdown.base.ts, scripts/tsgo.mjs, this workflow) are
       # turbo.json `globalDependencies`. A new shared root file belongs there.
       - name: Restore Turbo cache
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          key: turbo-${{ runner.os }}-test-${{ matrix.suite }}-${{ github.sha }}
           restore-keys: |
-            turbo-${{ runner.os }}-${{ github.job }}-
+            turbo-${{ runner.os }}-test-${{ matrix.suite }}-
             turbo-${{ runner.os }}-
       # Build here too because vitest + the docs e2e need package dist/
       # output. With the restored Turbo cache, unchanged packages replay
@@ -175,6 +187,7 @@ jobs:
       - name: Build packages
         run: pnpm build
       - name: Cache Playwright browsers
+        if: matrix.suite == 'docs'
         id: pw-cache
         uses: actions/cache@v6
         with:
@@ -186,10 +199,13 @@ jobs:
           # "Executable doesn't exist at .../chromium_headless_shell-<n>".
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+        if: matrix.suite == 'docs' && steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm --filter docs exec playwright install --with-deps chromium
+      - name: Tests of the build scripts
+        if: matrix.suite == 'rest'
+        run: pnpm test:scripts
       - name: Unit + E2E tests
-        run: pnpm test && pnpm test:scripts
+        run: pnpm turbo test ${{ matrix.filter }}
         env:
           CI: "1"
       # Each run restores the previous cache and adds to it, so without a
@@ -199,12 +215,37 @@ jobs:
       - name: Prune Turbo cache
         if: always()
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
+      # Saved also when a test fails or time runs out. The step that restores
+      # and saves in one skips saving then, so the next run started just as cold.
+      - name: Save Turbo cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-test-${{ matrix.suite }}-${{ github.sha }}
+
+  test:
+    name: Test
+    needs: suites
+    # Also when a suite failed. A skipped job would count as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Every suite passed
+        run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.suites.result }}
 
   proofs:
-    name: Proofs
+    name: Proofs (${{ matrix.part }})
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -225,9 +266,10 @@ jobs:
       # names the rest. A green check is not a proof of the whole catalog: that
       # takes about 10 minutes on a fast Mac, so run `pnpm prove` before a release.
       - name: Prove the changed items
-        run: pnpm prove --changed "origin/$BASE"
+        run: pnpm prove --changed "origin/$BASE" --part "$PART"
         env:
           BASE: ${{ github.base_ref }}
+          PART: ${{ matrix.part }}
 
   audit:
     name: Audit
