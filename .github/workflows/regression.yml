@@ -1,13 +1,13 @@
-name: Regression (a11y + visual)
+name: Regression (a11y)
 
 # Manual-only gate. Hit the 20-min job timeout the only time we wired it
 # to `push: [qa]` (PR #102) — the a11y audit alone runs ~10 min for 118
 # pages × light/dark, which is fine locally but unreliable in CI. The
 # canonical pre-release gate is `pnpm regression` on the maintainer's
 # machine; this workflow is kept on `workflow_dispatch` so artifacts
-# (playwright-report, a11y-report) can be uploaded when remote logs are
-# wanted. Don't add a push trigger without parallelizing the a11y audit
-# first.
+# (a11y-report) can be uploaded when remote logs are wanted. The picture
+# comparison is local only: its baselines are drawn on macOS. Don't add a
+# push trigger without parallelizing the a11y audit first.
 on:
   workflow_dispatch:
 
@@ -20,10 +20,9 @@ permissions:
 
 jobs:
   regression:
-    name: A11y + Visual regression
+    name: A11y regression
     runs-on: ubuntu-latest
     # a11y audit ~3-5 min (118 component pages × light+dark axe scans)
-    # visual regression ~2-3 min (118 screenshots compared against baselines)
     # plus install + build overhead. 20 leaves headroom.
     timeout-minutes: 20
 
@@ -69,24 +68,6 @@ jobs:
         run: pnpm a11y-audit
         env:
           CI: "1"
-
-      # Playwright screenshots every component page in light + dark,
-      # compares against committed baselines under
-      # apps/docs/e2e/visual.spec.ts-snapshots/. No external service —
-      # a diff fails the job; the playwright-report/ artifact lets the
-      # maintainer download an HTML diff viewer.
-      - name: Visual regression
-        run: pnpm --filter docs test:visual
-        env:
-          CI: "1"
-
-      - name: Upload Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: apps/docs/playwright-report/
-          retention-days: 14
 
       - name: Upload a11y report on failure
         if: failure()
