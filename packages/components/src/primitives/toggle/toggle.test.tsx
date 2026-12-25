@@ -74,3 +74,14 @@ describe("Toggle", () => {
 		expect(ref.current).toBeInstanceOf(HTMLButtonElement);
 	});
 });
+
+describe("Toggle in forced colors", () => {
+	it("marks the pressed state with system colors", () => {
+		render(<Toggle aria-label="Bold" defaultPressed />);
+		expect(screen.getByRole("button")).toHaveClass(
+			"forced-colors:data-[state=on]:bg-[Highlight]",
+			"forced-colors:data-[state=on]:text-[HighlightText]",
+			"focus-visible:outline-hidden",
+		);
+	});
+});

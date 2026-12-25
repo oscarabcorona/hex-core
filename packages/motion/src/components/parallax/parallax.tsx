@@ -52,6 +52,8 @@ export function Parallax({ offset = 50, axis = "y", className, children }: Paral
 		return () => {
 			unsubscribe();
 			if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+			// `update` skips while a frame is pending, so a stale id would stop it for good.
+			rafRef.current = null;
 		};
 	}, [scrollYProgress, offset, reduce]);
 	const transform = axis === "x" ? `translateX(${translate}px)` : `translateY(${translate}px)`;

@@ -78,7 +78,7 @@ export const sankeySchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-sankey@^0.12.5"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -113,15 +113,15 @@ export const sankeySchema: ComponentSchemaDefinition = {
 		whenNotToUse:
 			"Don't use for hierarchies (use TreeMap or Sunburst). Don't use for arbitrary node-edge graphs without a clear left-to-right flow (use Canvas). Don't use when total flow doesn't conserve from column to column — d3-sankey assumes a balanced graph.",
 		commonMistakes: [
-			"A link's source or target id not present in `nodes` — d3-sankey throws an opaque error. Validate ids upstream",
-			"Negative or zero `value` — produces zero-width or NaN-positioned links. Filter or clamp upstream",
-			"Cycles in the link graph — d3-sankey requires a DAG. If your data has feedback loops, collapse them or split into multiple Sankeys",
+			"A link's source or target id not present in `nodes` — the link is skipped. Validate ids upstream",
+			"Negative or zero `value` — negative links are skipped and zero ones carry no width",
+			"Cycles in the link graph — the chart shows a message instead. If your data has feedback loops, collapse them or split into multiple Sankeys",
 			"Mutating the input `nodes` / `links` between renders — the component clones internally to protect consumer arrays, but unmemoized inputs still trigger a full re-layout each render. Memoize",
 		],
 		relatedComponents: ["funnel", "pyramid", "flowchart", "canvas", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing node and link counts. For agent outputs, also expose a parallel <table> of source / target / value triples so screen-reader users get the flow magnitudes.",
-		tokenBudget: 1143,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing node and link counts. For agent outputs, also expose a parallel <table> of source / target / value triples so screen-reader users get the flow magnitudes.",
+		tokenBudget: 1146,
 	},
 	tags: ["artifact", "diagram", "sankey", "flow", "weighted", "funnel"],
 };

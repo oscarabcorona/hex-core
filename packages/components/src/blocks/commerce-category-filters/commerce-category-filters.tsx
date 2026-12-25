@@ -48,7 +48,7 @@ export function CommerceCategoryFilters({
 					<details
 						key={index}
 						open={group.defaultOpen ?? true}
-						className="group flex flex-col py-3 [&[open]_svg]:rotate-180"
+						className="group/filter flex flex-col py-3"
 					>
 						<summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-foreground">
 							{group.title}
@@ -56,7 +56,7 @@ export function CommerceCategoryFilters({
 								viewBox="0 0 20 20"
 								fill="currentColor"
 								aria-hidden="true"
-								className="size-4 text-muted-foreground transition-transform duration-200 ease-out"
+								className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-open/filter:rotate-180 motion-reduce:transition-none"
 							>
 								<path
 									fillRule="evenodd"

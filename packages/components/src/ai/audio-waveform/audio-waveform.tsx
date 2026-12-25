@@ -58,7 +58,7 @@ function AudioWaveform({
 		let disposed = false;
 		let ws: import("wavesurfer.js").default | null = null;
 		// Track Blob ObjectURLs so we can revoke on teardown.
-		const objectUrl = src instanceof Blob ? URL.createObjectURL(src) : null;
+		const url = typeof src === "string" ? src : URL.createObjectURL(src);
 
 		void (async () => {
 			const { default: WaveSurfer } = await import("wavesurfer.js");
@@ -84,13 +84,14 @@ function AudioWaveform({
 				onErrorRef.current?.(err.message);
 			});
 
-			void ws.load(objectUrl ?? (src as string));
+			// A failed load fires "error" above and rejects too.
+			ws.load(url).catch(() => {});
 		})();
 
 		return () => {
 			disposed = true;
 			ws?.destroy();
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
+			if (typeof src !== "string") URL.revokeObjectURL(url);
 		};
 	}, [src, height, waveColor, progressColor]);
 

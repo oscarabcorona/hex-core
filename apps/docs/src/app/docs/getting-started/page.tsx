@@ -2,12 +2,11 @@ import { CodeBlock } from "../../../components/code-block";
 import { DocSection, InlineCode } from "../../../components/doc-section";
 import { DocsPage } from "../../../components/docs-page";
 
-const MCP_SETTINGS = `// .claude/settings.json
-{
+const MCP_SETTINGS = `{
   "mcpServers": {
     "hex-core": {
       "command": "npx",
-      "args": ["@hex-core/mcp"]
+      "args": ["-y", "@hex-core/mcp"]
     }
   }
 }`;
@@ -76,10 +75,10 @@ export default function GettingStarted() {
 
 			<DocSection id="mcp" title="MCP Server">
 				<p className="text-sm leading-6">
-					Add the Hex Core MCP server to your Claude Code settings and discover components
-					with natural language:
+					Using Claude Code? Add the Hex Core MCP server to <InlineCode>.mcp.json</InlineCode>{" "}
+					at your project root and discover components with natural language:
 				</p>
-				<CodeBlock label="json" code={MCP_SETTINGS} />
+				<CodeBlock label=".mcp.json" language="json" code={MCP_SETTINGS} />
 				<p className="text-sm leading-6">
 					Then ask:{" "}
 					<em>

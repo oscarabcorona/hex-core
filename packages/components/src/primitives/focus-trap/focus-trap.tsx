@@ -14,7 +14,7 @@ export interface FocusTrapProps extends React.HTMLAttributes<HTMLDivElement> {
 	initialFocus?: React.RefObject<HTMLElement | null>;
 	/** Give focus back to the element that had it before the trap started. */
 	returnFocus?: boolean;
-	/** Ref to the container. */
+	/** Ref to the container. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -57,21 +57,34 @@ function removeTrap(container: HTMLElement) {
 }
 
 /**
+ * Whether two elements are radios of one group, which is a single tab stop.
+ * @param a - First element.
+ * @param b - Second element.
+ * @returns True when they share a non-empty name and a form.
+ */
+function inSameRadioGroup(a: Element | null, b: Element | undefined) {
+	return (
+		a instanceof HTMLInputElement &&
+		b instanceof HTMLInputElement &&
+		a.type === "radio" &&
+		b.type === "radio" &&
+		a.name !== "" &&
+		a.name === b.name &&
+		a.form === b.form
+	);
+}
+
+/**
  * Whether a radio is skipped by Tab because another one in its group is checked.
  * @param element - Candidate tab stop.
  * @param all - Every candidate in the container.
  * @returns True when Tab would skip the element.
  */
 function isSkippedRadio(element: HTMLElement, all: HTMLElement[]) {
-	if (!(element instanceof HTMLInputElement) || element.type !== "radio") return false;
-	if (element.checked || element.name === "") return false;
+	if (!(element instanceof HTMLInputElement) || element.checked) return false;
 	return all.some(
 		(other) =>
-			other instanceof HTMLInputElement &&
-			other.type === "radio" &&
-			other.checked &&
-			other.name === element.name &&
-			other.form === element.form,
+			other instanceof HTMLInputElement && other.checked && inSameRadioGroup(element, other),
 	);
 }
 
@@ -118,6 +131,8 @@ function FocusTrap({
 	const previousFocus = React.useRef<Element | null>(null);
 	/** Last element focused in the React subtree, which includes portaled children. */
 	const lastInside = React.useRef<EventTarget | null>(null);
+	/** Focus at the last cleanup, for the effect that StrictMode runs again. */
+	const resumeFocus = React.useRef<Element | null>(null);
 	const options = React.useRef({ initialFocus, returnFocus });
 
 	React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
@@ -125,14 +140,18 @@ function FocusTrap({
 		() => containerRef.current,
 	);
 
-	React.useLayoutEffect(() => {
+	// Not a layout effect: React 18 warns about those during server rendering.
+	React.useInsertionEffect(() => {
 		options.current = { initialFocus, returnFocus };
 	});
 
 	// Insertion effects run before React applies `autoFocus`, so this still
 	// sees the element that was focused before the trap appeared.
 	React.useInsertionEffect(() => {
-		if (active) previousFocus.current = document.activeElement;
+		if (!active) return;
+		previousFocus.current = document.activeElement;
+		// StrictMode does not repeat insertion effects, so a real start is always fresh.
+		resumeFocus.current = null;
 	}, [active]);
 
 	React.useEffect(() => {
@@ -181,6 +200,7 @@ function FocusTrap({
 				outside ||
 				stops.length === 0 ||
 				current === edge ||
+				inSameRadioGroup(current, edge) ||
 				(event.shiftKey && current === container)
 			) {
 				event.preventDefault();
@@ -213,7 +233,9 @@ function FocusTrap({
 		if (isTop() && options.current.initialFocus?.current) {
 			options.current.initialFocus.current.focus();
 		} else if (isTop() && !container.contains(document.activeElement)) {
-			focusEdge("first");
+			const resume = resumeFocus.current;
+			if (resume instanceof HTMLElement && container.contains(resume)) resume.focus();
+			else focusEdge("first");
 		}
 
 		return () => {
@@ -222,6 +244,7 @@ function FocusTrap({
 			observer.disconnect();
 			removeTrap(container);
 			const current = document.activeElement;
+			resumeFocus.current = current;
 			const previous = previousFocus.current;
 			const focusIsOurs = current === null || current === document.body || owns(current);
 			lastInside.current = null;

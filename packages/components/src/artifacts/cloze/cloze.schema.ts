@@ -70,13 +70,13 @@ export const clozeSchema: ComponentSchemaDefinition = {
 			"Putting too much text in a single hidden token — the redacted block becomes the entire sentence and there's no context left to cue recall. Keep hidden segments to 1–3 words",
 			"Forgetting that string fragments matter — `parts: [{hidden:'a'},{hidden:'b'}]` produces two adjacent blanks with no surrounding text. The cue context lives in the string fragments between blanks",
 			"Reusing the same explicit `id` across multiple blanks — they reveal together because revealed-state keys off id. Either omit `id` (auto-numbered with a non-collidable prefix) or give each blank a unique id",
-			"Mutating `parts` between renders — the layout pass is memoized on identity",
-			"Treating Cloze as anti-cheating — the hidden text always lives in the DOM (transparent + user-select:none) so screen readers can announce it after reveal. A determined sighted user can still inspect element. Cloze is a recall *aid*, not a *secret*",
+			"Expecting reveals to survive new content — when the content of `parts` changes, every blank hides again",
+			"Treating Cloze as anti-cheating — the hidden text always lives in the DOM (visibility: hidden) to keep its width. A determined sighted user can still inspect element. Cloze is a recall *aid*, not a *secret*",
 		],
 		relatedComponents: ["flashcard", "quiz", "image-occlusion", "deck", "spaced-repetition"],
 		accessibilityNotes:
-			"Each blank renders as a real <button> with type=\"button\", aria-pressed reflecting reveal state, and an aria-label that names the blank's index and total. The hidden text always lives in the DOM (transparent when unrevealed) so screen readers announce the answer once aria-pressed flips. Enter and Space activate via the native button behavior.",
-		tokenBudget: 982,
+			"Each blank renders as a real <button> with type=\"button\", aria-pressed reflecting reveal state, and an aria-label that names the blank's index and total. The hidden text stays in the DOM with visibility: hidden, and the aria-label includes the answer once revealed. Enter and Space activate via the native button behavior.",
+		tokenBudget: 977,
 	},
 	tags: ["artifact", "study", "cloze", "fill-in-the-blank", "active-recall"],
 };

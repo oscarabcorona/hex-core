@@ -42,7 +42,7 @@ export interface PopconfirmProps {
 	align?: "start" | "center" | "end";
 	/** Extra class names on the popover panel. */
 	className?: string;
-	/** Ref to the popover panel. */
+	/** Ref to the popover panel. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 

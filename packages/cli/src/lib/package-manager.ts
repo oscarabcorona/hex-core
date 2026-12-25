@@ -8,17 +8,50 @@ interface PackageJson {
 	devDependencies?: Record<string, string>;
 }
 
+/** Lockfiles by manager. If a folder holds several, the earliest wins. */
+const LOCKFILES: ReadonlyArray<readonly [file: string, manager: PackageManager]> = [
+	["pnpm-lock.yaml", "pnpm"],
+	["yarn.lock", "yarn"],
+	["bun.lockb", "bun"],
+	["bun.lock", "bun"],
+	["package-lock.json", "npm"],
+];
+
 /**
- * Detect which package manager the consumer's project uses by looking for
- * its lockfile in `cwd`. Order matches the conventional precedence — if
- * multiple lockfiles exist (rare, usually a migration in progress) the
- * earliest match wins. Falls back to npm when no lockfile is present.
+ * Whether a folder is the root of a pnpm, npm, yarn or bun workspace.
+ * @param dir - Absolute folder path
+ * @returns True when it declares workspaces
+ */
+function isWorkspaceRoot(dir: string): boolean {
+	if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return true;
+	try {
+		const pkg: unknown = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf-8"));
+		return typeof pkg === "object" && pkg !== null && "workspaces" in pkg;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Detect the project's package manager from the nearest lockfile. A workspace
+ * keeps it at its root, so this walks up, but no further than the repository.
+ * A lockfile above the project counts only inside a repository or a workspace
+ * root, so a stray one in the home folder is ignored.
+ * @param cwd - Project root
+ * @returns The package manager, npm when there is no lockfile
  */
 export function detectPackageManager(cwd: string = process.cwd()): PackageManager {
-	if (fs.existsSync(path.join(cwd, "pnpm-lock.yaml"))) return "pnpm";
-	if (fs.existsSync(path.join(cwd, "yarn.lock"))) return "yarn";
-	if (fs.existsSync(path.join(cwd, "bun.lockb")) || fs.existsSync(path.join(cwd, "bun.lock"))) return "bun";
-	if (fs.existsSync(path.join(cwd, "package-lock.json"))) return "npm";
+	const start = path.resolve(cwd);
+	const dirs = [start];
+	for (let dir = start; dir !== path.dirname(dir) && !fs.existsSync(path.join(dir, ".git")); ) {
+		dir = path.dirname(dir);
+		dirs.push(dir);
+	}
+	const inRepository = fs.existsSync(path.join(dirs[dirs.length - 1] ?? start, ".git"));
+	for (const dir of dirs) {
+		const found = LOCKFILES.find(([file]) => fs.existsSync(path.join(dir, file)));
+		if (found && (dir === start || inRepository || isWorkspaceRoot(dir))) return found[1];
+	}
 	return "npm";
 }
 
@@ -227,4 +260,17 @@ export function installArgv(pm: PackageManager, packages: string[]): string[] {
 		case "npm":
 			return ["install", ...packages];
 	}
+}
+
+/**
+ * The install command to show the user, ready to paste into a shell. Specs
+ * with a range are quoted: `||`, `>` and `^` mean something to a shell.
+ * @param pm - The project's package manager
+ * @param packages - The specs to install
+ * @param dev - Whether they are dev dependencies
+ * @returns For example `npm install clsx "zod@^4.0.0"`
+ */
+export function installCommand(pm: PackageManager, packages: string[], dev = false): string {
+	const quoted = packages.map((spec) => (/^[\w@./-]+$/.test(spec) ? spec : `"${spec}"`));
+	return [pm, ...installArgv(pm, dev ? ["-D", ...quoted] : quoted)].join(" ");
 }

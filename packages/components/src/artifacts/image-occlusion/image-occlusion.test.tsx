@@ -66,11 +66,12 @@ describe("ImageOcclusion", () => {
 		expect(onRegionReveal).toHaveBeenCalledTimes(1); // not called again on hide
 	});
 
-	it("includes the region label in aria-label when provided", () => {
+	it("includes the region label in aria-label once revealed", () => {
 		const { container } = render(<ImageOcclusion src="/x.png" alt="x" regions={sample} />);
 		const region = container.querySelector('[data-region-id="lv"]') as HTMLButtonElement;
-		expect(region.getAttribute("aria-label")).toContain("Left ventricle");
 		expect(region.getAttribute("aria-label")).toContain("Region 1 of 2");
+		fireEvent.click(region);
+		expect(region.getAttribute("aria-label")).toContain("Left ventricle");
 	});
 
 	it("works without a label by omitting the label segment from aria-label", () => {

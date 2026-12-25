@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { InlineCitation } from "./inline-citation.js";
 
@@ -67,5 +67,22 @@ describe("InlineCitation — rendering", () => {
 		);
 		// Content is in a Portal, not mounted until trigger fires hover/focus.
 		expect(container.textContent ?? "").not.toContain("A study of OAuth flows.");
+	});
+});
+
+describe("InlineCitation: opening", () => {
+	it("opens on a tap when there is no link to follow", async () => {
+		render(<InlineCitation index={3} title="Private RFC" />);
+		// A tap: no hover, and WebKit does not focus the button either.
+		fireEvent.click(screen.getByRole("button"));
+		expect(await screen.findByText("Private RFC")).toBeInTheDocument();
+		fireEvent.keyDown(document.body, { key: "Escape" });
+		expect(screen.queryByText("Private RFC")).toBeNull();
+	});
+
+	it("still opens on focus", async () => {
+		render(<InlineCitation index={1} title="Spec" url="https://example.com" openDelay={0} />);
+		fireEvent.focus(screen.getByRole("link"));
+		expect(await screen.findByText("Spec")).toBeInTheDocument();
 	});
 });

@@ -31,7 +31,7 @@ export interface CommerceProductGridProps {
 function ProductCardBody({ product }: { product: CommerceProduct }) {
 	return (
 		<>
-			<div className="aspect-square overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105">
+			<div className="aspect-square overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105 motion-reduce:[&_img]:transition-none">
 				{product.image}
 			</div>
 			<div className="flex items-start justify-between gap-2">
@@ -74,7 +74,7 @@ export function CommerceProductGrid({
 							<a
 								key={index}
 								href={product.href}
-								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							>
 								<ProductCardBody product={product} />
 							</a>

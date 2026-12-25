@@ -28,4 +28,39 @@ describe("MarketingHeader", () => {
 		// Both desktop + mobile copies of the link now exist.
 		expect(screen.getAllByRole("link", { name: "Features" })).toHaveLength(2);
 	});
+
+	it("closes the mobile menu after a link is chosen", async () => {
+		const user = userEvent.setup();
+		render(<MarketingHeader logo={<span>Logo</span>} links={LINKS} />);
+		const toggle = screen.getByRole("button", { name: "Open menu" });
+		await user.click(toggle);
+		await user.click(screen.getAllByRole("link", { name: "Features" })[1]);
+		expect(toggle).toHaveAttribute("aria-expanded", "false");
+	});
+
+	it("closes the mobile menu on Escape and returns focus to its button", async () => {
+		const user = userEvent.setup();
+		render(<MarketingHeader logo={<span>Logo</span>} links={LINKS} />);
+		const toggle = screen.getByRole("button", { name: "Open menu" });
+		await user.click(toggle);
+		await user.tab();
+		await user.keyboard("{Escape}");
+		expect(toggle).toHaveAttribute("aria-expanded", "false");
+		expect(toggle).toHaveFocus();
+	});
+
+	it("points each toggle at its own panel when used twice", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<MarketingHeader logo="a" links={LINKS} />
+				<MarketingHeader logo="b" links={LINKS} />
+			</>,
+		);
+		const toggles = screen.getAllByRole("button", { name: "Open menu" });
+		for (const toggle of toggles) await user.click(toggle);
+		const panels = toggles.map((toggle) => toggle.getAttribute("aria-controls") ?? "");
+		expect(new Set(panels).size).toBe(2);
+		for (const id of panels) expect(document.getElementById(id)).toBeInTheDocument();
+	});
 });

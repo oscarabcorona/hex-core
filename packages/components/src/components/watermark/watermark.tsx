@@ -79,7 +79,7 @@ function watermarkTile(lines: readonly string[], fontSize: number, rotate: numbe
 export interface WatermarkProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof watermarkLayerVariants> {
-	/** Forwarded ref onto the wrapper. */
+	/** Forwarded ref onto the wrapper. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Text to repeat. An array makes one line per entry. */
 	text: string | readonly string[];

@@ -131,4 +131,18 @@ describe("Diagram", () => {
 		// varies by React renderer (":r0:" in DOM, "_r_0_" in SSR/test).
 		expect(renderMock.mock.calls[0][0]).toMatch(/^hex-diagram-[\w-]+$/);
 	});
+
+	it("keeps its name when a broken source goes back to the working one", async () => {
+		renderMock.mockImplementation((_id: string, source: string) =>
+			source === "broken"
+				? Promise.reject(new Error("Parse error"))
+				: Promise.resolve({ svg: '<svg aria-roledescription="flowchart"></svg>' }),
+		);
+		const { container, rerender } = render(<Diagram>{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => expect(container.querySelector("svg")).toHaveAttribute("aria-label", "flowchart diagram"));
+		rerender(<Diagram>{"broken"}</Diagram>);
+		await screen.findByRole("alert");
+		rerender(<Diagram>{"graph TD; A-->B"}</Diagram>);
+		await waitFor(() => expect(container.querySelector("svg")).toHaveAttribute("aria-label", "flowchart diagram"));
+	});
 });

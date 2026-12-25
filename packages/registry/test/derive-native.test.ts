@@ -181,3 +181,16 @@ describe("deriveNativeSchema", () => {
 		expect(webButton.ai.antiPatterns?.[0]?.insteadUse).toBe("switch");
 	});
 });
+
+describe("deriveNativeSchema requireProps", () => {
+	it("marks the listed web props as required and leaves the rest", () => {
+		const { props } = deriveNativeSchema(webButton, { ...overrides, requireProps: ["disabled"] });
+		expect(props.filter((p) => p.required).map((p) => p.name)).toEqual(["disabled"]);
+	});
+
+	it("refuses a prop the native schema does not have", () => {
+		for (const name of ["value", "asChild"]) {
+			expect(() => deriveNativeSchema(webButton, { ...overrides, requireProps: [name] })).toThrow(name);
+		}
+	});
+});

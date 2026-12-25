@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { popularComponents, search, type SearchResult } from "./search";
 
 interface UseDocsSearchResult {
@@ -13,6 +13,10 @@ interface UseDocsSearchResult {
 	results: SearchResult[];
 	suggestions: SearchResult[];
 	showSuggestions: boolean;
+	/** Id for the results listbox. */
+	listId: string;
+	/** Id for the option at an index, so the input can point at the highlighted one. */
+	optionId: (i: number) => string;
 	onInputKey: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 	onResultHover: (i: number) => void;
 	navigate: (r: SearchResult) => void;
@@ -31,6 +35,8 @@ export function useDocsSearch(): UseDocsSearchResult {
 	const [query, setQuery] = useState("");
 	const [highlighted, setHighlighted] = useState(0);
 	const router = useRouter();
+	const listId = useId();
+	const optionId = (i: number) => `${listId}-${i}`;
 
 	const results = useMemo(() => search(query, MAX_RESULTS), [query]);
 	const suggestions = useMemo(() => popularComponents(MAX_SUGGESTIONS), []);
@@ -43,6 +49,8 @@ export function useDocsSearch(): UseDocsSearchResult {
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 				e.preventDefault();
 				setOpenRaw((v) => !v);
+				setQuery("");
+				setHighlighted(0);
 			}
 		};
 		window.addEventListener("keydown", onKey);
@@ -69,15 +77,21 @@ export function useDocsSearch(): UseDocsSearchResult {
 		router.push(r.href);
 	};
 
+	const moveHighlight = (step: number) => {
+		if (results.length === 0) return;
+		const next = (highlighted + step + results.length) % results.length;
+		setHighlighted(next);
+		// Focus stays in the input, so the browser does not scroll the list for us.
+		document.getElementById(optionId(next))?.scrollIntoView({ block: "nearest" });
+	};
+
 	const onInputKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "ArrowDown") {
 			e.preventDefault();
-			setHighlighted((i) => (i + 1) % Math.max(results.length, 1));
+			moveHighlight(1);
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
-			setHighlighted(
-				(i) => (i - 1 + results.length) % Math.max(results.length, 1),
-			);
+			moveHighlight(-1);
 		} else if (e.key === "Enter") {
 			e.preventDefault();
 			const hit = results[highlighted];
@@ -94,6 +108,8 @@ export function useDocsSearch(): UseDocsSearchResult {
 		results,
 		suggestions,
 		showSuggestions,
+		listId,
+		optionId,
 		onInputKey,
 		onResultHover: setHighlighted,
 		navigate,

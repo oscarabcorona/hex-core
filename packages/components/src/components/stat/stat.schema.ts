@@ -15,7 +15,7 @@ export const statSchema: ComponentSchemaDefinition = {
 		{ name: "aria-label", type: "string", required: false, description: "StatGroup only. Name of the group when no heading introduces it." },
 		{ name: "children", type: "ReactNode", required: false, description: "Content of the part. For StatTrend, the size of the change, such as 12%." },
 		{ name: "className", type: "string", required: false, description: "Every part. Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element." },
+		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element. Needs React 19." },
 	],
 	variants: [
 		{
@@ -29,13 +29,13 @@ export const statSchema: ComponentSchemaDefinition = {
 		},
 		{
 			name: "sentiment",
-			description: "Color of the trend, separate from its direction.",
+			description: "Color of the trend. Left out, it follows the direction.",
 			values: [
 				{ value: "positive", description: "Primary color.", useWhen: "the change is good, including a fall in errors or cost" },
 				{ value: "negative", description: "Destructive color.", useWhen: "the change is bad, including a rise in errors or cost" },
 				{ value: "neutral", description: "Muted color.", useWhen: "the change is neither good nor bad" },
 			],
-			default: "follows direction",
+			default: "neutral",
 		},
 	],
 	slots: [

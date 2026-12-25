@@ -122,3 +122,43 @@ describe("detectSrcLayout", () => {
 		expect(detectSrcLayout(tmpDir)).toBe(true);
 	});
 });
+
+describe("tsconfig shapes", () => {
+	it("walks an array `extends`, the last entry winning", () => {
+		for (const [name, dir] of [["a", "one"], ["b", "two"]] as const) {
+			fs.writeFileSync(
+				path.join(tmpDir, `${name}.json`),
+				JSON.stringify({ compilerOptions: { paths: { "@/*": [`./${dir}/*`] } } }),
+			);
+		}
+		writeTsconfig({ extends: ["./a.json", "./b.json", "next/tsconfig.json"], compilerOptions: {} });
+		expect(resolveAlias(tmpDir, "@/lib")).toBe(path.join(tmpDir, "two", "lib"));
+	});
+
+	it("does not loop on a cycle", () => {
+		fs.writeFileSync(path.join(tmpDir, "a.json"), JSON.stringify({ extends: "./tsconfig.json" }));
+		writeTsconfig({ extends: "./a.json" });
+		expect(resolveAlias(tmpDir, "@/lib")).toBe(path.join(tmpDir, "lib"));
+	});
+
+	it("reads `references` when tsconfig.json has no paths (create-vite)", () => {
+		writeTsconfig({ files: [], references: [{ path: "./tsconfig.app.json" }, { path: "./tsconfig.node.json" }] });
+		fs.writeFileSync(
+			path.join(tmpDir, "tsconfig.app.json"),
+			JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }),
+		);
+		expect(resolveAlias(tmpDir, "@/lib")).toBe(path.join(tmpDir, "src", "lib"));
+	});
+
+	it("resolves any prefix, not only `@/`", () => {
+		writeTsconfig({ compilerOptions: { paths: { "~/*": ["./src/*"], "@ui/*": ["./src/ui/*"], "*": ["./types/*"] } } });
+		expect(resolveAlias(tmpDir, "~/components")).toBe(path.join(tmpDir, "src", "components"));
+		expect(resolveAlias(tmpDir, "@ui")).toBe(path.join(tmpDir, "src", "ui"));
+		expect(resolveAlias(tmpDir, "components")).toBe(path.join(tmpDir, "components"));
+	});
+
+	it("returns the real folder when an alias only points outside the project", () => {
+		writeTsconfig({ compilerOptions: { paths: { "@/*": ["../../packages/ui/src/*"] } } });
+		expect(resolveAlias(tmpDir, "@/lib")).toBe(path.resolve(tmpDir, "../../packages/ui/src/lib"));
+	});
+});

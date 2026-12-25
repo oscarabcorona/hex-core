@@ -1,12 +1,25 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
+	DEFAULT_ALIASES,
 	generateGlobalsCss,
 	getTheme,
+	loadGraph,
+	requiresClosure,
+	renderRegistrySource,
 	themeToTailwindConfig,
 } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
 import { loadItem } from "./_shared.js";
+
+/** `lib/utils.ts` for a project that asked for no component with source files. */
+const CN_UTILITY = `import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+	return twMerge(clsx(inputs));
+}
+`;
 
 /**
  * Register the `scaffold-project` tool.
@@ -20,7 +33,7 @@ export function register(server: McpServer): void {
 		TOOL.SCAFFOLD_PROJECT,
 		{
 			description:
-				"Generate a complete file tree to set up Hex Core in a project. Returns the config file, globals.css with theme tokens, tailwind config extension, utility functions, and requested components.",
+				"Generate a complete file tree to set up Hex Core in a project. Returns the config file, globals.css with theme tokens, tailwind config extension, utility functions, and the requested components with everything they import. Names that are unknown or React Native only are listed in `skipped`.",
 			inputSchema: z
 				.object({
 					components: z.array(z.string()).describe("Component names to include"),
@@ -56,43 +69,56 @@ export function register(server: McpServer): void {
 				content: JSON.stringify({ theme: { extend: twConfig } }, null, 2),
 			});
 
-			// 3. cn utility
-			files.push({
-				path: "lib/utils.ts",
-				content: `import { type ClassValue, clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n\treturn twMerge(clsx(inputs));\n}\n`,
-			});
-
-			// 4 + 5. Each requested component: its files and its npm deps, in one
-			// pass. These were two loops over the same slug list, each calling
-			// `loadItem` — the memo made it cheap but it read as two
-			// independent walks, and a reader adding a third would have followed
-			// the pattern.
-			const allNpmDeps = new Set<string>(["clsx", "tailwind-merge"]);
-			for (const compName of components) {
-				const item = loadItem(compName);
-				if (!item) continue;
-
-				for (const file of item.files) {
-					if (file.type === "component") {
-						files.push({
-							path: file.path,
-							content: file.content,
-						});
-					}
-				}
-
-				const deps = item.dependencies as { npm?: string[] };
-				if (deps.npm) {
-					for (const dep of deps.npm) {
-						allNpmDeps.add(dep);
-					}
+			// 3. The requested components plus everything they import. Unknown
+			// and React Native names are reported, never dropped in silence.
+			const skipped: Array<{ name: string; reason: string }> = [];
+			const wanted: string[] = [];
+			for (const name of new Set(components)) {
+				const item = loadItem(name);
+				if (!item) {
+					skipped.push({ name, reason: "Not in the catalog. Use search_components for valid names." });
+				} else if (item.platform === "native") {
+					skipped.push({
+						name,
+						reason: `React Native only, this is a web project. Use \`npx @hex-core/cli@latest add ${name}\` in an Expo app.`,
+					});
+				} else {
+					wanted.push(name);
 				}
 			}
 
+			// Keyed by path: items share lib files, and `table` can be both
+			// requested and a dependency of `data-table`.
+			const sources = new Map<string, string>();
+			const npmDeps = new Map([
+				["clsx", "clsx"],
+				["tailwind-merge", "tailwind-merge"],
+			]);
+			for (const slug of requiresClosure(loadGraph(), wanted)) {
+				const item = loadItem(slug);
+				if (!item) continue;
+				for (const file of item.files) {
+					// The stylesheet and config returned here are for Tailwind 3.
+					if (!sources.has(file.path)) sources.set(file.path, renderRegistrySource(file.content, DEFAULT_ALIASES, "v3"));
+				}
+				const peers = item.dependencies.heavyPeer ?? [];
+				for (const spec of [...(item.dependencies.npm ?? []), ...peers.map((p) => `${p.name}@${p.version}`)]) {
+					const name = spec.replace(/(?<=.)@.*$/, "");
+					if (!npmDeps.has(name)) npmDeps.set(name, spec);
+				}
+			}
+
+			// Items bring their own `lib/utils.ts`, which exports more than `cn`.
+			if (!sources.has("lib/utils.ts")) sources.set("lib/utils.ts", CN_UTILITY);
+			for (const [path, content] of sources) files.push({ path, content });
+
+			const npmDependencies = [...npmDeps.values()].sort();
 			const result = {
 				files,
-				npmDependencies: [...allNpmDeps].sort(),
-				installCommand: `pnpm add ${[...allNpmDeps].sort().join(" ")}`,
+				skipped,
+				npmDependencies,
+				// Quoted when a version range has characters the shell would read.
+				installCommand: `pnpm add ${npmDependencies.map((d) => (/^[\w@/.-]+$/.test(d) ? d : `"${d}"`)).join(" ")}`,
 			};
 
 			return {

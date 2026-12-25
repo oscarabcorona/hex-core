@@ -34,7 +34,7 @@ const COLUMN_CLASS: Record<NonNullable<CommerceCategoryProps["columns"]>, string
 function CategoryCardBody({ category }: { category: CommerceCategoryItem }) {
 	return (
 		<>
-			<div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105">
+			<div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-200 [&_img]:ease-out group-hover:[&_img]:scale-105 motion-reduce:[&_img]:transition-none">
 				{category.image}
 			</div>
 			<div className="flex items-center justify-between gap-2">
@@ -76,7 +76,7 @@ export function CommerceCategory({
 							<a
 								key={index}
 								href={category.href}
-								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+								className="group flex flex-col gap-3 rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							>
 								<CategoryCardBody category={category} />
 							</a>

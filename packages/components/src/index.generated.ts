@@ -9,7 +9,8 @@ export { Avatar, AvatarFallback, AvatarImage } from "./primitives/avatar/avatar.
 export { Badge, badgeVariants, type BadgeProps } from "./primitives/badge/badge.js";
 export { BasicSelect, type BasicSelectProps } from "./primitives/basic-select/basic-select.js";
 export { Blockquote, type BlockquoteProps } from "./primitives/blockquote/blockquote.js";
-export { Button, buttonVariants, type ButtonProps } from "./primitives/button/button.js";
+export { Button, type ButtonProps } from "./primitives/button/button.js";
+export { buttonVariants } from "./primitives/button/button-variants.js";
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox/checkbox.js";
 export { CheckboxCard, type CheckboxCardProps } from "./primitives/checkbox-card/checkbox-card.js";
 export { CheckboxGroup, CheckboxGroupItem, CheckboxGroupParent, type CheckboxGroupItemProps, type CheckboxGroupParentProps, type CheckboxGroupProps } from "./primitives/checkbox-group/checkbox-group.js";
@@ -65,7 +66,7 @@ export { VisuallyHidden, type VisuallyHiddenProps } from "./primitives/visually-
 // ─── components ───
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/accordion/accordion.js";
 export { ActionBar, type ActionBarProps } from "./components/action-bar/action-bar.js";
-export { Alert, AlertDescription, AlertTitle, alertVariants } from "./components/alert/alert.js";
+export { Alert, AlertDescription, AlertTitle, alertVariants, type AlertTitleProps } from "./components/alert/alert.js";
 export { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger } from "./components/alert-dialog/alert-dialog.js";
 export { Autocomplete, type AutocompleteProps, type AutocompleteSuggestion } from "./components/autocomplete/autocomplete.js";
 export { AvatarGroup, type AvatarGroupProps } from "./components/avatar-group/avatar-group.js";
@@ -93,7 +94,7 @@ export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 export { DirectionProvider, useReadingDirection, type DirectionProviderProps, type ReadingDirection } from "./components/direction-provider/direction-provider.js";
 export { DndProvider, SortableList, arrayMove, horizontalListSortingStrategy, rectSortingStrategy, useSortableItem, verticalListSortingStrategy, type DndProviderProps, type SortStrategy, type SortableListProps, type UseSortableItemReturn } from "./components/dnd/dnd.js";
 export { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger } from "./components/drawer/drawer.js";
-export { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuTrigger } from "./components/dropdown-menu/dropdown-menu.js";
+export { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "./components/dropdown-menu/dropdown-menu.js";
 export { Dropzone, type DropzoneProps, type DropzoneRenderState } from "./components/dropzone/dropzone.js";
 export { Editable, type EditableProps } from "./components/editable/editable.js";
 export { Field, FieldControl, FieldDescription, FieldError, FieldLabel, type FieldControlProps, type FieldDescriptionProps, type FieldErrorMatch, type FieldErrorProps, type FieldLabelProps, type FieldProps } from "./components/field/field.js";
@@ -103,7 +104,7 @@ export { FloatingActionButton, FloatingActionMenu, FloatingActionMenuItem, type 
 export { FloatingPanel, type FloatingPanelBounds, type FloatingPanelLabels, type FloatingPanelProps } from "./components/floating-panel/floating-panel.js";
 export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField } from "./components/form/form.js";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./components/hover-card/hover-card.js";
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea, type InputGroupAddonProps, type InputGroupButtonProps, type InputGroupInputProps, type InputGroupProps, type InputGroupTextProps, type InputGroupTextareaProps } from "./components/input-group/input-group.js";
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea, inputGroupInputClasses, type InputGroupAddonProps, type InputGroupButtonProps, type InputGroupInputProps, type InputGroupProps, type InputGroupTextProps, type InputGroupTextareaProps } from "./components/input-group/input-group.js";
 export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, type InputOTPProps } from "./components/input-otp/input-otp.js";
 export { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle, type ItemDescriptionProps, type ItemGroupProps, type ItemLinkProps, type ItemMediaProps, type ItemPartProps, type ItemProps } from "./components/item/item.js";
 export { Kanban, KanbanCard, KanbanColumn, findColumnIdForCard, moveCard, type KanbanCardProps, type KanbanColumnData, type KanbanColumnProps, type KanbanProps } from "./components/kanban/kanban.js";

@@ -11,8 +11,9 @@ import { cn } from "../../lib/utils.js";
  * differently. Pure HTML; no heavy peer.
  *
  * Headless on grading: the schema honors what the consumer passes for
- * `correct`. Reset between runs by clearing the `selectedIds` you
- * forwarded as `value` (controlled) or unmounting (uncontrolled).
+ * `correct`. The answer clears when the question or the options change
+ * (compared by option id and by text). If the question and labels are elements
+ * and ids repeat between questions, set `key={question.id}`.
  *
  * @example
  * <Quiz
@@ -49,6 +50,18 @@ export interface QuizProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "c
 
 type CellState = "correct" | "incorrect" | "missed" | "unanswered";
 
+const RESULT_TEXT: Record<CellState, string | null> = {
+	correct: "Correct",
+	incorrect: "Incorrect",
+	missed: "Missed",
+	unanswered: null,
+};
+
+/** The text of a node when it is plain text, otherwise null. */
+function textOf(node: React.ReactNode): string | null {
+	return typeof node === "string" || typeof node === "number" ? String(node) : null;
+}
+
 function Quiz({
 	question,
 	options,
@@ -60,9 +73,17 @@ function Quiz({
 }: QuizProps) {
 	const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
 	const [submitted, setSubmitted] = React.useState(false);
-	const onAnswerRef = React.useRef(onAnswer);
-	onAnswerRef.current = onAnswer;
 	const groupName = React.useId();
+	const questionId = `${groupName}-question`;
+
+	// Option ids such as "a" and "b" are often reused, so the text counts too.
+	const quizKey = JSON.stringify([textOf(question), options.map((o) => [o.id, textOf(o.label)])]);
+	const [activeKey, setActiveKey] = React.useState(quizKey);
+	if (activeKey !== quizKey) {
+		setActiveKey(quizKey);
+		setSelected(new Set());
+		setSubmitted(false);
+	}
 
 	const correctIds = React.useMemo(
 		() => new Set(options.filter((o) => o.correct).map((o) => o.id)),
@@ -102,7 +123,7 @@ function Quiz({
 
 	const handleSubmit = () => {
 		setSubmitted(true);
-		onAnswerRef.current?.(Array.from(selected), allCorrect);
+		onAnswer?.(Array.from(selected), allCorrect);
 	};
 
 	const canSubmit = selected.size > 0;
@@ -120,10 +141,15 @@ function Quiz({
 			data-all-correct={submitted && allCorrect}
 			className={cn("rounded-lg border bg-card p-4 text-card-foreground", className)}
 		>
-			<div data-hex-quiz-question className="mb-3 text-base font-medium">
+			<div id={questionId} data-hex-quiz-question className="mb-3 text-base font-medium">
 				{question}
 			</div>
-			<div data-hex-quiz-options className="space-y-2" role={selectionMode === "single" ? "radiogroup" : "group"}>
+			<div
+				data-hex-quiz-options
+				className="space-y-2"
+				role={selectionMode === "single" ? "radiogroup" : "group"}
+				aria-labelledby={questionId}
+			>
 				{options.map((option) => {
 					const state = stateFor(option);
 					const isPicked = selected.has(option.id);
@@ -157,6 +183,11 @@ function Quiz({
 										</div>
 									) : null}
 								</div>
+								{RESULT_TEXT[state] ? (
+									<span data-hex-quiz-result className="text-xs font-medium leading-6">
+										{RESULT_TEXT[state]}
+									</span>
+								) : null}
 							</label>
 						</div>
 					);
@@ -171,7 +202,7 @@ function Quiz({
 					className={cn(
 						"inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out active:scale-[0.98]",
 						"hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
-						"focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+						"focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
 					)}
 				>
 					{submitLabel}

@@ -73,6 +73,7 @@ interface LaidOutMessage {
 }
 
 const HEADER_PADDING = 16;
+const MAX_HEADER_WIDTH = 128;
 const MESSAGE_TOP_PADDING = 24;
 
 function Sequence({
@@ -104,7 +105,8 @@ function Sequence({
 		<svg
 			{...rest}
 			data-hex-sequence
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onActorClick || onMessageClick ? "group" : "img"}
 			width={width}
 			height={laidOut.totalHeight}
 			viewBox={`0 0 ${width} ${laidOut.totalHeight}`}
@@ -147,12 +149,13 @@ function Sequence({
 				{laidOut.actors.map((a) => {
 					const interactive = Boolean(onActorClick);
 					const handleActivate = () => onActorClick?.(a.actor);
+					const label = truncate(a.actor.label, Math.floor((laidOut.headerWidth - 8) / 7));
 					return (
 						<g
 							key={a.actor.id}
 							data-hex-sequence-actor
 							data-depth={a.depth}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? a.actor.label : undefined}
@@ -160,10 +163,11 @@ function Sequence({
 							onClick={interactive ? handleActivate : undefined}
 							onKeyDown={interactive ? (e) => activateOnKey(e, handleActivate) : undefined}
 						>
+							{label !== a.actor.label ? <title>{a.actor.label}</title> : null}
 							<rect
-								x={a.x - 64}
+								x={a.x - laidOut.headerWidth / 2}
 								y={4}
-								width={128}
+								width={laidOut.headerWidth}
 								height={headerHeight - 8}
 								rx={4}
 								ry={4}
@@ -181,7 +185,7 @@ function Sequence({
 								fill="hsl(var(--foreground))"
 								style={{ pointerEvents: "none" }}
 							>
-								{a.actor.label}
+								{label}
 							</text>
 						</g>
 					);
@@ -194,6 +198,10 @@ function Sequence({
 					const handleActivate = () => onMessageClick?.(m.message);
 					const stroke = "hsl(var(--foreground))";
 					const dashed = m.message.type === "return" ? "4 3" : undefined;
+					// The last actor has no room on its right, so its loop goes left.
+					const isLast = laidOut.actors.length > 1 && m.from.depth === laidOut.actors.length - 1;
+					const side = isLast ? -1 : 1;
+					const loopX = m.from.x + SELF_CALL_OUT * side;
 					const strokeWidth = m.message.type === "async" ? 1 : 1.25;
 					return (
 						<g
@@ -201,7 +209,7 @@ function Sequence({
 							data-hex-sequence-message
 							data-depth={m.depth}
 							data-type={m.message.type ?? "sync"}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={
@@ -216,7 +224,7 @@ function Sequence({
 							{m.isSelfCall ? (
 								// Loopback: out + down + back. Drop scales with messageGap.
 								<path
-									d={`M${m.from.x},${m.y} L${m.from.x + SELF_CALL_OUT},${m.y} L${m.from.x + SELF_CALL_OUT},${m.y + SELF_CALL_DROP} L${m.from.x + 4},${m.y + SELF_CALL_DROP}`}
+									d={`M${m.from.x},${m.y} L${loopX},${m.y} L${loopX},${m.y + SELF_CALL_DROP} L${m.from.x + 4 * side},${m.y + SELF_CALL_DROP}`}
 									fill="none"
 									stroke={stroke}
 									strokeWidth={strokeWidth}
@@ -237,13 +245,12 @@ function Sequence({
 							)}
 							{m.message.label ? (
 								<text
-									// Self-calls anchor the label right of the loopback's apex
-									// (start-anchored, just past the outbound segment) so it
+									// Self-calls anchor the label past the loopback's apex so it
 									// doesn't sit above the actor's own lifeline. Non-self
 									// messages center the label between the two actors.
-									x={m.isSelfCall ? m.from.x + SELF_CALL_OUT + 4 : (m.from.x + m.to.x) / 2}
+									x={m.isSelfCall ? loopX + 4 * side : (m.from.x + m.to.x) / 2}
 									y={m.y - 4}
-									textAnchor={m.isSelfCall ? "start" : "middle"}
+									textAnchor={!m.isSelfCall ? "middle" : isLast ? "end" : "start"}
 									fontSize={11}
 									fill="hsl(var(--foreground))"
 									style={{
@@ -275,35 +282,40 @@ function layout(
 	actors: ActorPos[];
 	messages: LaidOutMessage[];
 	totalHeight: number;
+	headerWidth: number;
 } {
 	if (actors.length === 0) {
-		return { actors: [], messages: [], totalHeight: headerHeight + 16 };
+		return { actors: [], messages: [], totalHeight: headerHeight + 16, headerWidth: 0 };
 	}
 
-	const usableWidth = width - HEADER_PADDING * 2;
-	const colStep = actors.length > 1 ? usableWidth / (actors.length - 1) : 0;
+	// Shrink the headers when there are many actors, then inset the outer columns
+	// by half a header so the first and last box stay inside the svg.
+	const headerWidth = Math.max(24, Math.min(MAX_HEADER_WIDTH, (width - 24) / actors.length - 8));
+	const inset = HEADER_PADDING + headerWidth / 2;
+	const colStep = actors.length > 1 ? (width - inset * 2) / (actors.length - 1) : 0;
 	const actorPositions: ActorPos[] = actors.map((a, i) => ({
 		actor: a,
-		x: HEADER_PADDING + colStep * i,
+		x: actors.length === 1 ? width / 2 : inset + colStep * i,
 		depth: i,
 	}));
 	const byId = new Map(actorPositions.map((a) => [a.actor.id, a]));
 
-	const laidOutMessages: LaidOutMessage[] = messages
-		.map((message, i) => {
-			const from = byId.get(message.from);
-			const to = byId.get(message.to);
-			if (!from || !to) return null;
-			return {
-				message,
-				from,
-				to,
-				y: headerHeight + MESSAGE_TOP_PADDING + i * messageGap,
-				depth: i,
-				isSelfCall: message.from === message.to,
-			};
-		})
-		.filter((m): m is LaidOutMessage => m !== null);
+	const laidOutMessages: LaidOutMessage[] = [];
+	for (const message of messages) {
+		const from = byId.get(message.from);
+		const to = byId.get(message.to);
+		if (!from || !to) continue;
+		// Counted after skipping, so a skipped message leaves no gap.
+		const depth = laidOutMessages.length;
+		laidOutMessages.push({
+			message,
+			from,
+			to,
+			y: headerHeight + MESSAGE_TOP_PADDING + depth * messageGap,
+			depth,
+			isSelfCall: message.from === message.to,
+		});
+	}
 
 	const totalHeight =
 		headerHeight +
@@ -311,7 +323,7 @@ function layout(
 		Math.max(0, laidOutMessages.length - 1) * messageGap +
 		32;
 
-	return { actors: actorPositions, messages: laidOutMessages, totalHeight };
+	return { actors: actorPositions, messages: laidOutMessages, totalHeight, headerWidth };
 }
 
 function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
@@ -319,6 +331,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { Sequence };

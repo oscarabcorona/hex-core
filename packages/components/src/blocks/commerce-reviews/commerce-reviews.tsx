@@ -32,7 +32,7 @@ function toStars(rating: number): number {
 	return Math.max(0, Math.min(5, Math.round(rating)));
 }
 
-/** Five-star row. The accessible label comes from the parent; stars are decorative. */
+/** Five-star row. Decorative: the parent gives the rating as text. */
 function Stars({ rating }: { rating: number }) {
 	const filled = toStars(rating);
 	return (
@@ -72,7 +72,7 @@ export function CommerceReviews({
 							<Stars rating={averageRating} />
 							<span className="text-sm text-muted-foreground">
 								{averageRating.toFixed(1)} out of 5
-								{totalCount !== undefined ? ` · ${totalCount} reviews` : null}
+								{totalCount !== undefined ? ` · ${totalCount} ${totalCount === 1 ? "review" : "reviews"}` : null}
 							</span>
 						</div>
 					) : null}
@@ -83,6 +83,7 @@ export function CommerceReviews({
 						<li key={index} className="flex flex-col gap-2 py-8 first:pt-0">
 							<div className="flex items-center justify-between gap-3">
 								<Stars rating={review.rating} />
+								<span className="sr-only">{toStars(review.rating)} out of 5 stars</span>
 								{review.date ? (
 									<span className="text-sm text-muted-foreground">{review.date}</span>
 								) : null}

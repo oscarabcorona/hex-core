@@ -29,7 +29,7 @@ export interface TableOfContentsProps extends React.HTMLAttributes<HTMLElement> 
 	label?: string;
 	/** Called with the id of the section that becomes current. */
 	onActiveChange?: (id: string) => void;
-	/** Ref to the `nav` element. */
+	/** Ref to the `nav` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 }
 
@@ -50,8 +50,12 @@ function buildTree(items: TableOfContentsItem[]): TocNode[] {
 	const path: TocNode[] = [];
 	for (const item of items) {
 		const node: TocNode = { ...item, children: [] };
-		while (path.length > 0 && path[path.length - 1].level >= item.level) path.pop();
-		(path.length > 0 ? path[path.length - 1].children : roots).push(node);
+		let parent = path.at(-1);
+		while (parent && parent.level >= item.level) {
+			path.pop();
+			parent = path.at(-1);
+		}
+		(parent?.children ?? roots).push(node);
 		path.push(node);
 	}
 	return roots;
@@ -103,9 +107,10 @@ function collectHeadings(root: HTMLElement, selector: string): TableOfContentsIt
 function sameItems(a: TableOfContentsItem[], b: TableOfContentsItem[]) {
 	return (
 		a.length === b.length &&
-		a.every(
-			(item, i) => item.id === b[i].id && item.title === b[i].title && item.level === b[i].level,
-		)
+		a.every((item, i) => {
+			const other = b[i];
+			return item.id === other?.id && item.title === other.title && item.level === other.level;
+		})
 	);
 }
 
@@ -233,7 +238,7 @@ function TocList({
 						className={cn(
 							"-ms-px flex min-h-7 items-center rounded-sm border-s-2 border-transparent px-[var(--space-3,0.75rem)] py-1 text-muted-foreground",
 							"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:text-foreground",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 							"aria-[current]:border-primary aria-[current]:font-medium aria-[current]:text-foreground",
 						)}
 					>

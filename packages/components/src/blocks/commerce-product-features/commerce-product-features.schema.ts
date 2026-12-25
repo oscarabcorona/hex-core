@@ -24,6 +24,7 @@ export const commerceProductFeaturesSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "alternating",
 			description: "'alternating' (one per row, image alternating sides) or 'grid' (3-col icon-grid).",
+			enumValues: ["alternating", "grid"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -86,7 +87,7 @@ export const commerceProductFeaturesSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["commerce-product-detail", "commerce-reviews", "marketing-feature-grid"],
 		accessibilityNotes:
 			"Section title is <h2>; per-feature titles render as <h3>. The alternating order flip is purely visual — source order stays top-to-bottom, so screen readers reach features in declared order regardless of which side the image is on.",
-		tokenBudget: 1084,
+		tokenBudget: 1101,
 	},
 	tags: ["block", "commerce", "product-features", "pdp", "storefront"],
 };

@@ -3,9 +3,9 @@
  * with role="tab" and aria-controls pointing at role="tabpanel" elements.
  *
  * Click or arrow keys select a tab (automatic activation): Left and Right
- * move between tabs, Home and End jump to the first and last, and only the
- * selected tab is in the tab order. The selected panel is shown and the
- * others get the hidden attribute.
+ * move between tabs in visual order, Home and End jump to the first and last,
+ * and only the selected tab is in the tab order. The selected panel is shown
+ * and the others get the hidden attribute.
  *
  * Load it once per page with <script type="module" src="components/hex/tabs.js">.
  * Call init(root) again after inserting new markup; it skips what it has
@@ -54,11 +54,15 @@ export function init(root = document) {
 			if (tab && tabs.includes(tab) && !tab.hasAttribute("disabled")) select(tabs, tab, false);
 		});
 		list.addEventListener("keydown", (event) => {
+			// Alt+Left is Back in most browsers; leave every shortcut alone.
+			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 			const usable = enabled();
 			const current = usable.indexOf(document.activeElement);
 			if (current === -1) return;
 			const vertical = list.getAttribute("aria-orientation") === "vertical";
-			const next = { [vertical ? "ArrowDown" : "ArrowRight"]: current + 1, [vertical ? "ArrowUp" : "ArrowLeft"]: current - 1, Home: 0, End: usable.length - 1 }[event.key];
+			const rtl = globalThis.getComputedStyle(list).direction === "rtl";
+			const [forward, back] = vertical ? ["ArrowDown", "ArrowUp"] : rtl ? ["ArrowLeft", "ArrowRight"] : ["ArrowRight", "ArrowLeft"];
+			const next = { [forward]: current + 1, [back]: current - 1, Home: 0, End: usable.length - 1 }[event.key];
 			if (next === undefined) return;
 			event.preventDefault();
 			select(tabs, usable[(next + usable.length) % usable.length], true);

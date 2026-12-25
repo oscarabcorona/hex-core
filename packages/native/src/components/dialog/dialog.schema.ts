@@ -10,7 +10,7 @@ export const nativeDialogSchema = deriveNativeSchema(dialogSchema, {
 			name: "portalHost",
 			type: "string",
 			required: false,
-			description: "Name of the PortalHost to render into. Only needed when the app mounts more than one.",
+			description: "DialogContent only. Name of the PortalHost to render into. Only needed when the app mounts more than one.",
 		},
 	],
 	dependencies: {

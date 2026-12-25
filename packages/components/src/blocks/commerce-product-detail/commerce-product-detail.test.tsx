@@ -22,4 +22,9 @@ describe("CommerceProductDetail", () => {
 		expect(screen.getByText("Size selector")).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
 	});
+
+	it("renders the name at the level titleAs asks for", () => {
+		render(<CommerceProductDetail name="Canvas Tote" titleAs="h2" price="$48" media={null} />);
+		expect(screen.getByRole("heading", { level: 2, name: "Canvas Tote" })).toBeInTheDocument();
+	});
 });

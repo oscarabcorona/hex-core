@@ -57,7 +57,7 @@ const HEADING_SIZE: Readonly<Record<HeadingLevel, HeadingSize>> = {
 
 /** Props for {@link Heading}. */
 export interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
-	/** Forwarded ref onto the heading element. */
+	/** Forwarded ref onto the heading element. Needs React 19. */
 	ref?: React.Ref<HTMLHeadingElement>;
 	/** Outline level: picks the `h1` to `h6` element. Defaults to 2. */
 	level?: HeadingLevel;
@@ -89,7 +89,7 @@ export function Heading({ level = 2, size, className, ref, ...props }: HeadingPr
 export interface TextProps
 	extends React.HTMLAttributes<HTMLElement>,
 		VariantProps<typeof textVariants> {
-	/** Forwarded ref onto the rendered element. */
+	/** Forwarded ref onto the rendered element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Element to render. Use `span` inside other text. Defaults to `p`. */
 	as?: "p" | "span" | "div" | "strong" | "em" | "small";
@@ -178,7 +178,7 @@ const proseVariants = cva(
 export interface ProseProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof proseVariants> {
-	/** Forwarded ref onto the wrapper. */
+	/** Forwarded ref onto the wrapper. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 

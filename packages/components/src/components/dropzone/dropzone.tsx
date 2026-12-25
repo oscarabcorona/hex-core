@@ -47,21 +47,21 @@ function filterFiles(
 	const acceptList = accept
 		? accept
 				.split(",")
-				.map((s) => s.trim())
+				.map((s) => s.trim().toLowerCase())
 				.filter(Boolean)
 		: undefined;
 
 	const matchAccept = (file: File): boolean => {
 		if (!acceptList) return true;
+		const type = file.type.toLowerCase();
 		return acceptList.some((entry) => {
-			if (entry.startsWith(".")) {
-				return file.name.toLowerCase().endsWith(entry.toLowerCase());
-			}
+			if (entry === "*" || entry === "*/*") return true;
+			if (entry.startsWith(".")) return file.name.toLowerCase().endsWith(entry);
 			if (entry.endsWith("/*")) {
 				const prefix = entry.slice(0, -1); // "image/"
-				return file.type.startsWith(prefix);
+				return type.startsWith(prefix);
 			}
-			return file.type === entry;
+			return type === entry;
 		});
 	};
 
@@ -99,6 +99,11 @@ function Dropzone({
 	children,
 	className,
 	"aria-label": ariaLabel,
+	onClick,
+	onKeyDown,
+	onDragEnter,
+	onDragOver,
+	onDragLeave,
 	...rest
 }: DropzoneProps) {
 	const inputRef = React.useRef<HTMLInputElement>(null);
@@ -149,24 +154,39 @@ function Dropzone({
 		};
 	}, []);
 
+	const openedRef = React.useRef(false);
 	const openFileDialog = React.useCallback(() => {
 		if (disabled) return;
+		openedRef.current = true;
+		// Runs once the current event is done.
+		queueMicrotask(() => {
+			openedRef.current = false;
+		});
 		inputRef.current?.click();
 	}, [disabled]);
 
+	const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+		onClick?.(e);
+		// A button inside may have opened the dialog with this same click.
+		if (e.defaultPrevented || openedRef.current) return;
+		openFileDialog();
+	};
 	const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
-		if (disabled) return;
+		onDragEnter?.(e);
+		if (disabled || e.defaultPrevented) return;
 		e.preventDefault();
 		dragCounter.current += 1;
 		if (e.dataTransfer.types.includes("Files")) setIsDragOver(true);
 	};
 	const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-		if (disabled) return;
+		onDragOver?.(e);
+		if (disabled || e.defaultPrevented) return;
 		e.preventDefault();
 		e.dataTransfer.dropEffect = "copy";
 	};
 	const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-		if (disabled) return;
+		onDragLeave?.(e);
+		if (disabled || e.defaultPrevented) return;
 		e.preventDefault();
 		dragCounter.current = Math.max(0, dragCounter.current - 1);
 		if (dragCounter.current === 0) setIsDragOver(false);
@@ -179,7 +199,10 @@ function Dropzone({
 		emit(e.dataTransfer.files);
 	};
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-		if (disabled) return;
+		onKeyDown?.(e);
+		if (disabled || e.defaultPrevented) return;
+		// Keys pressed in a control inside the area belong to that control.
+		if (e.target !== e.currentTarget) return;
 		if (e.key === "Enter" || e.key === " ") {
 			e.preventDefault();
 			openFileDialog();
@@ -200,7 +223,7 @@ function Dropzone({
 				aria-label={ariaLabel}
 				aria-disabled={disabled || undefined}
 				data-drag-over={isDragOver || undefined}
-				onClick={openFileDialog}
+				onClick={handleClick}
 				onKeyDown={handleKeyDown}
 				onDragEnter={handleDragEnter}
 				onDragOver={handleDragOver}
@@ -209,7 +232,7 @@ function Dropzone({
 				className={cn(
 					"flex w-full cursor-pointer select-none flex-col items-center justify-center gap-[var(--space-2,0.5rem)] rounded-md border-2 border-dashed border-input bg-background px-[var(--space-6,1.5rem)] py-[var(--space-8,2rem)] text-center text-sm transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:bg-accent hover:text-accent-foreground",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					isDragOver && "border-primary bg-accent text-accent-foreground",
 					disabled && "pointer-events-none opacity-50",
 					className,

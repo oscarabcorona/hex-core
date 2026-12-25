@@ -29,7 +29,7 @@ const attachmentVariants = cva(
 		variants: {
 			variant: {
 				file: "px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] max-w-xs",
-				image: "p-0 overflow-hidden",
+				image: "p-0",
 			},
 		},
 		defaultVariants: { variant: "file" },
@@ -39,7 +39,7 @@ const attachmentVariants = cva(
 export interface AttachmentProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "onProgress">,
 		VariantProps<typeof attachmentVariants> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Native `File` OR a metadata object. */
 	file: File | AttachmentFile;
@@ -147,7 +147,7 @@ function Attachment({
 				<img
 					src={preview}
 					alt={file.name}
-					className="block h-20 w-20 object-cover"
+					className="block h-20 w-20 rounded-[inherit] object-cover"
 				/>
 			) : (
 				<>
@@ -169,7 +169,7 @@ function Attachment({
 					className="absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-md bg-muted"
 				>
 					<div
-						className="h-full bg-primary transition-[width] duration-[var(--duration-normal,200ms)] ease-out"
+						className="h-full bg-primary transition-[width] duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none"
 						style={{ width: `${progressPercent}%` }}
 					/>
 				</div>
@@ -181,10 +181,10 @@ function Attachment({
 					onClick={onRemove}
 					aria-label={`Remove ${file.name}`}
 					className={cn(
-						"absolute -right-2 -top-2 inline-flex h-5 w-5 items-center justify-center rounded-full",
+						"absolute -right-2 -top-2 inline-flex h-5 w-5 items-center justify-center rounded-full after:absolute after:-inset-1",
 						"bg-card border border-border text-foreground shadow-sm",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-						"hover:bg-accent hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"hover:bg-accent hover:scale-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"active:scale-[0.98]",
 					)}
 				>

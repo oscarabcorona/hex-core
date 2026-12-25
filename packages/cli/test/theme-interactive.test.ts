@@ -337,3 +337,20 @@ describe("themeInitInteractive — sub-AA contrast handling (M3)", () => {
 		expect(fs.existsSync(path.join(tmpDir, "themes/sub-aa.css"))).toBe(true);
 	});
 });
+
+describe("themeInitInteractive — a file created during the prompts", () => {
+	it("is left as it is", async () => {
+		await seedHappyPath();
+		const { input } = await import("@inquirer/prompts");
+		vi.mocked(input).mockImplementationOnce(async () => {
+			fs.writeFileSync("t.css", "MINE");
+			const queues = await getQueues();
+			return queues.input.shift() ?? "";
+		});
+		const { themeInitInteractive } = await import("../src/commands/theme-interactive.js");
+		await expect(themeInitInteractive({ out: "t.css", format: "css", overwrite: false })).rejects.toThrow(
+			/process\.exit\(1\)/,
+		);
+		expect(fs.readFileSync("t.css", "utf8")).toBe("MINE");
+	});
+});

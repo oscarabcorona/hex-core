@@ -46,7 +46,7 @@ const DEFAULT_LABELS: TransferListLabels = {
 /** Props for {@link TransferList}. */
 export interface TransferListProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "children"> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Every item, on either side. */
 	items: TransferListItem[];
@@ -136,6 +136,10 @@ function TransferPanel({
 					value={query}
 					disabled={disabled}
 					onChange={(event) => onQueryChange(event.target.value)}
+					onKeyDown={(event) => {
+						// Searching must not submit the form around the lists.
+						if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+					}}
 				/>
 			) : null}
 			{visible.length === 0 ? (
@@ -248,7 +252,7 @@ export function TransferList({
 	const [checkedTarget, setCheckedTarget] = React.useState<string[]>([]);
 	const [sourceQuery, setSourceQuery] = React.useState("");
 	const [targetQuery, setTargetQuery] = React.useState("");
-	const [announcement, setAnnouncement] = React.useState("");
+	const [announcement, setAnnouncement] = React.useState({ text: "", count: 0 });
 	const statusRef = React.useRef<HTMLSpanElement>(null);
 	const value = valueProp ?? innerValue;
 
@@ -259,7 +263,7 @@ export function TransferList({
 		setCheckedTarget([]);
 		setSourceQuery("");
 		setTargetQuery("");
-		setAnnouncement("");
+		setAnnouncement({ text: "", count: 0 });
 	});
 
 	const source = items.filter((item) => !value.includes(item.value));
@@ -279,7 +283,7 @@ export function TransferList({
 
 	const commit = (next: string[], count: number, list: string) => {
 		setInnerValue(next);
-		setAnnouncement(labels.moved(count, list));
+		setAnnouncement((last) => ({ text: labels.moved(count, list), count: last.count + 1 }));
 		onValueChange?.(next);
 	};
 	const add = (moving: string[]) => {
@@ -360,11 +364,18 @@ export function TransferList({
 				labels={labels}
 			/>
 			<span ref={statusRef} aria-live="polite" className="sr-only">
-				{announcement}
+				{/* A new element each time, so that the same text is read out again. */}
+				<span key={announcement.count}>{announcement.text}</span>
 			</span>
 			{name
-				? value.map((entry) => (
-						<input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />
+				? target.map((item) => (
+						<input
+							key={item.value}
+							type="hidden"
+							name={name}
+							value={item.value}
+							disabled={disabled}
+						/>
 					))
 				: null}
 		</div>

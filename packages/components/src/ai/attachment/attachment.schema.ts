@@ -34,6 +34,12 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 			enumValues: ["file", "image"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -65,7 +71,7 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 		{
 			title: "Image preview in composer",
 			description: "Image attachment with remove affordance",
-			code: 'function ComposerWithImage() {\n  const [file, setFile] = React.useState<File | null>(null);\n  const preview = file ? URL.createObjectURL(file) : null;\n  return (\n    <Composer>\n      {file && preview ? (\n        <Attachment\n          file={{ name: file.name, size: file.size, type: file.type, preview }}\n          onRemove={() => setFile(null)}\n        />\n      ) : null}\n      {/* …textarea + send button… */}\n    </Composer>\n  );\n}',
+			code: 'function ComposerWithImage({ onSend }: { onSend: (text: string, file: File | null) => void }) {\n  const [text, setText] = React.useState("");\n  const [image, setImage] = React.useState<{ file: File; preview: string } | null>(null);\n  const clear = () => {\n    if (image) URL.revokeObjectURL(image.preview);\n    setImage(null);\n  };\n  return (\n    <Composer\n      value={text}\n      onValueChange={setText}\n      onSubmit={(value) => {\n        onSend(value, image?.file ?? null);\n        setText("");\n        clear();\n      }}\n    >\n      {image ? (\n        <Attachment\n          file={{ name: image.file.name, size: image.file.size, type: image.file.type, preview: image.preview }}\n          onRemove={clear}\n        />\n      ) : (\n        <input\n          type="file"\n          accept="image/*"\n          aria-label="Attach image"\n          onChange={(e) => {\n            const file = e.target.files?.[0];\n            if (file) setImage({ file, preview: URL.createObjectURL(file) });\n          }}\n        />\n      )}\n      <Button type="submit">Send</Button>\n    </Composer>\n  );\n}',
 			composition: ["composer", "ai", "image", "removable"],
 		},
 		{
@@ -111,7 +117,7 @@ export const attachmentSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["composer", "dropzone", "message", "message-list"],
 		accessibilityNotes:
 			"Image variant uses <img alt> from the file name. Remove button gets aria-label='Remove ${name}'. Progress overlay is role='progressbar' with aria-valuemin=0 / aria-valuemax=100 / aria-valuenow=Math.round(progress * 100) and a generic 'Uploading ${name}' aria-label — AT announces 'NN percent.'",
-		tokenBudget: 1428,
+		tokenBudget: 1656,
 	},
 	tags: ["attachment", "ai", "composer", "file", "image", "upload", "multimodal"],
 };

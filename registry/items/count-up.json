@@ -51,7 +51,7 @@
       "name": "format",
       "type": "function",
       "required": false,
-      "description": "Custom formatter (value: number) => string."
+      "description": "Formatter (value: number) => string. Default: en-US grouping."
     },
     {
       "name": "decimals",
@@ -117,7 +117,7 @@
       "reveal-on-scroll"
     ],
     "accessibilityNotes": "Reduced-motion snaps to the final value immediately. Wrap in role='status' aria-live='polite' if the value updates dynamically.",
-    "tokenBudget": 730
+    "tokenBudget": 735
   },
   "tags": [
     "motion",

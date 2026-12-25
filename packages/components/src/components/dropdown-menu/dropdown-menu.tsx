@@ -22,6 +22,14 @@ const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 /** Group for checkable radio items (one selected at a time). */
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
+const PANEL_CLASS = cn(
+	"z-50 min-w-[8rem] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overflow-x-hidden rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-1,0.25rem)] text-popover-foreground shadow-md",
+	"data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:!animate-none",
+	"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+	"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+	"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+);
+
 /** The visible dropdown panel. */
 const DropdownMenuContent = React.forwardRef<
 	React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
@@ -31,19 +39,63 @@ const DropdownMenuContent = React.forwardRef<
 		<DropdownMenuPrimitive.Content
 			ref={ref}
 			sideOffset={sideOffset}
-			className={cn(
-				"z-50 min-w-[8rem] overflow-hidden rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-1,0.25rem)] text-popover-foreground shadow-md",
-				"data-[state=open]:animate-in data-[state=closed]:animate-out",
-				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-				"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-				"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-				className,
-			)}
+			className={cn(PANEL_CLASS, className)}
 			{...props}
 		/>
 	</DropdownMenuPrimitive.Portal>
 ));
 DropdownMenuContent.displayName = "DropdownMenuContent";
+
+/** The item that opens a submenu. Put it in DropdownMenuSub, before DropdownMenuSubContent. */
+const DropdownMenuSubTrigger = React.forwardRef<
+	React.ComponentRef<typeof DropdownMenuPrimitive.SubTrigger>,
+	React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }
+>(({ className, inset, children, ...props }, ref) => (
+	<DropdownMenuPrimitive.SubTrigger
+		ref={ref}
+		className={cn(
+			"relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden",
+			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
+			"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+			"data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+			"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+			inset && "pl-[var(--space-8,2rem)]",
+			className,
+		)}
+		{...props}
+	>
+		{children}
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="ms-auto h-4 w-4 rtl:-scale-x-100"
+			aria-hidden="true"
+		>
+			<path d="m9 18 6-6-6-6" />
+		</svg>
+	</DropdownMenuPrimitive.SubTrigger>
+));
+DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
+
+/** The panel of a submenu. */
+const DropdownMenuSubContent = React.forwardRef<
+	React.ComponentRef<typeof DropdownMenuPrimitive.SubContent>,
+	React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
+>(({ className, ...props }, ref) => (
+	// Portaled, because the parent panel scrolls and would clip it.
+	<DropdownMenuPrimitive.Portal>
+		<DropdownMenuPrimitive.SubContent
+			ref={ref}
+			className={cn(PANEL_CLASS, className)}
+			{...props}
+		/>
+	</DropdownMenuPrimitive.Portal>
+));
+DropdownMenuSubContent.displayName = "DropdownMenuSubContent";
 
 /** A clickable menu item. */
 const DropdownMenuItem = React.forwardRef<
@@ -53,7 +105,7 @@ const DropdownMenuItem = React.forwardRef<
 	<DropdownMenuPrimitive.Item
 		ref={ref}
 		className={cn(
-			"relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none",
+			"relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
 			"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
@@ -73,7 +125,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
 	<DropdownMenuPrimitive.CheckboxItem
 		ref={ref}
 		className={cn(
-			"relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-[var(--space-8,2rem)] pr-[var(--space-2,0.5rem)] text-sm outline-none",
+			"relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-[var(--space-8,2rem)] pr-[var(--space-2,0.5rem)] text-sm focus:outline-hidden",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
 			"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
@@ -112,7 +164,7 @@ const DropdownMenuRadioItem = React.forwardRef<
 	<DropdownMenuPrimitive.RadioItem
 		ref={ref}
 		className={cn(
-			"relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-[var(--space-8,2rem)] pr-[var(--space-2,0.5rem)] text-sm outline-none",
+			"relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-[var(--space-8,2rem)] pr-[var(--space-2,0.5rem)] text-sm focus:outline-hidden",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
 			"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
@@ -184,5 +236,7 @@ export {
 	DropdownMenuGroup,
 	DropdownMenuPortal,
 	DropdownMenuSub,
+	DropdownMenuSubTrigger,
+	DropdownMenuSubContent,
 	DropdownMenuRadioGroup,
 };

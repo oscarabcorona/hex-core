@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MaskInput } from "./mask-input.js";
 
@@ -267,5 +267,42 @@ describe("a paste that does not fit whole", () => {
 		await userEvent.click(input);
 		await userEvent.paste("+1 415 555 9876");
 		expect(input).toHaveValue("+1 (415) 555-9876");
+	});
+
+	it("accepts its own formatted text back as the value", async () => {
+		/**
+		 * Stores the change event's text, as a form library does.
+		 * @returns The test component.
+		 */
+		function Owner() {
+			const [text, setText] = useState("");
+			return (
+				<MaskInput
+					mask="+1 (999) 999-9999"
+					aria-label="Phone"
+					value={text}
+					onChange={(event) => setText(event.currentTarget.value)}
+				/>
+			);
+		}
+		render(<Owner />);
+		const input = screen.getByRole("textbox");
+		await userEvent.type(input, "4155550123");
+		expect(input).toHaveValue("+1 (415) 555-0123");
+	});
+
+	it("keeps a raw value that starts with the same digit as a literal", () => {
+		setup({ mask: "+1 (999) 999-9999", value: "1155550123" });
+		expect(screen.getByRole("textbox")).toHaveValue("+1 (115) 555-0123");
+	});
+
+	it.each(["٤١٥", "۴۱۵", "４１５"])("reads %s as 415", async (digits) => {
+		const { input, onValueChange } = setup();
+		await userEvent.type(input, digits);
+		expect(input).toHaveValue("(415");
+		expect(onValueChange).toHaveBeenLastCalledWith("415", {
+			formattedValue: "(415",
+			complete: false,
+		});
 	});
 });

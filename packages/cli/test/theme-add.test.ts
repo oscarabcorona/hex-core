@@ -86,4 +86,24 @@ describe("themeAdd", () => {
 		expect(content).toContain("export const midnightCustomTheme");
 		expect(content).not.toMatch(/export const midnight-customTheme/);
 	});
+
+	it("does not let a token name from the URL become code", async () => {
+		const url =
+			"https://hex-core.dev/studio?base=default&x%22%3A+%28globalThis.PWN%3D1%2C%7Bvalue%3A%22%22%2Ctype%3A%22color%22%7D%29%2C%22y_light=1+2%25+3%25";
+		await themeAdd({ slug: "inj", from: url, overwrite: false });
+		expect(fs.readFileSync(path.join(tmpDir, "themes/inj.ts"), "utf-8")).not.toContain("PWN");
+		expect(warnSpy.mock.calls.flat().join("\n")).toContain("not a valid token name");
+	});
+
+	it.each(["../../escape", "2fast", "Bad", ""])("refuses the slug %j and writes nothing", async (slug) => {
+		await expect(themeAdd({ slug, from: STUDIO_URL, overwrite: false })).rejects.toThrow(/process\.exit\(1\)/);
+		expect(fs.readdirSync(tmpDir)).toEqual([]);
+	});
+
+	it("prints an import of the name the file exports", async () => {
+		await themeAdd({ slug: "midnight-custom", from: STUDIO_URL, overwrite: false });
+		expect(logSpy.mock.calls.flat().join("\n")).toContain(
+			'import { midnightCustomTheme } from "./themes/midnight-custom"',
+		);
+	});
 });

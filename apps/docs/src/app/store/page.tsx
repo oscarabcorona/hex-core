@@ -16,6 +16,8 @@ import {
 export const metadata: Metadata = {
 	title: { absolute: "Store — Hex Core" },
 	description: "Live showcase of the ecommerce section blocks (storefront-page recipe + the commerce blocks).",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 /** A placeholder product image so the grid reads without bundled assets. */
@@ -67,78 +69,80 @@ export default function StoreShowcasePage() {
 				actions={<Button asChild><a href="#cart">Cart (2)</a></Button>}
 			/>
 
-			<CommerceProductGrid title="New arrivals" products={PRODUCTS} />
+			<main>
+				<CommerceProductGrid title="New arrivals" products={PRODUCTS} />
 
-			<MarketingCta
-				variant="panel"
-				title="Free shipping over $50"
-				description="Plus easy 30-day returns on everything."
-				actions={<Button size="lg" variant="secondary" asChild><a href="#new">Shop new</a></Button>}
-			/>
+				<MarketingCta
+					variant="panel"
+					title="Free shipping over $50"
+					description="Plus easy 30-day returns on everything."
+					actions={<Button size="lg" variant="secondary" asChild><a href="#new">Shop new</a></Button>}
+				/>
 
-			<SectionLabel>Block preview · product detail</SectionLabel>
-			<CommerceProductDetail
-				name="Canvas Tote"
-				price="$48"
-				eyebrow="Bags"
-				description="A roomy everyday tote in heavyweight natural canvas with reinforced handles."
-				media={<div className="aspect-square"><Swatch from="from-amber-200" to="to-amber-400" /></div>}
-				options={
-					<div className="flex flex-col gap-2">
-						<Label>Color</Label>
-						<div className="flex gap-2">
-							<Button variant="outline" size="sm">Natural</Button>
-							<Button variant="outline" size="sm">Black</Button>
-						</div>
-					</div>
-				}
-				actions={<Button size="lg">Add to cart</Button>}
-			/>
-
-			<SectionLabel>Block preview · reviews</SectionLabel>
-			<CommerceReviews averageRating={4.5} totalCount={128} reviews={REVIEWS} />
-
-			<SectionLabel>Block preview · cart</SectionLabel>
-			<CommerceCart
-				items={CART_ITEMS}
-				summary={
-					<>
-						<div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>$104</span></div>
-						<div className="flex justify-between text-sm text-muted-foreground"><span>Shipping</span><span>Free</span></div>
-						<div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-foreground"><span>Total</span><span>$104</span></div>
-					</>
-				}
-				actions={<Button size="lg">Checkout</Button>}
-			/>
-
-			<SectionLabel>Block preview · checkout</SectionLabel>
-			<CommerceCheckout
-				title="Checkout"
-				summary={
-					<>
-						<div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>$104</span></div>
-						<div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-foreground"><span>Total</span><span>$104</span></div>
-					</>
-				}
-			>
-				<form className="flex flex-col gap-6">
-					<fieldset className="flex flex-col gap-4">
-						<legend className="text-base font-semibold text-foreground">Contact</legend>
+				<SectionLabel>Block preview · product detail</SectionLabel>
+				<CommerceProductDetail
+					name="Canvas Tote"
+					price="$48"
+					eyebrow="Bags"
+					description="A roomy everyday tote in heavyweight natural canvas with reinforced handles."
+					media={<div className="aspect-square"><Swatch from="from-amber-200" to="to-amber-400" /></div>}
+					options={
 						<div className="flex flex-col gap-2">
-							<Label htmlFor="email">Email</Label>
-							<Input id="email" type="email" placeholder="you@example.com" />
+							<Label>Color</Label>
+							<div className="flex gap-2">
+								<Button variant="outline" size="sm">Natural</Button>
+								<Button variant="outline" size="sm">Black</Button>
+							</div>
 						</div>
-					</fieldset>
-					<fieldset className="flex flex-col gap-4">
-						<legend className="text-base font-semibold text-foreground">Shipping</legend>
-						<div className="flex flex-col gap-2">
-							<Label htmlFor="address">Address</Label>
-							<Input id="address" placeholder="123 Main St" />
-						</div>
-					</fieldset>
-					<Button type="submit" size="lg" className="self-start">Pay now</Button>
-				</form>
-			</CommerceCheckout>
+					}
+					actions={<Button size="lg">Add to cart</Button>}
+				/>
+
+				<SectionLabel>Block preview · reviews</SectionLabel>
+				<CommerceReviews averageRating={4.5} totalCount={128} reviews={REVIEWS} />
+
+				<SectionLabel>Block preview · cart</SectionLabel>
+				<CommerceCart
+					items={CART_ITEMS}
+					summary={
+						<>
+							<div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>$104</span></div>
+							<div className="flex justify-between text-sm text-muted-foreground"><span>Shipping</span><span>Free</span></div>
+							<div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-foreground"><span>Total</span><span>$104</span></div>
+						</>
+					}
+					actions={<Button size="lg">Checkout</Button>}
+				/>
+
+				<SectionLabel>Block preview · checkout</SectionLabel>
+				<CommerceCheckout
+					title="Checkout"
+					summary={
+						<>
+							<div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>$104</span></div>
+							<div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-foreground"><span>Total</span><span>$104</span></div>
+						</>
+					}
+				>
+					<form className="flex flex-col gap-6">
+						<fieldset className="flex flex-col gap-4">
+							<legend className="text-base font-semibold text-foreground">Contact</legend>
+							<div className="flex flex-col gap-2">
+								<Label htmlFor="email">Email</Label>
+								<Input id="email" type="email" placeholder="you@example.com" />
+							</div>
+						</fieldset>
+						<fieldset className="flex flex-col gap-4">
+							<legend className="text-base font-semibold text-foreground">Shipping</legend>
+							<div className="flex flex-col gap-2">
+								<Label htmlFor="address">Address</Label>
+								<Input id="address" placeholder="123 Main St" />
+							</div>
+						</fieldset>
+						<Button type="submit" size="lg" className="self-start">Pay now</Button>
+					</form>
+				</CommerceCheckout>
+			</main>
 
 			<MarketingFooter
 				brand={<div className="text-lg font-semibold text-foreground">Hex Goods</div>}

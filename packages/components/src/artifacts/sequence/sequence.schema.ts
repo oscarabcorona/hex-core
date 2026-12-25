@@ -97,8 +97,8 @@ export const sequenceSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["flowchart", "time-axis", "gantt", "canvas", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing actor and message counts. Interactive actor headers and message arrows declare role=\"button\", tabIndex, and Enter/Space activation. The aria-label on each message includes its index, source/target labels, and content. For agent outputs, also expose a parallel ordered list of messages with their from/to/label triples.",
-		tokenBudget: 1111,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing actor and message counts. Interactive actor headers and message arrows declare role=\"button\", tabIndex, and Enter/Space activation. The aria-label on each message includes its index, source/target labels, and content. For agent outputs, also expose a parallel ordered list of messages with their from/to/label triples.",
+		tokenBudget: 1122,
 	},
 	tags: ["artifact", "diagram", "sequence", "uml", "time", "messaging"],
 };

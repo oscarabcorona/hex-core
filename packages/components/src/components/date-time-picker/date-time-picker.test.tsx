@@ -4,6 +4,20 @@ import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DateTimePicker } from "./date-time-picker.js";
 
+// React 18 drops a ref handed to a function component, and the popover then has
+// nothing to sit next to. So the trigger's child has to be a DOM element.
+const triggerChildren = vi.hoisted((): unknown[] => []);
+vi.mock("../popover/popover.js", async (importOriginal) => {
+	const original = await importOriginal<typeof import("../popover/popover.js")>();
+	return {
+		...original,
+		PopoverTrigger: (props: React.ComponentProps<typeof original.PopoverTrigger>) => {
+			triggerChildren.push(React.isValidElement(props.children) ? props.children.type : null);
+			return <original.PopoverTrigger {...props} />;
+		},
+	};
+});
+
 const START = new Date(2026, 11, 24, 14, 5);
 const open = async () => userEvent.click(screen.getByRole("button"));
 const button = (name: string) => screen.getByRole("button", { name });
@@ -297,5 +311,102 @@ describe("DateTimePicker popup name", () => {
 		);
 		await userEvent.click(screen.getByLabelText("Time off"));
 		expect(screen.getByRole("dialog", { name: "Time off" })).toBeInTheDocument();
+	});
+});
+
+describe("DateTimePicker on React 18", () => {
+	it("hands the popover a DOM element as its trigger", () => {
+		triggerChildren.length = 0;
+		render(<DateTimePicker />);
+		expect(triggerChildren.length).toBeGreaterThan(0);
+		expect(new Set(triggerChildren)).toEqual(new Set(["button"]));
+	});
+});
+
+describe("DateTimePicker limits on a 12-hour clock", () => {
+	const nine = new Date(2026, 11, 24, 9);
+	const five = new Date(2026, 11, 24, 17);
+
+	it("takes the half of the day that the limits allow", async () => {
+		const onValueChange = vi.fn();
+		render(
+			<DateTimePicker defaultValue={nine} min={nine} max={five} hourCycle="h12" onValueChange={onValueChange} />,
+		);
+		await open();
+		await userEvent.click(segment("hour"));
+		await userEvent.keyboard("1{Tab}");
+		expect(onValueChange).toHaveBeenLastCalledWith(new Date(2026, 11, 24, 13));
+		await userEvent.click(segment("hour"));
+		await userEvent.keyboard("7{Tab}");
+		expect(onValueChange).toHaveBeenLastCalledWith(five);
+	});
+
+	/**
+	 * Press keys in the hour segment.
+	 * @returns The time that comes out, as HH:MM
+	 */
+	const pressInHour = async (from: [number, number], keys: string, limits: { min?: Date; max?: Date }) => {
+		const onValueChange = vi.fn<(value: Date | null) => void>();
+		render(
+			<DateTimePicker
+				defaultValue={new Date(2026, 11, 24, ...from)}
+				hourCycle="h12"
+				onValueChange={onValueChange}
+				{...limits}
+			/>,
+		);
+		await open();
+		await userEvent.click(segment("hour"));
+		await userEvent.keyboard(keys);
+		const result = onValueChange.mock.lastCall?.[0];
+		expect(result?.getDate()).toBe(24);
+		return result?.toTimeString().slice(0, 5);
+	};
+
+	it.each<[string, [number, number], string, { min?: Date; max?: Date }, string]>([
+		["down past a lone min", [9, 30], "{ArrowDown}", { min: nine }, "09:00"],
+		["a page down past a lone min", [10, 30], "{PageDown}", { min: nine }, "09:00"],
+		["up past a lone max", [16, 30], "{ArrowUp}", { max: five }, "17:00"],
+		["up over noon", [11, 0], "{ArrowUp}", { min: nine }, "12:00"],
+		["down over noon", [12, 0], "{ArrowDown}", { max: five }, "11:00"],
+	])("steps %s", async (_name, from, keys, limits, expected) => {
+		expect(await pressInHour(from, keys, limits)).toBe(expected);
+	});
+
+	it("keeps a typed hour when only one limit rules out this half of the day", async () => {
+		expect(await pressInHour([9, 30], "1{Tab}", { min: nine })).toBe("13:30");
+	});
+});
+
+describe("DateTimePicker on clock-change days", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["h23", "2026-03-08T07:30:00Z", "2026-03-08T06:30:00Z"],
+		["h12", "2026-03-08T07:30:00Z", "2026-03-08T06:30:00Z"],
+	] as const)("steps down over the skipped hour, %s", async (hourCycle, from, to) => {
+		vi.stubEnv("TZ", "America/New_York");
+		const onValueChange = vi.fn();
+		render(
+			<DateTimePicker defaultValue={new Date(from)} hourCycle={hourCycle} onValueChange={onValueChange} />,
+		);
+		await open();
+		await userEvent.click(segment("hour"));
+		await userEvent.keyboard("{ArrowDown}");
+		expect(onValueChange).toHaveBeenLastCalledWith(new Date(to));
+	});
+
+	it("stays in the repeated hour when only the minutes change", async () => {
+		vi.stubEnv("TZ", "America/New_York");
+		const onValueChange = vi.fn();
+		render(
+			<DateTimePicker defaultValue={new Date("2026-11-01T06:30:00Z")} hourCycle="h23" onValueChange={onValueChange} />,
+		);
+		await open();
+		await userEvent.click(segment("minute"));
+		await userEvent.keyboard("{ArrowUp}");
+		expect(onValueChange).toHaveBeenLastCalledWith(new Date("2026-11-01T06:31:00Z"));
 	});
 });

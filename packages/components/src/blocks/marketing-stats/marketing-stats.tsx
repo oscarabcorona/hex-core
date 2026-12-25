@@ -79,7 +79,7 @@ export function MarketingStats({
 								{stat.value}
 							</dd>
 							{stat.description ? (
-								<p className="text-sm text-muted-foreground">{stat.description}</p>
+								<dd className="text-sm text-muted-foreground">{stat.description}</dd>
 							) : null}
 						</div>
 					))}

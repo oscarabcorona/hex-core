@@ -90,4 +90,19 @@ describe("Task — collapsible", () => {
 		await user.click(trigger);
 		expect(trigger).toHaveAttribute("aria-expanded", "true");
 	});
+
+	it("draws the focus ring inside the card, which clips anything outside it", () => {
+		render(<Task steps={STEPS_RUNNING} />);
+		expect(screen.getByRole("button")).toHaveClass("focus-visible:ring-inset");
+	});
+
+	it("rounds a duration under a second", () => {
+		render(<Task steps={[{ id: "a", label: "Read", state: "result" }]} durationMs={812.3000000119209} />);
+		expect(screen.getByText("Done in 812ms")).toBeInTheDocument();
+	});
+
+	it("wraps long unbroken text, which the card would cut off", () => {
+		const { container } = render(<Task steps={STEPS_RUNNING} />);
+		expect(container.firstChild).toHaveClass("break-words");
+	});
 });

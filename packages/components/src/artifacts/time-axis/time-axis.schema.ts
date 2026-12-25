@@ -12,7 +12,7 @@ export const timeAxisSchema: ComponentSchemaDefinition = {
 			name: "events",
 			type: "object",
 			required: true,
-			description: "Array of { id, label, date, category? }. `date` accepts Date / ISO string / epoch ms.",
+			description: "Array of { id, label, date, category? }. `date` accepts Date / ISO string / epoch ms. Each `category` gets its own rows. Events outside an explicit `start` / `end` are not drawn.",
 		},
 		{
 			name: "start",
@@ -97,8 +97,8 @@ export const timeAxisSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["gantt", "sequence", "timeline"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing event count and axis range. Interactive event markers declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel chronologically-ordered list of label/date pairs.",
-		tokenBudget: 1051,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing event count and axis range. Interactive event markers declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel chronologically-ordered list of label/date pairs.",
+		tokenBudget: 1086,
 	},
 	tags: ["artifact", "diagram", "time-axis", "time", "events", "chronological"],
 };

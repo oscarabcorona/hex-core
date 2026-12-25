@@ -140,5 +140,5 @@ export {
 	type PocRoute,
 } from "./builders/poc.js";
 
-export { type AliasConfig, DEFAULT_ALIASES, rewriteRegistryImports } from "./lib/rewrite-imports.js";
+export { type AliasConfig, DEFAULT_ALIASES, renderRegistrySource, rewriteRegistryImports } from "./lib/rewrite-imports.js";
 export { slugify, titleFromSlug } from "./lib/slug.js";

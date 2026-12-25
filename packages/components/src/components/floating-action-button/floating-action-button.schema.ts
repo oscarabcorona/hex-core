@@ -94,7 +94,7 @@ export const floatingActionButtonSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the button or menu item.",
+			description: "Ref to the button or menu item. Needs React 19.",
 		},
 	],
 	variants: [

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
+import { useMobileMenu } from "../_shared/mobile-menu.js";
 
 /** A primary category in {@link CommerceStoreNav}. */
 export interface CommerceStoreCategory {
@@ -51,7 +52,7 @@ export function CommerceStoreNav({
 	actions,
 	className,
 }: CommerceStoreNavProps) {
-	const [open, setOpen] = React.useState(false);
+	const { open, buttonProps, panelProps } = useMobileMenu();
 	return (
 		<header className={cn("border-b border-border bg-background", className)}>
 			<nav className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 lg:px-8">
@@ -77,18 +78,15 @@ export function CommerceStoreNav({
 
 				<button
 					type="button"
-					className="inline-flex items-center justify-center rounded-md p-2 text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:hidden"
-					aria-expanded={open}
-					aria-controls="commerce-store-nav-mobile"
-					aria-label={open ? "Close menu" : "Open menu"}
-					onClick={() => setOpen((value) => !value)}
+					className="inline-flex items-center justify-center rounded-md p-2 text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:hidden"
+					{...buttonProps}
 				>
 					<MenuGlyph open={open} />
 				</button>
 			</nav>
 
 			{open ? (
-				<div id="commerce-store-nav-mobile" className="border-t border-border md:hidden">
+				<div {...panelProps} className="border-t border-border md:hidden">
 					<div className="space-y-1 px-6 py-4">
 						{search ? <div className="pb-4">{search}</div> : null}
 						{categories.map((category, index) => (

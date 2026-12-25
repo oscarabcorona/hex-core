@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { detectPackageManager, filterMissingDeps, findOutOfRangeDeps, installArgv } from "../src/lib/package-manager.js";
+import { detectPackageManager, filterMissingDeps, findOutOfRangeDeps, installArgv, installCommand } from "../src/lib/package-manager.js";
 
 let tmpDir: string;
 
@@ -163,5 +163,46 @@ describe("findOutOfRangeDeps", () => {
 	it("ignores packages the project doesn't have, and specs without a range", () => {
 		declare("clsx", "^1.0.0");
 		expect(findOutOfRangeDeps(tmpDir, ["clsx", "@base-ui/react@~1.10.0"])).toEqual([]);
+	});
+});
+
+describe("detectPackageManager in a monorepo", () => {
+	const nested = () => {
+		const dir = path.join(tmpDir, "apps/web");
+		fs.mkdirSync(dir, { recursive: true });
+		return dir;
+	};
+
+	it("finds the workspace lockfile above the package", () => {
+		fs.writeFileSync(path.join(tmpDir, "pnpm-lock.yaml"), "");
+		fs.writeFileSync(path.join(tmpDir, "pnpm-workspace.yaml"), "");
+		expect(detectPackageManager(nested())).toBe("pnpm");
+	});
+
+	it("finds a lockfile at the repository root", () => {
+		fs.writeFileSync(path.join(tmpDir, "yarn.lock"), "");
+		fs.mkdirSync(path.join(tmpDir, ".git"));
+		expect(detectPackageManager(nested())).toBe("yarn");
+	});
+
+	it("does not look above the repository", () => {
+		fs.writeFileSync(path.join(tmpDir, "pnpm-lock.yaml"), "");
+		fs.writeFileSync(path.join(tmpDir, "pnpm-workspace.yaml"), "");
+		fs.mkdirSync(path.join(nested(), ".git"));
+		expect(detectPackageManager(nested())).toBe("npm");
+	});
+
+	it("ignores a stray lockfile above a project that is in no repository", () => {
+		fs.writeFileSync(path.join(tmpDir, "yarn.lock"), "");
+		expect(detectPackageManager(nested())).toBe("npm");
+	});
+});
+
+describe("installCommand", () => {
+	it("quotes ranges, which a shell would split or redirect", () => {
+		expect(installCommand("npm", ["clsx", "@ai-sdk/react@^3.0.0 || ^4.0.0"])).toBe(
+			'npm install clsx "@ai-sdk/react@^3.0.0 || ^4.0.0"',
+		);
+		expect(installCommand("pnpm", ["tailwindcss@^4"], true)).toBe('pnpm add -D "tailwindcss@^4"');
 	});
 });

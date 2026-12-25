@@ -20,7 +20,7 @@ export interface BasicSelectProps extends Omit<
 	placeholder?: string;
 	/** Extra classes for the outer wrapper, for example a width. */
 	className?: string;
-	/** Ref to the `<select>`. */
+	/** Ref to the `<select>`. Needs React 19. */
 	ref?: React.Ref<HTMLSelectElement>;
 }
 
@@ -56,7 +56,7 @@ export function BasicSelect({
 
 	// The browser resets a select to its default option, and React does not mark
 	// one when the value is controlled. Without this a reset shows another option.
-	React.useLayoutEffect(() => {
+	React.useEffect(() => {
 		if (value === undefined) return;
 		for (const option of selectRef.current?.options ?? []) {
 			option.defaultSelected = option.value === value;
@@ -77,13 +77,13 @@ export function BasicSelect({
 					onValueChange?.(event.currentTarget.value);
 				}}
 				className={cn(
-					"h-[var(--control-height-md,2.5rem)] w-full appearance-none truncate rounded-md border border-input bg-background ps-[var(--space-3,0.75rem)] pe-9 text-sm",
+					"h-[var(--control-height-md,2.5rem)] w-full appearance-none truncate rounded-md border border-input bg-background ps-[var(--space-3,0.75rem)] pe-9 text-base md:text-sm",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 					"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 					"hover:border-ring/30 hover:shadow-md",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					"disabled:cursor-not-allowed disabled:opacity-50",
-					"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+					"aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 					// Muted while the placeholder is the selected option.
 					"has-[option[value='']:checked]:text-muted-foreground",
 					// Some systems paint the option list with these instead of their own colors.

@@ -29,7 +29,7 @@ export type TimeAxisEvent = {
 	label: string;
 	/** Accepts Date, ISO string, or epoch ms. */
 	date: Date | string | number;
-	/** Optional category — events with the same `category` share a row band. */
+	/** Optional category — each category gets its own rows. */
 	category?: string;
 };
 
@@ -60,6 +60,10 @@ interface LaidOutEvent {
 	x: number;
 	y: number;
 	rowIndex: number;
+	/** The label, shortened when neither side has room for all of it. */
+	label: string;
+	/** Which side of the marker the label is on. */
+	side: "left" | "right";
 }
 
 interface AxisTick {
@@ -84,15 +88,16 @@ function TimeAxis({
 	);
 
 	const desc =
-		events.length === 0
+		laidOut.events.length === 0
 			? "Empty time axis"
-			: `Time axis with ${events.length} event${events.length === 1 ? "" : "s"}, range ${laidOut.startLabel} to ${laidOut.endLabel}`;
+			: `Time axis with ${laidOut.events.length} event${laidOut.events.length === 1 ? "" : "s"}, range ${laidOut.startLabel} to ${laidOut.endLabel}`;
 
 	return (
 		<svg
 			{...rest}
 			data-hex-time-axis
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onEventClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -141,7 +146,7 @@ function TimeAxis({
 							key={e.event.id}
 							data-hex-time-axis-event
 							data-row={e.rowIndex}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? `${e.event.label} on ${formatDate(toDate(e.event.date))}` : undefined}
@@ -168,7 +173,8 @@ function TimeAxis({
 								strokeWidth={2}
 							/>
 							<text
-								x={e.x + 8}
+								x={e.side === "right" ? e.x + 8 : e.x - 8}
+								textAnchor={e.side === "right" ? "start" : "end"}
 								y={e.y + 4}
 								fontSize={11}
 								fill="hsl(var(--foreground))"
@@ -177,7 +183,8 @@ function TimeAxis({
 								strokeWidth={3}
 								strokeLinejoin="round"
 							>
-								{e.event.label}
+								{e.label !== e.event.label ? <title>{e.event.label}</title> : null}
+								{e.label}
 							</text>
 						</g>
 					);
@@ -186,6 +193,9 @@ function TimeAxis({
 		</svg>
 	);
 }
+
+/** Rough width of one label character. */
+const CHAR_PX = 6;
 
 function layout(
 	events: TimeAxisEvent[],
@@ -231,47 +241,63 @@ function layout(
 	const dates = validEvents.map((e) => toDate(e.date).getTime());
 	const explicitMin = start != null ? toDate(start).getTime() : NaN;
 	const explicitMax = end != null ? toDate(end).getTime() : NaN;
-	const minTs = Number.isFinite(explicitMin) ? explicitMin : Math.min(...dates);
-	const maxTs = Number.isFinite(explicitMax) ? explicitMax : Math.max(...dates);
+	let minTs = Number.isFinite(explicitMin) ? explicitMin : Math.min(...dates);
+	let maxTs = Number.isFinite(explicitMax) ? explicitMax : Math.max(...dates);
+	if (minTs > maxTs) {
+		// Both given the wrong way round: swap. With only one bound, every event
+		// is outside it and the range is just that moment.
+		if (Number.isFinite(explicitMin) && Number.isFinite(explicitMax)) [minTs, maxTs] = [maxTs, minTs];
+		else minTs = maxTs = Number.isFinite(explicitMin) ? explicitMin : explicitMax;
+	}
 	const span = Math.max(1, maxTs - minTs);
 
 	const tToX = (t: number) => axisLeft + ((t - minTs) / span) * usableWidth;
 
-	// Distribute events across stacked rows so labels don't overlap when
-	// events cluster. A new event takes the topmost row whose previously-
-	// placed event is at least MIN_GAP px to the left.
+	// Stack events in rows so markers and labels do not overlap. An event takes
+	// the first row of its category with room for it.
 	//
-	// Tiebreaker on id: Array.prototype.sort isn't stable across all
-	// engines for events with identical timestamps. Sorting by id second
-	// produces deterministic rows on every engine, so visual diffing
-	// across builds stays meaningful.
-	const MIN_GAP_PX = 48;
+	// Tiebreaker on id: sorting by id second gives the same rows for events with
+	// identical timestamps, whatever order they came in.
+	const LABEL_GAP_PX = 8;
 	const ROW_HEIGHT_PX = 22;
 	// Cap rows so events never spill below the baseline. The first row
 	// sits at y=24; remaining rows go in 22-px steps; clamp at axisY-10.
 	const maxRows = Math.max(1, Math.floor((axisY - 10 - 24) / ROW_HEIGHT_PX) + 1);
-	const rowsLastX: number[] = [];
-	const positioned = validEvents
+	const categories = [...new Set(validEvents.map((e) => e.category ?? ""))];
+	const rows: Array<{ category: string; taken: Array<[number, number]> }> = [];
+	const placed = validEvents
 		.map((event) => ({ event, t: toDate(event.date).getTime() }))
-		.sort((a, b) => (a.t - b.t) || a.event.id.localeCompare(b.event.id))
+		.filter(({ t }) => t >= minTs && t <= maxTs)
+		.sort((a, b) => a.t - b.t || a.event.id.localeCompare(b.event.id))
 		.map(({ event, t }) => {
 			const x = tToX(t);
-			let rowIndex = rowsLastX.findIndex((lastX) => x - lastX >= MIN_GAP_PX);
-			if (rowIndex === -1) {
-				if (rowsLastX.length < maxRows) {
-					rowIndex = rowsLastX.length;
-					rowsLastX.push(x);
-				} else {
-					// Degraded fallback — recycle the last row instead of
-					// pushing the event below the baseline.
-					rowIndex = maxRows - 1;
-					rowsLastX[rowIndex] = x;
-				}
-			} else {
-				rowsLastX[rowIndex] = x;
+			const roomRight = width - x - 12;
+			const roomLeft = x - 12;
+			const labelWidth = event.label.length * CHAR_PX;
+			const side: LaidOutEvent["side"] = labelWidth <= roomRight || roomRight >= roomLeft ? "right" : "left";
+			const label = truncate(event.label, Math.floor((side === "right" ? roomRight : roomLeft) / CHAR_PX));
+			const reach = 8 + label.length * CHAR_PX;
+			const from = side === "right" ? x - 5 : x - reach;
+			const to = side === "right" ? x + reach : x + 5;
+			const hasRoom = (row: (typeof rows)[number]) =>
+				row.taken.every(([a, b]) => from >= b + LABEL_GAP_PX || to <= a - LABEL_GAP_PX);
+
+			const category = event.category ?? "";
+			let row = rows.find((r) => r.category === category && hasRoom(r));
+			if (!row && rows.length < maxRows) {
+				row = { category, taken: [] };
+				rows.push(row);
 			}
-			return { event, x, y: 24 + rowIndex * ROW_HEIGHT_PX, rowIndex };
+			// Out of rows: share one rather than draw below the baseline.
+			row ??= rows.find(hasRoom) ?? rows.at(-1);
+			row?.taken.push([from, to]);
+			return { event, x, row, label, side };
 		});
+	rows.sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category));
+	const positioned: LaidOutEvent[] = placed.map(({ row, ...rest }) => {
+		const rowIndex = row ? rows.indexOf(row) : 0;
+		return { ...rest, y: 24 + rowIndex * ROW_HEIGHT_PX, rowIndex };
+	});
 
 	// Generate ticks then dedupe consecutive identical labels — at year-scale
 	// or month-scale spans the formatter often emits the same string twice
@@ -333,6 +359,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { TimeAxis };

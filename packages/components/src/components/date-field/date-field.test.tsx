@@ -394,3 +394,48 @@ describe("two-digit years", () => {
 		expect(segment("year")).toHaveValue("");
 	});
 });
+
+describe("DateField paste and direction", () => {
+	const values = () => screen.getAllByRole("spinbutton").map((input) => input.getAttribute("aria-valuenow"));
+	// Pastes into the first segment. False when the browser's own paste is stopped.
+	const paste = (text: string) => {
+		const [first] = screen.getAllByRole("spinbutton");
+		return first ? fireEvent.paste(first, { clipboardData: { getData: () => text } }) : true;
+	};
+
+	it.each([
+		["en-US", "12/24/2026", ["12", "24", "2026"]],
+		["en-US", " 2026/12/24 ", ["12", "24", "2026"]],
+		["en-GB", "24/12/2026", ["24", "12", "2026"]],
+		["de-DE", "24.12.2026", ["24", "12", "2026"]],
+		["ko-KR", "2026. 12. 24.", ["2026", "12", "24"]],
+		["en-US", "2026-12-24T10:30", ["12", "24", "2026"]],
+	])("reads a date pasted in the %s field: %s", (locale, text, expected) => {
+		render(<DateField aria-label="Date" locale={locale} />);
+		expect(paste(text)).toBe(false);
+		expect(values()).toEqual(expected);
+	});
+
+	it.each(["24/12/2026", "2/31/2026", "12/24/26", "12242026", "\u0662\u0664/\u0661\u0662/\u0662\u0660\u0662\u0666"])(
+		"changes nothing for a date it cannot read: %s",
+		(text) => {
+			render(<DateField aria-label="Date" />);
+			expect(paste(text)).toBe(false);
+			expect(values()).toEqual([null, null, null]);
+		},
+	);
+
+	it("leaves a single pasted number to the segment", () => {
+		render(<DateField aria-label="Date" />);
+		expect(paste("12")).toBe(true);
+	});
+
+	it.each([
+		["he-IL", "ltr"],
+		["en-US", "ltr"],
+		["ar-EG", null],
+	])("keeps the written order of %s dates in right-to-left pages", (locale, dir) => {
+		const { container } = render(<DateField aria-label="Date" locale={locale} />);
+		expect(container.querySelector("[data-segment-group]")?.getAttribute("dir")).toBe(dir);
+	});
+});

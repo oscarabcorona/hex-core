@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -345,5 +345,48 @@ describe("typing", () => {
 		expect(removeButton("b")).toHaveFocus();
 		await userEvent.keyboard("{ArrowLeft}");
 		expect(input()).toHaveFocus();
+	});
+});
+
+describe("input methods", () => {
+	it("waits for the finished text before it looks for a delimiter", () => {
+		const onValueChange = vi.fn();
+		render(<TagsInput aria-label="Topics" delimiters={[" "]} onValueChange={onValueChange} />);
+		fireEvent.compositionStart(input());
+		fireEvent.change(input(), { target: { value: "ni h" } });
+		expect(onValueChange).not.toHaveBeenCalled();
+		expect(input()).toHaveValue("ni h");
+		fireEvent.compositionEnd(input());
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["ni", "h"]);
+		expect(input()).toHaveValue("");
+	});
+
+	it("keeps finished text without a delimiter as text", () => {
+		render(<TagsInput aria-label="Topics" delimiters={[" "]} />);
+		fireEvent.compositionStart(input());
+		fireEvent.change(input(), { target: { value: "ni h" } });
+		fireEvent.change(input(), { target: { value: "你好" } });
+		fireEvent.compositionEnd(input());
+		expect(input()).toHaveValue("你好");
+		expect(tags()).toEqual([]);
+	});
+
+	it("ignores the Enter that confirms a candidate in Safari", () => {
+		render(<TagsInput aria-label="Topics" />);
+		fireEvent.change(input(), { target: { value: "日本" } });
+		fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
+		expect(tags()).toEqual([]);
+		fireEvent.keyDown(input(), { key: "Enter", keyCode: 13 });
+		expect(tags()).toEqual(["日本"]);
+	});
+});
+
+describe("pasting several lines", () => {
+	it("replaces the selected text", async () => {
+		render(<TagsInput aria-label="Topics" />);
+		await userEvent.type(input(), "wrong");
+		await userEvent.tripleClick(input());
+		await userEvent.paste("a\nb");
+		expect(tags()).toEqual(["a", "b"]);
 	});
 });

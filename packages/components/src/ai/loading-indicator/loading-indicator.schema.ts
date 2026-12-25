@@ -74,8 +74,8 @@ export const loadingIndicatorSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["message", "composer"],
 		accessibilityNotes:
-			"Renders as `role=\"status\"` with `aria-live=\"polite\"` and an `aria-label`. Pass a meaningful label so screen readers announce \"Searching docs\" rather than the default \"Loading\".",
-		tokenBudget: 665,
+			"Renders as `role=\"status\"` with `aria-live=\"polite\"` and an `aria-label`. Pass a meaningful label so screen readers announce \"Searching docs\" rather than the default \"Loading\". Stands still when reduced motion is on.",
+		tokenBudget: 678,
 	},
 	tags: ["ai", "loading", "spinner", "typing", "indicator", "streaming"],
 };

@@ -28,6 +28,12 @@ export function loadItem(name: string): RegistryItem | null {
 }
 
 /**
+ * Longest brief a tool accepts. The answer repeats the brief several times,
+ * so without a limit a pasted document comes back multiplied.
+ */
+export const MAX_BRIEF_LENGTH = 20_000;
+
+/**
  * Normalize a thrown value into tool-response text.
  *
  * Used by the agent-builder tools so a missing/invalid catalog graph, an

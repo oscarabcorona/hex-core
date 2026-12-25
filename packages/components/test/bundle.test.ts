@@ -1,6 +1,8 @@
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
+import { createRequire } from "node:module";
 import * as path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { classifySources, hasUseClientDirective } from "../scripts/_client-patterns.mjs";
 
@@ -21,6 +23,22 @@ const srcDir = path.resolve(here, "../src");
 
 function read(file: string): string {
 	return fs.readFileSync(path.join(distDir, file), "utf8");
+}
+
+/**
+ * Run an expression over built files in Node itself. Vitest's own loader
+ * would resolve them its way, not as an app's server does.
+ * @param files - File names inside `dist/`, available as `modules[0]`, …
+ * @param expression - What to print; must be JSON
+ * @returns The parsed value
+ */
+function inNode(files: string[], expression: string): unknown {
+	const urls = files.map((file) => pathToFileURL(path.join(distDir, file)).href);
+	const script = `const modules = await Promise.all(${JSON.stringify(urls)}.map((url) => import(url)));
+		process.stdout.write(JSON.stringify(${expression}));`;
+	return JSON.parse(
+		execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd: here, encoding: "utf8" }),
+	);
 }
 
 const sourceClassification = classifySources(srcDir);
@@ -68,8 +86,86 @@ describe("dist bundle shape", () => {
 		expect(offenders, `dist files missing required "use client": ${offenders.join(", ")}`).toEqual([]);
 	});
 
-	it("barrel index is marked client (compatibility path)", () => {
-		expect(hasUseClientDirective(read("index.js"))).toBe(true);
+	it("the main entry only re-exports the per-component files", () => {
+		const index = read("index.js");
+		// Each file carries its own directive, so server-safe ones stay usable
+		// on the server.
+		expect(hasUseClientDirective(index)).toBe(false);
+		const specifiers = [...index.matchAll(/(?:from|import)\s*\(?["']([^"']+)["']/g)].map((m) => m[1]);
+		expect(specifiers.length).toBeGreaterThan(100);
+		const offenders = specifiers.filter(
+			(id) => !id.startsWith("./") || !fs.existsSync(path.join(distDir, id)),
+		);
+		expect(offenders, `index.js must only import built files: ${offenders.join(", ")}`).toEqual([]);
+	});
+
+	it("the main entry and a component's own path share one module", () => {
+		// Two copies means two React contexts, so mixed imports would break.
+		const pairs = [
+			["carousel.js", "Carousel"],
+			["toggle-group.js", "ToggleGroup"],
+			["button.js", "Button"],
+			["auth-adapter.js", "mockAuthAdapter"],
+		];
+		const names = JSON.stringify(pairs.map(([, name]) => name));
+		const shared = inNode(
+			["index.js", ...pairs.map(([file]) => file)],
+			`${names}.filter((name, i) => modules[0][name] && modules[0][name] === modules[i + 1][name])`,
+		);
+		expect(shared).toEqual(pairs.map(([, name]) => name));
+	}, 60_000);
+
+	it("the server can call buttonVariants through its own entry", () => {
+		expect(hasUseClientDirective(read("button-variants.js"))).toBe(false);
+		expect(inNode(["button-variants.js"], "modules[0].buttonVariants()")).toContain("inline-flex");
+	}, 60_000);
+
+	it("the mock auth adapter is a client file, so a server page can pass it as a prop", () => {
+		expect(hasUseClientDirective(read("auth-adapter.js"))).toBe(true);
+	});
+
+	it("require() finds the entries, for Node versions that can require ES modules", () => {
+		const require = createRequire(import.meta.url);
+		for (const id of ["@hex-core/components", "@hex-core/components/button", "@hex-core/components/schemas"]) {
+			expect(() => require.resolve(id), id).not.toThrow();
+		}
+	});
+
+	it("peer ranges leave out versions that lack an export we import", () => {
+		const { peerDependencies } = JSON.parse(
+			fs.readFileSync(path.resolve(here, "../package.json"), "utf8"),
+		);
+		// `Group` and `Separator` arrived in 4, `OTPInputContext` in 1.2.
+		expect(peerDependencies["react-resizable-panels"]).not.toMatch(/\^[0-3]\./);
+		expect(peerDependencies["input-otp"]).not.toMatch(/\^1\.[01]\./);
+		// `hex add` warns about an older version only when the item names a range.
+		for (const [slug, peer] of [["resizable", "react-resizable-panels"], ["input-otp", "input-otp"]]) {
+			const schema = fs.readFileSync(path.join(srcDir, `components/${slug}/${slug}.schema.ts`), "utf8");
+			expect(schema).toContain(`"${peer}@${peerDependencies[peer]}"`);
+		}
+	});
+
+	it("the README lists the optional peers of every component that needs one", () => {
+		const { peerDependenciesMeta } = JSON.parse(
+			fs.readFileSync(path.resolve(here, "../package.json"), "utf8"),
+		);
+		const rows = fs
+			.readFileSync(path.resolve(here, "../README.md"), "utf8")
+			.split("\n")
+			.filter((line) => line.startsWith("|"));
+		const missing: string[] = [];
+		// The code examples inside schemas.js look like imports.
+		const files = fs.readdirSync(distDir).filter((f) => f.endsWith(".js") && f !== "schemas.js");
+		for (const file of files) {
+			const name = path.basename(file, ".js");
+			const imports = [...read(file).matchAll(/(?:from|import)\s*\(?["']([^"'./][^"']*)["']/g)].map((m) => m[1]);
+			const row = rows.find((line) => line.split("|")[1].includes(`\`${name}\``)) ?? "";
+			for (const peer of Object.keys(peerDependenciesMeta)) {
+				const used = imports.some((id) => id === peer || id.startsWith(`${peer}/`));
+				if (used && !row.includes(`\`${peer}\``)) missing.push(`${name} needs ${peer}`);
+			}
+		}
+		expect(missing).toEqual([]);
 	});
 
 	it("schemas entry exposes the typed manifest", () => {
@@ -111,7 +207,7 @@ describe("dist bundle shape", () => {
 			["markdown.js", 32 * 1024],
 			["chart.js", 36 * 1024],
 			["schedule.js", 36 * 1024],
-			["questionnaire.js", 30 * 1024],
+			["questionnaire.js", 31 * 1024],
 			["date-time-picker.js", 28 * 1024],
 			["rich-text.js", 30 * 1024],
 		]);

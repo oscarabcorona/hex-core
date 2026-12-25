@@ -38,7 +38,7 @@ export const nativeBottomSheetSchema: ComponentSchemaInput = {
 			name: "portalHost",
 			type: "string",
 			required: false,
-			description: "Name of the PortalHost to render into. Only needed when the app mounts more than one.",
+			description: "BottomSheetContent only. Name of the PortalHost to render into. Only needed when the app mounts more than one.",
 		},
 		{
 			name: "className",

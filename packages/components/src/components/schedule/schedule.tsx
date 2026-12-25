@@ -9,7 +9,6 @@ import {
 	DAY_MINUTES,
 	type ScheduleEvent,
 	type ScheduleTone,
-	addDays,
 	dayNumber,
 	isAllDayEvent,
 	layoutDay,
@@ -17,7 +16,9 @@ import {
 	minuteOfDay,
 	monthWeeks,
 	slotRange,
+	startOfDay,
 	weekDays,
+	weekStart,
 } from "./schedule-layout.js";
 
 export type { ScheduleEvent, ScheduleTone };
@@ -98,7 +99,7 @@ export interface ScheduleProps {
 	labels?: Partial<ScheduleLabels>;
 	/** Extra class names on the frame. */
 	className?: string;
-	/** Ref to the frame. */
+	/** Ref to the frame. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Name of the schedule. */
 	"aria-label"?: string;
@@ -129,6 +130,14 @@ const TONE_HUES: Record<ScheduleTone, string> = {
 	"chart-5": pickChartHue(4),
 	"chart-6": pickChartHue(5),
 };
+
+/**
+ * For elements that hold a formatted date or sit at a time of day. The server may
+ * write a locale differently (Safari puts a space in Japanese dates that Node does
+ * not) or be in another time zone. React then keeps the server's version, so all of
+ * these must sit under a `hydrationKey`, which draws them again.
+ */
+const LOCALE_TEXT = { suppressHydrationWarning: true };
 
 /** Width of the time gutter. */
 const GUTTER = "4.5rem";
@@ -250,6 +259,7 @@ function EventChip({
 }: EventChipProps) {
 	const hue = TONE_HUES[event.tone ?? "primary"];
 	const shared = {
+		...LOCALE_TEXT,
 		title: description,
 		style: {
 			backgroundColor: `color-mix(in srgb, ${hue} 18%, hsl(var(--background)))`,
@@ -269,13 +279,19 @@ function EventChip({
 				{event.title}
 			</span>
 			{time ? " " : null}
-			{time ? <span className={cn(stacked && "block truncate leading-4")}>{time}</span> : null}
+			{time ? (
+				<span {...LOCALE_TEXT} className={cn(stacked && "block truncate leading-4")}>
+					{time}
+				</span>
+			) : null}
 		</>
 	);
 	if (!onEventClick) {
 		return (
 			<div {...shared} className={cn(shared.className, "relative")}>
-				<span className="sr-only">{description}</span>
+				<span {...LOCALE_TEXT} className="sr-only">
+					{description}
+				</span>
 				<span aria-hidden="true">{content}</span>
 			</div>
 		);
@@ -291,7 +307,7 @@ function EventChip({
 				shared.className,
 				"cursor-pointer transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"hover:shadow-md active:scale-[0.98]",
-				"focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:relative focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			)}
 		>
 			{content}
@@ -351,13 +367,14 @@ function TimeGrid({
 		scrollRef.current.scrollTop = (bodyRef.current.offsetHeight / 24) * initialHour.current - 10;
 	}, []);
 
+	const firstDay = days[0] ?? date;
 	const spans = layoutSpans(events.filter(isAllDayEvent), days);
 	const lanes = Math.max(0, ...spans.map((bar) => bar.lane + 1));
 	const template = `${GUTTER} repeat(${days.length}, minmax(0, 1fr))`;
 	// Every slot is at least 1.5rem tall, a 24px touch target.
 	const hourHeight = Math.max(3, (60 / slotMinutes) * 1.5);
 	const slots = Array.from({ length: DAY_MINUTES / slotMinutes }, (_, index) => index * slotMinutes);
-	const nowIndex = now ? dayNumber(now) - dayNumber(days[0]) : -1;
+	const nowIndex = now ? dayNumber(now) - dayNumber(firstDay) : -1;
 
 	const pick = (day: Date, minute: number) => {
 		const range = slotRange(day, minute, slotMinutes);
@@ -376,17 +393,17 @@ function TimeGrid({
 		const lastSlot = DAY_MINUTES - slotMinutes;
 		let day = date;
 		let minute = cursorMinute;
-		if (key === "ArrowRight") day = addDays(date, forward);
-		else if (key === "ArrowLeft") day = addDays(date, -forward);
+		if (key === "ArrowRight") day = startOfDay(date, forward);
+		else if (key === "ArrowLeft") day = startOfDay(date, -forward);
 		else if (key === "ArrowDown") minute = Math.min(lastSlot, minute + slotMinutes);
 		else if (key === "ArrowUp") minute = Math.max(0, minute - slotMinutes);
-		else if (key === "PageDown") day = addDays(date, days.length);
-		else if (key === "PageUp") day = addDays(date, -days.length);
+		else if (key === "PageDown") day = startOfDay(date, days.length);
+		else if (key === "PageUp") day = startOfDay(date, -days.length);
 		else if (key === "Home") {
-			day = days[0];
+			day = firstDay;
 			if (event.ctrlKey) minute = 0;
 		} else if (key === "End") {
-			day = days[days.length - 1];
+			day = startOfDay(firstDay, days.length - 1);
 			if (event.ctrlKey) minute = lastSlot;
 		} else return;
 		event.preventDefault();
@@ -402,7 +419,8 @@ function TimeGrid({
 			role={onSlotSelect ? undefined : "region"}
 			aria-labelledby={onSlotSelect ? undefined : titleId}
 			tabIndex={onSlotSelect ? undefined : 0}
-			className="relative max-h-[36rem] overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+			data-schedule-cursor={onSlotSelect ? undefined : true}
+			className="relative max-h-[36rem] overflow-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 		>
 			<div className={cn(days.length > 1 && "min-w-[44rem]")}>
 				<div className="sticky top-0 z-20 border-b border-foreground/[0.12] bg-background">
@@ -411,11 +429,13 @@ function TimeGrid({
 						{days.map((day, index) => (
 							<div
 								key={dayNumber(day)}
+								{...LOCALE_TEXT}
 								aria-current={index === nowIndex ? "date" : undefined}
 								className="border-s border-foreground/[0.08] py-[var(--space-2,0.5rem)] text-center text-xs text-muted-foreground"
 							>
 								{format.weekday(day)}{" "}
 								<span
+									{...LOCALE_TEXT}
 									className={cn(
 										"inline-flex h-6 min-w-6 items-center justify-center rounded-full text-sm font-medium text-foreground",
 										index === nowIndex && "bg-primary text-primary-foreground",
@@ -463,6 +483,7 @@ function TimeGrid({
 						{Array.from({ length: 23 }, (_, index) => index + 1).map((hour) => (
 							<span
 								key={hour}
+								{...LOCALE_TEXT}
 								className="absolute end-2 -translate-y-1/2 text-xs tabular-nums text-muted-foreground"
 								style={{ top: `${(hour / 24) * 100}%` }}
 							>
@@ -500,6 +521,7 @@ function TimeGrid({
 									return (
 										<div
 											key={dayNumber(day)}
+											{...LOCALE_TEXT}
 											role="gridcell"
 											tabIndex={isCursor ? 0 : -1}
 											data-schedule-cursor={isCursor || undefined}
@@ -517,7 +539,7 @@ function TimeGrid({
 											}}
 											className={cn(
 												line,
-												"scroll-mt-28 outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
+												"scroll-mt-28 focus-visible:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 												"focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 												range ? "cursor-pointer hover:bg-accent" : "bg-muted",
 											)}
@@ -539,10 +561,11 @@ function TimeGrid({
 							return (
 								<div key={dayNumber(day)} className="relative">
 									{segments.length > 0 ? (
-										<ul aria-label={format.fullDate(day)}>
+										<ul {...LOCALE_TEXT} aria-label={format.fullDate(day)}>
 											{segments.map(({ event, startMinute, endMinute, column, columns }) => (
 												<li
 													key={event.id}
+													{...LOCALE_TEXT}
 													className="pointer-events-auto absolute p-px"
 													style={{
 														top: `${(startMinute / DAY_MINUTES) * 100}%`,
@@ -569,6 +592,7 @@ function TimeGrid({
 									) : null}
 									{now && index === nowIndex ? (
 										<div
+											{...LOCALE_TEXT}
 											aria-hidden="true"
 											data-schedule-now=""
 											className="absolute inset-x-0 h-0.5 bg-destructive"
@@ -615,7 +639,7 @@ function MonthGrid({
 	const activate = (day: Date) => {
 		if (onSlotSelect) {
 			onMove(day, false);
-			onSlotSelect({ start: day, end: addDays(day, 1), allDay: true });
+			onSlotSelect({ start: day, end: startOfDay(day, 1), allDay: true });
 		} else {
 			onOpenDay(day);
 		}
@@ -626,16 +650,16 @@ function MonthGrid({
 		if (!(event.target instanceof Element && event.target.closest("[data-schedule-day]"))) return;
 		const { key } = event;
 		const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-		const week = weekDays(date, weekStartsOn);
+		const firstDay = weekStart(date, weekStartsOn);
 		let day: Date;
-		if (key === "ArrowRight") day = addDays(date, forward);
-		else if (key === "ArrowLeft") day = addDays(date, -forward);
-		else if (key === "ArrowDown") day = addDays(date, 7);
-		else if (key === "ArrowUp") day = addDays(date, -7);
+		if (key === "ArrowRight") day = startOfDay(date, forward);
+		else if (key === "ArrowLeft") day = startOfDay(date, -forward);
+		else if (key === "ArrowDown") day = startOfDay(date, 7);
+		else if (key === "ArrowUp") day = startOfDay(date, -7);
 		else if (key === "PageDown") day = shiftMonth(date, 1);
 		else if (key === "PageUp") day = shiftMonth(date, -1);
-		else if (key === "Home") day = week[0];
-		else if (key === "End") day = week[6];
+		else if (key === "Home") day = firstDay;
+		else if (key === "End") day = startOfDay(firstDay, 6);
 		else return;
 		event.preventDefault();
 		onMove(day, true);
@@ -644,9 +668,10 @@ function MonthGrid({
 	return (
 		<div role="grid" aria-labelledby={titleId} onKeyDown={handleKeyDown}>
 			<div role="row" className="grid grid-cols-7 border-b border-foreground/[0.12]">
-				{weeks[0].map((day) => (
+				{weekDays(date, weekStartsOn).map((day) => (
 					<div
 						key={day.getDay()}
+						{...LOCALE_TEXT}
 						role="columnheader"
 						className="truncate py-[var(--space-2,0.5rem)] text-center text-xs font-medium text-muted-foreground"
 					>
@@ -658,7 +683,7 @@ function MonthGrid({
 				const bars = layoutSpans(events, week);
 				return (
 					<div
-						key={dayNumber(week[0])}
+						key={week[0]?.getTime()}
 						role="row"
 						className="grid grid-cols-7 border-b border-foreground/[0.08] last:border-b-0"
 					>
@@ -686,6 +711,7 @@ function MonthGrid({
 								>
 									<button
 										type="button"
+										{...LOCALE_TEXT}
 										data-schedule-day=""
 										data-schedule-cursor={isCursor || undefined}
 										tabIndex={isCursor ? 0 : -1}
@@ -695,7 +721,7 @@ function MonthGrid({
 										className={cn(
 											"m-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs tabular-nums",
 											"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:shadow-sm active:scale-[0.98] motion-reduce:transition-none",
-											"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+											"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 											day.getMonth() !== date.getMonth() && "text-muted-foreground",
 											isToday &&
 												"bg-primary font-medium text-primary-foreground hover:bg-primary/90",
@@ -735,12 +761,13 @@ function MonthGrid({
 									{hidden > 0 ? (
 										<button
 											type="button"
+											{...LOCALE_TEXT}
 											aria-label={`${labels.more(hidden)}, ${format.fullDate(day)}`}
 											onClick={() => onOpenDay(day)}
 											className={cn(
 												"mt-0.5 block h-6 w-full truncate rounded-sm px-1.5 text-start text-xs text-muted-foreground",
 												"transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground active:scale-[0.98] motion-reduce:transition-none",
-												"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+												"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 											)}
 										>
 											{/* Isolated, or "+3" turns into "3+" in right-to-left pages. */}
@@ -844,10 +871,13 @@ function Schedule({
 }: ScheduleProps) {
 	const [innerDate, setInnerDate] = React.useState(() => defaultDate ?? nowProp ?? new Date());
 	const [hasFixedStart] = React.useState(() => Boolean(defaultDate ?? nowProp));
-	const isReady = useHydrated() || hasFixedStart || dateProp !== undefined;
+	const hydrated = useHydrated();
+	const isReady = hydrated || hasFixedStart || dateProp !== undefined;
+	// A new key once hydrated replaces the server's times with the browser's.
+	const hydrationKey = hydrated ? "browser" : "server";
 	const [innerView, setInnerView] = React.useState(defaultView);
 	const rawDate = dateProp ?? innerDate;
-	const date = new Date(rawDate.getFullYear(), rawDate.getMonth(), rawDate.getDate());
+	const date = startOfDay(rawDate);
 	const view = viewProp ?? innerView;
 	const now = useNow(nowProp);
 	const labels = { ...DEFAULT_LABELS, ...labelOverrides };
@@ -879,13 +909,14 @@ function Schedule({
 	};
 	const shift = (direction: 1 | -1) => {
 		if (view === "month") moveTo(shiftMonth(date, direction), false);
-		else moveTo(addDays(date, direction * (view === "week" ? 7 : 1)), false);
+		else moveTo(startOfDay(date, direction * (view === "week" ? 7 : 1)), false);
 	};
 
 	const days = view === "week" ? weekDays(date, weekStartsOn) : [date];
+	const firstDay = days[0] ?? date;
 	const titles: Record<ScheduleView, string> = {
 		day: format.fullDate(date),
-		week: `${format.mediumDate(days[0])} – ${format.mediumDate(days[days.length - 1])}`,
+		week: `${format.mediumDate(firstDay)} – ${format.mediumDate(startOfDay(firstDay, days.length - 1))}`,
 		month: format.monthYear(date),
 	};
 	const viewProps: ViewProps = {
@@ -930,7 +961,13 @@ function Schedule({
 						<Button variant="ghost" size="icon" aria-label={labels.next} onClick={() => shift(1)}>
 							<Arrow d="m9 18 6-6-6-6" />
 						</Button>
-						<div id={titleId} aria-live="polite" className="me-auto text-sm font-semibold">
+						<div
+							key={hydrationKey}
+							id={titleId}
+							{...LOCALE_TEXT}
+							aria-live="polite"
+							className="me-auto text-sm font-semibold"
+						>
 							{titles[view]}
 						</div>
 						<ToggleGroup
@@ -947,14 +984,14 @@ function Schedule({
 							<ToggleGroupItem value="month">{labels.month}</ToggleGroupItem>
 						</ToggleGroup>
 					</div>
-					<div ref={gridRef}>
+					<div key={hydrationKey} ref={gridRef}>
 						{view === "month" ? (
 							<MonthGrid
 								{...viewProps}
 								weekStartsOn={weekStartsOn}
 								maxEventsPerDay={maxEventsPerDay}
 								onOpenDay={(day) => {
-									moveTo(day, onSlotSelect !== undefined);
+									moveTo(day, true);
 									changeView("day");
 								}}
 							/>

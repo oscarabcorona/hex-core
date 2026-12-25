@@ -12,7 +12,7 @@ export const dataListSchema: ComponentSchemaDefinition = {
 		{ name: "divided", type: "boolean", required: false, default: false, description: "DataList only. Lines between pairs. No effect on the grid layout." },
 		{ name: "selectAll", type: "boolean", required: false, default: false, description: "DataListValue only. One click selects the whole value, for ids and keys." },
 		{ name: "className", type: "string", required: false, description: "Every part. Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element." },
+		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element. Needs React 19." },
 	],
 	variants: [
 		{

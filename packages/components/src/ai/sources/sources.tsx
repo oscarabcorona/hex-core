@@ -71,7 +71,7 @@ function Sources({ sources, defaultOpen = true, className }: SourcesProps) {
 					"group flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-muted-foreground",
 					"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 					"hover:text-foreground",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
 				)}
 			>
 				<DocStackGlyph />
@@ -130,7 +130,7 @@ function Chevron() {
 			strokeWidth="1.5"
 			strokeLinecap="round"
 			strokeLinejoin="round"
-			className="ml-auto shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
+			className="ml-auto shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
 		>
 			<path d="M4 6l4 4 4-4" />
 		</svg>

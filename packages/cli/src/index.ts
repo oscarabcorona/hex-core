@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import type { PlatformKind } from "./lib/detect-framework.js";
 
 // Read at runtime — a build-time JSON import would inline the version
@@ -52,7 +52,7 @@ program
 	.description("Add a component to your project")
 	.argument("[components...]", "Component names to add (omit when using --from or --pack)")
 	.option("-y, --yes", "Skip confirmation prompts", false)
-	.option("-o, --overwrite", "Overwrite existing files", false)
+	.option("-o, --overwrite", "Overwrite the named components (dependencies and lib files are kept)", false)
 	.option("--no-deps", "Don't install internal component dependencies recursively")
 	.option("--no-install", "Don't auto-install npm peer dependencies — only print the install line")
 	.option("--dry-run", "Plan but do not write files or run installs", false)
@@ -103,7 +103,7 @@ program
 program
 	.command("init")
 	.description("Initialize Hex Core in your project")
-	.option("--theme <theme>", "Theme to use", "default")
+	.option("--theme <theme>", "Theme to use. Run `hex theme list` to see them all.", "default")
 	.option(
 		"--platform <target>",
 		"Render target: `web` (React DOM, Tailwind), `native` (React Native, NativeWind) or `html` (HTML + Tailwind v4, no React). Defaults to framework detection — an Expo or React Native project gets the native scaffold, a root index.html with no React the HTML one.",
@@ -155,7 +155,7 @@ recipe
 	.description("Install every component in a recipe, then print its checklist")
 	.argument("<slug>", "Recipe slug (e.g. auth-form, settings-page)")
 	.option("-y, --yes", "Skip confirmation prompts", false)
-	.option("-o, --overwrite", "Overwrite existing files", false)
+	.option("-o, --overwrite", "Overwrite the recipe's components (lib files are kept)", false)
 	.action(async (slug: string, options: { yes: boolean; overwrite: boolean }) => {
 		const { addRecipe } = await import("./commands/recipe.js");
 		await addRecipe(slug, options);
@@ -172,7 +172,7 @@ theme
 	.option("--name <preset>", "Preset slug to scaffold from when not interactive (alias: --preset). Run `hex theme list` to see all 70+ options.", "default")
 	.option("--preset <slug>", "Alias for --name")
 	.option("--out <path>", "Output file path", "./globals.css")
-	.option("--format <kind>", "Output format: css | json | ts", "css")
+	.addOption(new Option("--format <kind>", "Output format").choices(["css", "json", "ts"]).default("css"))
 	.option("--overwrite", "Overwrite the output file if it exists", false)
 	.action(
 		async (options: {
@@ -205,7 +205,7 @@ theme
 		"--token <key=value...>",
 		"Token override (repeatable). Example: --token primary=\"240 50% 50%\"",
 	)
-	.option("--mode <kind>", "Which color mode to update: light | dark | both", "both")
+	.addOption(new Option("--mode <kind>", "Which color mode to update").choices(["light", "dark", "both"]).default("both"))
 	.action(
 		async (options: {
 			interactive: boolean;
@@ -257,8 +257,8 @@ theme
 
 theme
 	.command("apply")
-	.description("Swap an existing globals.css to a different preset (default | midnight | ember) without clobbering custom rules")
-	.argument("<preset>", "Preset to apply: default, midnight, or ember")
+	.description("Swap an existing globals.css to a different preset without touching your own variables and rules")
+	.argument("<preset>", "Preset to apply. Run `hex theme list` to see them all.")
 	.option("--file <path>", "Path to the globals.css to update", "./globals.css")
 	.action(async (preset: string, options: { file: string }) => {
 		const { themeApply } = await import("./commands/theme.js");
@@ -435,4 +435,18 @@ skills
 		await installSkills(options);
 	});
 
-program.parse();
+// `hex list | head` closes the pipe early. That is not an error.
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+	if (error.code === "EPIPE") process.exit(0);
+	throw error;
+});
+
+try {
+	await program.parseAsync();
+} catch (error) {
+	// Ctrl-C in a prompt: the user knows, so just stop.
+	if (error instanceof Error && error.name === "ExitPromptError") process.exit(130);
+	if (process.env.HEX_DEBUG) console.error(error);
+	else console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+	process.exit(1);
+}

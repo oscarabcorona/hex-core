@@ -21,8 +21,8 @@ interface TimelineEvent {
 
 /*
  * `warning` uses a token-with-fallback so themes can override `--color-warning`
- * without touching component source. The OKLCH default lands at a desaturated
- * amber that holds AA contrast on both light and dark backgrounds.
+ * without touching component source. The amber default keeps at least 3:1, the
+ * minimum for graphics, on both light and dark backgrounds.
  */
 const indicator = cva(
 	"relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-[var(--duration-normal,200ms)] ease-out",
@@ -32,7 +32,7 @@ const indicator = cva(
 				default: "bg-background border-input text-muted-foreground",
 				success: "bg-background border-primary text-primary",
 				warning:
-					"bg-background border-[var(--color-warning,oklch(0.78_0.16_82))] text-[var(--color-warning,oklch(0.78_0.16_82))]",
+					"bg-background border-[var(--color-warning,oklch(0.65_0.14_82))] text-[var(--color-warning,oklch(0.65_0.14_82))]",
 				error: "bg-destructive border-destructive text-destructive-foreground",
 				info: "bg-background border-ring text-ring",
 			},
@@ -90,7 +90,7 @@ function Timeline({
 				return (
 					<li key={event.id} className="relative flex gap-[var(--space-3,0.75rem)]">
 						<div className="flex flex-col items-center">
-							<span className={indicator({ status, size })}>
+							<span aria-hidden="true" className={indicator({ status, size })}>
 								{event.icon ?? <DefaultDot />}
 							</span>
 							{!isLast ? (
@@ -102,7 +102,7 @@ function Timeline({
 						</div>
 						<div
 							className={cn(
-								"flex flex-col gap-[var(--space-1,0.25rem)] min-w-0",
+								"flex min-w-0 flex-col gap-[var(--space-1,0.25rem)] [overflow-wrap:anywhere]",
 								!isLast && "pb-[var(--space-6,1.5rem)]",
 							)}
 						>

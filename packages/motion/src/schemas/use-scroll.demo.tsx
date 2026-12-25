@@ -49,7 +49,7 @@ export function UseScrollDemo() {
 				tabIndex={0}
 				role="region"
 				aria-label="Scrollable example content"
-				className="h-32 overflow-y-auto rounded-md border bg-card p-4 text-xs leading-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				className="h-32 overflow-y-auto rounded-md border bg-card p-4 text-xs leading-5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				{Array.from({ length: 30 }, (_, i) => (
 					<p key={i} className="mb-2">

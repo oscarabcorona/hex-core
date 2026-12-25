@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import type { ChildProcess } from "node:child_process";
+import type { ChildProcess, SpawnOptions } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runInstall } from "../src/lib/run-install.js";
 
@@ -21,9 +21,9 @@ afterEach(() => {
 
 /** Build a fake spawn that records every invocation and emits `close` with the configured code. */
 function fakeSpawn(exitCode = 0) {
-	const calls: Array<{ command: string; args: string[] }> = [];
-	const fn = vi.fn((command: string, args: ReadonlyArray<string>) => {
-		calls.push({ command, args: [...args] });
+	const calls: Array<{ command: string; args: string[]; shell: unknown }> = [];
+	const fn = vi.fn((command: string, args: ReadonlyArray<string>, options?: SpawnOptions) => {
+		calls.push({ command, args: [...args], shell: options?.shell });
 		// `runInstall` only ever awaits `close`, so an EventEmitter is a
 		// sufficient stand-in. Typing the local as the intersection keeps
 		// both the `emit` call and the `ChildProcess` return type honest.
@@ -100,5 +100,17 @@ describe("runInstall", () => {
 		const { fn } = fakeSpawn(127);
 		const result = await runInstall(["clsx"], { cwd: tmpDir, spawnImpl: fn as never });
 		expect(result.exitCode).toBe(127);
+	});
+
+	it("goes through a shell on Windows, with every spec quoted", async () => {
+		const { fn, calls } = fakeSpawn(0);
+		await runInstall(["clsx", "zod@^3 || ^4"], { cwd: tmpDir, spawnImpl: fn as never, platform: "win32" });
+		expect(calls).toEqual([{ command: 'npm install "clsx" "zod@^3 || ^4"', args: [], shell: true }]);
+	});
+
+	it("uses no shell elsewhere", async () => {
+		const { fn, calls } = fakeSpawn(0);
+		await runInstall(["zod@^3 || ^4"], { cwd: tmpDir, spawnImpl: fn as never, platform: "linux" });
+		expect(calls).toEqual([{ command: "npm", args: ["install", "zod@^3 || ^4"], shell: false }]);
 	});
 });

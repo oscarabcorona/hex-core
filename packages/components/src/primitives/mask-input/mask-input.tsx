@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toAsciiDigits } from "../../_shared/ascii-digits.js";
 import { useFormReset } from "../../_shared/use-form-reset.js";
 import { cn } from "../../lib/utils.js";
 import { Input } from "../input/input.js";
@@ -59,6 +60,20 @@ function fitMask(positions: MaskPosition[], chars: string) {
 		pendingLiterals = "";
 	}
 	return { formatted: formatted + pendingLiterals, raw, complete: raw !== "" };
+}
+
+/**
+ * Lay out a value from outside. It should be raw, but form libraries hand back
+ * the text they read from the input, where a literal digit would fill a slot.
+ * @param positions - Parsed mask.
+ * @param value - Raw text, or text already formatted by this mask.
+ * @returns The same as {@link fitMask}.
+ */
+function fitValue(positions: MaskPosition[], value: string) {
+	const asRaw = fitMask(positions, value);
+	if (asRaw.raw === value) return asRaw;
+	const asFormatted = fitMask(positions, readInserted(positions, 0, value).accepted);
+	return asFormatted.formatted === value ? asFormatted : asRaw;
 }
 
 /**
@@ -206,7 +221,7 @@ export interface MaskInputProps extends Omit<
 	onValueChange?: (value: string, details: MaskInputDetails) => void;
 	/** Which text a form submits under `name`. */
 	submitValue?: "raw" | "formatted";
-	/** Ref to the visible input. */
+	/** Ref to the visible input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -246,7 +261,7 @@ export function MaskInput({
 	useFormReset(inputRef, () => setInternalValue(defaultValue));
 
 	const positions = parseMask(mask);
-	const current = fitMask(positions, value ?? internalValue);
+	const current = fitValue(positions, value ?? internalValue);
 	const digitsOnly = positions.every(
 		(position) => "literal" in position || position.accepts === MASK_TOKENS.get("9"),
 	);
@@ -269,7 +284,7 @@ export function MaskInput({
 					const edit = applyEdit(
 						positions,
 						current,
-						input.value,
+						toAsciiDigits(input.value),
 						input.selectionStart ?? input.value.length,
 						"inputType" in nativeEvent && nativeEvent.inputType === "deleteContentForward",
 					);
@@ -288,7 +303,7 @@ export function MaskInput({
 					});
 				}}
 				className={cn(
-					"tabular-nums aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
+					"tabular-nums aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
 					className,
 				)}
 			/>

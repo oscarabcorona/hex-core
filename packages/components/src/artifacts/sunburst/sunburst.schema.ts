@@ -50,7 +50,7 @@ export const sunburstSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-hierarchy@^3.1.7", "@types/d3-shape@^3.2.0"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -92,12 +92,12 @@ export const sunburstSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Leaf values that don't sum at internal nodes — d3-hierarchy aggregates leaves; internal-node `value` props are ignored when children exist",
 			"Negative or zero leaf values — produce zero-width arcs or NaN angles. Filter or clamp upstream",
-			"Forgetting the resetting effect — when the parent updates `root` to a different tree, the focused id may no longer exist; the component re-syncs to the new root automatically",
+			"Expecting the zoom to survive new data — when the ids in `root` change, the chart zooms back out. A new object with the same ids keeps the zoom",
 		],
 		relatedComponents: ["tree-map", "mind-map", "org-chart", "dendrogram", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing segment count and focused node. Drill-down is mouse-only by default; expose a parallel <table> or breadcrumb for keyboard / screen-reader users.",
-		tokenBudget: 961,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing segment count and focused node. Segments that drill down and the center (\"Back to ...\") are keyboard buttons, and focus follows the drill. Also expose a parallel <table> for the values.",
+		tokenBudget: 984,
 	},
 	tags: ["artifact", "diagram", "sunburst", "hierarchy", "radial", "value-scaled"],
 };

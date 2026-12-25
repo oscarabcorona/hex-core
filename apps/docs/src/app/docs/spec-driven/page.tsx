@@ -73,7 +73,7 @@ export default function SpecDrivenPage() {
 
 			<DocSection id="tools" title="The four MCP tools">
 				<p className="text-sm leading-6">
-					These compose with the existing 7 tools (<InlineCode>search_components</InlineCode>,{" "}
+					These compose with the other tools (<InlineCode>search_components</InlineCode>,{" "}
 					<InlineCode>get_component</InlineCode>, …) — the agent chooses the one that
 					matches its intent.
 				</p>

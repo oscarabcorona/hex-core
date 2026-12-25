@@ -55,7 +55,7 @@ function Suggestion({
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 				"hover:border-foreground/30 hover:bg-secondary/40 hover:shadow-sm",
 				"active:scale-[0.98]",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"disabled:cursor-not-allowed disabled:opacity-50",
 				className,
 			)}

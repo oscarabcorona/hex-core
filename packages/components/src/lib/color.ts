@@ -37,11 +37,11 @@ export interface RgbColor {
  * @returns Numeric components, or `{0,0,0}` if the input is malformed.
  */
 export function parseHslTriplet(triplet: string): HslTriplet {
-	const parts = triplet.trim().split(/\s+/);
+	const [h = "", s = "", l = ""] = triplet.trim().split(/\s+/);
 	return {
-		h: Number.parseFloat(parts[0]) || 0,
-		s: Number.parseFloat(parts[1]) || 0,
-		l: Number.parseFloat(parts[2]) || 0,
+		h: Number.parseFloat(h) || 0,
+		s: Number.parseFloat(s) || 0,
+		l: Number.parseFloat(l) || 0,
 	};
 }
 
@@ -55,7 +55,7 @@ export function formatHslTriplet({ h, s, l }: HslTriplet): string {
 	// to float arithmetic; format those as "5" rather than "5.0".
 	const round = (n: number) =>
 		Math.abs(n - Math.round(n)) < 1e-6 ? `${Math.round(n)}` : n.toFixed(1);
-	return `${Math.round(h)} ${round(s)}% ${round(l)}%`;
+	return `${round(h)} ${round(s)}% ${round(l)}%`;
 }
 
 /**

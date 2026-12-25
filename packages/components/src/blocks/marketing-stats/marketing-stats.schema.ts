@@ -24,6 +24,7 @@ export const marketingStatsSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Tiles per row on ≥lg: 'three' or 'four'.",
+			enumValues: ["three", "four"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -76,7 +77,7 @@ export const marketingStatsSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["app-stats", "marketing-feature-grid", "marketing-logo-cloud"],
 		accessibilityNotes:
 			"Renders a <dl> with each tile as a <dt>/<dd> pair, so screen readers parse 'label / value' associations. The value uses 'order-first' on flex to render visually above the label while keeping the semantic dt→dd order.",
-		tokenBudget: 912,
+		tokenBudget: 928,
 	},
 	tags: ["block", "marketing", "stats", "metrics", "social-proof", "landing"],
 };

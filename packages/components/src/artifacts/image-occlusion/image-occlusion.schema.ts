@@ -73,12 +73,12 @@ export const imageOcclusionSchema: ComponentSchemaDefinition = {
 			"Passing pixel coordinates instead of fractions — `x: 168` instead of `x: 0.42`. The component warns in dev when any region's coords escape [0, 1]",
 			"Region rectangles smaller than ~20px square — too tiny to hit on touch devices. Aim for ≥40 × 40px at the rendered image size",
 			"Heavily overlapping regions — later array entries get higher z-index and catch the click; regions earlier in the array are visible but unclickable underneath. Order regions back-to-front (largest/outermost first, smallest/innermost last)",
-			"Mutating the regions array between renders — react re-runs reveal state, but the input identity matters for any downstream memoization. Memoize the regions array",
+			"Expecting reveals to survive a new image — when `src` or the region ids change, every region is covered again",
 		],
 		relatedComponents: ["flashcard", "cloze", "quiz", "deck", "spaced-repetition"],
 		accessibilityNotes:
-			"Each overlay is a real <button> with type=\"button\", aria-pressed reflecting reveal state, and an aria-label that names the region's index, total, and label (when provided). The underlying <img> carries the user-supplied alt text. The decorative overlay container is aria-hidden so screen readers don't double-announce regions.",
-		tokenBudget: 1033,
+			"Each overlay is a real <button> with type=\"button\", aria-pressed reflecting reveal state, and an aria-label that names the region's index and total. The region's label is the answer, so it joins the name only once revealed. The underlying <img> carries the user-supplied alt text.",
+		tokenBudget: 1020,
 	},
 	tags: ["artifact", "study", "image-occlusion", "active-recall", "visual"],
 };

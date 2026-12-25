@@ -50,7 +50,7 @@ export function MarketingCta({
 						<p
 							className={cn(
 								"max-w-2xl text-pretty text-lg",
-								panel ? "text-primary-foreground/80" : "text-muted-foreground",
+								panel ? "text-primary-foreground" : "text-muted-foreground",
 							)}
 						>
 							{description}

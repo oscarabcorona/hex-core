@@ -1,23 +1,10 @@
 "use client";
 
 import * as React from "react";
-import {
-	DndContext,
-	type DragEndEvent,
-	KeyboardSensor,
-	PointerSensor,
-	closestCorners,
-	useSensor,
-	useSensors,
-} from "@dnd-kit/core";
-import {
-	SortableContext,
-	sortableKeyboardCoordinates,
-	useSortable,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { type DragEndEvent, closestCorners } from "@dnd-kit/core";
+import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { cn } from "../../lib/utils.js";
+import { DndProvider, arrayMove, useSortableItem } from "../dnd/dnd.js";
 
 /**
  * Headless Kanban board backed by @dnd-kit. Cards drag within their column
@@ -117,16 +104,13 @@ export function moveCard(
 
 	if (sourceColId === targetColId) {
 		// Intra-column reorder.
-		return columns.map((col) => {
-			if (col.id !== sourceColId) return col;
-			const oldIndex = col.cardIds.indexOf(activeId);
-			const newIndex = overIsColumn ? col.cardIds.length - 1 : col.cardIds.indexOf(overId);
-			if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return col;
-			const next = [...col.cardIds];
-			next.splice(oldIndex, 1);
-			next.splice(newIndex, 0, activeId);
-			return { ...col, cardIds: next };
-		});
+		const cardIds = columns.find((col) => col.id === sourceColId)?.cardIds ?? [];
+		const oldIndex = cardIds.indexOf(activeId);
+		const newIndex = overIsColumn ? cardIds.length - 1 : cardIds.indexOf(overId);
+		if (oldIndex === newIndex) return columns;
+		return columns.map((col) =>
+			col.id === sourceColId ? { ...col, cardIds: arrayMove(cardIds, oldIndex, newIndex) } : col,
+		);
 	}
 
 	// Cross-column move.
@@ -147,18 +131,9 @@ export function moveCard(
 /**
  * Headless Kanban board root.
  * @param props - columns + onChange + children renderers
- * @returns A flex row of columns inside a DndContext
+ * @returns A flex row of columns inside a DndProvider
  */
 function Kanban({ columns, onChange, children, className, ...rest }: KanbanProps) {
-	const sensors = useSensors(
-		useSensor(PointerSensor, {
-			activationConstraint: { distance: 4 },
-		}),
-		useSensor(KeyboardSensor, {
-			coordinateGetter: sortableKeyboardCoordinates,
-		}),
-	);
-
 	const onChangeRef = React.useRef(onChange);
 	onChangeRef.current = onChange;
 
@@ -177,11 +152,7 @@ function Kanban({ columns, onChange, children, className, ...rest }: KanbanProps
 
 	return (
 		<KanbanContext.Provider value={contextValue}>
-			<DndContext
-				sensors={sensors}
-				collisionDetection={closestCorners}
-				onDragEnd={handleDragEnd}
-			>
+			<DndProvider collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
 				<div
 					{...rest}
 					data-hex-kanban
@@ -189,7 +160,7 @@ function Kanban({ columns, onChange, children, className, ...rest }: KanbanProps
 				>
 					{children}
 				</div>
-			</DndContext>
+			</DndProvider>
 		</KanbanContext.Provider>
 	);
 }
@@ -244,15 +215,7 @@ export interface KanbanCardProps extends Omit<React.HTMLAttributes<HTMLDivElemen
  * @param props - card id + children content
  */
 function KanbanCard({ id, children, className, ...rest }: KanbanCardProps) {
-	const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
-		id,
-	});
-
-	const style: React.CSSProperties = {
-		transform: CSS.Transform.toString(transform),
-		transition,
-		opacity: isDragging ? 0.5 : 1,
-	};
+	const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem(id);
 
 	return (
 		<div
@@ -266,7 +229,7 @@ function KanbanCard({ id, children, className, ...rest }: KanbanCardProps) {
 			data-dragging={isDragging}
 			className={cn(
 				"cursor-grab rounded-md border bg-background p-3 text-sm shadow-sm",
-				"hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+				"hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
 				"active:cursor-grabbing",
 				className,
 			)}

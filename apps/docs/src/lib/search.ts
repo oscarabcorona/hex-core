@@ -1,7 +1,8 @@
 import FlexSearch, { type Document } from "flexsearch";
+import { GETTING_STARTED_NAV } from "./docs-nav";
 import { listComponents, listNativeComponents, type RegistryIndexItem } from "./registry";
 
-/** Consumer-facing hit shape. `href` is derived at read time. */
+/** Consumer-facing hit shape. `name` is unique: a registry slug, or a guide's path. */
 export interface SearchResult {
 	name: string;
 	displayName: string;
@@ -16,6 +17,7 @@ interface IndexDoc {
 	displayName: string;
 	description: string;
 	category: string;
+	href: string;
 	tags: string;
 }
 
@@ -33,10 +35,7 @@ let cachedIndex: DocsIndex | null = null;
 
 function toIndexDoc(item: RegistryIndexItem): IndexDocRecord {
 	return {
-		name: item.name,
-		displayName: item.displayName,
-		description: item.description,
-		category: item.category,
+		...toResult(item),
 		tags: (item.tags ?? []).join(" "),
 	};
 }
@@ -46,10 +45,14 @@ function buildIndex(): DocsIndex {
 		document: {
 			id: "name",
 			index: ["displayName", "description", "category", "name", "tags"],
-			store: ["name", "displayName", "description", "category"],
+			store: ["name", "displayName", "description", "category", "href"],
 		},
 		tokenize: "forward",
 	});
+	// Guides first, so "theming" leads to the guide before any component that mentions it.
+	for (const { title, href, description } of GETTING_STARTED_NAV) {
+		idx.add({ name: href, displayName: title, description, category: "Guide", href, tags: "" });
+	}
 	// Both catalogs. The native pages were reachable only by knowing the URL:
 	// nothing in ⌘K, and no inbound link until the sidebar learned about them.
 	for (const item of [...listComponents(), ...listNativeComponents()]) {
@@ -71,11 +74,12 @@ function isIndexDoc(value: unknown): value is IndexDoc {
 		typeof v.name === "string" &&
 		typeof v.displayName === "string" &&
 		typeof v.description === "string" &&
-		typeof v.category === "string"
+		typeof v.category === "string" &&
+		typeof v.href === "string"
 	);
 }
 
-function toResult(item: { name: string; displayName: string; description: string; category: string }): SearchResult {
+function toResult(item: RegistryIndexItem): SearchResult {
 	// Native items live under `/native/<name>`; sending them to
 	// `/docs/components/<name>` would make every hit a 404.
 	const isNative = item.name.startsWith("native-");
@@ -89,7 +93,7 @@ function toResult(item: { name: string; displayName: string; description: string
 }
 
 /**
- * Search the component registry. Empty query returns first `limit` items in
+ * Search the guides and the component registry. Empty query returns first `limit` items in
  * registry order. Matches across name, displayName, description, category,
  * and tags.
  */
@@ -111,7 +115,8 @@ export function search(query: string, limit = 8): SearchResult[] {
 			const doc = (hit as { doc?: unknown }).doc;
 			if (!isIndexDoc(doc) || seen.has(doc.name)) continue;
 			seen.add(doc.name);
-			results.push(toResult(doc));
+			const { name, displayName, description, category, href } = doc;
+			results.push({ name, displayName, description, category, href });
 			if (results.length >= limit) return results;
 		}
 	}

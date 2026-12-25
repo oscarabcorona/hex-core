@@ -172,16 +172,49 @@ describe("CountUp", () => {
 	});
 });
 
+describe("CountUp updates", () => {
+	it("moves on from the shown number when `to` changes", () => {
+		const clock = manualClock(0);
+		const ui = (to: number) => (
+			<MotionConfig clock={clock} reducedMotion="never">
+				<CountUp to={to} duration={100} easing="linear" />
+			</MotionConfig>
+		);
+		const { container, rerender } = render(ui(100));
+		act(() => clock.advance(100));
+		rerender(ui(120));
+		act(() => clock.advance(50));
+		expect(container.textContent).toBe("110");
+	});
+
+	it("never shows a negative zero", () => {
+		const { container } = render(<CountUp from={-0.2} to={-0.2} />);
+		expect(container.textContent).toBe("0");
+	});
+
+	it("uses MotionConfig.defaults when it has no duration", () => {
+		const clock = manualClock(0);
+		const { container } = render(
+			<MotionConfig clock={clock} reducedMotion="never" defaults={{ duration: 1000, easing: "linear" }}>
+				<CountUp to={100} />
+			</MotionConfig>,
+		);
+		act(() => clock.advance(500));
+		expect(container.textContent).toBe("50");
+	});
+});
+
 describe("Typewriter", () => {
 	it("reveals characters as the clock advances", async () => {
 		const clock = manualClock(0);
-		render(
+		const { container } = render(
 			<MotionConfig clock={clock} reducedMotion="never">
 				<Typewriter text="Hello" speed={50} cursor={false} />
 			</MotionConfig>,
 		);
-		// On mount, no chars revealed yet (the effect just scheduled)
-		expect(screen.queryByText("Hello")).toBeNull();
+		// Screen readers get the full text; on screen nothing is typed yet.
+		expect(screen.getByText("Hello")).toBeTruthy();
+		expect(container.querySelector("[aria-hidden]")?.textContent).toBe("");
 		await act(async () => {
 			clock.advance(50);
 			await Promise.resolve();

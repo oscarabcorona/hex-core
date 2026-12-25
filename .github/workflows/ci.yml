@@ -189,7 +189,7 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm --filter docs exec playwright install --with-deps chromium
       - name: Unit + E2E tests
-        run: pnpm test
+        run: pnpm test && pnpm test:scripts
         env:
           CI: "1"
       # Each run restores the previous cache and adds to it, so without a

@@ -5,6 +5,7 @@ export const nativeSwitchSchema = deriveNativeSchema(switchSchema, {
 	description:
 		"An instant-effect on/off control, the standard idiom for a settings row on a phone. Controlled only — pass checked and onCheckedChange together.",
 	removeProps: ["defaultChecked"],
+	requireProps: ["checked", "onCheckedChange"],
 	dependencies: {
 		npm: ["@rn-primitives/switch", "clsx", "tailwind-merge"],
 		internal: ["lib/utils"],

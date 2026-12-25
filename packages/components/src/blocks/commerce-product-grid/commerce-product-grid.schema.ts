@@ -22,6 +22,7 @@ export const commerceProductGridSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "four",
 			description: "Cards per row on ≥lg: 'three' or 'four'.",
+			enumValues: ["three", "four"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -72,7 +73,7 @@ export const commerceProductGridSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["commerce-product-detail", "commerce-reviews", "badge", "marketing-footer"],
 		accessibilityNotes:
 			"When href is set the whole card is a single anchor wrapping the image and text, so there's one focusable target per product with an accessible name from the product name. Product images require alt text.",
-		tokenBudget: 880,
+		tokenBudget: 896,
 	},
 	tags: ["block", "commerce", "product-grid", "catalog", "storefront", "store", "shop"],
 };

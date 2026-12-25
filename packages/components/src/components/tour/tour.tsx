@@ -62,7 +62,7 @@ export interface TourProps {
 	labels?: Partial<TourLabels>;
 	/** Extra class names on the card. */
 	className?: string;
-	/** Ref to the card. Null while the tour is closed. */
+	/** Ref to the card. Null while the tour is closed. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -207,9 +207,10 @@ function Tour({
 	const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
 	const [step, setStep] = useControllable(stepProp, defaultStep, onStepChange);
 
-	if (!open || steps.length === 0) return null;
-
 	const index = Math.max(0, Math.min(step, steps.length - 1));
+	const current = steps[index];
+	if (!open || !current) return null;
+
 	/**
 	 * Close the tour, ready to start over next time.
 	 * @param callback - What to report.
@@ -224,7 +225,7 @@ function Tour({
 		<Portal>
 			<TourLayer
 				{...props}
-				step={steps[index]}
+				step={current}
 				index={index}
 				total={steps.length}
 				onBack={() => setStep(index - 1)}
@@ -262,15 +263,15 @@ function TourLayer({
 }: TourLayerProps) {
 	const text = { ...DEFAULT_LABELS, ...labels };
 	const id = React.useId();
-	const cardRef = React.useRef<HTMLDivElement>(null);
+	const cardRef = React.useRef<HTMLElement | null>(null);
+	// React 18 gives FocusTrap no `ref`, so the card is looked up from the layer.
+	// Children are already in the page when this runs, and effects run later.
+	const setLayer = React.useCallback((layer: HTMLDivElement | null) => {
+		cardRef.current = layer?.querySelector<HTMLElement>("[data-tour-card]") ?? null;
+	}, []);
 	const [layout, setLayout] = React.useState<TourLayout | null>(null);
 	const onSkipRef = React.useRef(onSkip);
 	const { target, side = "bottom" } = step;
-
-	React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
-		ref,
-		() => cardRef.current,
-	);
 
 	React.useEffect(() => {
 		onSkipRef.current = onSkip;
@@ -397,6 +398,7 @@ function TourLayer({
 
 	return (
 		<div
+			ref={setLayer}
 			className="fixed inset-0 z-50"
 			// An open Radix dialog turns pointer events off for the rest of the page,
 			// and takes a press or focus outside of it as a reason to act. Neither
@@ -410,21 +412,22 @@ function TourLayer({
 				// One ring drawn far outward dims everything but the target.
 				<div
 					data-tour-highlight=""
-					className="pointer-events-none absolute rounded-md outline-2 outline-ring shadow-[0_0_0_200vmax_hsl(var(--background)/0.8)]"
+					className="pointer-events-none absolute rounded-md outline-2 outline-ring [outline-style:solid] shadow-[0_0_0_200vmax_hsl(var(--background)/0.8)]"
 					style={box}
 				/>
 			) : (
 				<div className="absolute inset-0 bg-background/80" />
 			)}
 			<FocusTrap
-				ref={cardRef}
+				ref={ref}
+				data-tour-card=""
 				initialFocus={cardRef}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={`${id}-title`}
 				aria-describedby={step.content === undefined ? undefined : `${id}-content`}
 				className={cn(
-					"absolute w-80 max-w-[calc(100vw-1rem)] rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-lg",
+					"absolute w-80 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-4,1rem)] text-popover-foreground shadow-lg",
 					"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					// Not `invisible`: a hidden card could not take focus.
 					layout === null && "opacity-0",

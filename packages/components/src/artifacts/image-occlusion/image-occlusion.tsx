@@ -3,6 +3,10 @@
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
+// Local ambient: bundlers replace `process.env.NODE_ENV` at build time. Avoids
+// pulling @types/node in for one development warning.
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+
 /**
  * Image occlusion — image with rectangular regions hidden behind opaque
  * overlays. Click / Enter / Space on a region reveals what's underneath.
@@ -52,37 +56,37 @@ function ImageOcclusion({
 	...rest
 }: ImageOcclusionProps) {
 	const [revealed, setRevealed] = React.useState<Set<string>>(() => new Set());
-	const onRevealRef = React.useRef(onRegionReveal);
-	onRevealRef.current = onRegionReveal;
+
+	// Another image starts covered, even when it reuses region ids.
+	const imageKey = JSON.stringify([src, regions.map((r) => r.id)]);
+	const [activeKey, setActiveKey] = React.useState(imageKey);
+	if (activeKey !== imageKey) {
+		setActiveKey(imageKey);
+		setRevealed(new Set());
+	}
 
 	// Surface mistakes early in dev when fractional coords escape [0, 1].
 	const warnedRef = React.useRef(false);
-	const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV;
-	if (nodeEnv !== "production" && !warnedRef.current) {
+	const isDev = typeof process !== "undefined" && process.env.NODE_ENV !== "production";
+	if (isDev && !warnedRef.current) {
 		const offender = regions.find(
 			(r) => r.x < 0 || r.y < 0 || r.x + r.width > 1.0001 || r.y + r.height > 1.0001,
 		);
 		if (offender) {
 			warnedRef.current = true;
-			// eslint-disable-next-line no-console
 			console.warn(
 				`[hex-core/ImageOcclusion] Region "${offender.id}" coords escape [0, 1]. Pass fractions, not pixels — e.g. x: 0.42 (not 168).`,
 			);
 		}
 	}
 
-	const toggle = React.useCallback((id: string) => {
-		setRevealed((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) {
-				next.delete(id);
-			} else {
-				next.add(id);
-				onRevealRef.current?.(id);
-			}
-			return next;
-		});
-	}, []);
+	const toggle = (id: string) => {
+		const next = new Set(revealed);
+		const reveal = !next.delete(id);
+		if (reveal) next.add(id);
+		setRevealed(next);
+		if (reveal) onRegionReveal?.(id);
+	};
 
 	return (
 		<div
@@ -112,20 +116,17 @@ function ImageOcclusion({
 							data-revealed={isRevealed}
 							aria-pressed={isRevealed}
 							aria-label={
-								r.label
-									? isRevealed
-										? `Region ${i + 1} revealed: ${r.label}. Activate to hide.`
-										: `Region ${i + 1} of ${regions.length}, hidden. Activate to reveal: ${r.label}.`
-									: isRevealed
-										? `Region ${i + 1} revealed. Activate to hide.`
-										: `Region ${i + 1} of ${regions.length}, hidden. Activate to reveal.`
+								// The label is the answer, so it is only named once revealed.
+								isRevealed
+									? `Region ${i + 1} revealed${r.label ? `: ${r.label}` : ""}. Activate to hide.`
+									: `Region ${i + 1} of ${regions.length}, hidden. Activate to reveal.`
 							}
 							onClick={() => toggle(r.id)}
 							className={cn(
-								"pointer-events-auto absolute rounded-sm border-2 border-primary/60 transition-opacity active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+								"pointer-events-auto absolute rounded-sm border-2 transition-all duration-200 ease-out active:scale-[0.98] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
 								isRevealed
-									? "bg-transparent opacity-30 hover:opacity-60"
-									: "bg-primary opacity-95 hover:bg-primary/90",
+									? "border-primary/30 bg-transparent hover:border-primary/60"
+									: "border-primary bg-primary hover:shadow-md",
 							)}
 							style={{
 								left: `${r.x * 100}%`,

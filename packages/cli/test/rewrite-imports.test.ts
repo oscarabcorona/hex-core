@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ALIASES, rewriteRegistryImports } from "../src/lib/rewrite-imports.js";
+import { DEFAULT_ALIASES, rewriteRegistryImports } from "@hex-core/payload";
 
 describe("rewriteRegistryImports", () => {
 	it("rewrites lib/utils to the alias and drops the .js", () => {

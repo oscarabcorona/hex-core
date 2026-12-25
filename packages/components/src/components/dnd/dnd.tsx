@@ -5,7 +5,9 @@ import {
 	DndContext,
 	type DndContextProps,
 	KeyboardSensor,
+	MouseSensor,
 	PointerSensor,
+	TouchSensor,
 	closestCenter,
 	useSensor,
 	useSensors,
@@ -27,8 +29,8 @@ import { cn } from "../../lib/utils.js";
  * Composable drag-and-drop primitives for hex-core, built on @dnd-kit.
  *
  * Three exports:
- *   - `<DndProvider>` — root context with sensible defaults (PointerSensor +
- *     KeyboardSensor for out-of-box keyboard a11y, closestCenter collision).
+ *   - `<DndProvider>` — root context with sensible defaults (mouse, touch and
+ *     keyboard sensors, closestCenter collision).
  *     Pass `onDragEnd` to receive the active+over IDs.
  *   - `<SortableList items renderItem onChange>` — turnkey single-list wrapper.
  *     Handles its own DndContext + SortableContext + arrayMove for the 80%
@@ -53,28 +55,42 @@ const STRATEGIES = {
 } as const;
 
 export interface DndProviderProps
-	extends Omit<DndContextProps, "sensors" | "collisionDetection"> {
+	extends Omit<DndContextProps, "sensors"> {
 	children: React.ReactNode;
+	/**
+	 * What starts a drag by touch. `"hold"` waits for a short press, so a swipe
+	 * over an item still scrolls the page. `"move"` starts at once, and needs the
+	 * `touch-none` class on the drag handle.
+	 */
+	touchActivation?: "hold" | "move";
 }
 
 /**
  * Root drag-and-drop context. Wires up sensible default sensors
- * (Pointer + Keyboard for keyboard a11y) and closestCenter collision.
+ * (mouse, touch and keyboard) and closestCenter collision.
  * @param props - Pass through to dnd-kit's DndContext (e.g. onDragEnd, onDragStart, modifiers)
  * @returns A DndContext provider with hex-core defaults
  */
-function DndProvider({ children, ...rest }: DndProviderProps) {
+function DndProvider({ children, touchActivation = "hold", ...rest }: DndProviderProps) {
+	// dnd-kit's own ids come from a counter that never resets on the server, so
+	// they would not match in the browser.
+	const id = React.useId();
+	const hold = touchActivation === "hold";
+	const touchSensor = useSensor(TouchSensor, {
+		activationConstraint: { delay: 250, tolerance: 5 },
+	});
 	const sensors = useSensors(
-		useSensor(PointerSensor, {
+		useSensor(hold ? MouseSensor : PointerSensor, {
 			activationConstraint: { distance: 4 },
 		}),
+		hold ? touchSensor : null,
 		useSensor(KeyboardSensor, {
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	);
 
 	return (
-		<DndContext sensors={sensors} collisionDetection={closestCenter} {...rest}>
+		<DndContext id={id} sensors={sensors} collisionDetection={closestCenter} {...rest}>
 			{children}
 		</DndContext>
 	);
@@ -192,7 +208,13 @@ function useSortableItem(id: string | number): UseSortableItemReturn {
 	return {
 		setNodeRef,
 		attributes,
-		listeners,
+		listeners: listeners && {
+			...listeners,
+			// Keys pressed in a button or field inside the item belong to that control.
+			onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+				if (event.target === event.currentTarget) listeners.onKeyDown?.(event);
+			},
+		},
 		style,
 		isDragging,
 	};

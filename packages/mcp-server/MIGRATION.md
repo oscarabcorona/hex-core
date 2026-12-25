@@ -21,7 +21,7 @@ See [HEX_CORE_FINDINGS.md](https://github.com/oscarabcorona/hex-core/blob/main/.
 
 ### Path A — You only run the MCP binary (no code change)
 
-If your `.claude/settings.json` / `.cursor/mcp.json` / etc. just calls:
+If your `.mcp.json` / `.cursor/mcp.json` / etc. just calls:
 
 ```json
 {

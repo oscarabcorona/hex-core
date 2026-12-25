@@ -40,7 +40,7 @@ describe("TransferList", () => {
 		// In list order, whatever the order of the clicks.
 		expect(onValueChange).toHaveBeenLastCalledWith(["a", "c"]);
 		expect(labelsIn("Selected")).toEqual(["Apple", "Cherry"]);
-		expect(screen.getByText("2 items moved to Selected")).toHaveAttribute("aria-live", "polite");
+		expect(screen.getByText("2 items moved to Selected").closest("[aria-live=polite]")).not.toBeNull();
 		await userEvent.click(screen.getByRole("option", { name: "Apple" }));
 		await userEvent.click(button("Move selected to Available"));
 		expect(onValueChange).toHaveBeenLastCalledWith(["c"]);
@@ -215,5 +215,41 @@ describe("cancelled form reset", () => {
 		await userEvent.click(button("Move selected to Selected"));
 		await userEvent.click(screen.getByRole("button", { name: "Reset" }));
 		expect([...new FormData(screen.getByRole<HTMLFormElement>("form")).entries()]).toEqual([["t", "a"]]);
+	});
+});
+
+describe("in a form", () => {
+	it("does not submit it with Enter in a search box", async () => {
+		const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+		render(
+			<form onSubmit={onSubmit}>
+				<TransferList searchable items={ITEMS} />
+				<button type="submit">Save</button>
+			</form>,
+		);
+		await userEvent.type(screen.getByRole("searchbox", { name: "Search Available" }), "a{Enter}");
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it("submits only values that are in items", () => {
+		render(
+			<form aria-label="f">
+				<TransferList name="x" items={ITEMS} defaultValue={["a", "gone"]} />
+			</form>,
+		);
+		expect(new FormData(screen.getByRole<HTMLFormElement>("form")).getAll("x")).toEqual(["a"]);
+	});
+});
+
+describe("announcements", () => {
+	it("puts equal messages in a new element, so each move is read out", async () => {
+		render(<TransferList items={ITEMS} />);
+		const move = async (name: string) => {
+			await userEvent.click(screen.getByRole("option", { name }));
+			await userEvent.click(button("Move selected to Selected"));
+			return screen.getByText("1 item moved to Selected");
+		};
+		const first = await move("Apple");
+		expect(await move("Cherry")).not.toBe(first);
 	});
 });

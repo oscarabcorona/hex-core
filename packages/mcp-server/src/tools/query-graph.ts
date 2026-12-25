@@ -6,6 +6,7 @@ import {
 	loadGraph,
 	type Neighbor,
 	neighbors,
+	nodeBySlug,
 	relationEnum,
 	shortestPath,
 } from "@hex-core/payload";
@@ -89,6 +90,17 @@ export function register(server: McpServer): void {
 		async ({ mode, slug, to, relations }) => {
 			try {
 				const graph = loadGraph();
+				for (const wanted of mode === "path" && to ? [slug, to] : [slug]) {
+					if (nodeBySlug(graph, wanted)) continue;
+					return {
+						content: [
+							{
+								type: "text" as const,
+								text: `"${wanted}" is not in the catalog graph. Use search_components for valid slugs.`,
+							},
+						],
+					};
+				}
 				let result: unknown;
 				switch (mode) {
 					case "explain": {
@@ -137,7 +149,10 @@ export function register(server: McpServer): void {
 						content: [
 							{
 								type: "text" as const,
-								text: `"${slug}" is not in the catalog graph. Use search_components for valid slugs.`,
+								text:
+									mode === "path"
+										? `No path connects "${slug}" and "${to}".`
+										: `"${slug}" is a recipe or a theme. ${mode} mode only takes a component.`,
 							},
 						],
 					};

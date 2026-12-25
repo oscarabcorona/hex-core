@@ -11,6 +11,15 @@ describe("Alert", () => {
 		expect(root).toHaveClass("text-foreground");
 	});
 
+	it("places the icon by logical side and lets long strings break", () => {
+		render(<Alert data-testid="root">x</Alert>);
+		expect(screen.getByTestId("root")).toHaveClass(
+			"[&>svg]:start-4",
+			"[&>svg~*]:ps-7",
+			"[overflow-wrap:anywhere]",
+		);
+	});
+
 	it("applies the destructive variant classes", () => {
 		render(
 			<Alert variant="destructive" data-testid="root">
@@ -87,5 +96,16 @@ describe("Alert composition", () => {
 		const region = screen.getByRole("alert");
 		expect(region).toHaveTextContent("Heads up");
 		expect(region).toHaveTextContent("You can change this later.");
+	});
+
+	it("renders the title at the heading level it is given", () => {
+		render(
+			<>
+				<AlertTitle>Default</AlertTitle>
+				<AlertTitle as="h3">Third level</AlertTitle>
+			</>,
+		);
+		expect(screen.getByRole("heading", { name: "Default", level: 5 })).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: "Third level", level: 3 })).toBeInTheDocument();
 	});
 });

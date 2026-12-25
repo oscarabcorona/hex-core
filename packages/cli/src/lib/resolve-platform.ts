@@ -1,7 +1,6 @@
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { PLATFORM_SLUG_PREFIX, toPlatformSlug } from "@hex-core/registry";
 import { detectFramework, type PlatformKind } from "./detect-framework.js";
+import { readHexConfig } from "./hex-config.js";
 
 /**
  * Decide which render target a command should install for, and map a typed
@@ -33,16 +32,10 @@ export interface ResolvedPlatform {
  * @returns The recorded platform, or null when absent or unreadable
  */
 function platformFromConfig(cwd: string): PlatformKind | null {
-	const configPath = path.join(cwd, "hex.config.json");
-	if (!fs.existsSync(configPath)) return null;
-	try {
-		const raw: unknown = JSON.parse(fs.readFileSync(configPath, "utf-8"));
-		if (typeof raw !== "object" || raw === null || !("platform" in raw)) return null;
-		const { platform } = raw;
-		return platform === "native" || platform === "web" || platform === "html" ? platform : null;
-	} catch {
-		return null;
-	}
+	const read = readHexConfig(cwd);
+	if (read.status !== "ok") return null;
+	const { platform } = read.config;
+	return platform === "native" || platform === "web" || platform === "html" ? platform : null;
 }
 
 /**

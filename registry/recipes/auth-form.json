@@ -84,7 +84,7 @@
     },
     {
       "id": "form-a11y",
-      "check": "[Form] A11y: FormControl automatically wires id, aria-describedby, and aria-invalid. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
+      "check": "[Form] A11y: FormControl automatically wires id, aria-invalid, and aria-describedby for the FormDescription and FormMessage on the page. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -199,6 +199,12 @@
     {
       "id": "alert-missing-alerttitle-reduces-scannability",
       "check": "[Alert] Avoid: Missing AlertTitle (reduces scannability)",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "alert-leaving-alerttitle-at-its-default-h5-under-an-h2",
+      "check": "[Alert] Avoid: Leaving AlertTitle at its default h5 under an h2, which skips heading levels; pass as='h3'",
       "severity": "warn",
       "source": "derived-mistake"
     },

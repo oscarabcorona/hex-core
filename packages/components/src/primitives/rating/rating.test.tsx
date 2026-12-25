@@ -230,3 +230,10 @@ describe("right to left", () => {
 		expect(screen.getByRole("radio", { name: "2 out of 5" })).toBeChecked();
 	});
 });
+
+it("outlines the focused symbol in forced colors, where the ring disappears", () => {
+	render(<Rating aria-label="Your rating" defaultValue={3} />);
+	expect(screen.getByRole("radio", { checked: true }).closest("[data-slot=symbol]")).toHaveClass(
+		"forced-colors:has-[:focus-visible]:[outline:2px_solid_CanvasText]",
+	);
+});

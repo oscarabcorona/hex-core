@@ -326,7 +326,7 @@ export function DateSegmentInput({
 			onBlur={commitPending}
 			style={{ width: `calc(${digits}ch + 0.75rem)` }}
 			className={cn(
-				"h-7 rounded-sm bg-transparent p-0 text-center tabular-nums outline-none",
+				"h-7 rounded-sm bg-transparent p-0 text-center tabular-nums focus:outline-hidden",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"placeholder:text-muted-foreground hover:bg-accent hover:text-accent-foreground",
 				"focus:bg-primary focus:text-primary-foreground focus:placeholder:text-primary-foreground",

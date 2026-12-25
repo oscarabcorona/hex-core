@@ -280,3 +280,10 @@ describe("Carousel autoplay", () => {
 		expect(clear).toHaveBeenCalled();
 	});
 });
+
+it("keeps the dots visible in high contrast mode", () => {
+	setup();
+	const dots = document.querySelectorAll('[aria-label^="Go to slide"] > span');
+	expect(dots.length).toBeGreaterThan(0);
+	for (const dot of dots) expect(dot).toHaveClass("forced-colors:bg-[ButtonText]");
+});

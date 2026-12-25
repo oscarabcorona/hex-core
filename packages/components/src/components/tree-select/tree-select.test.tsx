@@ -348,3 +348,21 @@ describe("popup name", () => {
 		expect(screen.getByRole("tree", { name: "Office" })).toBeInTheDocument();
 	});
 });
+
+describe("typed search", () => {
+	const countries = ["United Arab Emirates", "United Kingdom", "United States"].map((name) => ({
+		value: name,
+		label: name,
+	}));
+
+	it("takes a space as part of the name, until another key ends the search", async () => {
+		const onValueChange = vi.fn();
+		render(<TreeSelect aria-label="Team" data={countries} onValueChange={onValueChange} />);
+		await userEvent.click(trigger());
+		await userEvent.keyboard("united s");
+		expect(item("United States")).toHaveFocus();
+		expect(onValueChange).not.toHaveBeenCalled();
+		await userEvent.keyboard("{ArrowUp} ");
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith("United Kingdom");
+	});
+});

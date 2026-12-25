@@ -208,6 +208,8 @@ export function extendTheme(base: Theme, overrides: ThemeOverrides = {}): Theme 
 			light: { ...base.tokens.light, ...(overrides.tokens?.light ?? {}) },
 			dark: { ...base.tokens.dark, ...(overrides.tokens?.dark ?? {}) },
 		},
+		// Tokens with a `ref` are emitted as var(--<ramp entry>), so the ramp has to come along.
+		...(base.palette !== undefined ? { palette: { ...base.palette } } : {}),
 	};
 
 	// Optional metadata: caller-supplied value wins (including explicit

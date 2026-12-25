@@ -127,3 +127,32 @@ export function rewriteRegistryImports(content: string, aliases: AliasConfig = D
 
 	return out;
 }
+
+/** The `duration-*` steps Tailwind v3 has. */
+const V3_DURATIONS = [75, 100, 150, 200, 300, 500, 700, 1000];
+
+/**
+ * Turn a registry source file into what the project gets on disk: imports
+ * follow its aliases, and class names match its Tailwind version. Tailwind 4
+ * renamed the class that hides an outline but keeps it in forced colors:
+ * v3 has no `outline-hidden`, and its `outline-none` does the same. With the
+ * animation plugin, v3 also has two `duration-*` utilities and skips a
+ * variable as ambiguous, so the variable's default becomes a plain step. A
+ * caller's own `duration-*` can still replace that one.
+ * @param content - Source as shipped in the registry
+ * @param aliases - The project's import aliases
+ * @param tailwind - Tailwind version of the project; only `v3` changes class names
+ * @returns Source ready to write
+ */
+export function renderRegistrySource(content: string, aliases: AliasConfig, tailwind: "v3" | "v4" | "missing"): string {
+	const source = rewriteRegistryImports(content, aliases);
+	if (tailwind !== "v3") return source;
+	return source
+		.replace(/\boutline-hidden\b/g, "outline-none")
+		.replace(/(?<![\w-])duration-\[var\([\w-]+,\s*(\d+)ms\)\]/g, (_, ms) => {
+			const nearest = V3_DURATIONS.reduce((best, step) =>
+				Math.abs(step - Number(ms)) < Math.abs(best - Number(ms)) ? step : best,
+			);
+			return `duration-${nearest}`;
+		});
+}

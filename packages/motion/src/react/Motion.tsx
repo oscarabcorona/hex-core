@@ -3,23 +3,29 @@
 import {
 	createElement,
 	forwardRef,
-	useEffect,
 	useImperativeHandle,
-	useLayoutEffect,
 	useRef,
-	useState,
 	type ComponentType,
 	type CSSProperties,
 	type HTMLAttributes,
+	type JSX,
+	type PointerEvent,
 	type ReactElement,
 	type Ref,
 } from "react";
-import type { AnimateProps, Transition } from "../engine/keyframes.js";
+import {
+	ANIMATE_KEYS,
+	TRANSFORM_KEYS,
+	mergeTransitions,
+	type AnimateProps,
+	type Transition,
+} from "../engine/keyframes.js";
 import type { RunningAnimation } from "../engine/driver.js";
 import { useMotionContext } from "./MotionConfig.js";
 import { shouldReduceMotion } from "../engine/reduced-motion.js";
-import { resolveVariant, type Variants } from "./variants.js";
+import { resolveVariant, type VariantState, type Variants } from "./variants.js";
 import { parseMotionDataAttr } from "./data-attr.js";
+import { useBrowserLayoutEffect } from "./use-browser-layout-effect.js";
 
 export interface MotionExtraProps {
 	initial?: AnimateProps | string | false;
@@ -32,48 +38,84 @@ export interface MotionExtraProps {
 	"data-hex-motion"?: string;
 }
 
-export type MotionComponentProps<T extends keyof HTMLElementTagNameMap> = HTMLAttributes<
-	HTMLElementTagNameMap[T]
-> &
+/** Attributes of a host tag, such as `href` on `a` and `type` on `button`. */
+type HostProps<T extends keyof HTMLElementTagNameMap> = T extends keyof JSX.IntrinsicElements
+	? Omit<JSX.IntrinsicElements[T], keyof MotionExtraProps | "ref">
+	: HTMLAttributes<HTMLElementTagNameMap[T]>;
+
+export type MotionComponentProps<T extends keyof HTMLElementTagNameMap> = HostProps<T> &
 	MotionExtraProps;
 
-const ANIMATE_KEYS: ReadonlyArray<keyof AnimateProps> = [
-	"x",
-	"y",
-	"scale",
-	"rotate",
-	"opacity",
-	"backgroundColor",
-	"color",
-];
+/** What the shared implementation reads; each tag's own attributes pass through. */
+type AnyMotionProps = HTMLAttributes<HTMLElement> & MotionExtraProps;
+
+/** Where a transform key returns to when `animate` does not set it. */
+const TRANSFORM_REST: AnimateProps = { x: 0, y: 0, scale: 1, rotate: 0 };
 
 /**
- * Shallow structural compare over the closed `AnimateProps` key set.
- * Used to decide whether the `animate` prop's value actually changed
- * between renders, so the effect that re-runs the animation only fires
- * on real structural changes — not on every re-render that happened to
- * reconstruct an equivalent object literal.
+ * Structural compare over the closed `AnimateProps` key set, so a re-render
+ * that rebuilds an equal object literal does not restart the animation.
  * @param a - One animate-prop snapshot.
  * @param b - The other animate-prop snapshot.
- * @returns `true` when every closed key compares equal under `===`.
+ * @returns `true` when every key compares equal under `===`.
  */
 function shallowEqualAnimate(a: AnimateProps, b: AnimateProps): boolean {
-	for (const k of ANIMATE_KEYS) if (a[k] !== b[k]) return false;
-	return true;
+	return ANIMATE_KEYS.every((key) => a[key] === b[key]);
 }
 
 /**
- * Coerce one of the polymorphic animate-state inputs to a plain
- * `AnimateProps` object. Strings are looked up against the variants map;
- * `false`/`undefined` short-circuit to undefined (no animation).
- * @param state - The raw `initial` / `animate` / `whileX` value.
+ * Copy the wanted keys that have a value.
+ * @param source - State to copy from.
+ * @param wanted - Decides which keys to keep.
+ * @returns A new state without the other keys.
+ */
+function pick(source: AnimateProps, wanted: (key: keyof AnimateProps) => boolean): AnimateProps {
+	// Named one by one to leave out a variant's `transition`.
+	const { x, y, scale, rotate, opacity, backgroundColor, color, filter } = source;
+	const copy: AnimateProps = { x, y, scale, rotate, opacity, backgroundColor, color, filter };
+	for (const key of ANIMATE_KEYS) {
+		if (copy[key] === undefined || !wanted(key)) delete copy[key];
+	}
+	return copy;
+}
+
+/**
+ * Read the painted value of the keys that are plain CSS properties.
+ * @param element - The animated element.
+ * @returns Its current opacity, colors and filter.
+ */
+function readPainted(element: HTMLElement): AnimateProps {
+	const { opacity, backgroundColor, color, filter } = getComputedStyle(element);
+	return { opacity: Number(opacity), backgroundColor, color, filter };
+}
+
+/** Run `onFinish` when an animation ends by itself, not when it is cancelled. */
+function whenFinished(animation: RunningAnimation, onFinish: () => void): void {
+	animation.finished.then(onFinish, () => undefined);
+}
+
+/** Pointer state, and what the gestures have changed so far. */
+interface GestureState {
+	hovered: boolean;
+	pressed: boolean;
+	touched: Set<keyof AnimateProps>;
+	/** Values from before the gesture, for keys `animate` does not set. */
+	before: AnimateProps;
+	running: RunningAnimation[];
+}
+
+/**
+ * Coerce one of the polymorphic animate-state inputs to an object. Strings
+ * are looked up in the variants map; `false` and `undefined` mean no
+ * animation.
+ * @param state - The raw `initial` / `animate` value.
  * @param variants - Optional variants map for string-keyed states.
- * @returns Resolved props, or undefined when no animation should run.
+ * @returns The state, or undefined when no animation should run.
  */
 function resolve(
 	state: AnimateProps | string | false | undefined,
 	variants: Variants | undefined,
-): AnimateProps | undefined {
+): VariantState | undefined {
 	if (state === undefined || state === false) return undefined;
 	if (typeof state === "string") return resolveVariant(variants, state);
 	return state;
@@ -84,23 +126,26 @@ function resolve(
  * memoizes one of these per tag the first time it's accessed.
  *
  * Animation lifecycle:
- *   - Mount:   if `initial` differs from `animate`, run animate.
- *   - Update:  if `animate` value changes, run a new animation.
- *   - Hover:   on pointer enter run `whileHover`, on leave restore animate.
- *   - Press:   on pointer down run `whileTap`, on up restore animate.
+ *   - Mount:   run `initial` to `animate`.
+ *   - Update:  if the value of `animate` changes, animate to it.
+ *   - Hover:   while the pointer is over the element, hold `whileHover`.
+ *   - Press:   while it is pressed, hold `whileTap` on top of that.
  *
- * `useLayoutEffect` schedules mount animations after commit so React
- * concurrent transitions that get discarded never leak a stray
- * `el.animate()` call. Cleanups cancel the running animation.
- * @param tag - HTML tag name (e.g. `"div"`, `"button"`) the produced
- *              component renders. The output forwards refs to the
- *              corresponding `HTMLElementTagNameMap[T]` element.
+ * A new animation starts on top of the running one instead of replacing it.
+ * Its missing first keyframe is then whatever is painted below, so an
+ * interrupted change goes on from where it was, and properties it does not
+ * touch keep their value. An endless loop does replace the running one: it
+ * never finishes, and each of its rounds would start from that moving value.
+ * Gestures form a second layer over `animate`, which
+ * is removed once the element is back at rest.
+ *
+ * Layout effects schedule the animations after commit so concurrent renders
+ * that get discarded never leak a stray `el.animate()` call.
+ * @param tag - HTML tag name (e.g. `"div"`, `"button"`) to render.
  * @returns A `forwardRef` component bound to that tag with motion props.
  */
-function makeMotionComponent<T extends keyof HTMLElementTagNameMap>(
-	tag: T,
-): ComponentType<MotionComponentProps<T>> {
-	const Component = forwardRef<HTMLElementTagNameMap[T], MotionComponentProps<T>>(
+function makeMotionComponent(tag: string) {
+	const Component = forwardRef<HTMLElement | null, AnyMotionProps>(
 		function MotionComponent(props, forwardedRef) {
 			const {
 				initial,
@@ -115,120 +160,208 @@ function makeMotionComponent<T extends keyof HTMLElementTagNameMap>(
 				onPointerLeave,
 				onPointerDown,
 				onPointerUp,
+				onPointerCancel,
 				...rest
 			} = props;
 			const ctx = useMotionContext();
-			const elementRef = useRef<HTMLElementTagNameMap[T] | null>(null);
-			useImperativeHandle(forwardedRef, () => elementRef.current as HTMLElementTagNameMap[T]);
-			const currentAnim = useRef<RunningAnimation | null>(null);
-
-			const run = (
-				from: AnimateProps | undefined,
-				to: AnimateProps | undefined,
-				txn: Transition | undefined,
-			) => {
-				const el = elementRef.current;
-				if (!el || !to) return;
-				currentAnim.current?.cancel();
-				const reduce = shouldReduceMotion(ctx.reducedMotion);
-				const merged: Transition = { ...ctx.defaults, ...transition, ...txn };
-				currentAnim.current = ctx.driver.animate(el, from ?? {}, to, merged, { reduce });
-			};
+			const elementRef = useRef<HTMLElement | null>(null);
+			useImperativeHandle<HTMLElement | null, HTMLElement | null>(
+				forwardedRef,
+				() => elementRef.current,
+				[],
+			);
+			const running = useRef<RunningAnimation[]>([]);
+			const lastAnimate = useRef<AnimateProps | undefined>(undefined);
+			const gesture = useRef<GestureState>({
+				hovered: false,
+				pressed: false,
+				touched: new Set(),
+				before: {},
+				running: [],
+			});
 
 			const initialState = resolve(initial, variants);
 			const animateState = resolve(animate, variants);
+			const hidesInitially = initialState?.opacity !== undefined;
 
-			// Cache the last AnimateProps we ran against and bump a numeric
-			// version (state, not ref) when a structural diff is detected.
-			// State is what makes the effect below reactive — refs alone
-			// wouldn't trigger a re-render, so exhaustive-deps would warn
-			// (correctly: mutating a ref doesn't queue a render).
-			const prevAnimateRef = useRef<AnimateProps | undefined>(undefined);
-			const [animateVersion, setAnimateVersion] = useState(0);
-			if (animateState !== prevAnimateRef.current) {
-				const changed =
-					!prevAnimateRef.current ||
-					!animateState ||
-					!shallowEqualAnimate(prevAnimateRef.current, animateState);
-				prevAnimateRef.current = animateState;
-				if (changed) setAnimateVersion((v) => v + 1);
-			}
-			const firstMountRef = useRef(true);
+			const timing = (extra?: Transition): Transition =>
+				mergeTransitions(ctx.defaults, transition, extra);
+			const isEndless = (extra?: Transition) => timing(extra).iterations === Infinity;
 
-			// Live closure-values bag. Updated every render so effects below
-			// can read the latest `run`/`animateState` without listing every
-			// upstream dep (which would defeat their mount-only and
-			// version-keyed semantics). exhaustive-deps treats refs as exempt,
-			// so the empty / single-value dep arrays stay valid.
-			const liveRef = useRef({
-				run,
-				initialState,
-				animateState,
-				dataAttrRaw: rest["data-hex-motion"],
-			});
-			liveRef.current = {
-				run,
-				initialState,
-				animateState,
-				dataAttrRaw: rest["data-hex-motion"],
+			const start = (
+				el: HTMLElement,
+				from: AnimateProps,
+				to: AnimateProps,
+				extra?: Transition,
+			): RunningAnimation =>
+				ctx.driver.animate(
+					el,
+					pick(from, () => true),
+					pick(to, () => true),
+					timing(extra),
+					{ reduce: shouldReduceMotion(ctx.reducedMotion) },
+				);
+
+			const runAnimate = (from: AnimateProps, to: AnimateProps, extra?: Transition) => {
+				const el = elementRef.current;
+				if (!el) return;
+				const earlier = running.current;
+				const animation = start(el, from, to, extra);
+				const cancelEarlier = () => {
+					for (const old of earlier) old.cancel();
+					running.current = running.current.filter((item) => !earlier.includes(item));
+				};
+				// The inline `initial.opacity` only covers the time before the
+				// animation. Left in place it hides the element whenever no
+				// animation holds the opacity.
+				const showOwnOpacity = () => {
+					if (hidesInitially) el.style.opacity = String(style?.opacity ?? "");
+				};
+				running.current = [...earlier, animation];
+				whenFinished(animation, () => {
+					if (to.opacity !== undefined) showOwnOpacity();
+					cancelEarlier();
+				});
+				// A key that `animate` no longer sets has nothing to animate to,
+				// so it goes back to its own style right away.
+				const previous = lastAnimate.current;
+				const dropsKey = ANIMATE_KEYS.some(
+					(key) => previous?.[key] !== undefined && to[key] === undefined,
+				);
+				if (dropsKey || isEndless(extra)) {
+					if (previous?.opacity !== undefined) showOwnOpacity();
+					cancelEarlier();
+				}
+				lastAnimate.current = to;
 			};
 
-			useLayoutEffect(() => {
-				const { run, initialState, animateState, dataAttrRaw } = liveRef.current;
-				const dataAttr = parseMotionDataAttr(dataAttrRaw);
-				if (dataAttr) {
-					run(dataAttr.from, dataAttr.to, dataAttr.transition);
-					return;
+			const endGestures = () => {
+				const state = gesture.current;
+				for (const animation of state.running) animation.cancel();
+				state.running = [];
+				state.touched.clear();
+				state.before = {};
+			};
+
+			const applyGestures = () => {
+				const el = elementRef.current;
+				if (!el) return;
+				const state = gesture.current;
+				const active = pick(
+					{ ...(state.hovered && whileHover), ...(state.pressed && whileTap) },
+					() => true,
+				);
+				const added = ANIMATE_KEYS.filter(
+					(key) => active[key] !== undefined && !state.touched.has(key),
+				);
+				if (added.length > 0) {
+					state.before = { ...pick(readPainted(el), (key) => added.includes(key)), ...state.before };
+					for (const key of added) state.touched.add(key);
 				}
-				if (animateState) run(initialState, animateState, undefined);
-				return () => currentAnim.current?.cancel();
+				if (state.touched.size === 0) return;
+				const atRest = pick(animateState ?? {}, () => true);
+				// All transform keys share one CSS property, so touching one
+				// means repeating the others.
+				const moves = TRANSFORM_KEYS.some((key) => state.touched.has(key));
+				const to = {
+					...pick({ ...TRANSFORM_REST, ...state.before }, (key) => state.touched.has(key)),
+					...pick(
+						atRest,
+						(key) => state.touched.has(key) || (moves && TRANSFORM_KEYS.includes(key)),
+					),
+					...active,
+				};
+				const released = !ANIMATE_KEYS.some((key) => active[key] !== undefined);
+				const animation = start(el, {}, to, released ? { iterations: 1 } : undefined);
+				if (!released && isEndless()) {
+					for (const old of state.running) old.cancel();
+					state.running = [];
+				}
+				state.running.push(animation);
+				if (released) {
+					whenFinished(animation, () => {
+						if (state.running.at(-1) === animation) endGestures();
+					});
+				}
+			};
+
+			// Lets the effects below read the latest values without re-running
+			// for each of them.
+			const live = {
+				runAnimate,
+				applyGestures,
+				endGestures,
+				animateState,
+				dataAttr: rest["data-hex-motion"],
+			};
+			const liveRef = useRef(live);
+			liveRef.current = live;
+
+			useBrowserLayoutEffect(() => {
+				const { runAnimate, animateState, dataAttr } = liveRef.current;
+				const preset = parseMotionDataAttr(dataAttr);
+				if (preset) {
+					runAnimate(preset.from, preset.to, preset.transition);
+					// The preset replaces the mount animation; `animate` applies
+					// from its next change.
+					lastAnimate.current = animateState;
+				}
+				return () => {
+					for (const animation of running.current) animation.cancel();
+					running.current = [];
+					// StrictMode mounts twice: without this the second mount would
+					// see nothing to animate.
+					lastAnimate.current = undefined;
+					liveRef.current.endGestures();
+				};
 			}, []);
 
-			// The mount layout-effect already issued the initial → animate
-			// pair. Skip the first run of this effect so we don't double-
-			// fire on mount; subsequent renders that bump `animateVersion`
-			// re-issue the animation against the new target. `animateVersion`
-			// is state, so it satisfies exhaustive-deps and triggers re-renders.
-			useEffect(() => {
-				if (firstMountRef.current) {
-					firstMountRef.current = false;
-					return;
-				}
-				const { run, animateState } = liveRef.current;
-				if (animateState) run(undefined, animateState, undefined);
-			}, [animateVersion]);
+			useBrowserLayoutEffect(() => {
+				if (!animateState) return;
+				const previous = lastAnimate.current;
+				if (previous && shallowEqualAnimate(previous, animateState)) return;
+				runAnimate(previous ? {} : (initialState ?? {}), animateState, animateState.transition);
+				applyGestures();
+			});
 
-			const initialStyle: CSSProperties | undefined = (() => {
-				if (!initialState) return style;
-				const merged: CSSProperties = { ...style };
-				if (initialState.opacity !== undefined) merged.opacity = initialState.opacity;
-				return merged;
-			})();
+			const setPointer = (next: Partial<Pick<GestureState, "hovered" | "pressed">>) => {
+				Object.assign(gesture.current, next);
+				applyGestures();
+			};
+
+			const hostStyle: CSSProperties | undefined = hidesInitially
+				? { ...style, opacity: initialState.opacity }
+				: style;
 
 			return createElement(tag, {
 				...rest,
+				...(hidesInitially && animateState && { "data-hex-motion-hidden": "" }),
 				ref: elementRef,
-				style: initialStyle,
-				onPointerEnter: (e: React.PointerEvent<HTMLElementTagNameMap[T]>) => {
-					if (whileHover) run(undefined, whileHover, undefined);
+				style: hostStyle,
+				onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+					setPointer({ hovered: true });
 					onPointerEnter?.(e);
 				},
-				onPointerLeave: (e: React.PointerEvent<HTMLElementTagNameMap[T]>) => {
-					if (whileHover && animateState) run(undefined, animateState, undefined);
+				onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+					setPointer({ hovered: false, pressed: false });
 					onPointerLeave?.(e);
 				},
-				onPointerDown: (e: React.PointerEvent<HTMLElementTagNameMap[T]>) => {
-					if (whileTap) run(undefined, whileTap, undefined);
+				onPointerDown: (e: PointerEvent<HTMLElement>) => {
+					setPointer({ pressed: true });
 					onPointerDown?.(e);
 				},
-				onPointerUp: (e: React.PointerEvent<HTMLElementTagNameMap[T]>) => {
-					if (whileTap && animateState) run(undefined, animateState, undefined);
+				onPointerUp: (e: PointerEvent<HTMLElement>) => {
+					setPointer({ pressed: false });
 					onPointerUp?.(e);
+				},
+				onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+					setPointer({ hovered: false, pressed: false });
+					onPointerCancel?.(e);
 				},
 			});
 		},
-	) as ComponentType<MotionComponentProps<T>>;
-	(Component as { displayName?: string }).displayName = `Motion.${tag}`;
+	);
+	Component.displayName = `Motion.${tag}`;
 	return Component;
 }
 
@@ -243,15 +376,15 @@ type MotionProxy = {
  * built and cached on first use. Avoids generating 100+ components up
  * front when most apps only animate a handful of tags.
  */
-const cache = new Map<string, ComponentType<unknown>>();
+const cache = new Map<string, ReturnType<typeof makeMotionComponent>>();
 
 export const Motion: MotionProxy = new Proxy({} as MotionProxy, {
 	get(_target, key: string) {
 		if (typeof key !== "string") return undefined;
 		const cached = cache.get(key);
 		if (cached) return cached;
-		const built = makeMotionComponent(key as keyof HTMLElementTagNameMap);
-		cache.set(key, built as ComponentType<unknown>);
+		const built = makeMotionComponent(key);
+		cache.set(key, built);
 		return built;
 	},
 });

@@ -29,7 +29,7 @@ export const authVerifyOtpSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: 6,
 			description:
-				"Total number of digits in the code. Drives both maxLength on the underlying input-otp library and the number of slots rendered.",
+				"Total number of digits in the code. Sets the number of slots and the length named in the description. Only digits are accepted; other characters in a pasted code are dropped.",
 		},
 		{
 			name: "resendCooldownSeconds",
@@ -113,8 +113,8 @@ export const authVerifyOtpSchema: ComponentSchemaDefinition = {
 			"alert",
 		],
 		accessibilityNotes:
-			"InputOTP is labeled via aria-label='One-time code' so screen readers know what's being entered. Resend button uses the canonical loading prop (sets aria-busy + disabled). Cooldown countdown is reflected in the visible button label. Errors render in an Alert with role='alert'. The OTP value clears on error so users can re-enter without manually deleting digits.",
-		tokenBudget: 1040,
+			"InputOTP is labeled via aria-label='One-time code' so screen readers know what's being entered. Resend button uses the canonical loading prop (sets aria-busy + disabled), and is aria-disabled during the cooldown, so it keeps focus. Cooldown countdown is reflected in the visible button label. Errors render in an Alert with role='alert'. The OTP value clears on error and the field keeps focus, so users can type the next code right away.",
+		tokenBudget: 1069,
 	},
 	tags: ["block", "auth", "verify-otp", "otp", "mfa", "totp"],
 };

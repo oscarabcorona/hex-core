@@ -114,4 +114,42 @@ describe("Stepper", () => {
 		// Second connector (after error step) should remain bg-input
 		expect(connectors[1].className).toContain("bg-input");
 	});
+
+	it("keeps aria-current on the current step when it failed", () => {
+		render(
+			<Stepper
+				aria-label="Onboarding"
+				current={1}
+				steps={[
+					{ id: "a", label: "Account" },
+					{ id: "b", label: "Profile", status: "error" },
+				]}
+			/>,
+		);
+		expect(screen.getAllByRole("listitem")[1]).toHaveAttribute("aria-current", "step");
+	});
+
+	it.each(["sm", "default", "lg"] as const)(
+		"places the vertical connector from the %s indicator's size",
+		(size) => {
+			const { container } = render(
+				<Stepper
+					aria-label="Onboarding"
+					orientation="vertical"
+					size={size}
+					current={0}
+					steps={baseSteps}
+				/>,
+			);
+			expect(container.querySelector("ol")?.className).toContain("[--stepper-indicator:");
+			expect(container.querySelector("li > span[aria-hidden]")).toHaveClass(
+				"ms-[calc(var(--stepper-indicator)/2-0.5px)]",
+			);
+		},
+	);
+
+	it("lets horizontal labels wrap on phones", () => {
+		render(<Stepper aria-label="Onboarding" current={0} steps={baseSteps} />);
+		expect(screen.getByText("Profile")).toHaveClass("max-sm:whitespace-normal");
+	});
 });

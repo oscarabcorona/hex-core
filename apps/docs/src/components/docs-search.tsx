@@ -12,13 +12,14 @@ import { SearchHighlight } from "./search-highlight";
  */
 export function DocsSearch() {
 	const s = useDocsSearch();
+	const hasResults = s.results.length > 0;
 
 	return (
 		<>
 			<button
 				type="button"
 				onClick={() => s.setOpen(true)}
-				className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-all duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:h-8 lg:w-full lg:max-w-sm lg:justify-between lg:gap-2 lg:border lg:border-input lg:bg-background lg:px-3 lg:text-sm"
+				className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-all duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:h-8 lg:w-full lg:max-w-sm lg:justify-between lg:gap-2 lg:border lg:border-input lg:bg-background lg:px-3 lg:text-sm"
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 lg:hidden" aria-hidden="true">
 					<circle cx="11" cy="11" r="8" />
@@ -29,18 +30,18 @@ export function DocsSearch() {
 						<circle cx="11" cy="11" r="8" />
 						<line x1="21" y1="21" x2="16.65" y2="16.65" />
 					</svg>
-					Search components
+					Search docs
 				</span>
 				<kbd className="hidden items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground lg:inline-flex">
 					⌘K
 				</kbd>
-				<span className="sr-only lg:hidden">Search components</span>
+				<span className="sr-only lg:hidden">Search docs</span>
 			</button>
 
 			<Dialog
 				open={s.open}
 				onClose={s.setOpen}
-				aria-label="Search components"
+				aria-label="Search docs"
 				className="relative z-50"
 			>
 				<DialogBackdrop className="fixed inset-0 bg-background/80 backdrop-blur-sm" />
@@ -55,11 +56,16 @@ export function DocsSearch() {
 								// biome-ignore lint/a11y/noAutofocus: command palette input is expected to grab focus on open
 								autoFocus
 								type="text"
+								role="combobox"
+								aria-expanded={hasResults}
+								aria-controls={hasResults ? s.listId : undefined}
+								aria-activedescendant={hasResults ? s.optionId(s.highlighted) : undefined}
+								aria-autocomplete="list"
 								value={s.query}
 								onChange={(e) => s.setQuery(e.target.value)}
 								onKeyDown={s.onInputKey}
-								placeholder="Search components…"
-								className="flex h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+								placeholder="Search docs…"
+								className="flex h-11 w-full bg-transparent text-base outline-none md:text-sm placeholder:text-muted-foreground"
 								aria-label="Search query"
 							/>
 							<kbd className="ml-2 hidden rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
@@ -73,10 +79,20 @@ export function DocsSearch() {
 								onPick={s.navigate}
 							/>
 						) : null}
-						<ul className="max-h-80 overflow-y-auto p-1" aria-label="Search results">
+						<p role="status" className="sr-only">
+							{resultCount(s.query, s.results.length)}
+						</p>
+						<ul
+							id={s.listId}
+							role="listbox"
+							aria-label="Search results"
+							hidden={!hasResults}
+							className="max-h-80 overflow-y-auto p-1"
+						>
 							{s.results.map((r, i) => (
 								<ResultRow
 									key={r.name}
+									id={s.optionId(i)}
 									result={r}
 									query={s.query}
 									highlighted={i === s.highlighted}
@@ -90,6 +106,18 @@ export function DocsSearch() {
 			</Dialog>
 		</>
 	);
+}
+
+/**
+ * What a screen reader hears when the results change.
+ * @param query - The typed text
+ * @param count - Number of results shown
+ * @returns The announcement, empty before anything is typed
+ */
+function resultCount(query: string, count: number): string {
+	if (query.trim().length === 0) return "";
+	if (count === 0) return "No results";
+	return count === 1 ? "1 result" : `${count} results`;
 }
 
 /** Empty-state "try one of these" chip list. */
@@ -126,12 +154,14 @@ function EmptyStateSuggestions({
 
 /** One result row in the palette. */
 function ResultRow({
+	id,
 	result,
 	query,
 	highlighted,
 	onHover,
 	onPick,
 }: {
+	id: string;
 	result: SearchResult;
 	query: string;
 	highlighted: boolean;
@@ -139,27 +169,27 @@ function ResultRow({
 	onPick: () => void;
 }) {
 	return (
-		<li>
-			<button
-				type="button"
-				onClick={onPick}
-				onMouseEnter={onHover}
-				className={`flex w-full flex-col items-start gap-0.5 rounded-sm px-3 py-2 text-left transition-all duration-200 ease-out ${
-					highlighted ? "bg-accent text-accent-foreground" : "text-foreground"
-				}`}
-			>
-				<span className="flex w-full items-center justify-between gap-2 text-sm font-medium">
-					<span>
-						<SearchHighlight text={result.displayName} query={query} />
-					</span>
-					<span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-						{result.category}
-					</span>
+		<li
+			id={id}
+			role="option"
+			aria-selected={highlighted}
+			onClick={onPick}
+			onMouseMove={onHover}
+			className={`flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-sm px-3 py-2 text-left transition-all duration-200 ease-out ${
+				highlighted ? "bg-accent text-accent-foreground" : "text-foreground"
+			}`}
+		>
+			<span className="flex w-full items-center justify-between gap-2 text-sm font-medium">
+				<span>
+					<SearchHighlight text={result.displayName} query={query} />
 				</span>
-				<span className="line-clamp-1 text-xs text-muted-foreground">
-					<SearchHighlight text={result.description} query={query} />
+				<span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+					{result.category}
 				</span>
-			</button>
+			</span>
+			<span className="line-clamp-1 text-xs text-muted-foreground">
+				<SearchHighlight text={result.description} query={query} />
+			</span>
 		</li>
 	);
 }

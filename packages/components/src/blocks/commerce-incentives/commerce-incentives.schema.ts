@@ -24,6 +24,7 @@ export const commerceIncentivesSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Items per row on ≥lg: 'three' or 'four'.",
+			enumValues: ["three", "four"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -74,7 +75,7 @@ export const commerceIncentivesSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["commerce-product-grid", "marketing-feature-grid", "marketing-footer"],
 		accessibilityNotes:
 			"Each cell title renders as <h3>. Decorative icons are presentational; if an icon conveys meaning (e.g. a shipping truck), the adjacent title text carries the meaning.",
-		tokenBudget: 909,
+		tokenBudget: 925,
 	},
 	tags: ["block", "commerce", "incentives", "trust", "storefront"],
 };

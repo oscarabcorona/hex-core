@@ -25,9 +25,9 @@ export function CollapsibleDemo() {
 				</p>
 				<Collapsible open={open} onOpenChange={setOpen} className="space-y-2">
 					<div className="flex items-center justify-between space-x-4 px-4">
-						<h4 className="text-sm font-semibold">
+						<h3 className="text-sm font-semibold">
 							@peduarte starred 3 repositories
-						</h4>
+						</h3>
 						<CollapsibleTrigger asChild>
 							<Button
 								variant="ghost"
@@ -43,7 +43,7 @@ export function CollapsibleDemo() {
 									strokeWidth="2"
 									strokeLinecap="round"
 									strokeLinejoin="round"
-									className="h-4 w-4 transition-transform duration-200"
+									className="h-4 w-4 transition-transform duration-200 motion-reduce:transition-none"
 									aria-hidden="true"
 								>
 									<polyline points="6 9 12 15 18 9" />

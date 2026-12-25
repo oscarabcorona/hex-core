@@ -24,4 +24,9 @@ describe("Skeleton", () => {
 		expect(sk).toHaveAttribute("role", "presentation");
 		expect(sk).toHaveAttribute("aria-label", "loading");
 	});
+
+	it("stands still with reduced motion", () => {
+		render(<Skeleton data-testid="sk" />);
+		expect(screen.getByTestId("sk")).toHaveClass("motion-reduce:animate-none");
+	});
 });

@@ -19,7 +19,7 @@ export interface ScrollShadowProps extends React.HTMLAttributes<HTMLDivElement> 
 	size?: number;
 	/** Ref to the scrolling element, for reading or setting its scroll position. */
 	viewportRef?: React.Ref<HTMLDivElement>;
-	/** Ref to the outer element. */
+	/** Ref to the outer element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -135,6 +135,8 @@ function ScrollShadow({
 			className={cn(
 				"flex min-h-0 min-w-0 flex-col rounded-md transition-shadow duration-[var(--duration-normal,200ms)] ease-out",
 				"has-[>[data-scroll-viewport]:focus-visible]:ring-2 has-[>[data-scroll-viewport]:focus-visible]:ring-ring has-[>[data-scroll-viewport]:focus-visible]:ring-offset-2",
+				// High contrast mode removes the ring. Tailwind 3 has no solid outline class.
+				"forced-colors:has-[>[data-scroll-viewport]:focus-visible]:[outline:2px_solid_CanvasText]",
 				className,
 			)}
 		>

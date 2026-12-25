@@ -107,3 +107,40 @@ describe("Spoiler", () => {
 		expect(ref.current).toHaveClass("custom");
 	});
 });
+
+describe("collapsing", () => {
+	afterEach(() => {
+		Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
+	});
+
+	it("brings the button back into view, once the height has settled", async () => {
+		const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+		let finish = (): void => {};
+		const finished = new Promise<void>((resolve) => {
+			finish = resolve;
+		});
+		Object.defineProperty(HTMLElement.prototype, "getAnimations", {
+			configurable: true,
+			value: () => [{ finished }],
+		});
+		render(<Spoiler defaultOpen>x</Spoiler>);
+		await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		});
+		expect(scroll).not.toHaveBeenCalled();
+		finish();
+		await vi.waitFor(() => expect(scroll).toHaveBeenCalledOnce());
+		expect(scroll.mock.contexts[0]).toBe(screen.getByRole("button", { name: "Show more" }));
+	});
+
+	it("does not scroll when the parent collapses it", async () => {
+		const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+		const { rerender } = render(<Spoiler open>x</Spoiler>);
+		rerender(<Spoiler open={false}>x</Spoiler>);
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		});
+		expect(scroll).not.toHaveBeenCalled();
+	});
+});

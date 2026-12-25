@@ -50,7 +50,7 @@ export const commerceCartSchema: ComponentSchemaDefinition = {
 <CommerceCart
   items={[
     { name: "Canvas Tote", price: "$48", quantity: 1, meta: "Natural", image: <img src="/tote.jpg" alt="Canvas tote" /> },
-    { name: "Wool Beanie", price: "$28", quantity: 2, meta: "Charcoal", image: <img src="/beanie.jpg" alt="Wool beanie" /> },
+    { name: "Wool Beanie", price: "$56", quantity: 2, meta: "Charcoal", image: <img src="/beanie.jpg" alt="Wool beanie" /> },
   ]}
   summary={
     <>

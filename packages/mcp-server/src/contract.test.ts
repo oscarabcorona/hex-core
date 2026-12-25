@@ -22,21 +22,27 @@
  *  10. client.close() disposes the transport without throwing
  *
  * Run via `pnpm --filter \@hex-core/mcp test:contract` (expects `pnpm build`
- * to have produced dist/index.js).
+ * to have produced dist/index.js). `npx tsx src/contract.test.ts` drives the
+ * TypeScript source instead, against the packages as last built.
  */
 
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { encode } from "gpt-tokenizer/encoding/cl100k_base";
+import { MCP_CLIENTS } from "./clients.js";
 import { TOOL, TOOL_NAMES } from "./tool-names.js";
 import { THEME_BROWSER_URI } from "./tools/list-themes.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // `dist/contract-test.js` and `dist/index.js` live side-by-side after build.
 const SERVER_BIN = path.resolve(here, "index.js");
+const SERVER_ARGS = fs.existsSync(SERVER_BIN)
+	? [SERVER_BIN]
+	: ["--import", import.meta.resolve("tsx"), path.resolve(here, "index.ts")];
 
 /**
  * Print the failure message and exit non-zero so CI sees the regression.
@@ -100,11 +106,30 @@ async function searchAll(
 	return parsed.results;
 }
 
+/** The text of a tool answer, and whether the tool marked it as an error. */
+interface ToolAnswer {
+	text: string;
+	isError: boolean;
+}
+
+/**
+ * Call a tool and return its first text block.
+ * @param client - Connected MCP client
+ * @param name - Tool name
+ * @param args - Tool arguments
+ * @returns The answer text and error flag
+ */
+async function callText(client: Client, name: string, args: Record<string, unknown>): Promise<ToolAnswer> {
+	const result = await client.callTool({ name, arguments: args });
+	const [first] = result.content;
+	return { text: first?.type === "text" ? first.text : "", isError: result.isError === true };
+}
+
 /** Drive the server through every contract assertion in sequence. */
 async function main(): Promise<void> {
 	const transport = new StdioClientTransport({
 		command: "node",
-		args: [SERVER_BIN],
+		args: SERVER_ARGS,
 	});
 	const client = new Client(
 		{ name: "hex-mcp-contract-test", version: "0.0.0" },
@@ -816,6 +841,17 @@ async function main(): Promise<void> {
 		}
 		pass("query_graph explains a node with its composes edges");
 
+		const project = (await client.callTool({
+			name: TOOL.SCAFFOLD_PROJECT,
+			arguments: { components: ["button"] },
+		})) as { content?: Array<{ type: string; text?: string }> };
+		const projectText = project.content?.[0]?.text ?? "";
+		// Its stylesheet is for Tailwind 3, which drops these classes silently.
+		if (!projectText.includes("@tailwind base") || /outline-hidden|duration-\[var\(/.test(projectText)) {
+			fail("scaffold_project mixes a Tailwind 3 stylesheet with Tailwind 4 class names");
+		}
+		pass("scaffold_project returns class names its Tailwind 3 stylesheet knows");
+
 		const pocResult = (await client.callTool({
 			name: TOOL.SCAFFOLD_POC,
 			arguments: { recipe: "landing-page", name: "contract-poc" },
@@ -888,6 +924,101 @@ async function main(): Promise<void> {
 		pass(
 			`search_components(platform:*) partitions the catalog (${webRows.length} web / ${nativeRows.length} native)`,
 		);
+
+		// ─── 12c. The server reports the package's own version ───
+		const manifest: { version: string } = JSON.parse(
+			fs.readFileSync(path.resolve(here, "../package.json"), "utf8"),
+		);
+		const reported = client.getServerVersion()?.version;
+		if (reported !== manifest.version) {
+			fail(`server reports version ${String(reported)}, package.json says ${manifest.version}`);
+		}
+		pass(`server reports the package version (${manifest.version})`);
+
+		// ─── 12d. Claude Code reads project servers from .mcp.json ───
+		const claudeCode = MCP_CLIENTS.find((c) => c.id === "claude-code");
+		if (claudeCode?.configPath !== ".mcp.json") {
+			fail(`Claude Code wiring points at ${String(claudeCode?.configPath)}, expected .mcp.json`);
+		}
+		pass("Claude Code wiring points at .mcp.json");
+
+		// ─── 12e. scaffold_project returns a tree whose imports resolve ───
+		const scaffold = await callText(client, TOOL.SCAFFOLD_PROJECT, {
+			components: ["nope", "data-table", "table", "chart", "button", "native-button", "markdown", "auth-sign-in-split"],
+		});
+		const tree: {
+			files: Array<{ path: string; content: string }>;
+			skipped: Array<{ name: string; reason: string }>;
+			npmDependencies: string[];
+			installCommand: string;
+		} = JSON.parse(scaffold.text);
+		const treePaths = tree.files.map((f) => f.path);
+		if (new Set(treePaths).size !== treePaths.length) fail("scaffold_project returned the same path twice");
+		const known = new Set(treePaths.map((p) => p.replace(/\.tsx?$/, "")));
+		for (const file of tree.files) {
+			if (!/\.tsx?$/.test(file.path)) continue;
+			for (const m of file.content.matchAll(/^(?:import|export|\}).*?["']((?:\.{1,2}|@)\/[^"']+)["']/gm)) {
+				const spec = m[1];
+				const target = spec.startsWith("@/")
+					? spec.slice(2)
+					: path.posix.join(path.posix.dirname(file.path), spec);
+				if (!known.has(target.replace(/\.js$/, ""))) {
+					fail(`scaffold_project: ${file.path} imports ${spec}, which is not in the tree`);
+				}
+			}
+		}
+		const skippedNames = (tree.skipped ?? []).map((s) => s.name).sort();
+		if (skippedNames.join() !== "native-button,nope") {
+			fail(`scaffold_project should report native-button and nope as skipped, got [${skippedNames.join(", ")}]`);
+		}
+		if (tree.files.some((f) => f.content.includes("@rn-primitives/"))) {
+			fail("scaffold_project put a React Native file in a web project");
+		}
+		if (!tree.npmDependencies.some((d) => d.startsWith("@dnd-kit/core@"))) {
+			fail("scaffold_project left out @dnd-kit/core, which data-table needs");
+		}
+		// A range such as `^3.0.0 || ^4.0.0` must reach the shell as one word.
+		if (!tree.installCommand.includes('"@dnd-kit/core@^')) {
+			fail(`scaffold_project installCommand does not quote version ranges: ${tree.installCommand}`);
+		}
+		pass("scaffold_project returns a complete tree and reports what it skipped");
+
+		// ─── 12f. query_graph names the slug that is missing ───
+		for (const [args, expected] of [
+			[{ mode: "neighbors", slug: "nope" }, '"nope" is not in the catalog graph'],
+			[{ mode: "path", slug: "button", to: "nope" }, '"nope" is not in the catalog graph'],
+			[{ mode: "path", slug: "button", to: "native-button" }, 'No path connects "button" and "native-button"'],
+		] as const) {
+			const { text } = await callText(client, TOOL.QUERY_GRAPH, args);
+			if (!text.includes(expected)) {
+				fail(`query_graph(${JSON.stringify(args)}) should say ${expected}, got: ${text.slice(0, 120)}`);
+			}
+		}
+		pass("query_graph tells an unknown slug from a missing path");
+
+		// ─── 12g. search_components: unusable query, tag case ───
+		for (const query of ["日本語", "!!!"]) {
+			const { text } = await callText(client, TOOL.SEARCH_COMPONENTS, { query });
+			if (!text.startsWith("No components found")) {
+				fail(`search_components(query:"${query}") matched items: ${text.slice(0, 60)}`);
+			}
+		}
+		// "ARIA-tree" is mixed case in the registry; "Form" is mixed case in the request.
+		for (const [asked, stored] of [["Form", "form"], ["aria-tree", "ARIA-tree"]] as const) {
+			const { text: a } = await callText(client, TOOL.SEARCH_COMPONENTS, { tags: [asked] });
+			const { text: b } = await callText(client, TOOL.SEARCH_COMPONENTS, { tags: [stored] });
+			if (a !== b || a.startsWith("No components")) {
+				fail(`search_components tags are case-sensitive: "${asked}" and "${stored}" differ`);
+			}
+		}
+		pass("search_components ignores tag case and matches nothing on a query without words");
+
+		// ─── 12h. A brief has a maximum length: the answer repeats it ───
+		for (const tool of [TOOL.MAP_APPLICATION, TOOL.SCAFFOLD_POC]) {
+			const { text, isError } = await callText(client, tool, { brief: "x".repeat(20_001) });
+			if (!isError || text.length > 2_000) fail(`${tool} accepted a 20,001-character brief`);
+		}
+		pass("map_application and scaffold_poc refuse a brief over 20,000 characters");
 
 	} finally {
 		// ─── 13. Clean disposal — close should not throw ───

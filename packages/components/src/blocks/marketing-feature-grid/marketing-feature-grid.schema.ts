@@ -24,6 +24,7 @@ export const marketingFeatureGridSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Grid width on ≥lg: 'two' or 'three' columns.",
+			enumValues: ["two", "three"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -77,7 +78,7 @@ export const marketingFeatureGridSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["marketing-hero", "marketing-cta", "card", "badge"],
 		accessibilityNotes:
 			"Each cell title renders as an <h3> under the section <h2>, preserving heading order. Decorative icons are presentational; if an icon conveys meaning, give it an accessible label.",
-		tokenBudget: 937,
+		tokenBudget: 953,
 	},
 	tags: ["block", "marketing", "features", "landing", "grid"],
 };

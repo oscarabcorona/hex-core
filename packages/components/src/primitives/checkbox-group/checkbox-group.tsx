@@ -4,6 +4,7 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckboxGroup as CheckboxGroupPrimitive } from "@base-ui/react/checkbox-group";
 import * as React from "react";
 import { useFormReset } from "../../_shared/use-form-reset.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 
 interface CheckboxGroupContextValue {
@@ -27,7 +28,7 @@ function useCheckboxGroup(part: string): CheckboxGroupContextValue {
 /** Props for {@link CheckboxGroup}. */
 export interface CheckboxGroupProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
-	/** Forwarded ref onto the root `role="group"` element. */
+	/** Forwarded ref onto the root `role="group"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Controlled list of ticked values. */
 	value?: string[];
@@ -74,20 +75,7 @@ export function CheckboxGroup({
 	const [innerValue, setInnerValue] = React.useState<string[]>(defaultValue ?? []);
 	const value = valueProp ?? innerValue;
 	const rootRef = React.useRef<HTMLDivElement | null>(null);
-	const setRoot = React.useCallback(
-		(node: HTMLDivElement | null) => {
-			rootRef.current = node;
-			const cleanup = typeof ref === "function" ? ref(node) : undefined;
-			if (ref && typeof ref !== "function") ref.current = node;
-			return () => {
-				rootRef.current = null;
-				if (typeof cleanup === "function") cleanup();
-				else if (typeof ref === "function") ref(null);
-				else if (ref) ref.current = null;
-			};
-		},
-		[ref],
-	);
+	const setRoot = useMergedRef(rootRef, ref);
 
 	// A form reset ticks whichever inputs the browser holds as the default, so
 	// point that at the value to show, and bring React state back with it.
@@ -154,7 +142,7 @@ function CheckboxGroupBox({
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 				"hover:border-ring/50 hover:shadow-md",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"data-[disabled]:cursor-not-allowed",
 				"data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground",
 				"data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[indeterminate]:text-primary-foreground",
@@ -193,7 +181,7 @@ const rowClassName =
 /** Props for {@link CheckboxGroupItem}. */
 export interface CheckboxGroupItemProps
 	extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, "htmlFor"> {
-	/** Forwarded ref onto the row's `<label>`. */
+	/** Forwarded ref onto the row's `<label>`. Needs React 19. */
 	ref?: React.Ref<HTMLLabelElement>;
 	/** Value added to the group when ticked. */
 	value: string;
@@ -248,7 +236,7 @@ export function CheckboxGroupItem({
 /** Props for {@link CheckboxGroupParent}. */
 export interface CheckboxGroupParentProps
 	extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, "htmlFor"> {
-	/** Forwarded ref onto the row's `<label>`. */
+	/** Forwarded ref onto the row's `<label>`. Needs React 19. */
 	ref?: React.Ref<HTMLLabelElement>;
 	/** Disable select-all without disabling the group. */
 	disabled?: boolean;

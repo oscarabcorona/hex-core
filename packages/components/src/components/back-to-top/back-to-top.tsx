@@ -14,7 +14,7 @@ export interface BackToTopProps extends React.ButtonHTMLAttributes<HTMLButtonEle
 	focusTarget?: React.RefObject<HTMLElement | null>;
 	/** Accessible name of the button. */
 	label?: string;
-	/** Ref to the button. Null while it is hidden. */
+	/** Ref to the button. Null while it is hidden. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 }
 

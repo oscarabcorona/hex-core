@@ -36,7 +36,7 @@ export const messageDiffSchema: ComponentSchemaDefinition = {
 			description: "Accessible name of the pair. Set it when a page has more than one comparison.",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the root grid." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root div." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root div. Needs React 19." },
 	],
 	variants: [
 		{

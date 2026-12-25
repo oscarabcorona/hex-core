@@ -18,7 +18,7 @@ export interface CheckboxCardProps
 		| "required"
 		| "aria-invalid"
 	> {
-	/** Forwarded ref onto the checkbox button inside the card. */
+	/** Forwarded ref onto the checkbox button inside the card. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Card heading, and the checkbox's accessible name. */
 	title: React.ReactNode;

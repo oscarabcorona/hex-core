@@ -17,6 +17,24 @@ function open(): { trigger: HTMLButtonElement; dialog: HTMLDialogElement } {
 	return { trigger, dialog };
 }
 
+/**
+ * Press the pointer down on an element.
+ * @param el - The element under the pointer
+ * @param at - Both viewport coordinates
+ */
+function press(el: Element, at: number): void {
+	el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: at, clientY: at }));
+}
+
+/**
+ * Click an element at a point.
+ * @param el - The element that receives the click
+ * @param at - Both viewport coordinates
+ */
+function click(el: Element, at: number): void {
+	el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: at, clientY: at }));
+}
+
 describe("dialog.js", () => {
 	it("opens the dialog as a modal from data-hex-open", () => {
 		const { dialog } = open();
@@ -33,10 +51,23 @@ describe("dialog.js", () => {
 	it("closes on a click outside the box, not on one inside it", () => {
 		const { dialog } = open();
 		dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 300);
-		dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 200, clientY: 200 }));
+		press(dialog, 200);
+		click(dialog, 200);
 		expect(dialog.open).toBe(true);
-		dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 20, clientY: 20 }));
+		press(dialog, 20);
+		click(dialog, 20);
 		expect(dialog.open).toBe(false);
+	});
+
+	it("stays open when a drag that started inside ends outside, as when selecting text", () => {
+		const { dialog } = open();
+		dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 300);
+		const input = dialog.querySelector("input");
+		if (!input) throw new Error("dialog example has no input");
+		press(input, 200);
+		// Press and release on different elements: the click goes to the dialog.
+		click(dialog, 20);
+		expect(dialog.open).toBe(true);
 	});
 
 	it("binds a trigger once when init runs again", () => {

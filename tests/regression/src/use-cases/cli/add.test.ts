@@ -62,11 +62,10 @@ describe("cli/add", () => {
 		const result = await runHexCli(cwd, ["add", "combobox", "--no-deps", "--no-install"]);
 		assertProcessOk(result);
 		assertFileExists(cwd, "src/components/ui/combobox.tsx");
-		// Pop / command should NOT be auto-installed under --no-deps.
-		// The CLI's verifyChecklist surfaces missing deps as a warning,
-		// so stdout should mention them — but the files don't land.
-		if (result.stdout.includes("Write: src/components/ui/popover.tsx")) {
-			throw new Error("--no-deps should not write popover.tsx; got it anyway");
+		// An item ships the files it imports, so popover.tsx still lands. The
+		// Popover item itself, with its npm packages, must not be queued.
+		if (result.stdout.includes("Adding Popover")) {
+			throw new Error("--no-deps should not queue the popover item; got it anyway");
 		}
 	});
 

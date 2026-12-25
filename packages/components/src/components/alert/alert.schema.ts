@@ -16,6 +16,14 @@ export const alertSchema: ComponentSchemaDefinition = {
 			enumValues: ["default", "destructive"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
+		{
+			name: "as",
+			type: "enum",
+			required: false,
+			default: "h5",
+			description: "AlertTitle only. Heading level; use the one that follows the heading above the alert",
+			enumValues: ["h2", "h3", "h4", "h5", "h6"],
+		},
 	],
 	variants: [
 		{
@@ -62,12 +70,13 @@ export const alertSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Using destructive for non-error messages",
 			"Missing AlertTitle (reduces scannability)",
+			"Leaving AlertTitle at its default h5 under an h2, which skips heading levels; pass as='h3'",
 			"Stacking multiple Alerts on the same page instead of grouping",
 		],
 		relatedComponents: ["alert-dialog", "sonner"],
 		accessibilityNotes:
 			"Root renders role='alert' so screen readers announce it. For non-urgent info banners consider role='status' or aria-live='polite' via className overrides.",
-		tokenBudget: 619,
+		tokenBudget: 734,
 	},
 	tags: ["alert", "notification", "banner", "info", "warning", "error"],
 };

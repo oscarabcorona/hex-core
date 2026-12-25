@@ -145,3 +145,17 @@ describe("Table composition", () => {
 		expect(screen.getByText("$1.2M")).toBeInTheDocument();
 	});
 });
+
+it("aligns headers to the reading side", () => {
+	render(
+		<table>
+			<thead>
+				<tr>
+					<TableHead>Name</TableHead>
+				</tr>
+			</thead>
+		</table>,
+	);
+	expect(screen.getByRole("columnheader")).toHaveClass("text-start");
+	expect(screen.getByRole("columnheader")).not.toHaveClass("text-left");
+});

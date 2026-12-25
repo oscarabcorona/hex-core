@@ -60,6 +60,10 @@ interface LaidOutNode {
 	x: number;
 	y: number;
 	depth: number;
+	/** The label, shortened to the room between its neighbours. */
+	label: string;
+	labelX: number;
+	anchor: "start" | "middle" | "end";
 }
 
 interface LaidOutEdge {
@@ -86,7 +90,8 @@ function Arc({
 		<svg
 			{...rest}
 			data-hex-arc
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onEdgeHover || onNodeClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -103,7 +108,7 @@ function Arc({
 							key={`${e.edge.source}-${e.edge.target}-${i}`}
 							data-hex-arc-edge
 							d={e.d}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							stroke="hsl(var(--primary))"
 							strokeOpacity={0.5}
 							strokeWidth={Math.max(1, e.width)}
@@ -135,7 +140,7 @@ function Arc({
 							key={n.node.id}
 							data-hex-arc-node
 							data-depth={n.depth}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? n.node.label : undefined}
@@ -152,14 +157,15 @@ function Arc({
 								strokeWidth={2}
 							/>
 							<text
-								x={n.x}
+								x={n.labelX}
 								y={n.y + nodeRadius + 14}
-								textAnchor="middle"
+								textAnchor={n.anchor}
 								fontSize={10}
 								fill="hsl(var(--foreground))"
 								style={{ pointerEvents: "none" }}
 							>
-								{n.node.label}
+								{n.label !== n.node.label ? <title>{n.node.label}</title> : null}
+								{n.label}
 							</text>
 						</g>
 					);
@@ -168,6 +174,9 @@ function Arc({
 		</svg>
 	);
 }
+
+/** Smallest gap between a label and the side of the chart. */
+const EDGE = 4;
 
 function layout(
 	nodes: ArcNode[],
@@ -188,8 +197,31 @@ function layout(
 		// otherwise leave it pinned at the left margin.
 		const x = nodes.length === 1 ? width / 2 : margin + step * i;
 		positions.set(node.id, { x, y: baselineY, index: i });
-		return { node, x, y: baselineY, depth: i };
+		// About 5.5px per character. The outer labels have less room on one side,
+		// so when they do not fit centered they start at the edge instead.
+		const isOuter = nodes.length > 1 && (i === 0 || i === nodes.length - 1);
+		const room = nodes.length === 1 ? width - 8 : isOuter ? Math.max(step / 2, 0) + margin - 8 : step - 4;
+		const label = truncate(node.label, Math.floor(room / 5.5));
+		const isCentered = !isOuter || label.length * 5.5 <= (margin - EDGE) * 2;
+		return {
+			node,
+			x,
+			y: baselineY,
+			depth: i,
+			label,
+			labelX: isCentered ? x : i === 0 ? EDGE : width - EDGE,
+			anchor: isCentered ? "middle" : i === 0 ? "start" : "end",
+		};
 	});
+
+	// A curve's top sits at three quarters of its control height. Flatten all
+	// arcs together when the widest one would leave the top of the chart.
+	const maxSpan = edges.reduce((m, e) => {
+		const sp = positions.get(e.source);
+		const tp = positions.get(e.target);
+		return sp && tp ? Math.max(m, Math.abs(tp.x - sp.x) / 2) : m;
+	}, 0);
+	const arcScale = maxSpan > 0 ? Math.min(1, (baselineY - 8) / (0.75 * maxSpan)) : 1;
 
 	const maxValue = edges.reduce((m, e) => Math.max(m, e.value ?? 1), 1);
 
@@ -202,8 +234,11 @@ function layout(
 			const span = (b.x - a.x) / 2;
 			// Cubic bezier with two control points to approximate a clean
 			// semicircle without trigonometry. Height scales with span.
-			const ctrlY = baselineY - span;
-			const d = `M${a.x},${baselineY} C${a.x},${ctrlY} ${b.x},${ctrlY} ${b.x},${baselineY}`;
+			const ctrlY = baselineY - span * arcScale;
+			const isSelf = edge.source === edge.target;
+			const d = isSelf
+				? `M${a.x},${baselineY} C${a.x - 24},${baselineY - 32} ${a.x + 24},${baselineY - 32} ${a.x},${baselineY}`
+				: `M${a.x},${baselineY} C${a.x},${ctrlY} ${b.x},${ctrlY} ${b.x},${baselineY}`;
 			return {
 				edge,
 				d,
@@ -220,6 +255,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { Arc };

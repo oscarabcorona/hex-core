@@ -14,7 +14,7 @@ export function RevealOnScrollDemo() {
 				tabIndex={0}
 				role="region"
 				aria-label="Scrollable example list"
-				className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border bg-muted/40 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border bg-muted/40 p-3 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				{ITEMS.map((label) => (
 					<RevealOnScroll

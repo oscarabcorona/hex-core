@@ -22,13 +22,13 @@ describe("Deck", () => {
 		const { container } = render(<Deck cards={sample} />);
 		const prev = container.querySelector("[data-hex-deck-prev]") as HTMLButtonElement;
 		const next = container.querySelector("[data-hex-deck-next]") as HTMLButtonElement;
-		expect(prev.disabled).toBe(true);
-		expect(next.disabled).toBe(false);
+		expect(prev).toHaveAttribute("aria-disabled", "true");
+		expect(next).toHaveAttribute("aria-disabled", "false");
 		// Walk to last card
 		fireEvent.click(next);
 		fireEvent.click(next);
-		expect(next.disabled).toBe(true);
-		expect(prev.disabled).toBe(false);
+		expect(next).toHaveAttribute("aria-disabled", "true");
+		expect(prev).toHaveAttribute("aria-disabled", "false");
 	});
 
 	it("advances to the next card on Next and back on Prev", () => {

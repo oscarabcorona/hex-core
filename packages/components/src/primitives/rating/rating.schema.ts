@@ -114,6 +114,12 @@ export const ratingSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root element. Needs React 19.",
+		},
 	],
 	variants: [
 		{

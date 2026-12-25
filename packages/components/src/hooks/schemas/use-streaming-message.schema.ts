@@ -57,13 +57,13 @@ function Bubble({ chat, messageId }) {
 		whenNotToUse:
 			"Don't use as the single source of chat state — that's useAIChat's job. Don't use to check chat status broadly; just read chat.status directly.",
 		commonMistakes: [
-			"Expecting isStreaming to be true for every assistant message — it's only true for the LAST assistant message while chat is submitted/streaming.",
+			"Expecting isStreaming to be true for every assistant message — it's only true for an assistant message that ends the list while chat is submitted/streaming. Until the first token arrives there is none.",
 			"Calling retry() mid-stream — it triggers regenerate on the SDK which aborts the current stream and restarts. Disable the retry button while isStreaming is true.",
 		],
 		relatedComponents: ["use-ai-chat", "message", "loading-indicator"],
 		accessibilityNotes:
 			"No DOM output — wire isStreaming into a <LoadingIndicator label='Generating response'/> so screen readers announce the state.",
-		tokenBudget: 633,
+		tokenBudget: 645,
 	},
 	tags: ["hook", "ai", "chat", "streaming", "useStreamingMessage"],
 };

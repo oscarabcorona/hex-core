@@ -59,7 +59,7 @@ export interface TraceLabels {
 
 /** Props of {@link Trace}. */
 export interface TraceProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Top-level spans, usually one per run. */
 	spans: TraceSpan[];
@@ -227,7 +227,9 @@ interface TraceRowProps {
  */
 function TraceRow({ span, depth, total, collapsed, labels, onToggle }: TraceRowProps) {
 	const contentId = React.useId();
-	const { name, state = "result", detail, children = [] } = span;
+	const { name, state = "result", detail } = span;
+	// Some backends send null for an empty list.
+	const children = span.children ?? [];
 	const kind = readKind(span.kind);
 	const hasDetail = detail !== undefined && detail !== null && detail !== false && detail !== "";
 	const expandable = children.length > 0 || hasDetail;
@@ -259,7 +261,7 @@ function TraceRow({ span, depth, total, collapsed, labels, onToggle }: TraceRowP
 							className={cn(
 								titleClass,
 								"cursor-pointer transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-foreground/[0.06] active:scale-[0.98] motion-reduce:transition-none",
-								"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+								"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 							)}
 						>
 							{title}

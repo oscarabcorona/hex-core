@@ -7,7 +7,7 @@
  * build` green on the calibrated SaaS brief); these assertions pin the
  * properties that build depended on.
  */
-import { buildApplicationMap, mapSchema, stableStringifyMap } from "./map.js";
+import { buildApplicationMap, mapFromRecipe, mapSchema, stableStringifyMap } from "./map.js";
 import { loadRegistry, loadRegistryItem } from "../loaders/registry-loader.js";
 import { buildPocFiles, generatePageSource } from "./poc.js";
 
@@ -442,6 +442,41 @@ const NOT_COMPOSABLE = new Set([
 	if (!authPage.componentSlugs.includes("auth-verify-otp")) {
 		fail("shared export routing", "owning slug dropped — the _shared file would not be copied");
 	}
+}
+
+// The unscoped `hex` package on npm belongs to someone else.
+{
+	const readme = byPath.get("README.md") ?? "";
+	if (/npx hex\b/.test(readme) || !readme.includes("npx @hex-core/cli@latest doctor")) {
+		fail("readme", "expected `npx @hex-core/cli@latest doctor`, never `npx hex`");
+	}
+}
+
+// No generated frame reads the role, so the app must say so and must not
+// promise a restriction ("no settings") that the frames do not apply.
+{
+	const pages = poc.files.filter((f) => /^app\/.+\/page\.tsx$/.test(f.path));
+	const vocabulary = byPath.get("lib/demo.ts") ?? "";
+	const panel = byPath.get("components/demo-controls.tsx") ?? "";
+	if (pages.length === 0 || pages.some((f) => !f.content.includes("const { state } = await getDemoContext();"))) {
+		fail("demo roles", "expected frames that only read the data state");
+	}
+	if (/no settings|read-only|Reach settings/i.test(vocabulary)) {
+		fail("demo roles", "lib/demo.ts promises a restriction no frame applies");
+	}
+	if (!/look\s+the same for every role/.test(panel)) {
+		fail("demo roles", "the panel should say the frames look the same for every role");
+	}
+}
+
+// A React Native recipe cannot become a Next.js app. Dropping its components
+// left an app with no routes and no hint why.
+try {
+	buildPocFiles(mapFromRecipe("chatbot-native"));
+	fail("native recipe", "expected a React Native recipe to be refused");
+} catch (err) {
+	const message = err instanceof Error ? err.message : String(err);
+	if (!message.includes("React Native")) fail("native recipe", `error should name React Native, got: ${message}`);
 }
 
 if (failures.length > 0) {

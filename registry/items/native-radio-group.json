@@ -12,13 +12,13 @@
     {
       "name": "value",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Controlled selected value"
     },
     {
       "name": "onValueChange",
       "type": "function",
-      "required": false,
+      "required": true,
       "description": "Callback on value change: (value: string) => void"
     },
     {

@@ -16,7 +16,7 @@ export const watermarkSchema: ComponentSchemaDefinition = {
 		{ name: "fontSize", type: "number", required: false, default: 16, description: "Text size in pixels." },
 		{ name: "children", type: "ReactNode", required: false, description: "The content to mark." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes for the wrapper." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the wrapper." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the wrapper. Needs React 19." },
 	],
 	variants: [
 		{

@@ -71,8 +71,8 @@ describe("mcp/contract", () => {
 			arguments: { query: "button" },
 		});
 		const text = extractText(result);
-		const hits = JSON.parse(text) as Array<{ name: string }>;
-		if (!hits.some((h) => h.name === "button")) {
+		const { results } = JSON.parse(text) as { results: Array<{ name: string }> };
+		if (!results.some((h) => h.name === "button")) {
 			throw new Error(`search_components(button) didn't return 'button'; got ${text.slice(0, 200)}`);
 		}
 	});

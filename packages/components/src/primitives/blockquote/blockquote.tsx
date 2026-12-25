@@ -17,7 +17,7 @@ const blockquoteVariants = cva("m-0 text-foreground", {
 export interface BlockquoteProps
 	extends React.HTMLAttributes<HTMLElement>,
 		VariantProps<typeof blockquoteVariants> {
-	/** Forwarded ref onto the `figure` element. */
+	/** Forwarded ref onto the `figure` element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** URL the quote was taken from. Also links `source` when both are given. */
 	cite?: string;
@@ -60,7 +60,7 @@ export function Blockquote({
 							{url ? (
 								<a
 									href={url}
-									className="rounded-sm underline underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+									className="rounded-sm underline underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
 								>
 									{source}
 								</a>

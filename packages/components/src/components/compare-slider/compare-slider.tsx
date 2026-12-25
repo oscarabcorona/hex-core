@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils.js";
 /** Props for {@link CompareSlider}. */
 export interface CompareSliderProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "children"> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Content of the first side: the start when horizontal, the top when vertical. */
 	before: React.ReactNode;
@@ -231,6 +231,7 @@ function CompareSlider({
 						"relative flex size-8 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground shadow-md",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 						"group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2",
+						"forced-colors:group-focus-visible:[outline:2px_solid_CanvasText] forced-colors:group-focus-visible:outline-offset-2",
 						disabled ? "opacity-60" : "group-hover:shadow-lg group-active:scale-[0.98]",
 					)}
 				>

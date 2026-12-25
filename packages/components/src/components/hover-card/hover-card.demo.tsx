@@ -34,7 +34,7 @@ export function HoverCardDemo() {
 								<AvatarFallback>OC</AvatarFallback>
 							</Avatar>
 							<div className="space-y-1">
-								<h4 className="text-sm font-semibold">@oscarabcorona</h4>
+								<h3 className="text-sm font-semibold">@oscarabcorona</h3>
 								<p className="text-sm">Building Hex Core — an AI-native component library.</p>
 								<div className="text-xs text-muted-foreground">Joined December 2021</div>
 							</div>

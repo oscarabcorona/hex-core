@@ -1,4 +1,4 @@
-import { type Hsl, hsl, parse, wcagContrast, wcagLuminance } from "culori";
+import { type Hsl, hsl, parse, toGamut, wcagContrast, wcagLuminance } from "culori";
 import type { ColorToken, TokenSet } from "@hex-core/registry";
 
 /**
@@ -57,11 +57,14 @@ function parseTokenHsl(value: string): Hsl {
  * @returns Hex-core HSL-triplet string
  */
 function formatTokenHsl(color: Hsl): string {
-	const h = Math.round(color.h ?? 0);
+	const h = ((Math.round(color.h ?? 0) % 360) + 360) % 360;
 	const s = ((color.s ?? 0) * 100).toFixed(1).replace(/\.0$/, "");
 	const l = ((color.l ?? 0) * 100).toFixed(1).replace(/\.0$/, "");
 	return `${h} ${s}% ${l}%`;
 }
+
+/** Brings a wide-gamut colour into sRGB by lowering chroma, keeping its hue and lightness. */
+const toSrgb = toGamut("rgb", "oklch");
 
 const NEAR_WHITE: ColorToken = { value: "0 0% 98%", type: "color" };
 const NEAR_BLACK: ColorToken = { value: "240 10% 3.9%", type: "color" };
@@ -284,12 +287,13 @@ export function contrastRatio(fgValue: string, bgValue: string): number {
  * @param input - Anything culori's `parse` accepts (hex, CSS named,
  *   `hsl()`, `rgb()`, `oklch()`, etc.)
  * @returns HSL-triplet string ready to feed back into a `ColorToken`,
- *   or `null` if the input doesn't parse.
+ *   or `null` if the input doesn't parse or is not fully opaque (a token
+ *   value has no alpha channel, so dropping it would change the color).
  */
 export function colorInputToTokenValue(input: string): string | null {
 	const parsed = parse(input.trim());
-	if (!parsed) return null;
-	const asHsl = hsl(parsed);
+	if (!parsed || (parsed.alpha ?? 1) < 1) return null;
+	const asHsl = hsl(toSrgb(parsed));
 	if (!asHsl) return null;
 	return formatTokenHsl(asHsl);
 }

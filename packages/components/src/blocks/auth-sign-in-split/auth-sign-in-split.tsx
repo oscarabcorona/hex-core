@@ -9,6 +9,7 @@ import { Label } from "../../primitives/label/label.js";
 import { Separator } from "../../primitives/separator/separator.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter, AuthSocialProvider } from "../_shared/auth-adapter.js";
+import { isEmail, sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthSignInSocialProvider {
 	provider: AuthSocialProvider;
@@ -29,6 +30,8 @@ export interface AuthSignInSplitProps {
 	signUpHref?: string;
 	/** Href for the "Forgot?" link inline with the password label. */
 	forgotPasswordHref?: string;
+	/** Heading level of the title (default `h1`). Lower it when the page already has an `<h1>`. */
+	titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 	/** Additional classes applied to the root grid wrapper. */
 	className?: string;
 	/** Called after a successful sign-in (any flow) with the adapter's redirect target. */
@@ -49,6 +52,7 @@ export function AuthSignInSplit({
 	marketing,
 	signUpHref = "/sign-up",
 	forgotPasswordHref = "/forgot-password",
+	titleAs: Title = "h1",
 	className,
 	onSuccess,
 }: AuthSignInSplitProps) {
@@ -57,11 +61,21 @@ export function AuthSignInSplit({
 	const [remember, setRemember] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState<Submitting>(null);
 	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
-
+	const id = React.useId();
 	const isBusy = submitting !== null;
+	useKeepFocus(isBusy);
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
+		if (isBusy) return;
+		if (!isEmail(email)) {
+			setError({ code: "invalid_email", message: "Enter a valid email address." });
+			return;
+		}
+		if (password.length === 0) {
+			setError({ code: "missing_password", message: "Enter your password." });
+			return;
+		}
 		if (!adapter.signInWithPassword) {
 			console.warn(
 				"[AuthSignInSplit] adapter.signInWithPassword is not implemented — wire it up before exposing the form.",
@@ -71,16 +85,14 @@ export function AuthSignInSplit({
 		}
 		setError(null);
 		setSubmitting("password");
-		try {
-			const result = await adapter.signInWithPassword({ email, password, remember });
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Sign-in failed." });
-				return;
-			}
-			onSuccess?.(result.redirect);
-		} finally {
-			setSubmitting(null);
+		const result = await sendAuthRequest(() =>
+			adapter.signInWithPassword?.({ email, password, remember }),
+		).finally(() => setSubmitting(null));
+		if (!result.ok) {
+			setError(result.error ?? { code: "unknown", message: "Sign-in failed." });
+			return;
 		}
+		onSuccess?.(result.redirect);
 	}
 
 	async function handleSocial(provider: AuthSocialProvider) {
@@ -96,31 +108,27 @@ export function AuthSignInSplit({
 		}
 		setError(null);
 		setSubmitting(provider);
-		try {
-			const result = await adapter.signInWithSocial({ provider });
-			if (!result.ok) {
-				setError(result.error ?? { code: "social-failed", message: "Sign-in failed." });
-				return;
-			}
-			onSuccess?.(result.redirect);
-		} finally {
-			setSubmitting(null);
+		const result = await sendAuthRequest(() => adapter.signInWithSocial?.({ provider })).finally(() => setSubmitting(null));
+		if (!result.ok) {
+			setError(result.error ?? { code: "social-failed", message: "Sign-in failed." });
+			return;
 		}
+		onSuccess?.(result.redirect);
 	}
 
 	return (
 		<div className={cn("grid min-h-svh lg:grid-cols-2", className)}>
 			<aside
-				aria-hidden="true"
+				aria-label="About"
 				className="hidden flex-col justify-between bg-muted/40 p-10 lg:flex"
 			>
 				<div>{brand}</div>
 				<div className="text-sm text-muted-foreground">{marketing}</div>
 			</aside>
-			<main className="flex items-center justify-center p-6 sm:p-10">
+			<div className="flex items-center justify-center p-6 sm:p-10">
 				<div className="w-full max-w-sm space-y-6">
 					<header className="space-y-2 text-center lg:text-left">
-						<h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
+						<Title className="text-2xl font-semibold tracking-tight">Welcome back</Title>
 						<p className="text-sm text-muted-foreground">
 							Sign in to your account to continue.
 						</p>
@@ -128,7 +136,7 @@ export function AuthSignInSplit({
 
 					{error ? (
 						<Alert variant="destructive">
-							<AlertTitle>Sign-in failed</AlertTitle>
+							<AlertTitle as={Title === "h1" ? "h2" : "h3"}>Sign-in failed</AlertTitle>
 							<AlertDescription>{error.message}</AlertDescription>
 						</Alert>
 					) : null}
@@ -162,45 +170,45 @@ export function AuthSignInSplit({
 
 					<form onSubmit={handleSubmit} className="space-y-4" noValidate>
 						<div className="space-y-2">
-							<Label htmlFor="auth-sign-in-email">Email</Label>
+							<Label htmlFor={`${id}-email`}>Email</Label>
 							<Input
-								id="auth-sign-in-email"
+								id={`${id}-email`}
 								type="email"
 								autoComplete="email"
 								required
 								value={email}
 								onChange={(e) => setEmail(e.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
 							/>
 						</div>
 						<div className="space-y-2">
 							<div className="flex items-center justify-between">
-								<Label htmlFor="auth-sign-in-password">Password</Label>
+								<Label htmlFor={`${id}-password`}>Password</Label>
 								<a
 									href={forgotPasswordHref}
-									className="text-xs text-muted-foreground transition-all duration-200 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+									className="text-xs text-muted-foreground transition-all duration-200 ease-out hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 								>
 									Forgot?
 								</a>
 							</div>
 							<Input
-								id="auth-sign-in-password"
+								id={`${id}-password`}
 								type="password"
 								autoComplete="current-password"
 								required
 								value={password}
 								onChange={(e) => setPassword(e.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
 							/>
 						</div>
 						<div className="flex items-center gap-2">
 							<Checkbox
-								id="auth-sign-in-remember"
+								id={`${id}-remember`}
 								checked={remember}
 								onCheckedChange={(v) => setRemember(v === true)}
 								disabled={isBusy}
 							/>
-							<Label htmlFor="auth-sign-in-remember" className="text-sm font-normal">
+							<Label htmlFor={`${id}-remember`} className="text-sm font-normal">
 								Remember me on this device
 							</Label>
 						</div>
@@ -218,13 +226,13 @@ export function AuthSignInSplit({
 						Don&rsquo;t have an account?{" "}
 						<a
 							href={signUpHref}
-							className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+							className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 						>
 							Sign up
 						</a>
 					</p>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

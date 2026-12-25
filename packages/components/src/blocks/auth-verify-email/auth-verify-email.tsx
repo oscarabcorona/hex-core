@@ -6,6 +6,7 @@ import { Empty } from "../../primitives/empty/empty.js";
 import { Button } from "../../primitives/button/button.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter } from "../_shared/auth-adapter.js";
+import { sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthVerifyEmailProps {
 	adapter: AuthAdapter;
@@ -51,6 +52,7 @@ export function AuthVerifyEmail({
 	const [cooldownLeft, setCooldownLeft] = React.useState(0);
 	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
 	const [confirmation, setConfirmation] = React.useState<string | null>(null);
+	useKeepFocus(resending);
 
 	React.useEffect(() => {
 		if (cooldownLeft <= 0) return;
@@ -61,7 +63,7 @@ export function AuthVerifyEmail({
 	const canResend = Boolean(adapter.resendMagicLink) && Boolean(email);
 
 	async function handleResend() {
-		if (!email) return;
+		if (!email || cooldownLeft > 0) return;
 		if (!adapter.resendMagicLink) {
 			console.warn(
 				"[AuthVerifyEmail] adapter.resendMagicLink is not implemented — hide the resend button or wire the method.",
@@ -75,24 +77,20 @@ export function AuthVerifyEmail({
 		setError(null);
 		setConfirmation(null);
 		setResending(true);
-		try {
-			const result = await adapter.resendMagicLink({ email });
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Couldn't resend the link." });
-				return;
-			}
-			setConfirmation("We sent another link. It may take a minute to arrive.");
-			setCooldownLeft(resendCooldownSeconds);
-		} finally {
-			setResending(false);
+		const result = await sendAuthRequest(() => adapter.resendMagicLink?.({ email })).finally(() => setResending(false));
+		if (!result.ok) {
+			setError(result.error ?? { code: "unknown", message: "Couldn't resend the link." });
+			return;
 		}
+		setConfirmation("We sent another link. It may take a minute to arrive.");
+		setCooldownLeft(resendCooldownSeconds);
 	}
 
 	const description: React.ReactNode = email ? (
 		<>
 			We sent a verification link to{" "}
-			<strong className="text-foreground">{email}</strong>. Click the link to activate your
-			account. Links expire in 60 minutes.
+			<strong className="text-foreground [overflow-wrap:anywhere]">{email}</strong>. Click the
+			link to activate your account. Links expire in 60 minutes.
 		</>
 	) : (
 		<>
@@ -109,7 +107,7 @@ export function AuthVerifyEmail({
 			<div className="w-full max-w-sm space-y-4">
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t resend the link</AlertTitle>
+						<AlertTitle as="h2">Couldn&rsquo;t resend the link</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}
@@ -119,13 +117,14 @@ export function AuthVerifyEmail({
 					// is announced politely rather than interrupting the screen
 					// reader (the action succeeded — it's not urgent).
 					<Alert role="status" aria-live="polite">
-						<AlertTitle>Link resent</AlertTitle>
+						<AlertTitle as="h2">Link resent</AlertTitle>
 						<AlertDescription>{confirmation}</AlertDescription>
 					</Alert>
 				) : null}
 
 				<Empty
 					icon={<MailIcon />}
+					titleAs="h1"
 					title="Check your inbox"
 					description={description}
 					action={
@@ -135,8 +134,11 @@ export function AuthVerifyEmail({
 									type="button"
 									variant="outline"
 									onClick={handleResend}
-									disabled={resending || cooldownLeft > 0}
+									disabled={resending}
 									loading={resending}
+									// Not `disabled`: that would drop the focus of whoever just pressed it.
+									aria-disabled={cooldownLeft > 0 || undefined}
+									className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
 								>
 									{cooldownLabel}
 								</Button>

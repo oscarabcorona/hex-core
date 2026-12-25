@@ -42,7 +42,7 @@ export const messageListSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: [],
+	tokensUsed: ["ring"],
 	examples: [
 		{
 			title: "Basic chat",
@@ -63,8 +63,8 @@ export const messageListSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["message", "composer", "loading-indicator"],
 		accessibilityNotes:
-			"Renders as `role=\"log\"` with `aria-live=\"polite\"` and `aria-relevant=\"additions\"` so assistive tech announces new turns. If you replace turns wholesale (e.g. on regenerate), pass `aria-relevant=\"additions removals\"` as a prop — props spread onto the underlying div and override the default.",
-		tokenBudget: 622,
+			"A focusable `role=\"log\"` with `aria-live=\"polite\"`, named \"Messages\": pass `aria-label` to rename it. New turns and streamed text are announced. Set `aria-busy` while streaming to hold announcements until the answer is complete.",
+		tokenBudget: 604,
 	},
 	tags: ["ai", "chat", "scroll", "viewport", "streaming"],
 };

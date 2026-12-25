@@ -83,8 +83,9 @@ export const MCP_CLIENTS: readonly McpClientWiring[] = [
 	{
 		id: "claude-code",
 		label: "Claude Code",
-		configPath: ".claude/settings.json",
-		configPathNote: "Project-scoped; for global wiring use ~/.claude/settings.json.",
+		configPath: ".mcp.json",
+		configPathNote:
+			"Project-scoped, at the repo root. For all your projects, run: claude mcp add --scope user hex-core -- npx -y @hex-core/mcp",
 		format: "json",
 		topLevelKey: "mcpServers",
 		snippet: CLAUDE_CURSOR_GEMINI_CHATGPT_SNIPPET,

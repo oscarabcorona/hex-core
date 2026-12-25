@@ -78,16 +78,38 @@ function TreeMap({
 	...rest
 }: TreeMapProps) {
 	const [d3h, setD3h] = React.useState<D3HierarchyMod | null>(null);
+	const [loadFailed, setLoadFailed] = React.useState(false);
 
 	React.useEffect(() => {
 		let cancelled = false;
-		void import("d3-hierarchy").then((mod) => {
-			if (!cancelled) setD3h(mod);
-		});
+		void import("d3-hierarchy").then(
+			(mod) => {
+				if (!cancelled) setD3h(mod);
+			},
+			() => {
+				if (!cancelled) setLoadFailed(true);
+			},
+		);
 		return () => {
 			cancelled = true;
 		};
 	}, []);
+
+	if (loadFailed) {
+		return (
+			<div
+				data-hex-tree-map-error
+				role="alert"
+				className={cn(
+					"inline-flex items-center justify-center rounded-md border border-destructive/40 bg-destructive/5 p-3 text-center text-sm text-destructive",
+					className,
+				)}
+				style={{ width, height, maxWidth: "100%" }}
+			>
+				This chart could not load. It needs d3-hierarchy.
+			</div>
+		);
+	}
 
 	if (!d3h) {
 		return (
@@ -95,7 +117,7 @@ function TreeMap({
 				data-hex-tree-map-loading
 				aria-busy="true"
 				className={cn("inline-block bg-muted/20", className)}
-				style={{ width, height }}
+				style={{ width, height, maxWidth: "100%" }}
 			/>
 		);
 	}
@@ -109,7 +131,8 @@ function TreeMap({
 			{...rest}
 			data-hex-tree-map
 			data-tile={tile}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onLeafClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -120,6 +143,11 @@ function TreeMap({
 			{leaves.map((l) => {
 				const w = l.x1 - l.x0;
 				const h = l.y1 - l.y0;
+				const showLabel = w > 40 && h > 16;
+				const label = truncate(l.node.label, Math.floor((w - 10) / 7));
+				const value = l.value.toLocaleString();
+				const interactive = Boolean(onLeafClick);
+				const handleActivate = () => onLeafClick?.(l.node);
 				const fill = resolveFill(l, maxValue, colorBy);
 				return (
 					<g
@@ -127,9 +155,15 @@ function TreeMap({
 						data-hex-tree-map-leaf
 						data-depth={l.depth}
 						transform={`translate(${l.x0},${l.y0})`}
-						style={onLeafClick ? { cursor: "pointer" } : undefined}
-						onClick={onLeafClick ? () => onLeafClick(l.node) : undefined}
+						className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+						role={interactive ? "button" : undefined}
+						tabIndex={interactive ? 0 : undefined}
+						aria-label={interactive ? `${l.node.label}: ${value}` : undefined}
+						style={interactive ? { cursor: "pointer" } : undefined}
+						onClick={interactive ? handleActivate : undefined}
+						onKeyDown={interactive ? (e) => activateOnKey(e, handleActivate) : undefined}
 					>
+						{!showLabel || label !== l.node.label ? <title>{l.node.label}</title> : null}
 						<rect
 							width={w}
 							height={h}
@@ -138,7 +172,7 @@ function TreeMap({
 							stroke="hsl(var(--background))"
 							strokeWidth={1}
 						/>
-						{w > 40 && h > 16 ? (
+						{showLabel ? (
 							<text
 								x={6}
 								y={16}
@@ -152,10 +186,10 @@ function TreeMap({
 									strokeWidth: 2,
 								}}
 							>
-								{l.node.label}
+								{label}
 							</text>
 						) : null}
-						{w > 60 && h > 32 ? (
+						{w > 60 && h > 32 && value.length * 6.5 < w - 8 ? (
 							<text
 								x={6}
 								y={32}
@@ -168,7 +202,7 @@ function TreeMap({
 									strokeWidth: 1.5,
 								}}
 							>
-								{l.value.toLocaleString()}
+								{value}
 							</text>
 						) : null}
 					</g>
@@ -233,6 +267,18 @@ function resolveFill(
 	// same depth and would otherwise collapse to one color).
 	const idx = leaf.depth > 1 ? leaf.rootSiblingIdx : leaf.leafIdx;
 	return pickChartHue(idx);
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
+}
+
+function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
+	if (e.key === "Enter" || e.key === " ") {
+		e.preventDefault();
+		fn();
+	}
 }
 
 export { TreeMap };

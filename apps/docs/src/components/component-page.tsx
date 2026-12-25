@@ -67,12 +67,14 @@ export async function ComponentPage({
 						]}
 					/>
 					<div className="mb-8">
-						<h1 className="text-3xl font-bold tracking-tight">{item.displayName}</h1>
+						<h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{item.displayName}</h1>
 						<p className="mt-2 text-lg text-muted-foreground">{item.description}</p>
 					</div>
 
 					<OnThisPageCompact sections={sections} className="mb-6" />
 
+					{/* Gives the headings inside a demo a section to belong to. */}
+					{Demo ? <h2 className="sr-only">Live example</h2> : null}
 					{hasInlinePreview && Demo ? (
 						<ComponentPreview code={previewCode} codeHtml={previewHtml}>
 							<Demo />

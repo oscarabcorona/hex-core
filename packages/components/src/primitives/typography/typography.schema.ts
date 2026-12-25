@@ -15,7 +15,7 @@ export const typographySchema: ComponentSchemaDefinition = {
 		{ name: "as", type: "enum", required: false, default: "p", description: "Text, Lead and Muted. Element to render; use span inside other text.", enumValues: ["p", "span", "div", "strong", "em", "small"] },
 		{ name: "children", type: "ReactNode", required: false, description: "The text or rich content." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the rendered element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the rendered element. Needs React 19." },
 	],
 	variants: [
 		{

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -218,5 +218,50 @@ describe("FocusTrap", () => {
 		expect(ref.current).toContainElement(button("One"));
 		await user.click(button("Close"));
 		expect(button("Open")).toHaveFocus();
+	});
+
+	it("keeps focus on an autoFocus child in StrictMode", async () => {
+		const user = userEvent.setup();
+		render(
+			<React.StrictMode>
+				<Harness>
+					<button type="button">One</button>
+					<input aria-label="Name" autoFocus />
+				</Harness>
+			</React.StrictMode>,
+		);
+		await user.click(button("Open"));
+		expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+		await user.click(button("Close"));
+		expect(button("Open")).toHaveFocus();
+	});
+
+	it("starts at the first stop again after being turned off and on", () => {
+		const tree = (active: boolean) => (
+			<FocusTrap active={active}>
+				<button type="button">One</button>
+				<button type="button">Two</button>
+			</FocusTrap>
+		);
+		const { rerender } = render(tree(true));
+		act(() => button("Two").focus());
+		rerender(tree(false));
+		expect(document.body).toHaveFocus();
+		rerender(tree(true));
+		expect(button("One")).toHaveFocus();
+	});
+
+	it("treats a radio group with no choice as one stop at the edge", () => {
+		render(
+			<FocusTrap>
+				<button type="button">One</button>
+				<input type="radio" name="size" aria-label="Small" />
+				<input type="radio" name="size" aria-label="Large" />
+			</FocusTrap>,
+		);
+		act(() => screen.getByRole("radio", { name: "Small" }).focus());
+		// The browser would leave the group here, so the trap has to act first.
+		expect(fireEvent.keyDown(document.activeElement ?? document, { key: "Tab" })).toBe(false);
+		expect(button("One")).toHaveFocus();
 	});
 });

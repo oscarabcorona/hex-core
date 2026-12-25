@@ -15,6 +15,12 @@ export const timePickerSchema: ComponentSchemaDefinition = {
 			description: "Controlled time value as 'HH:MM' or 'HH:MM:SS' (24-hour).",
 		},
 		{
+			name: "defaultValue",
+			type: "string",
+			required: false,
+			description: "Starting time for uncontrolled use.",
+		},
+		{
 			name: "onChange",
 			type: "function",
 			required: false,
@@ -77,7 +83,7 @@ export const timePickerSchema: ComponentSchemaDefinition = {
 	],
 	ai: {
 		whenToUse:
-			"Use for selecting a time of day in a form (meeting time, reminder, business hours start/end). Browser handles 12/24-hour locale automatically based on user system settings; the wire format is always 24-hour 'HH:MM'. Component is controlled-only — pair `value` with `onChange`; for uncontrolled use, the input behaves as a controlled empty input with no upstream state.",
+			"Use for selecting a time of day in a form (meeting time, reminder, business hours start/end). Browser handles 12/24-hour locale automatically based on user system settings; the wire format is always 24-hour 'HH:MM'. Pair `value` with `onChange`, or pass `defaultValue` for uncontrolled use.",
 		whenNotToUse:
 			"Don't use for durations (hours/minutes elapsed) — use composite Input fields. Don't use for date+time together — combine with DatePicker. Don't use when explicit AM/PM segments matter for layout — compose Input + Select yourself; the native input renders AM/PM only in 12-hour locales. Don't use when you need pixel-identical chrome across browsers — the dropdown indicator is webkit-styled (Chrome/Edge/Safari) and absent in Firefox.",
 		commonMistakes: [
@@ -88,12 +94,12 @@ export const timePickerSchema: ComponentSchemaDefinition = {
 			"Expecting Chrome/Edge's picker dropdown to visually skip minutes per step — it doesn't. The minute scroll wheel always shows every minute; step only constrains keyboard arrow stepping and form validation",
 			"Setting min/max with seconds when step!=1 — the seconds segment is hidden, so users can't actually reach values that need it",
 			"Expecting the dropdown picker indicator to render in Firefox — only webkit browsers paint it; Firefox renders the input without that affordance",
-			"Expecting an uncontrolled mode — TimePicker is controlled-only. Pass both value + onChange, or omit both and accept that user input has no place to live",
+			"Leaving out both value and defaultValue — the input then stays empty",
 		],
 		relatedComponents: ["date-picker", "input", "select"],
 		accessibilityNotes:
 			"Native <input type='time'> — assistive tech announces hour/minute (and seconds if shown) segments individually. Arrow keys spin each segment. Disabled state is announced. Pass aria-label or wrap with a <label htmlFor>. Visual chrome (icon, dropdown affordance) is browser-controlled and varies across Chrome/Edge/Safari (rendered) and Firefox (absent).",
-		tokenBudget: 1300,
+		tokenBudget: 1303,
 	},
 	tags: ["time-picker", "time", "input", "form"],
 };

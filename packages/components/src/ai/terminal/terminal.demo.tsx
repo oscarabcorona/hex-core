@@ -1,5 +1,6 @@
 "use client";
 
+import "@xterm/xterm/css/xterm.css";
 import { Terminal } from "@hex-core/components";
 
 export function TerminalDemo() {

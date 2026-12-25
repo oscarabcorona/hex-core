@@ -78,7 +78,7 @@
     },
     {
       "id": "marketing-header-a11y",
-      "check": "[MarketingHeader] A11y: The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Links are real anchors, keyboard-focusable, with visible focus rings.",
+      "check": "[MarketingHeader] A11y: The mobile toggle is a <button> with aria-expanded + aria-controls pointing at the panel and an aria-label that flips between 'Open menu' / 'Close menu'. Escape closes the menu and returns focus to the toggle; following a link closes it too. Links are real anchors, keyboard-focusable, with visible focus rings.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -102,7 +102,7 @@
     },
     {
       "id": "commerce-product-detail-a11y",
-      "check": "[CommerceProductDetail] A11y: The product name renders as the page <h1>. The block is layout; option controls and buttons you pass must carry their own labels. Gallery images need descriptive alt text.",
+      "check": "[CommerceProductDetail] A11y: The product name is the page <h1> unless titleAs says otherwise. The block is layout; option controls and buttons you pass must carry their own labels. Gallery images need descriptive alt text.",
       "severity": "warn",
       "source": "derived-a11y"
     },

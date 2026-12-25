@@ -13,6 +13,7 @@ import type { ToolCallState } from "../types.js";
 import { safeUrl } from "../../lib/safe-url.js";
 import { cn } from "../../lib/utils.js";
 import { closeUnterminated } from "./close-unterminated.js";
+import { rehypeCloseSlots, rehypeLiftSlots } from "./rehype-slots.js";
 import { remarkAdmonitions } from "./remark-admonitions.js";
 
 /**
@@ -68,10 +69,35 @@ const SANITIZE_SCHEMA = {
 	},
 };
 
+/** `rehype-sanitize` puts this before every `id` and `name`. */
+const SANITIZE_PREFIX = "user-content-";
+
+/**
+ * Basic styles for the parsed HTML. `:where()` leaves each selector the weight
+ * of one element name: enough to beat the reset in Tailwind 3, which has no
+ * cascade layers, and less than Tailwind Typography, which wins where it is
+ * installed. `:not([class])` skips the components in the slots, which bring
+ * their own classes.
+ */
+const CONTENT_CLASSES = [
+	"break-words [&>:first-child]:mt-0 [&>:last-child]:mb-0",
+	"[:where(&)_:is(h1,h2,h3,h4):where(:not([class]))]:mb-2 [:where(&)_:is(h1,h2,h3,h4):where(:not([class]))]:mt-6 [:where(&)_:is(h1,h2,h3,h4):where(:not([class]))]:font-semibold",
+	"[:where(&)_h1:where(:not([class]))]:text-2xl [:where(&)_h2:where(:not([class]))]:text-xl [:where(&)_h3:where(:not([class]))]:text-lg",
+	"[:where(&)_:is(p,ul,ol,pre):where(:not([class]))]:my-3 [:where(&)_:is(ul,ol):where(:not([class]))]:ps-6 [:where(&)_li:where(:not([class]))]:my-1",
+	"[:where(&)_ul:where(:not([class]))]:list-disc [:where(&)_ol:where(:not([class]))]:list-decimal",
+	"[:where(&)_pre:where(:not([class]))]:overflow-x-auto [:where(&)_pre:where(:not([class]))]:rounded-md [:where(&)_pre:where(:not([class]))]:bg-muted [:where(&)_pre:where(:not([class]))]:p-3",
+	"[:where(&)_:is(th,td):where(:not([class]))]:border [:where(&)_:is(th,td):where(:not([class]))]:px-3 [:where(&)_:is(th,td):where(:not([class]))]:py-1.5",
+	"[:where(&)_hr:where(:not([class]))]:my-6",
+	// The parser hides the "Footnotes" heading with this class, but Tailwind only builds what it finds here.
+	"[&_.sr-only]:sr-only",
+].join(" ");
+
 const COMPONENTS = {
 	code: CodeBlockSlot,
 	a: CitationOrLinkSlot,
 	blockquote: ReasoningOrQuoteSlot,
+	pre: PreSlot,
+	table: TableSlot,
 	"tool-call": ToolCallSlot,
 	sources: SourcesSlot,
 } as const;
@@ -84,9 +110,12 @@ const COMPONENTS = {
  */
 function Markdown({ children, className }: MarkdownProps) {
 	const safe = React.useMemo(() => closeUnterminated(children), [children]);
+	// Every answer numbers its footnotes from 1, so the ids need the component's own.
+	const idPrefix = `${React.useId().replace(/\W/g, "")}-`;
 	return (
 		<div
 			className={cn(
+				CONTENT_CLASSES,
 				"prose prose-sm max-w-none text-foreground",
 				"prose-headings:text-foreground prose-strong:text-foreground",
 				"prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:underline",
@@ -104,7 +133,8 @@ function Markdown({ children, className }: MarkdownProps) {
 			 */}
 			<ReactMarkdown
 				remarkPlugins={[remarkGfm, remarkAdmonitions]}
-				rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}
+				remarkRehypeOptions={{ clobberPrefix: idPrefix }}
+				rehypePlugins={[rehypeCloseSlots, rehypeRaw, rehypeLiftSlots, [rehypeSanitize, SANITIZE_SCHEMA]]}
 				components={COMPONENTS}
 			>
 				{safe}
@@ -155,15 +185,19 @@ function CitationOrLinkSlot({
 }: CitationLinkProps) {
 	const text = extractText(children);
 	const footnote = FOOTNOTE_RE.exec(text);
-	if (footnote && href) {
+	// A link to a place on this page is not a source.
+	if (footnote && href && !href.startsWith("#")) {
 		const index = Number(footnote[1]);
 		return <InlineCitation index={index} url={href} title={inferCitationTitle(href)} />;
 	}
+	// The sanitizer renames the notes, but not the links to them.
+	const isNote = "data-footnote-ref" in rest || "data-footnote-backref" in rest;
 	return (
 		<a
-			href={href}
+			href={isNote ? href?.replace("#", `#${SANITIZE_PREFIX}`) : href}
 			className={cn(
-				"rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"rounded-sm text-primary underline underline-offset-4",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				className,
 			)}
 			{...rest}
@@ -263,6 +297,40 @@ function CodeBlockSlot({ className, children, node: _node, ...rest }: CodeBlockS
 	);
 }
 
+interface PreSlotProps extends React.HTMLAttributes<HTMLPreElement> {
+	/** Hast node from react-markdown@10, destructured to keep it off the DOM. */
+	node?: unknown;
+}
+
+/**
+ * `react-markdown` `pre` renderer. Focusable, so the keyboard can scroll long lines.
+ *
+ * @param props - HTML attributes + react-markdown's hast `node` (dropped).
+ * @returns A `<pre>` element.
+ */
+function PreSlot({ node: _node, ...rest }: PreSlotProps) {
+	return <pre tabIndex={0} {...rest} />;
+}
+
+interface TableSlotProps extends React.TableHTMLAttributes<HTMLTableElement> {
+	/** Hast node from react-markdown@10, destructured to keep it off the DOM. */
+	node?: unknown;
+}
+
+/**
+ * `react-markdown` `table` renderer. A wide table scrolls in its own box.
+ *
+ * @param props - Table attributes + react-markdown's hast `node` (dropped).
+ * @returns A `<table>` in a scrolling box.
+ */
+function TableSlot({ node: _node, ...rest }: TableSlotProps) {
+	return (
+		<div tabIndex={0} className="my-3 overflow-x-auto">
+			<table {...rest} />
+		</div>
+	);
+}
+
 interface ReasoningSlotProps extends React.BlockquoteHTMLAttributes<HTMLQuoteElement> {
 	"data-admonition"?: string;
 	/** Hast node from react-markdown@10 — destructured to keep it off the DOM. */
@@ -309,13 +377,6 @@ interface ToolCallAttrs {
 	node?: unknown;
 }
 
-const VALID_TOOL_CALL_STATES: Record<ToolCallState, true> = {
-	pending: true,
-	running: true,
-	result: true,
-	error: true,
-};
-
 /**
  * Renderer for the custom `<tool-call>` HTML tag (preserved by
  * `rehype-raw`, allowed in the sanitize schema). Reads `name`
@@ -332,7 +393,7 @@ function ToolCallSlot({ name, state, args, result, children, node: _node }: Tool
 	const parsedState: ToolCallState = isToolCallState(state) ? state : "result";
 	return (
 		<ToolCall
-			name={name}
+			name={name.startsWith(SANITIZE_PREFIX) ? name.slice(SANITIZE_PREFIX.length) : name}
 			state={parsedState}
 			args={parseJson(args)}
 			result={parseJson(result)}
@@ -341,7 +402,7 @@ function ToolCallSlot({ name, state, args, result, children, node: _node }: Tool
 }
 
 function isToolCallState(value: unknown): value is ToolCallState {
-	return typeof value === "string" && value in VALID_TOOL_CALL_STATES;
+	return value === "pending" || value === "running" || value === "result" || value === "error";
 }
 
 function parseJson(raw: string | undefined): unknown {

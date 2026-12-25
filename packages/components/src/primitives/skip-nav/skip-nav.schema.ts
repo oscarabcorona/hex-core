@@ -32,7 +32,7 @@ export const skipNavSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the link or the target element.",
+			description: "Ref to the link or the target element. Needs React 19.",
 		},
 	],
 	variants: [],

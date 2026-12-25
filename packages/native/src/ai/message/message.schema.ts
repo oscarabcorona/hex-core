@@ -7,14 +7,29 @@ export const nativeMessageSchema = deriveNativeSchema(messageSchema, {
 	// The web schema documents `role` as driving a `data-role` attribute.
 	// React Native has no DOM attributes, so that half of the sentence points
 	// an agent at something it will never find in the rendered tree.
-	removeProps: ["role"],
+	removeProps: ["role", "children"],
 	addProps: [
 		{
 			name: "role",
 			type: "enum",
-			required: true,
+			required: false,
+			default: "assistant",
 			description: "Speaker. Drives the bubble's alignment, its background colour, and the body text colour it publishes.",
 			enumValues: ["user", "assistant", "system", "tool"],
+		},
+		{
+			name: "children",
+			type: "ReactNode",
+			required: false,
+			description: "Message body. Wrap plain text in Text.",
+		},
+	],
+	slots: [
+		{
+			name: "children",
+			description: "Message body: Text, Markdown or ToolCall.",
+			required: false,
+			acceptedTypes: ["ReactNode"],
 		},
 	],
 	dependencies: {

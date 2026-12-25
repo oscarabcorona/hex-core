@@ -33,7 +33,7 @@ hex add button
 Detects whether your project uses Tailwind **v3** or **v4** by reading `package.json`, then scaffolds the right shape:
 
 - Writes `hex.config.json`
-- Writes `app/globals.css` (or `src/app/globals.css`) — `@import "tailwindcss"` + `@theme` for v4, `@tailwind base/components/utilities` + `@layer base` for v3
+- Writes `globals.css`: in `app/` or `src/app/` for the Next.js App Router, in `styles/` or `src/styles/` for the Pages Router, and in `src/` for Vite, CRA and CRACO. If nothing imports it yet, prints the import to add — `@import "tailwindcss"` + `@theme` for v4, `@tailwind base/components/utilities` + `@layer base` for v3
 - For v3 only: writes `tailwind.config.ts` with the `tailwindcss-animate` plugin and the design-token bindings
 - Auto-installs the version-correct peer deps via your detected package manager (pnpm, yarn, bun, or npm)
 - Records a `studio` link (`hex-core.dev/studio`) in `hex.config.json` and prints it — tweak theme tokens against a live preview, then paste the payload back into your AI session
@@ -78,7 +78,7 @@ After an install, `hex add` prints a **"Related primitives you might want next"*
 
 ### `hex doctor`
 
-Diagnose your install in one pass. Reports `pass` / `fail` / `warn` for: `hex.config.json`, `tailwindcss` major version, your `lib/utils` location, `globals.css` directive style matches the installed Tailwind major, every base peer dep (`clsx` / `tailwind-merge` / `class-variance-authority` / animate package), Tailwind v3-only `tailwind.config.ts`, and every `@radix-ui/*` import found in `components/ui/*.tsx`. Exits non-zero if anything fails.
+Diagnose your install in one pass. Reports `pass` / `fail` / `warn` for: `hex.config.json`, `tailwindcss` major version, your `lib/utils` location, `globals.css` directive style matches the installed Tailwind major, every base peer dep (`clsx` / `tailwind-merge` / `class-variance-authority` / animate package), the Tailwind v3 config file (`tailwind.config` as `.js`, `.cjs`, `.mjs` or `.ts`), and every `@radix-ui/*` import found in `components/ui/*.tsx`. Exits non-zero if anything fails.
 
 The checks follow the project's platform. On React Native it looks for `global.css` with literal (non-`var()`) tokens, the NativeWind preset in the Tailwind config, `nativewind` and `react-native-safe-area-context`, and every `@rn-primitives/*` import — and warns when overlay components are installed but nothing mounts a `<PortalHost />`, which is the failure that makes a Dialog render silently as nothing.
 
@@ -139,7 +139,7 @@ Screens that aren't page recipes are installed as components and listed on the i
 
 Every generated app also ships a **demo panel** — a POC is the frames *demoed*, and without a way to reach the states that matter a reviewer only ever sees one screenshot's worth of the product. The panel floats over every frame and holds two controls:
 
-- **Viewing as** — re-render every frame as `viewer`, `member` or `admin`. Frames gated on a capability say why they're unavailable rather than 404ing; `settings-page` recipes gate on `seeSettings`.
+- **Viewing as** — re-render every frame as `viewer`, `member` or `admin`. The frames look the same for every role until you read `can` from `getDemoContext()` in them to show or hide parts per role.
 - **Data** — flip every frame between its populated and empty state.
 
 Both live in cookies, not query params, so a selection survives clicking through the frames. The vocabulary in `lib/demo.ts` is deliberately small and meant to be edited — add roles, add capabilities, and scope real data through `can` rather than through the role name.

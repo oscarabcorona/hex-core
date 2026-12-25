@@ -49,8 +49,8 @@ export const marqueeSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["motion"],
 		accessibilityNotes:
-			"Animation suppressed under prefers-reduced-motion (track stops, content remains visible). Pause-on-hover gives readers a chance to scan; consider adding pause-on-focus for keyboard users.",
-		tokenBudget: 588,
+			"Animation suppressed under prefers-reduced-motion (track stops, content remains visible). Pauses on hover and while a child has focus. The second copy is hidden from screen readers and skipped by Tab.",
+		tokenBudget: 593,
 	},
 	tags: ["motion", "marquee", "wrapper", "loop", "scroll"],
 };

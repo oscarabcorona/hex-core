@@ -43,4 +43,9 @@ describe("Blockquote", () => {
 		expect(ref.current).toBe(screen.getByRole("figure"));
 		expect(ref.current).toHaveClass("ps-9");
 	});
+
+	it("keeps a focus outline for forced colors", () => {
+		render(<Blockquote source="Notes" cite="https://example.com">Quoted</Blockquote>);
+		expect(screen.getByRole("link")).toHaveClass("focus-visible:outline-hidden");
+	});
 });

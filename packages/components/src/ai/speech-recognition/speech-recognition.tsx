@@ -140,12 +140,13 @@ function SpeechRecognition({
 	// the React tree has been torn down. Without this, a stale handler can
 	// invoke setState on an unmounted parent.
 	const mountedRef = React.useRef(true);
-	React.useEffect(
-		() => () => {
+	React.useEffect(() => {
+		// StrictMode runs the cleanup once before the component is really used.
+		mountedRef.current = true;
+		return () => {
 			mountedRef.current = false;
-		},
-		[],
-	);
+		};
+	}, []);
 
 	// Set when the lifecycle effect's cleanup runs because of a prop change
 	// (lang/continuous/interimResults), not user-initiated stop. The about-
@@ -182,6 +183,7 @@ function SpeechRecognition({
 			if (!mountedRef.current) return;
 			for (let i = event.resultIndex; i < event.results.length; i++) {
 				const result = event.results[i];
+				if (!result) continue;
 				const transcript = result[0]?.transcript ?? "";
 				if (transcript) onTranscriptRef.current(transcript, result.isFinal);
 			}
@@ -260,9 +262,9 @@ function SpeechRecognition({
 				"inline-flex h-9 w-9 items-center justify-center rounded-md border bg-background",
 				"text-foreground transition-all duration-[var(--duration-normal,200ms)] ease-out",
 				"hover:bg-accent hover:text-accent-foreground",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"disabled:cursor-not-allowed disabled:opacity-50",
-				isListening && "animate-pulse border-destructive text-destructive",
+				isListening && "motion-safe:animate-pulse border-destructive text-destructive",
 				className,
 			)}
 		>

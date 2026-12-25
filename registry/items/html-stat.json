@@ -29,7 +29,7 @@
     },
     {
       "name": "sentiment",
-      "description": "Color of the trend, separate from its direction.",
+      "description": "Color of the trend. Left out, it follows the direction.",
       "values": [
         {
           "value": "positive",
@@ -47,7 +47,7 @@
           "useWhen": "the change is neither good nor bad"
         }
       ],
-      "default": "follows direction"
+      "default": "neutral"
     }
   ],
   "slots": [],

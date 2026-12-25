@@ -32,6 +32,23 @@ describe("PaginationContent", () => {
 		expect(list).toHaveClass("flex-row");
 	});
 
+	it("wraps when the pages do not fit", () => {
+		render(<PaginationContent data-testid="list" />);
+		expect(screen.getByTestId("list")).toHaveClass("flex-wrap", "justify-center");
+	});
+
+	it("mirrors both arrows in right-to-left pages", () => {
+		const { container } = render(
+			<>
+				<PaginationPrevious href="#" />
+				<PaginationNext href="#" />
+			</>,
+		);
+		const arrows = container.querySelectorAll("svg");
+		expect(arrows).toHaveLength(2);
+		for (const arrow of arrows) expect(arrow).toHaveClass("rtl:-scale-x-100");
+	});
+
 	it("forwards ref to the ul element", () => {
 		const ref = { current: null } as React.MutableRefObject<HTMLUListElement | null>;
 		render(<PaginationContent ref={ref} />);

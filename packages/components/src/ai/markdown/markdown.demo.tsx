@@ -33,7 +33,7 @@ According to recent papers [1](https://anthropic.com/research) and [2](https://o
 
 ### Plain links keep their styling
 
-[Learn more](https://hex-core.dev) about Hex Core.
+Read [the Hex Core docs](https://hex-core.dev).
 `;
 
 export function MarkdownDemo() {

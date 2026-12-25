@@ -171,4 +171,60 @@ describe("AuthSignUpCard", () => {
 		expect(signInWithSocial).toHaveBeenCalledWith({ provider: "github" });
 		expect(onSuccess).toHaveBeenCalledWith("/oauth/github/callback");
 	});
+
+	it("shows an error when a request fails, for the form and for a social button", async () => {
+		const user = userEvent.setup();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const rejects = vi.fn(async () => {
+			throw new TypeError("Failed to fetch");
+		});
+		render(
+			<AuthSignUpCard
+				adapter={buildAdapter({ signUpWithPassword: rejects, signInWithSocial: rejects })}
+				socialProviders={[{ provider: "github", label: "GitHub" }]}
+			/>,
+		);
+
+		await user.click(screen.getByRole("button", { name: /continue with github/i }));
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		await fillValidForm(user);
+		await user.click(screen.getByRole("button", { name: /create account/i }));
+
+		await waitFor(() => expect(rejects).toHaveBeenCalledTimes(2));
+		expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
+		errorSpy.mockRestore();
+	});
+
+	it("keeps the fields enabled during a request, so they keep focus", async () => {
+		const user = userEvent.setup();
+		const signUpWithPassword = vi.fn(() => new Promise<{ ok: boolean }>(() => {}));
+		const { container } = render(<AuthSignUpCard adapter={buildAdapter({ signUpWithPassword })} />);
+
+		await fillValidForm(user);
+		await user.click(screen.getByRole("button", { name: /create account/i }));
+
+		expect(screen.getByRole("button", { name: /creating account/i })).toBeDisabled();
+		const fields = [...container.querySelectorAll("form input:not([type=checkbox])")];
+		expect(fields).toHaveLength(4);
+		for (const field of fields) {
+			expect(field).toBeEnabled();
+			expect(field).toHaveAttribute("readonly");
+		}
+	});
+
+	it("titles the page with an h1", () => {
+		render(<AuthSignUpCard adapter={buildAdapter()} />);
+		expect(screen.getByRole("heading", { level: 1, name: "Create your account" })).toBeInTheDocument();
+	});
+
+	it("gives each copy on a page its own ids", () => {
+		render(
+			<>
+				<AuthSignUpCard adapter={buildAdapter()} />
+				<AuthSignUpCard adapter={buildAdapter()} />
+			</>,
+		);
+		const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+		expect(new Set(ids).size).toBe(ids.length);
+	});
 });

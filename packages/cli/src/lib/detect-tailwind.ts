@@ -57,3 +57,15 @@ function isV4Range(range: string): boolean {
 	const major = stripped.split(/[.\s]/)[0];
 	return major === "4" || major.startsWith("4");
 }
+
+/** Config names Tailwind v3 loads, in the order it tries them. */
+const CONFIG_FILES = ["tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts"] as const;
+
+/**
+ * Find the config file Tailwind v3 would load.
+ * @param cwd - Project root
+ * @returns The file name, or null when there is none
+ */
+export function findTailwindConfig(cwd: string): string | null {
+	return CONFIG_FILES.find((file) => fs.existsSync(path.join(cwd, file))) ?? null;
+}

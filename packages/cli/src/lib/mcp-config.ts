@@ -39,7 +39,7 @@ export interface McpWriteResult {
 	target: string | null;
 	/** True when no supported config file was detected (only possible after we drop createIfMissing). */
 	noTarget: boolean;
-	/** True when a candidate file exists but parses as broken JSON — caller should surface the path. */
+	/** True when the file is broken JSON, or its `mcpServers` isn't an object — caller should surface the path. */
 	malformed: boolean;
 }
 
@@ -127,7 +127,11 @@ export function writeMcpEntry(
 	if (raw !== null && raw.trim().length > 0) {
 		try {
 			const candidate: unknown = JSON.parse(raw);
-			if (isPlainObject(candidate)) parsed = candidate;
+			// Any other shape has no place for the entry without dropping what's there.
+			if (!isPlainObject(candidate) || (candidate.mcpServers !== undefined && !isPlainObject(candidate.mcpServers))) {
+				return { wrote: false, alreadyConfigured: false, target: relTarget, noTarget: false, malformed: true };
+			}
+			parsed = candidate;
 		} catch {
 			// Malformed JSON in the consumer's config is theirs to fix.
 			// Surface the path so they know which file is broken.

@@ -8,7 +8,9 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { defaultTheme, generateGlobalsCss, getTheme } from "@hex-core/tokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parseGlobalsCss } from "../src/lib/parse-globals.js";
 import { themeApply, themeEdit, themeInit } from "../src/commands/theme.js";
 
 let tmpDir: string;
@@ -201,5 +203,85 @@ describe("themeApply", () => {
 	it("aborts when the file has no :root block at all", async () => {
 		fs.writeFileSync(path.join(tmpDir, "globals.css"), "/* no :root here */");
 		await expect(themeApply({ name: "midnight", file: "./globals.css" })).rejects.toThrow(/process\.exit\(1\)/);
+	});
+});
+
+describe("theme blocks in every stylesheet", () => {
+	const midnight = getTheme("midnight");
+	const kinds = [
+		["v3", ".dark"],
+		["v4", ".dark"],
+		["native", ".dark:root"],
+	] as const;
+
+	/** The body of a block, found by counting from its selector. */
+	function block(css: string, selector: string): string {
+		const start = css.indexOf(`${selector} {`);
+		return start === -1 ? "" : css.slice(start, css.indexOf("}", start));
+	}
+
+	function writeSheet(target: "v3" | "v4" | "native"): string {
+		const css = generateGlobalsCss(defaultTheme, { target });
+		fs.writeFileSync("globals.css", css);
+		return css;
+	}
+
+	it.each(kinds)("apply keeps both blocks of a %s file and sets their values", async (target, dark) => {
+		const before = writeSheet(target);
+		await themeApply({ name: "midnight", file: "globals.css" });
+		const after = fs.readFileSync("globals.css", "utf8");
+		expect(block(after, ":root")).toContain(`--primary: ${midnight?.tokens.light.primary?.value};`);
+		expect(block(after, dark)).toContain(`--primary: ${midnight?.tokens.dark.primary?.value};`);
+		expect(after.split("}").length).toBe(before.split("}").length);
+		expect(after.split("{").length).toBe(before.split("{").length);
+	});
+
+	it.each(kinds)("apply keeps the user's variables in a %s file", async (target, dark) => {
+		const css = writeSheet(target)
+			.replace(":root {", ":root {\n  --header-h: 64px;")
+			.replace(`${dark} {`, `${dark} {\n  --header-h: 48px;`);
+		fs.writeFileSync("globals.css", css);
+		await themeApply({ name: "midnight", file: "globals.css" });
+		const after = fs.readFileSync("globals.css", "utf8");
+		expect(block(after, ":root")).toContain("--header-h: 64px;");
+		expect(block(after, dark)).toContain("--header-h: 48px;");
+		if (target === "v4") expect(after).toContain("--slate-900:");
+	});
+
+	it("apply adds tokens a block lacks, also when its last line has no semicolon", async () => {
+		fs.writeFileSync("globals.css", ":root {\n  --background: 0 0% 0%\n}\n.dark {}\n");
+		await themeApply({ name: "midnight", file: "globals.css" });
+		const after = fs.readFileSync("globals.css", "utf8");
+		expect(after).toMatch(/--background: [^;\n]+;?\n/);
+		expect(parseGlobalsCss(after).light.radius).toBe(midnight?.tokens.light.radius?.value);
+		expect(parseGlobalsCss(after).light.background).toBe(midnight?.tokens.light.background?.value);
+		expect(parseGlobalsCss(after).dark.primary).toBe(midnight?.tokens.dark.primary?.value);
+	});
+
+	it.each(kinds)("edit changes light and dark in a %s file", async (target, dark) => {
+		writeSheet(target);
+		await themeEdit({ file: "globals.css", tokens: ["primary=1 2% 3%"], mode: "dark" });
+		const css = fs.readFileSync("globals.css", "utf8");
+		expect(block(css, dark)).toContain("--primary: 1 2% 3%;");
+		expect(block(css, ":root")).not.toContain("--primary: 1 2% 3%;");
+		await themeEdit({ file: "globals.css", tokens: ["primary=4 5% 6%"], mode: "light" });
+		expect(block(fs.readFileSync("globals.css", "utf8"), ":root")).toContain("--primary: 4 5% 6%;");
+	});
+
+	it("edit fails and keeps the file when a token isn't there", async () => {
+		const css = writeSheet("v4");
+		await expect(themeEdit({ file: "globals.css", tokens: ["primry=1 2% 3%"], mode: "both" })).rejects.toThrow(
+			/process\.exit\(1\)/,
+		);
+		expect(fs.readFileSync("globals.css", "utf8")).toBe(css);
+	});
+
+	it.each([
+		["^4", '@import "tailwindcss"'],
+		["^3.4.0", "@tailwind base"],
+	])("init writes the syntax of tailwindcss %s", async (range, expected) => {
+		fs.writeFileSync("package.json", JSON.stringify({ dependencies: { tailwindcss: range } }));
+		await themeInit({ name: "default", out: "t.css", format: "css", overwrite: false });
+		expect(fs.readFileSync("t.css", "utf8").trimStart().startsWith(expected)).toBe(true);
 	});
 });

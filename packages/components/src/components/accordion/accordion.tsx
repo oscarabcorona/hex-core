@@ -25,9 +25,10 @@ const AccordionTrigger = React.forwardRef<
 		<AccordionPrimitive.Trigger
 			ref={ref}
 			className={cn(
-				"flex flex-1 items-center justify-between py-[var(--space-4,1rem)] font-medium",
+				"flex flex-1 items-center justify-between gap-[var(--space-4,1rem)] py-[var(--space-4,1rem)] text-start font-medium",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 				"hover:underline",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"[&[data-state=open]>svg]:rotate-180",
 				className,
 			)}
@@ -44,7 +45,7 @@ const AccordionTrigger = React.forwardRef<
 				strokeWidth="2"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)]"
+				className="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-normal,200ms)] motion-reduce:transition-none"
 				aria-hidden="true"
 			>
 				<polyline points="6 9 12 15 18 9" />
@@ -61,7 +62,7 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
 	<AccordionPrimitive.Content
 		ref={ref}
-		className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+		className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:!animate-none motion-reduce:transition-none"
 		{...props}
 	>
 		<div className={cn("pb-[var(--space-4,1rem)] pt-0", className)}>{children}</div>

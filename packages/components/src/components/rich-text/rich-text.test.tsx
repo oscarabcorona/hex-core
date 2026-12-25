@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, createRef, useState } from "react";
+import { type ComponentProps, StrictMode, createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RichText, type RichTextJSON, type RichTextProps } from "./rich-text.js";
@@ -329,6 +329,27 @@ describe("RichText links", () => {
 		expect(editor.querySelector("a")).toHaveTextContent("example.com");
 	});
 
+	it("does not need a ref on ToolbarButton, which React 18 would drop", async () => {
+		vi.resetModules();
+		vi.doMock("../toolbar/toolbar.js", async (importOriginal) => {
+			const original = await importOriginal<typeof import("../toolbar/toolbar.js")>();
+			return {
+				...original,
+				ToolbarButton: ({ ref: _ref, ...props }: ComponentProps<typeof original.ToolbarButton>) => (
+					<original.ToolbarButton {...props} />
+				),
+			};
+		});
+		const { RichText: Fresh } = await import("./rich-text.js");
+		render(<Fresh aria-label="Body" />);
+		await findEditor();
+		await userEvent.click(tool("Add link"));
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(tool("Add link")).toHaveFocus());
+		vi.doUnmock("../toolbar/toolbar.js");
+		vi.resetModules();
+	});
+
 	it("returns focus to the button on Escape", async () => {
 		await open();
 		await userEvent.click(tool("Add link"));
@@ -484,6 +505,35 @@ describe("RichText in a form", () => {
 		expect(formHtml(container)).toBe("<p>text</p>");
 	});
 
+	it("goes back without a name too, and can be reset again", async () => {
+		const { container } = render(
+			<form>
+				<RichText aria-label="Body" defaultValue="<p>text</p>" />
+			</form>,
+		);
+		const editor = await findEditor();
+		for (let round = 0; round < 2; round++) {
+			await selectAll(editor);
+			await userEvent.click(tool("Bold"));
+			expect(editor.innerHTML).toBe("<p><strong>text</strong></p>");
+			await act(async () => container.querySelector("form")?.reset());
+			expect(editor.innerHTML).toBe("<p>text</p>");
+		}
+	});
+
+	it("keeps the text when the reset is cancelled", async () => {
+		const { container } = render(
+			<form onReset={(event) => event.preventDefault()}>
+				<RichText aria-label="Body" name="body" defaultValue="<p>text</p>" />
+			</form>,
+		);
+		const editor = await findEditor();
+		await selectAll(editor);
+		await userEvent.click(tool("Bold"));
+		await act(async () => container.querySelector("form")?.reset());
+		expect(formHtml(container)).toBe("<p><strong>text</strong></p>");
+	});
+
 	it("is left out of the form when disabled", async () => {
 		const { container } = render(
 			<form>
@@ -519,6 +569,12 @@ describe("RichText modes and attributes", () => {
 		rerender(<RichText aria-label="Body" aria-invalid aria-describedby="help" />);
 		expect(editor).toHaveAttribute("aria-invalid", "true");
 		expect(editor).toHaveAttribute("aria-describedby", "help");
+	});
+
+	it("has text large enough that iOS does not zoom in on focus", async () => {
+		const { editor } = await open({ placeholder: "Write" });
+		expect(editor).toHaveClass("text-base", "md:text-sm");
+		expect(screen.getByText("Write")).toHaveClass("text-base", "md:text-sm");
 	});
 
 	it("forwards ref, className and id to the root", async () => {

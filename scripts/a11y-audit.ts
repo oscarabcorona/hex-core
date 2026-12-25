@@ -9,6 +9,7 @@
  *   pnpm run a11y-audit               # default: full scan, fails on critical|serious
  *   pnpm run a11y-audit -- --dry-run  # boot the server but skip writing reports
  *   pnpm run a11y-audit -- --slug button --slug card  # restrict to a few pages
+ *   pnpm run a11y-audit -- --open     # also open every popup in the demos and scan it
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,6 +19,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type Page } from "playwright";
+import { parseFlags } from "./lib/a11y-flags.js";
+import { scanOpenStates } from "./lib/a11y-open.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, "..");
@@ -28,12 +31,6 @@ const PORT = Number(process.env.A11Y_PORT ?? 3010);
 const BASE_URL = `http://localhost:${PORT}`;
 const READY_TIMEOUT_MS = 90_000;
 const PAGE_TIMEOUT_MS = 30_000;
-
-interface CliFlags {
-	dryRun: boolean;
-	slugs: string[] | null;
-	failOn: ("minor" | "moderate" | "serious" | "critical")[];
-}
 
 interface ViolationNode {
 	target: string[];
@@ -49,21 +46,31 @@ interface AggregatedViolation {
 	occurrences: Array<{
 		slug: string;
 		mode: "light" | "dark";
+		/** The trigger whose popup was open; absent for the page at rest. */
+		open?: string;
 		nodes: ViolationNode[];
 	}>;
+}
+
+interface PageViolation {
+	id: string;
+	impact: "minor" | "moderate" | "serious" | "critical" | null;
+	help: string;
+	helpUrl: string;
+	/** The trigger whose popup was open; absent for the page at rest. */
+	open?: string;
+	nodes: ViolationNode[];
 }
 
 interface PageScanResult {
 	slug: string;
 	url: string;
 	mode: "light" | "dark";
-	violations: Array<{
-		id: string;
-		impact: "minor" | "moderate" | "serious" | "critical" | null;
-		help: string;
-		helpUrl: string;
-		nodes: ViolationNode[];
-	}>;
+	violations: PageViolation[];
+	/** With `--open`: popups scanned while open. */
+	popups: number;
+	/** With `--open`: triggers that did not open, so their popup is unscanned. */
+	unopened: string[];
 }
 
 /**
@@ -85,27 +92,8 @@ interface Report {
 	failingImpact: ("minor" | "moderate" | "serious" | "critical")[];
 	summary: { critical: number; serious: number; moderate: number; minor: number };
 	scanFailures: ScanFailure[];
-}
-
-/**
- * Parse CLI flags from `process.argv.slice(2)`.
- * @param argv - Argument list excluding `node` and the script path.
- * @returns Parsed flags with defaults applied.
- */
-function parseFlags(argv: string[]): CliFlags {
-	const flags: CliFlags = {
-		dryRun: false,
-		slugs: null,
-		failOn: ["critical", "serious"],
-	};
-	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i];
-		if (arg === "--dry-run") flags.dryRun = true;
-		else if (arg === "--slug" && argv[i + 1]) {
-			(flags.slugs ??= []).push(argv[++i] as string);
-		}
-	}
-	return flags;
+	/** Only with `--open`: triggers that did not open, by page. */
+	unopenedTriggers?: Array<{ slug: string; mode: "light" | "dark"; triggers: string[] }>;
 }
 
 /**
@@ -265,17 +253,51 @@ async function startDocsServer(): Promise<{ proc: ChildProcess; ready: Promise<v
 }
 
 /**
+ * Run axe-core on the page, or on one element of it.
+ *
+ * Excludes xterm.js internals: the Terminal component embeds a third-party
+ * canvas widget whose offscreen helper textarea (used for IME/keyboard
+ * input capture) trips color-contrast against the canvas-painted bg that
+ * axe-core can't read. The visible terminal grid is already audited via
+ * the rendered `.xterm-rows` / `.xterm-screen` nodes themselves.
+ * @param page - Page to scan.
+ * @param within - Selector to limit the scan to, or `null` for the whole page.
+ * @returns The violations, in report shape.
+ */
+async function runAxe(page: Page, within: string | null): Promise<PageViolation[]> {
+	const builder = new AxeBuilder({ page })
+		.withTags(["wcag2a", "wcag2aa", "wcag22a", "wcag22aa"])
+		.exclude(".xterm-helper-textarea")
+		.exclude(".xterm-char-measure-element");
+	if (within !== null) builder.include(within);
+	const { violations } = await builder.analyze();
+	return violations.map((v) => ({
+		id: v.id,
+		impact: v.impact ?? null,
+		help: v.help,
+		helpUrl: v.helpUrl,
+		nodes: v.nodes.map((n) => ({
+			target: n.target.map(String),
+			html: n.html,
+			failureSummary: n.failureSummary,
+		})),
+	}));
+}
+
+/**
  * Navigate to the target's docs page, force the requested theme by toggling
  * the `dark` class on `<html>`, and run axe-core against the page.
  * @param page - Playwright page reused across slugs.
  * @param target - Component to scan, with the surface that renders it.
  * @param mode - Which colour scheme to force before scanning.
+ * @param open - Also open each popup in the demo and scan it.
  * @returns The page's axe results normalized into `PageScanResult`.
  */
 async function scanPage(
 	page: Page,
 	target: ScanTarget,
 	mode: "light" | "dark",
+	open: boolean,
 ): Promise<PageScanResult> {
 	const url = pageUrl(target);
 	// next-themes is configured with defaultTheme="system" + enableSystem, so
@@ -305,32 +327,24 @@ async function scanPage(
 		mode,
 		{ timeout: PAGE_TIMEOUT_MS },
 	);
-	// Exclude xterm.js internals — the Terminal component embeds a third-party
-	// canvas widget whose offscreen helper textarea (used for IME/keyboard
-	// input capture) trips color-contrast against the canvas-painted bg that
-	// axe-core can't read. The visible terminal grid is already audited via
-	// the rendered `.xterm-rows` / `.xterm-screen` nodes themselves.
-	const results = await new AxeBuilder({ page })
-		.withTags(["wcag2a", "wcag2aa", "wcag22a", "wcag22aa"])
-		.exclude(".xterm-helper-textarea")
-		.exclude(".xterm-char-measure-element")
-		.analyze();
-	return {
-		slug: target.slug,
-		url,
-		mode,
-		violations: results.violations.map((v) => ({
-			id: v.id,
-			impact: (v.impact ?? null) as PageScanResult["violations"][number]["impact"],
-			help: v.help,
-			helpUrl: v.helpUrl,
-			nodes: v.nodes.map((n) => ({
-				target: n.target as string[],
-				html: n.html,
-				failureSummary: n.failureSummary,
-			})),
-		})),
-	};
+	const violations = await runAxe(page, null);
+	const unopened: string[] = [];
+	let popups = 0;
+	if (open && (await tabpanel.count()) > 0) {
+		const states = await scanOpenStates(page, tabpanel, (popup) => runAxe(page, popup));
+		unopened.push(...states.unopened);
+		popups = states.opened.length;
+		// Without `aria-controls` the whole page is scanned again: keep only
+		// what the page did not already show at rest.
+		const atRest = new Set(violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(" ")}`)));
+		for (const { trigger, result } of states.opened) {
+			for (const v of result) {
+				const nodes = v.nodes.filter((n) => !atRest.has(`${v.id} ${n.target.join(" ")}`));
+				if (nodes.length > 0) violations.push({ ...v, open: trigger, nodes });
+			}
+		}
+	}
+	return { slug: target.slug, url, mode, violations, popups, unopened };
 }
 
 /**
@@ -347,7 +361,7 @@ function aggregate(results: PageScanResult[]): AggregatedViolation[] {
 				agg = { id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, occurrences: [] };
 				byId.set(v.id, agg);
 			}
-			agg.occurrences.push({ slug: result.slug, mode: result.mode, nodes: v.nodes });
+			agg.occurrences.push({ slug: result.slug, mode: result.mode, open: v.open, nodes: v.nodes });
 		}
 	}
 	return [...byId.values()].sort((a, b) => {
@@ -401,6 +415,16 @@ function writeMarkdown(report: Report): void {
 		}
 		lines.push("");
 	}
+	if (report.unopenedTriggers && report.unopenedTriggers.length > 0) {
+		lines.push("## Triggers that did not open");
+		lines.push("");
+		lines.push("Their popups were not scanned.");
+		lines.push("");
+		for (const u of report.unopenedTriggers) {
+			lines.push(`- \`${u.slug}\` (${u.mode}): ${u.triggers.join(", ")}`);
+		}
+		lines.push("");
+	}
 	if (report.violations.length === 0) {
 		lines.push("✅ Zero violations across the scanned pages.");
 	} else {
@@ -412,7 +436,8 @@ function writeMarkdown(report: Report): void {
 			lines.push(`Reference: ${v.helpUrl}`);
 			lines.push("");
 			for (const occ of v.occurrences) {
-				lines.push(`- \`${occ.slug}\` (${occ.mode}) — ${occ.nodes.length} node(s)`);
+				const state = occ.open === undefined ? "" : `, open: ${occ.open}`;
+				lines.push(`- \`${occ.slug}\` (${occ.mode}${state}) — ${occ.nodes.length} node(s)`);
 				for (const n of occ.nodes.slice(0, 3)) {
 					lines.push(`  - selector: \`${n.target.join(" ")}\``);
 					if (n.failureSummary) {
@@ -507,7 +532,7 @@ async function main(): Promise<void> {
 						if (!job) break;
 						const { target, mode } = job;
 						try {
-							const result = await scanPage(page, target, mode);
+							const result = await scanPage(page, target, mode, flags.open);
 							results.push(result);
 							if (result.violations.length > 0) {
 								console.log(`  ✗ ${target.slug} (${mode}): ${result.violations.length} rule(s)`);
@@ -536,6 +561,13 @@ async function main(): Promise<void> {
 			failingImpact: flags.failOn,
 			summary,
 			scanFailures: failures,
+			...(flags.open
+				? {
+						unopenedTriggers: results
+							.filter((r) => r.unopened.length > 0)
+							.map(({ slug, mode, unopened }) => ({ slug, mode, triggers: unopened })),
+					}
+				: {}),
 		};
 
 		if (!flags.dryRun) {
@@ -548,6 +580,14 @@ async function main(): Promise<void> {
 		console.log(
 			`\nSummary: ${summary.critical} critical · ${summary.serious} serious · ${summary.moderate} moderate · ${summary.minor} minor`,
 		);
+
+		if (flags.open) {
+			// Said out loud: zero violations across zero popups is not a pass.
+			console.log(`Popups scanned while open: ${results.reduce((sum, r) => sum + r.popups, 0)}`);
+		}
+		for (const u of report.unopenedTriggers ?? []) {
+			console.warn(`  ? ${u.slug} (${u.mode}): did not open: ${u.triggers.join(", ")}`);
+		}
 
 		const failingCount = flags.failOn.reduce((acc, lvl) => acc + summary[lvl], 0);
 		if (failingCount > 0) {

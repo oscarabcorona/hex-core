@@ -105,7 +105,7 @@
     },
     {
       "id": "auth-sign-up-card-wiring-auth-state-inside-the-adapter-methods-ins",
-      "check": "[AuthSignUpCard] Avoid: Wiring auth state inside the adapter methods instead of returning { ok, error } — the block reads result.error.message into the Alert; throwing inside the adapter loses the structured payload.",
+      "check": "[AuthSignUpCard] Avoid: Wiring auth state inside the adapter methods instead of returning { ok, error } — the block shows result.error.message. A method that throws only gets a generic 'Something went wrong' message, except for a Next.js redirect(), which navigates.",
       "severity": "warn",
       "source": "derived-mistake"
     },
@@ -123,7 +123,7 @@
     },
     {
       "id": "auth-sign-up-card-a11y",
-      "check": "[AuthSignUpCard] A11y: All inputs have explicit Label htmlFor pairing, autoComplete='email' / 'new-password', and required attributes where relevant. The password helper text is wired via aria-describedby. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Terms checkbox label is clickable and the legal links remain reachable by keyboard.",
+      "check": "[AuthSignUpCard] A11y: The title is the page's <h1>. All inputs have explicit Label htmlFor pairing, autoComplete='email' / 'new-password', and required attributes where relevant. The password helper text is wired via aria-describedby. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Terms checkbox label is clickable and the legal links remain reachable by keyboard.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -177,7 +177,7 @@
     },
     {
       "id": "form-a11y",
-      "check": "[Form] A11y: FormControl automatically wires id, aria-describedby, and aria-invalid. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
+      "check": "[Form] A11y: FormControl automatically wires id, aria-invalid, and aria-describedby for the FormDescription and FormMessage on the page. FormLabel uses htmlFor matching the control id. Errors are announced via FormMessage with matching aria-describedby.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -292,6 +292,12 @@
     {
       "id": "alert-missing-alerttitle-reduces-scannability",
       "check": "[Alert] Avoid: Missing AlertTitle (reduces scannability)",
+      "severity": "warn",
+      "source": "derived-mistake"
+    },
+    {
+      "id": "alert-leaving-alerttitle-at-its-default-h5-under-an-h2",
+      "check": "[Alert] Avoid: Leaving AlertTitle at its default h5 under an h2, which skips heading levels; pass as='h3'",
       "severity": "warn",
       "source": "derived-mistake"
     },

@@ -81,14 +81,14 @@ export const markdownSchema: ComponentSchemaDefinition = {
 			"Don't use for plain text without formatting (just render the string). Don't bypass it for streamed content — partial input WILL break a non-streaming parser. Don't compose Markdown inside Markdown.",
 		commonMistakes: [
 			"Passing JSX children instead of a markdown string — Markdown only accepts strings",
-			"Forgetting Tailwind Typography (`prose`) classes are required to style the output",
+			"Restyling headings, lists or tables from scratch: basic styles are built in, and Tailwind Typography takes over when it is installed",
 			"Reaching for an `overrides` / `components` prop — slot wiring is built in (fenced code, footnotes, <tool-call>, [!think]); compose those primitives instead of overriding renderers",
 			"Embedding JSON in <tool-call> attrs without quoting the value (use single-quoted args/result so embedded double quotes survive HTML parsing)",
 		],
 		relatedComponents: ["message", "code-block", "citation", "inline-citation", "sources", "tool-call", "reasoning"],
 		accessibilityNotes:
-			"Renders real semantic HTML (headings, lists, links, blockquotes). Verify Tailwind Typography (`prose`) is enabled in your CSS. Slot wiring preserves a11y semantics: Reasoning ships its own collapsible disclosure, Citation ships an inline link with a labeled index, ToolCall ships a labeled status region.",
-		tokenBudget: 1064,
+			"Renders real semantic HTML (headings, lists, links, blockquotes). Code blocks and tables are focusable, so the keyboard can scroll them. Slot wiring preserves a11y semantics: Reasoning ships its own collapsible disclosure, Citation ships an inline link with a labeled index, ToolCall ships a labeled status region.",
+		tokenBudget: 1075,
 	},
 	tags: ["ai", "markdown", "streaming", "content", "renderer", "slots"],
 };

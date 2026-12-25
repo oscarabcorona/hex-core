@@ -15,7 +15,7 @@ export const itemSchema: ComponentSchemaDefinition = {
 		{ name: "external", type: "boolean", required: false, default: false, description: "ItemLink only. Open in a new tab and say so." },
 		{ name: "asChild", type: "boolean", required: false, default: false, description: "ItemLink only. Style the single child, such as your router's link." },
 		{ name: "className", type: "string", required: false, description: "Every part. Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element." },
+		{ name: "ref", type: "object", required: false, description: "Every part. Ref to its element. Needs React 19." },
 	],
 	variants: [
 		{

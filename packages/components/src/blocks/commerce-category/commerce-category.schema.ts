@@ -22,6 +22,7 @@ export const commerceCategorySchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Cards per row on ≥lg: 'three' or 'four'.",
+			enumValues: ["three", "four"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -72,7 +73,7 @@ export const commerceCategorySchema: ComponentSchemaDefinition = {
 		relatedComponents: ["commerce-product-grid", "commerce-category-filters", "commerce-store-nav"],
 		accessibilityNotes:
 			"When href is set the card is a single anchor with an accessible name from the category name. Images need alt text describing the category.",
-		tokenBudget: 843,
+		tokenBudget: 859,
 	},
 	tags: ["block", "commerce", "category", "storefront", "navigation"],
 };

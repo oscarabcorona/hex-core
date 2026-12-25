@@ -154,6 +154,22 @@ describe("migrate", () => {
 		expect(fs.existsSync(path.join(tmpDir, "src/components/ui/carousel.tsx.shadcn.bak"))).toBe(false);
 	});
 
+	it("leaves a file alone when its backup fails", async () => {
+		buildShadcnFixture({ slugs: ["button"] });
+		// The file can still be written, but no new file fits beside it.
+		const dir = path.join(tmpDir, "src/components/ui");
+		fs.chmodSync(dir, 0o555);
+		try {
+			await migrateProject(DEFAULT_OPTIONS);
+			expect(fs.readFileSync(path.join(tmpDir, "src/components/ui/button.tsx"), "utf-8")).toBe(SHADCN_BUTTON);
+			expect(logSpy.mock.calls.flat().join("\n")).toContain("its backup failed");
+			expect(process.exitCode).toBe(1);
+		} finally {
+			fs.chmodSync(dir, 0o755);
+			process.exitCode = undefined;
+		}
+	});
+
 	it("--no-backup suppresses the .shadcn.bak", async () => {
 		buildShadcnFixture({ slugs: ["button"] });
 		await migrateProject({ ...DEFAULT_OPTIONS, backup: false });
@@ -244,5 +260,123 @@ describe("migrate", () => {
 		expect(after).toBe(before);
 		const stdout = logSpy.mock.calls.flat().join("\n");
 		expect(stdout).toMatch(/Re-run with .*--yes/);
+	});
+
+
+	const read = (rel: string): string => fs.readFileSync(path.join(tmpDir, rel), "utf-8");
+	const has = (rel: string): boolean => fs.existsSync(path.join(tmpDir, rel));
+
+	it.each([true, false])("--only leaves the rest for a later run (components.json: %s)", async (withConfig) => {
+		buildShadcnFixture({ slugs: ["button", "card", "pagination"] });
+		if (!withConfig) fs.rmSync(path.join(tmpDir, "components.json"));
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["button"] });
+		expect(logSpy.mock.calls.flat().join("\n")).toContain("again for the rest: card, pagination");
+		const edited = `${read("src/components/ui/button.tsx")}// my edit\n`;
+		writeFile("src/components/ui/button.tsx", edited);
+
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(read("src/components/ui/card.tsx")).not.toContain("pre-migration content marker");
+		expect(read("src/components/ui/pagination.tsx")).not.toContain("pre-migration content marker");
+		expect(read("src/components/ui/button.tsx")).toBe(edited);
+		expect(has("components.json")).toBe(false);
+		expect(has("hex.config.json")).toBe(true);
+	});
+
+	it("keeps toast.tsx while other files import it, and names them", async () => {
+		buildShadcnFixture({ slugs: ["toast"] });
+		writeFile("src/components/ui/toaster.tsx", 'import { Toast } from "@/components/ui/toast";\n');
+		writeFile("src/components/ui/other.tsx", 'import { Toast } from "./toast";\n');
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(read("src/components/ui/toast.tsx")).toContain("pre-migration content marker");
+		expect(has("src/components/ui/sonner.tsx")).toBe(true);
+		const stdout = logSpy.mock.calls.flat().join("\n");
+		expect(stdout).toContain("src/components/ui/other.tsx, src/components/ui/toaster.tsx");
+	});
+
+	it("deletes toast.tsx when nothing imports it", async () => {
+		buildShadcnFixture({ slugs: ["toast"] });
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(has("src/components/ui/toast.tsx")).toBe(false);
+		expect(has("src/components/ui/toast.tsx.shadcn.bak")).toBe(true);
+	});
+
+	it("backs up a customized sonner.tsx before toast replaces it", async () => {
+		buildShadcnFixture({ slugs: ["toast"] });
+		writeFile("src/components/ui/sonner.tsx", "// my sonner\n");
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["toast"] });
+		expect(read("src/components/ui/sonner.tsx.shadcn.bak")).toBe("// my sonner\n");
+	});
+
+	const editSonner = (): string => {
+		const edited = `${read("src/components/ui/sonner.tsx")}// my edit\n`;
+		writeFile("src/components/ui/sonner.tsx", edited);
+		return edited;
+	};
+
+	it("keeps an edited sonner.tsx when toast is converted after it", async () => {
+		buildShadcnFixture({ slugs: ["sonner", "toast"] });
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["sonner"] });
+		const edited = editSonner();
+
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(read("src/components/ui/sonner.tsx")).toBe(edited);
+		expect(has("src/components/ui/toast.tsx")).toBe(false);
+		expect(has("src/components/ui/toast.tsx.shadcn.bak")).toBe(true);
+		expect(logSpy.mock.calls.flat().join("\n")).toContain("toast → sonner");
+	});
+
+	it.each([true, false])("keeps an edited sonner.tsx that toast created (toast.tsx still imported: %s)", async (imported) => {
+		buildShadcnFixture({ slugs: ["button", "toast"] });
+		if (imported) writeFile("src/components/ui/toaster.tsx", 'import { Toast } from "./toast";\n');
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["toast"] });
+		expect(has("src/components/ui/toast.tsx")).toBe(imported);
+		const edited = editSonner();
+
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(read("src/components/ui/sonner.tsx")).toBe(edited);
+	});
+
+	it("converts sonner again when --only names it", async () => {
+		buildShadcnFixture({ slugs: ["button", "sonner", "toast"] });
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["sonner"] });
+		editSonner();
+		await migrateProject({ ...DEFAULT_OPTIONS, only: ["sonner"] });
+		expect(read("src/components/ui/sonner.tsx")).not.toContain("// my edit");
+	});
+
+	it("lists every package the written files import", async () => {
+		buildShadcnFixture({ slugs: ["combobox", "data-table", "form", "sidebar"] });
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		const stdout = logSpy.mock.calls.flat().join("\n");
+		const provided = ["react", "react-dom", "next"];
+		const missing = new Set<string>();
+		for (const file of fs.readdirSync(path.join(tmpDir, "src/components/ui"))) {
+			if (!file.endsWith(".tsx")) continue;
+			for (const [, spec] of read(`src/components/ui/${file}`).matchAll(/^(?:import|export)[^;]*?from "([^"]+)"/gm)) {
+				if (!spec || /^[.]|^@\/|^react\//.test(spec) || provided.includes(spec)) continue;
+				const name = spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
+				if (!stdout.includes(name)) missing.add(`${file}: ${name}`);
+			}
+		}
+		expect([...missing]).toEqual([]);
+		expect(stdout).toContain("@radix-ui/react-dialog");
+		expect(stdout).toContain("@dnd-kit/sortable");
+	});
+
+	it("writes every file through a `~/` alias", async () => {
+		buildShadcnFixture({ slugs: ["button"] });
+		writeFile("components.json", JSON.stringify({ aliases: { components: "~/components", utils: "~/lib/utils" } }));
+		writeFile("tsconfig.json", JSON.stringify({ compilerOptions: { paths: { "~/*": ["./src/*"] } } }));
+		await migrateProject({ ...DEFAULT_OPTIONS });
+		expect(has("src/components/ui/button-variants.tsx")).toBe(true);
+		expect(has("src/lib/utils.ts")).toBe(true);
+		expect(has("~")).toBe(false);
+	});
+
+	it("stops on a broken hex.config.json", async () => {
+		buildShadcnFixture({ slugs: ["button"] });
+		writeFile("hex.config.json", "{ nope");
+		await expect(migrateProject({ ...DEFAULT_OPTIONS })).rejects.toThrow(/process\.exit\(1\)/);
+		expect(read("src/components/ui/button.tsx")).toContain("pre-migration content marker");
 	});
 });

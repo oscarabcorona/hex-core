@@ -131,6 +131,12 @@ export const tagsInputSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names on the outer box",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the text input. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

@@ -15,13 +15,17 @@ export interface OverflowListProps {
 	closeOnSelect?: boolean;
 	/** Extra class names on the row. Set the spacing here with a `gap-*` class. */
 	className?: string;
-	/** Ref to the row. */
+	/** Ref to the row. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Accessible name of the list. */
 	"aria-label"?: string;
 	/** Id of a visible label that names the list. */
 	"aria-labelledby"?: string;
 }
+
+// React 18 warns about layout effects during server rendering.
+const useClientLayoutEffect =
+	typeof document === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 const INDICATOR_CLASS =
 	"inline-flex h-7 shrink-0 items-center rounded-md border border-foreground/20 bg-background px-[var(--space-2,0.5rem)] text-xs font-medium tabular-nums";
@@ -68,7 +72,7 @@ function OverflowList({
 	// Null until measured: everything renders.
 	const [fit, setFit] = React.useState<number | null>(null);
 
-	React.useLayoutEffect(() => {
+	useClientLayoutEffect(() => {
 		const list = listRef.current;
 		const sizer = sizerRef.current;
 		const row = list?.parentElement;
@@ -142,7 +146,7 @@ function OverflowList({
 								INDICATOR_CLASS,
 								"shadow-sm transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 								"hover:bg-accent hover:text-accent-foreground hover:shadow-md active:scale-[0.98]",
-								"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+								"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 							)}
 						>
 							{/* Isolated, or it reads "3+" in right-to-left pages. */}

@@ -1,10 +1,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import type { Theme } from "@hex-core/registry";
+import { generateGlobalsCss, themeToTailwindConfig } from "@hex-core/tokens";
 import pc from "picocolors";
 import { detectFramework, hasDep, readPackageJson, type PlatformKind } from "../lib/detect-framework.js";
-import { detectTailwind, type TailwindVersion } from "../lib/detect-tailwind.js";
-import { isErrnoException } from "../lib/fs-errors.js";
+import { detectTailwind, findTailwindConfig, type TailwindVersion } from "../lib/detect-tailwind.js";
+import { isErrnoException, writeFileSafely } from "../lib/fs-errors.js";
 import { emitTailwindV3Config } from "../lib/emit-tailwind-config.js";
+import { requireTheme } from "../lib/find-theme.js";
+import { cssImportStep, globalsCssTarget } from "../lib/globals-css.js";
 import {
 	BUILD_CSS_SCRIPT,
 	ensureBuildCssScript,
@@ -24,7 +28,12 @@ import {
 	type TemplateWrite,
 } from "../lib/native-template.js";
 import { writeMcpEntry } from "../lib/mcp-config.js";
-import { findConflictingDeps, type DependencyConflict } from "../lib/package-manager.js";
+import {
+	type DependencyConflict,
+	detectPackageManager,
+	findConflictingDeps,
+	installCommand,
+} from "../lib/package-manager.js";
 import { printSkillsHint } from "../lib/post-install.js";
 import { detectSrcLayout } from "../lib/resolve-alias.js";
 import { resolvePlatform } from "../lib/resolve-platform.js";
@@ -77,7 +86,7 @@ const CONFIG_WRITE_MESSAGE: Record<ConfigWrite, string> = {
 };
 
 /** URL of the @hex-core/mcp manual-install docs. Surfaced when --mcp is off. */
-const MCP_DOCS_URL = "https://hex-core.dev/mcp";
+const MCP_DOCS_URL = "https://hex-core.dev/docs/mcp";
 
 function shouldOverwrite(
 	value: boolean | OverwriteTargets | undefined,
@@ -164,19 +173,27 @@ export async function initProject(options: InitOptions) {
 	if (tailwind.version === "missing") {
 		console.error("tailwindcss is not installed in this project.");
 		console.error("Install Tailwind first, then re-run hex init:");
-		console.error("  pnpm add -D tailwindcss@^4 @tailwindcss/postcss   # for Tailwind v4 (recommended)");
-		console.error("  pnpm add -D tailwindcss@^3 postcss autoprefixer  # for Tailwind v3");
+		const manager = detectPackageManager(cwd);
+		console.error(`  ${installCommand(manager, ["tailwindcss@^4", "@tailwindcss/postcss"], true)}   # for Tailwind v4 (recommended)`);
+		console.error(`  ${installCommand(manager, ["tailwindcss@^3", "postcss", "autoprefixer"], true)}  # for Tailwind v3`);
 		process.exit(1);
 	}
 
+	// Before anything is written, so a typo leaves no files behind.
+	const theme = await requireTheme(options.theme);
+
 	const srcLayout = detectSrcLayout(cwd);
 	const wroteConfig = writeHexConfig(configPath, options.theme);
-	const cssTarget = pickGlobalsTarget(cwd);
-	const wroteCss = await writeGlobalsCss(cssTarget, options.theme, tailwind.version, shouldOverwrite(options.overwrite, "globals.css"));
-	const wroteTwConfig =
+	const cssTarget = globalsCssTarget(cwd, detection);
+	const wroteCss = writeFileSafely(
+		path.join(cwd, cssTarget),
+		generateGlobalsCss(theme, { target: tailwind.version === "v4" ? "v4" : "v3" }),
+		shouldOverwrite(options.overwrite, "globals.css"),
+	);
+	const twConfig =
 		tailwind.version === "v3"
-			? await writeTailwindConfig(path.join(cwd, "tailwind.config.ts"), options.theme, shouldOverwrite(options.overwrite, "tailwind.config.ts"))
-			: { wrote: false, skipped: false };
+			? writeTailwindConfig(cwd, theme, shouldOverwrite(options.overwrite, "tailwind.config.ts"))
+			: null;
 
 	const peerDeps = peerDepsFor(tailwind.version);
 	const installResult = await maybeInstall(cwd, peerDeps, options.install ?? true);
@@ -184,10 +201,11 @@ export async function initProject(options: InitOptions) {
 	printSummary({
 		wroteConfig,
 		wroteCss,
-		wroteTwConfig,
+		twConfig,
 		tailwindVersion: tailwind.version,
 		tailwindRange: tailwind.rawRange,
-		cssTarget: path.relative(cwd, cssTarget),
+		cssTarget,
+		cssImport: cssImportStep(cwd, detection.kind === "unknown" ? null : detection.entryHint, cssTarget),
 		peerDeps,
 		installed: installResult,
 		srcLayout,
@@ -289,11 +307,7 @@ async function initNativeProject(
 	detection: ReturnType<typeof detectFramework>,
 ): Promise<void> {
 	const tokens = await import("@hex-core/tokens");
-	const themeData = tokens.getTheme(options.theme);
-	if (!themeData) {
-		console.error(`Unknown theme "${options.theme}". Try one of: default, midnight, ember.`);
-		process.exit(1);
-	}
+	const themeData = await requireTheme(options.theme);
 
 	const files = nativeTemplateFiles(
 		`${tokens.generateGlobalsCssNative(themeData)}\n`,
@@ -338,11 +352,7 @@ async function initNativeProject(
  */
 async function initHtmlProject(cwd: string, options: InitOptions): Promise<void> {
 	const tokens = await import("@hex-core/tokens");
-	const themeData = tokens.getTheme(options.theme);
-	if (!themeData) {
-		console.error(`Unknown theme "${options.theme}". Try one of: default, midnight, ember.`);
-		process.exit(1);
-	}
+	const themeData = await requireTheme(options.theme);
 
 	const cssPath = path.join(cwd, HTML_STYLESHEET);
 	const overwriteCss = shouldOverwriteByName(options.overwrite, HTML_STYLESHEET);
@@ -375,8 +385,10 @@ async function initHtmlProject(cwd: string, options: InitOptions): Promise<void>
 	if (vite?.kind === "present") console.log(`  ${vite.file} already loads @tailwindcss/vite`);
 	if (script === "unreadable") console.log("  package.json is not valid JSON, so it was left alone; fix it to add a build:css script");
 	if (script === "added") console.log(`  Added a build:css script to package.json`);
-	if (installed.ran) console.log(`  Installed ${installed.installed.join(", ")}`);
-	else if (installed.skipped.length > 0) console.log(`\n  Install: npm install -D ${installed.skipped.join(" ")}`);
+	if (installed.exitCode !== undefined && installed.exitCode !== 0) {
+		console.log(`\n  The install exited with code ${installed.exitCode}. Run it yourself: ${installCommand(detectPackageManager(cwd), installed.installed, true)}`);
+	} else if (installed.ran) console.log(`  Installed ${installed.installed.join(", ")}`);
+	else if (installed.skipped.length > 0) console.log(`\n  Install: ${installCommand(detectPackageManager(cwd), installed.skipped, true)}`);
 
 	console.log("\nNext steps:");
 	if (vite?.kind === "manual") {
@@ -419,7 +431,7 @@ function reportMcpWiring(requested: boolean): void {
 	} else if (result.alreadyConfigured) {
 		console.log(`\n@hex-core/mcp already configured in ${result.target} — skipping.`);
 	} else if (result.malformed) {
-		console.log(`\nWarning: ${result.target} isn't valid JSON — skipping MCP wiring.`);
+		console.log(`\nWarning: ${result.target} isn't valid JSON, or its mcpServers isn't an object, so it was left as it is.`);
 		console.log(`  Fix the file and re-run \`hex init --mcp\`.`);
 	}
 }
@@ -468,7 +480,7 @@ function printNativeSummary(p: NativeSummaryParams): void {
 
 	if (p.installed.manager === "(skipped)") {
 		console.log(`\nSkipping auto-install (--no-install). Run yourself:`);
-		console.log(`  npx expo install ${p.peerDeps.join(" ")}`);
+		console.log(`  npx expo install ${p.peerDeps.map((spec) => (spec.includes("^") ? `"${spec}"` : spec)).join(" ")}`);
 	} else if (p.installed.exitCode !== undefined && p.installed.exitCode !== 0) {
 		console.log(`\nPeer-dep install via ${p.installed.manager} exited with code ${p.installed.exitCode}.`);
 		console.log(`  Prefer \`npx expo install\` on an Expo project — it picks versions your SDK supports.`);
@@ -513,6 +525,8 @@ interface MaybeInstallResult {
 async function maybeInstall(cwd: string, peerDeps: string[], install: boolean): Promise<MaybeInstallResult> {
 	if (!install) return { ran: false, skipped: peerDeps, installed: [], manager: "(skipped)" };
 	const result = await runInstall(peerDeps, { cwd });
+	// The summary still prints, but scripts and agents must see the failure.
+	if (result.exitCode) process.exitCode = 1;
 	return {
 		ran: result.installed.length > 0,
 		skipped: result.skipped,
@@ -525,7 +539,6 @@ async function maybeInstall(cwd: string, peerDeps: string[], install: boolean): 
 function writeHexConfig(configPath: string, theme: string, platform: PlatformKind = "web"): ConfigWrite {
 	const html = platform === "html";
 	const config = {
-		$schema: "https://hex-core.dev/schema/config.json",
 		// React Native is still React — `platform` is the axis that changes.
 		// An HTML project has no framework at all.
 		framework: html ? "html" : "react",
@@ -566,72 +579,45 @@ function writeHexConfig(configPath: string, theme: string, platform: PlatformKin
 	return "created";
 }
 
-/**
- * Pick where to write `globals.css` based on which app dir the consumer's
- * Next.js scaffold uses. Falls back to `app/globals.css` if neither exists yet.
- */
-function pickGlobalsTarget(cwd: string): string {
-	const candidates = [
-		path.join(cwd, "src/app/globals.css"),
-		path.join(cwd, "app/globals.css"),
-		path.join(cwd, "src/app"),
-		path.join(cwd, "app"),
-	];
-	for (const c of candidates) {
-		if (fs.existsSync(c)) {
-			return c.endsWith("globals.css") ? c : path.join(c, "globals.css");
-		}
-	}
-	return path.join(cwd, "app/globals.css");
-}
-
-interface WriteResult {
+/** What happened to the Tailwind v3 config. */
+interface TailwindConfigResult {
+	/** The file Tailwind loads. */
+	file: string;
 	wrote: boolean;
-	skipped: boolean;
+	/** What the user must add to a config of their own, when it lacks it. */
+	merge: string | null;
 }
 
-async function writeGlobalsCss(
-	target: string,
-	theme: string,
-	tailwindVersion: TailwindVersion,
-	overwrite: boolean,
-): Promise<WriteResult> {
-	if (fs.existsSync(target) && !overwrite) {
-		return { wrote: false, skipped: true };
+/**
+ * Write `tailwind.config.ts`, unless the project has a config Tailwind would
+ * load before it: then the new file would do nothing.
+ * @param cwd - Project root
+ * @param theme - The theme to map
+ * @param overwrite - Whether an existing `tailwind.config.ts` may be replaced
+ * @returns What was written, or what the user has to merge
+ */
+function writeTailwindConfig(cwd: string, theme: Theme, overwrite: boolean): TailwindConfigResult {
+	const content = emitTailwindV3Config(themeToTailwindConfig(theme));
+	const existing = findTailwindConfig(cwd);
+	if (existing !== null && existing !== "tailwind.config.ts") {
+		const current = fs.readFileSync(path.join(cwd, existing), "utf8");
+		const done = current.includes("tailwindcss-animate") && current.includes("var(--background)");
+		return { file: existing, wrote: false, merge: done ? null : content };
 	}
-	const tokens = await import("@hex-core/tokens");
-	const themeData = tokens.getTheme(theme as "default" | "midnight" | "ember");
-	if (!themeData) {
-		console.error(`Unknown theme "${theme}". Try one of: default, midnight, ember.`);
-		process.exit(1);
-	}
-	const css = tokens.generateGlobalsCss(themeData, {
-		target: tailwindVersion === "v4" ? "v4" : "v3",
-	});
-	fs.mkdirSync(path.dirname(target), { recursive: true });
-	fs.writeFileSync(target, css, "utf8");
-	return { wrote: true, skipped: false };
-}
-
-async function writeTailwindConfig(target: string, theme: string, overwrite: boolean): Promise<WriteResult> {
-	if (fs.existsSync(target) && !overwrite) {
-		return { wrote: false, skipped: true };
-	}
-	const tokens = await import("@hex-core/tokens");
-	const themeData = tokens.getTheme(theme as "default" | "midnight" | "ember");
-	if (!themeData) return { wrote: false, skipped: false };
-	const extendMaps = tokens.themeToTailwindConfig(themeData);
-	fs.writeFileSync(target, emitTailwindV3Config(extendMaps), "utf8");
-	return { wrote: true, skipped: false };
+	const file = "tailwind.config.ts";
+	return { file, wrote: writeFileSafely(path.join(cwd, file), content, overwrite), merge: null };
 }
 
 interface SummaryParams {
 	wroteConfig: ConfigWrite;
-	wroteCss: WriteResult;
-	wroteTwConfig: WriteResult;
+	wroteCss: boolean;
+	/** Null on Tailwind v4, which needs no config file. */
+	twConfig: TailwindConfigResult | null;
 	tailwindVersion: TailwindVersion;
 	tailwindRange?: string;
 	cssTarget: string;
+	/** How to load the stylesheet, or null when the project already does. */
+	cssImport: string | null;
 	peerDeps: string[];
 	installed: MaybeInstallResult;
 	srcLayout: boolean;
@@ -651,26 +637,32 @@ function printSummary(p: SummaryParams) {
 	}
 	console.log(CONFIG_WRITE_MESSAGE[p.wroteConfig]);
 	console.log(
-		p.wroteCss.skipped
-			? `Skipped ${p.cssTarget} (already exists; pass --overwrite=globals.css to replace).`
-			: `Wrote ${p.cssTarget}`,
+		p.wroteCss
+			? `Wrote ${p.cssTarget}`
+			: `Skipped ${p.cssTarget} (already exists; pass --overwrite=globals.css to replace).`,
 	);
-	if (p.tailwindVersion === "v3") {
-		console.log(
-			p.wroteTwConfig.skipped
-				? "Skipped tailwind.config.ts (already exists; pass --overwrite=tailwind.config.ts to replace)."
-				: "Wrote tailwind.config.ts",
-		);
+	if (p.twConfig?.wrote) {
+		console.log(`Wrote ${p.twConfig.file}`);
+	} else if (p.twConfig?.merge) {
+		console.log(`\nLeft ${p.twConfig.file} as it is. Merge darkMode, theme.extend and plugins from this into it:\n`);
+		console.log(p.twConfig.merge);
+	} else if (p.twConfig) {
+		const how = p.twConfig.file === "tailwind.config.ts" ? "; pass --overwrite=tailwind.config.ts to replace" : "";
+		console.log(`Skipped ${p.twConfig.file} (already exists${how}).`);
+	}
+	if (p.cssImport) {
+		console.log(pc.bold("\nOne manual step:"));
+		console.log(`  ${p.cssImport}`);
 	}
 
 	if (!p.installed.ran && p.installed.installed.length === 0 && p.installed.skipped.length === p.peerDeps.length && p.installed.exitCode === undefined && p.installed.manager !== "(skipped)") {
 		console.log(`Peer deps already present: ${p.peerDeps.join(", ")}`);
 	} else if (p.installed.manager === "(skipped)") {
 		console.log(`\nSkipping auto-install (--no-install). Run yourself:`);
-		console.log(`  pnpm add ${p.peerDeps.join(" ")}`);
+		console.log(`  ${installCommand(detectPackageManager(process.cwd()), p.peerDeps)}`);
 	} else if (p.installed.exitCode !== undefined && p.installed.exitCode !== 0) {
 		console.log(`\nPeer-dep install via ${p.installed.manager} exited with code ${p.installed.exitCode}.`);
-		console.log(`Run yourself: ${p.installed.manager} ${p.installed.manager === "npm" ? "install" : "add"} ${p.installed.installed.join(" ")}`);
+		console.log(`Run yourself: ${installCommand(detectPackageManager(process.cwd()), p.installed.installed)}`);
 	}
 
 	// Wire @hex-core/mcp into the consumer's AI-tool config (Claude Code

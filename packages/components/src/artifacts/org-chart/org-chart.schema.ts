@@ -12,7 +12,7 @@ export const orgChartSchema: ComponentSchemaDefinition = {
 			name: "root",
 			type: "object",
 			required: true,
-			description: "Hierarchy root: { id, label, subtitle?, avatarUrl?, children? }.",
+			description: "Hierarchy root: { id, label, subtitle?, avatarUrl?, children? }. `avatarUrl` draws a small round picture. Collapsed branches reset when the ids in the tree change, not on every new object.",
 		},
 		{
 			name: "collapsible",
@@ -32,7 +32,7 @@ export const orgChartSchema: ComponentSchemaDefinition = {
 			type: "number",
 			required: false,
 			default: 180,
-			description: "Pixel width of each node card.",
+			description: "Largest pixel width of each node card. Crowded rows shrink it so cards never overlap.",
 		},
 		{
 			name: "nodeHeight",
@@ -71,7 +71,7 @@ export const orgChartSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-hierarchy@^3.1.7"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -111,8 +111,8 @@ export const orgChartSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["mind-map", "tree-map", "sunburst", "dendrogram", "canvas", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing the visible node count and root label. Collapsed-count badges are visual; for screen readers, also expose a parallel <ul> listing label/subtitle/depth.",
-		tokenBudget: 1076,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing the visible node count and root label. Nodes that collapse, or all nodes with `onNodeClick`, are keyboard buttons (Enter / Space) with aria-expanded. For screen readers, also expose a parallel <ul> listing label/subtitle/depth.",
+		tokenBudget: 1144,
 	},
 	tags: ["artifact", "diagram", "org-chart", "hierarchy", "tree", "people"],
 };

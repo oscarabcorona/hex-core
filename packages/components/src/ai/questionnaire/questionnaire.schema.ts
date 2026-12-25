@@ -75,7 +75,7 @@ export const questionnaireSchema: ComponentSchemaDefinition = {
 				"Replacement texts for translation: back, skip, next, sending, optional, progress(step, total), limit(max), other, otherPlaceholder, missingOther, missingText, missingChoice, summary, skipped",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the card." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root section element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root section element. Needs React 19." },
 	],
 	variants: [
 		{

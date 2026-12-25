@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 	title: { absolute: "Pricing — Hex Core" },
 	description:
 		"Live showcase of the marketing pricing + FAQ blocks composed into a dedicated pricing page via the pricing-page recipe.",
+	// Sample content, not something to find in a search engine.
+	robots: { index: false },
 };
 
 const NAV_LINKS = [
@@ -149,37 +151,39 @@ export default function PricingShowcasePage() {
 				}
 			/>
 
-			<MarketingHero
-				eyebrow={<Badge>Pricing</Badge>}
-				title="Pricing that scales with you"
-				description="Start free, upgrade when you grow. Every plan includes the full component catalog and MCP server."
-			/>
+			<main>
+				<MarketingHero
+					eyebrow={<Badge>Pricing</Badge>}
+					title="Pricing that scales with you"
+					description="Start free, upgrade when you grow. Every plan includes the full component catalog and MCP server."
+				/>
 
-			<MarketingPricing tiers={TIERS} />
+				<MarketingPricing tiers={TIERS} />
 
-			<MarketingFaq
-				eyebrow="FAQ"
-				title="Common questions"
-				description="The short version. For anything else, the contact form is one click away."
-				items={FAQ}
-				defaultValue="item-1"
-			/>
+				<MarketingFaq
+					eyebrow="FAQ"
+					title="Common questions"
+					description="The short version. For anything else, the contact form is one click away."
+					items={FAQ}
+					defaultValue="item-1"
+				/>
 
-			<MarketingCta
-				variant="panel"
-				title="Still deciding?"
-				description="Start a Pro trial in under a minute. No credit card required."
-				actions={
-					<>
-						<Button size="lg" variant="secondary" asChild>
-							<a href="/sign-up">Start Pro trial</a>
-						</Button>
-						<Button size="lg" variant="ghost" className="text-secondary-foreground" asChild>
-							<a href="#contact">Talk to sales</a>
-						</Button>
-					</>
-				}
-			/>
+				<MarketingCta
+					variant="panel"
+					title="Still deciding?"
+					description="Start a Pro trial in under a minute. No credit card required."
+					actions={
+						<>
+							<Button size="lg" variant="secondary" asChild>
+								<a href="/sign-up">Start Pro trial</a>
+							</Button>
+							<Button size="lg" variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
+								<a href="#contact">Talk to sales</a>
+							</Button>
+						</>
+					}
+				/>
+			</main>
 
 			<MarketingFooter
 				brand={

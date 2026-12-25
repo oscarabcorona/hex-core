@@ -57,6 +57,8 @@ interface LaidOutSegment {
 	 * Used to pick a hue from CHART_PALETTE so all descendants of the
 	 * same top-level branch share a color family. */
 	rootSiblingIdx: number;
+	/** Sum of the leaves below, or the leaf's own value. */
+	value: number;
 }
 
 type D3HierarchyMod = typeof import("d3-hierarchy");
@@ -88,24 +90,62 @@ function Sunburst({
 }: SunburstProps) {
 	const [d3h, setD3h] = React.useState<D3HierarchyMod | null>(null);
 	const [d3s, setD3s] = React.useState<D3ShapeMod | null>(null);
+	const [loadFailed, setLoadFailed] = React.useState(false);
 	const [focusId, setFocusId] = React.useState<string>(root.id);
+	const centerRef = React.useRef<SVGGElement>(null);
+	const nextFocusRef = React.useRef<string | null>(null);
 
 	React.useEffect(() => {
 		let cancelled = false;
-		void Promise.all([import("d3-hierarchy"), import("d3-shape")]).then(([h, s]) => {
-			if (cancelled) return;
-			setD3h(h);
-			setD3s(s);
-		});
+		void Promise.all([import("d3-hierarchy"), import("d3-shape")]).then(
+			([h, s]) => {
+				if (cancelled) return;
+				setD3h(h);
+				setD3s(s);
+			},
+			() => {
+				if (!cancelled) setLoadFailed(true);
+			},
+		);
 		return () => {
 			cancelled = true;
 		};
 	}, []);
 
-	// Reset focus when root changes
-	React.useEffect(() => {
+	// Zoom back out for a different tree. Compared by id: an inline `root` is a
+	// new object on every parent render.
+	const treeKey = JSON.stringify(collectIds(root));
+	const [activeKey, setActiveKey] = React.useState(treeKey);
+	if (activeKey !== treeKey) {
+		setActiveKey(treeKey);
 		setFocusId(root.id);
-	}, [root]);
+	}
+
+	// Drilling swaps the element that was activated for another one. Move focus
+	// along, or keyboard users start again from the top of the page.
+	React.useEffect(() => {
+		const id = nextFocusRef.current;
+		nextFocusRef.current = null;
+		if (id === null) return;
+		const parts = centerRef.current?.ownerSVGElement?.querySelectorAll<SVGElement>("[data-node-id]") ?? [];
+		for (const part of parts) if (part.getAttribute("data-node-id") === id) part.focus();
+	}, [focusId]);
+
+	if (loadFailed) {
+		return (
+			<div
+				data-hex-sunburst-error
+				role="alert"
+				className={cn(
+					"inline-flex items-center justify-center rounded-md border border-destructive/40 bg-destructive/5 p-3 text-center text-sm text-destructive",
+					className,
+				)}
+				style={{ width: size, height: size, maxWidth: "100%" }}
+			>
+				This chart could not load. It needs d3-hierarchy and d3-shape.
+			</div>
+		);
+	}
 
 	if (!d3h || !d3s) {
 		return (
@@ -113,7 +153,7 @@ function Sunburst({
 				data-hex-sunburst-loading
 				aria-busy="true"
 				className={cn("inline-block bg-muted/20", className)}
-				style={{ width: size, height: size }}
+				style={{ width: size, height: size, maxWidth: "100%" }}
 			/>
 		);
 	}
@@ -136,13 +176,20 @@ function Sunburst({
 		if (!drillable) return;
 		const hasChildren = segment.node.children && segment.node.children.length > 0;
 		if (!hasChildren) return;
+		nextFocusRef.current = segment.node.id;
 		setFocusId(segment.node.id);
 	};
 
+	const canGoBack = drillable && focused.id !== root.id;
 	const handleCenterClick = () => {
-		if (!drillable || focusId === root.id) return;
+		nextFocusRef.current = focused.id;
 		setFocusId(root.id);
 	};
+
+	const isActive = (s: LaidOutSegment) =>
+		Boolean(onSegmentClick) || (drillable && Boolean(s.node.children?.length));
+	// The first segment is the focused node itself, drawn as the center.
+	const centerRadius = Math.min(radius / 4, segments[0]?.y1 ?? radius);
 
 	const desc = `Sunburst with ${segments.length} segments, focused on "${focused.label}"`;
 
@@ -151,7 +198,8 @@ function Sunburst({
 			{...rest}
 			data-hex-sunburst
 			data-focus-id={focusId}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={canGoBack || segments.some((s) => s.depth > 0 && isActive(s)) ? "group" : "img"}
 			width={size}
 			height={size}
 			viewBox={`${-radius} ${-radius} ${size} ${size}`}
@@ -162,20 +210,30 @@ function Sunburst({
 			<g data-hex-sunburst-segments>
 				{segments
 					.filter((s) => s.depth > 0)
-					.map((s) => (
+					.map((s) => {
+						const interactive = isActive(s);
+						const handleActivate = () => handleSegmentClick(s);
+						return (
 						<path
 							key={s.node.id}
 							data-hex-sunburst-segment
+							data-node-id={s.node.id}
 							data-depth={s.depth}
 							d={arc(s) ?? ""}
 							fill={pickChartHue(s.rootSiblingIdx)}
 							fillOpacity={depthOpacity(s.depth, maxDepth)}
 							stroke="hsl(var(--background))"
 							strokeWidth={1}
-							style={drillable || onSegmentClick ? { cursor: "pointer" } : undefined}
-							onClick={drillable || onSegmentClick ? () => handleSegmentClick(s) : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							role={interactive ? "button" : undefined}
+							tabIndex={interactive ? 0 : undefined}
+							aria-label={interactive ? `${s.node.label}: ${s.value.toLocaleString("en-US")}` : undefined}
+							style={interactive ? { cursor: "pointer" } : undefined}
+							onClick={interactive ? handleActivate : undefined}
+							onKeyDown={interactive ? (e) => activateOnKey(e, handleActivate) : undefined}
 						/>
-					))}
+						);
+					})}
 			</g>
 			<g data-hex-sunburst-labels aria-hidden="true" pointerEvents="none">
 				{segments
@@ -204,12 +262,19 @@ function Sunburst({
 			</g>
 			<g
 				data-hex-sunburst-center
-				style={drillable && focusId !== root.id ? { cursor: "pointer" } : undefined}
-				onClick={drillable ? handleCenterClick : undefined}
+				ref={centerRef}
+				data-node-id={focused.id}
+				className={canGoBack ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+				role={canGoBack ? "button" : undefined}
+				tabIndex={canGoBack ? 0 : undefined}
+				aria-label={canGoBack ? `Back to ${root.label}` : undefined}
+				style={canGoBack ? { cursor: "pointer" } : undefined}
+				onClick={canGoBack ? handleCenterClick : undefined}
+				onKeyDown={canGoBack ? (e) => activateOnKey(e, handleCenterClick) : undefined}
 			>
-				<circle r={radius / 4} fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth={1} />
+				<circle r={centerRadius} fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth={1} />
 				{centerLabel ? (
-					<foreignObject x={-radius / 4} y={-radius / 4} width={radius / 2} height={radius / 2}>
+					<foreignObject x={-centerRadius} y={-centerRadius} width={centerRadius * 2} height={centerRadius * 2}>
 						<div
 							style={{
 								width: "100%",
@@ -264,9 +329,14 @@ function layout(d3h: D3HierarchyMod, focused: SunburstNode, radius: number): Lai
 			y0: d.y0,
 			y1: d.y1,
 			rootSiblingIdx: Math.max(0, ancestorIdx),
+			value: d.value ?? 0,
 		});
 	});
 	return segments;
+}
+
+function collectIds(node: SunburstNode): string[] {
+	return [node.id, ...(node.children ?? []).flatMap(collectIds)];
 }
 
 function findNode(root: SunburstNode, id: string): SunburstNode | null {
@@ -277,6 +347,13 @@ function findNode(root: SunburstNode, id: string): SunburstNode | null {
 		if (f) return f;
 	}
 	return null;
+}
+
+function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
+	if (e.key === "Enter" || e.key === " ") {
+		e.preventDefault();
+		fn();
+	}
 }
 
 export { Sunburst };

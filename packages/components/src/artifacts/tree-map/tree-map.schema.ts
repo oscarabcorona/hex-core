@@ -67,7 +67,7 @@ export const treeMapSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-hierarchy@^3.1.7"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -107,8 +107,8 @@ export const treeMapSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["mind-map", "sunburst", "org-chart", "dendrogram", "diagram"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing the leaf count and root label. For large or interactive treemaps, also expose a parallel <table> of label/value pairs for screen readers.",
-		tokenBudget: 1022,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing the leaf count and root label. With `onLeafClick`, leaves are keyboard buttons. For large or interactive treemaps, also expose a parallel <table> of label/value pairs for screen readers.",
+		tokenBudget: 1044,
 	},
 	tags: ["artifact", "diagram", "tree-map", "hierarchy", "area", "squarify"],
 };

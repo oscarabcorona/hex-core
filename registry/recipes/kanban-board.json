@@ -102,7 +102,7 @@
     },
     {
       "id": "kanban-a11y",
-      "check": "[Kanban] A11y: @dnd-kit's KeyboardSensor is wired by default — Tab to focus a card, Space/Enter to pick up, arrow keys to move (within or across columns), Space/Enter to drop, Escape to cancel. Live-region announcements describe drag state for screen readers. The drag-handle visual is the entire card; consumers can override the cursor via className.",
+      "check": "[Kanban] A11y: @dnd-kit's KeyboardSensor is wired by default — Tab to focus a card, Space/Enter to pick up, arrow keys to move (within or across columns), Space/Enter to drop, Escape to cancel. Keys pressed in controls inside a card are left alone. By touch, a short press picks a card up. Live-region announcements describe drag state for screen readers. The drag-handle visual is the entire card; consumers can override the cursor via className.",
       "severity": "warn",
       "source": "derived-a11y"
     },
@@ -132,7 +132,7 @@
     },
     {
       "id": "dnd-a11y",
-      "check": "[DnD] A11y: @dnd-kit ships KeyboardSensor by default — Tab to focus a draggable, Space/Enter to pick up, arrow keys to move, Space/Enter to drop, Escape to cancel. Live-region announcements are built in. The PointerSensor uses a 4px activation distance so accidental clicks don't trigger drag.",
+      "check": "[DnD] A11y: @dnd-kit ships KeyboardSensor by default — Tab to focus a draggable, Space/Enter to pick up, arrow keys to move, Space/Enter to drop, Escape to cancel. Live-region announcements are built in. Keys pressed in controls inside an item are left alone. By mouse a drag starts after 4px; by touch, after a short press.",
       "severity": "warn",
       "source": "derived-a11y"
     },

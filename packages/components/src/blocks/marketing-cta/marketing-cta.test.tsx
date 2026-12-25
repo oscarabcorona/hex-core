@@ -20,4 +20,9 @@ describe("MarketingCta", () => {
 		render(<MarketingCta variant="panel" title="Panel" />);
 		expect(screen.getByRole("heading", { level: 2, name: "Panel" })).toBeInTheDocument();
 	});
+
+	it("keeps the panel description at full contrast", () => {
+		render(<MarketingCta variant="panel" title="Panel" description="Copy" />);
+		expect(screen.getByText("Copy")).toHaveClass("text-primary-foreground");
+	});
 });

@@ -7,7 +7,7 @@ export interface VisuallyHiddenProps extends React.HTMLAttributes<HTMLElement> {
 	as?: "span" | "div";
 	/** Reveal the content while it, or something inside it, has keyboard focus. */
 	focusable?: boolean;
-	/** Ref to the rendered element. */
+	/** Ref to the rendered element. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 }
 

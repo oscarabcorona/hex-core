@@ -31,6 +31,12 @@ export const treeSchema: ComponentSchemaDefinition = {
 			description:
 				"Called with the next top-level array `(next: TreeNode[]) => void` after a drop. Required when `reorderable` is true.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root list. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],
@@ -105,7 +111,7 @@ export const treeSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["file-tree", "accordion", "navigation-menu"],
 		accessibilityNotes:
 			"role='tree' on root, role='treeitem' per row, aria-expanded on parents, aria-selected on the chosen leaf. Keyboard: ↑↓ move focus, → expand (or jump to first child if expanded), ← collapse (or jump to parent), Home/End first/last visible row, Enter/Space activate.",
-		tokenBudget: 1142,
+		tokenBudget: 1352,
 	},
 	tags: ["tree", "hierarchy", "navigation", "picker", "ARIA-tree"],
 };

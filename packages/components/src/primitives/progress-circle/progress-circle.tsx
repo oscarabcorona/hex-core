@@ -25,7 +25,7 @@ const progressCircleVariants = cva(
 export interface ProgressCircleProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "role">,
 		VariantProps<typeof progressCircleVariants> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Amount completed, from 0 to `max`. Leave out or pass `null` when the amount is unknown. */
 	value?: number | null;

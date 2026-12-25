@@ -38,7 +38,7 @@ export type MarkerLabels = Record<Exclude<MarkerTone, "neutral">, string>;
 
 /** Props of {@link Marker}. */
 export interface MarkerProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** `line` draws a rule on both sides of the text, `note` draws a box. Defaults to `line`. */
 	variant?: "line" | "note";

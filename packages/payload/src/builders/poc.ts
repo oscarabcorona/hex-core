@@ -531,21 +531,6 @@ export function generatePageSource(screen: MapScreen, options: PocBuilderOptions
 	const [openTag, closeTag] = wrapsMain ? ["<>", "</>"] : ['<main className="min-h-screen">', "</main>"];
 
 	const demoImports = [`import { getDemoContext } from "${DEMO_SERVER_MODULE}";`];
-	const gate = ROLE_GATED_RECIPES.get(screen.recipe ?? "");
-	const gateBlock = gate
-		? `\tif (!can.${gate.capability}) {
-\t\treturn (
-\t\t\t${openTag}
-\t\t\t\t<Empty
-\t\t\t\t\ttitle=${JSON.stringify(`${screen.name} isn't available to your role`)}
-\t\t\t\t\tdescription=${JSON.stringify(gate.description)}
-\t\t\t\t/>
-\t\t\t${closeTag}
-\t\t);
-\t}
-
-`
-		: "";
 	const emptyBlock = `\tif (state === "empty") {
 \t\treturn (
 \t\t\t${openTag}
@@ -558,9 +543,6 @@ export function generatePageSource(screen: MapScreen, options: PocBuilderOptions
 \t}
 
 `;
-	// `can` is only read by a gated frame; destructuring it unconditionally
-	// would trip noUnusedLocals in a consumer with stricter settings.
-	const contextBinding = gate ? "{ can, state }" : "{ state }";
 	// Indent hoisted fixtures with the same template-aware helper the JSX
 	// uses: a naive per-line prefix would inject tabs *inside* a multi-line
 	// template literal, changing the string's runtime value (a leading tab
@@ -576,9 +558,9 @@ export const metadata: Metadata = {
 
 /** ${commentSafe(screen.name)} — generated from the ${commentSafe(screen.recipe ?? screen.id)} recipe. */
 export default async function ${componentIdentifier(screen.id)}Page() {
-	const ${contextBinding} = await getDemoContext();
+	const { state } = await getDemoContext();
 
-${gateBlock}${emptyBlock}${hoistedBlock}	return (
+${emptyBlock}${hoistedBlock}	return (
 		${openTag}
 ${sectionsJsx.join("\n")}
 		${closeTag}
@@ -642,7 +624,8 @@ function resolveIdentifier(
  * @param options - Graph / loader injection, theme and name overrides
  * @returns The file tree plus dependency and route metadata
  * @throws {Error} When the theme preset is unknown, a mapped item is
- * missing from the registry, or page generation cannot resolve a block
+ * missing from the registry, every mapped item is React Native, or page
+ * generation cannot resolve a block
  */
 export function buildPocFiles(map: ApplicationMap, options: PocBuilderOptions = {}): PocBuildResult {
 	const graph = options.graph ?? loadGraph();
@@ -652,6 +635,13 @@ export function buildPocFiles(map: ApplicationMap, options: PocBuilderOptions = 
 	const theme = getTheme(presetName);
 	if (!theme) {
 		throw new Error(`Unknown theme preset "${presetName}" — run \`hex theme list\` for available presets.`);
+	}
+
+	const mapped = map.install.components;
+	if (mapped.length > 0 && mapped.every((slug) => slug.startsWith(NATIVE_SLUG_PREFIX))) {
+		throw new Error(
+			"This map only has React Native components, and a POC is a Next.js web app. Install them in an Expo project with `npx @hex-core/cli@latest add` instead.",
+		);
 	}
 
 	// Generate pages first: they may pull components beyond the map's
@@ -772,25 +762,6 @@ export function buildPocFiles(map: ApplicationMap, options: PocBuilderOptions = 
  * invalid), so `generatePageSource` emits a fragment for those.
  */
 const SELF_MAIN_BLOCKS = new Set(["app-shell"]);
-
-/**
- * Page recipes whose frame is an administrative surface, and the capability a
- * role needs to reach it.
- *
- * Only recipes that are unambiguously privileged belong here: a wrong entry
- * hides a frame the reviewer expected to see. Everything else is visible to
- * every role and demos through its data state instead.
- */
-const ROLE_GATED_RECIPES = new Map<string, { capability: string; description: string }>([
-	[
-		"settings-page",
-		{
-			capability: "seeSettings",
-			description:
-				"Settings are managed by an admin. Switch roles in the demo panel to see this frame.",
-		},
-	],
-]);
 
 /**
  * Coerce an app name into a valid npm package name for `package.json`.
@@ -982,7 +953,6 @@ function scaffoldFiles(
 	};
 
 	const hexConfig = {
-		$schema: "https://hex-core.dev/schema/config.json",
 		framework: "react",
 		styling: "tailwind",
 		typescript: true,
@@ -1118,7 +1088,7 @@ A POC is the frames *demoed*, so the app ships a floating demo panel
 
 | Control | What it does |
 | --- | --- |
-| **Viewing as** | Re-renders every frame as \`viewer\`, \`member\` or \`admin\`. Frames gated on a capability show why they are unavailable instead of 404ing. |
+| **Viewing as** | Re-renders every frame as \`viewer\`, \`member\` or \`admin\`. The frames look the same for every role until you read \`can\` from \`getDemoContext()\` in them to show or hide parts per role. |
 | **Data** | Flips every frame between its populated and empty state. |
 
 Both live in cookies, so a selection holds while you click through the app.
@@ -1130,8 +1100,8 @@ Images referenced by the block examples point at \`public/placeholder.svg\`.
 Swap in real assets and update the \`src\` values when you make this yours.
 
 The full mapping (screens, install list, checklist, token budgets) lives
-in [hex.map.json](./hex.map.json). Re-run \`hex add --from hex.map.json\`
-after editing it, and \`npx hex doctor\` to verify the install.
+in [hex.map.json](./hex.map.json). Re-run \`npx @hex-core/cli@latest add --from hex.map.json\`
+after editing it, and \`npx @hex-core/cli@latest doctor\` to verify the install.
 `;
 
 	return [

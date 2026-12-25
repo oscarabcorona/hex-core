@@ -8,6 +8,7 @@ import { Input } from "../../primitives/input/input.js";
 import { Label } from "../../primitives/label/label.js";
 import { cn } from "../../lib/utils.js";
 import type { AuthAdapter } from "../_shared/auth-adapter.js";
+import { isEmail, sendAuthRequest, useKeepFocus } from "../_shared/auth-form.js";
 
 export interface AuthForgotPasswordProps {
 	adapter: AuthAdapter;
@@ -15,8 +16,6 @@ export interface AuthForgotPasswordProps {
 	className?: string;
 	onSuccess?: () => void;
 }
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MailIcon = () => (
 	<svg
@@ -50,10 +49,20 @@ export function AuthForgotPassword({
 	const [submitting, setSubmitting] = React.useState(false);
 	const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
 	const [submittedEmail, setSubmittedEmail] = React.useState<string | null>(null);
+	const confirmationRef = React.useRef<HTMLSpanElement>(null);
+	const emailId = React.useId();
+	useKeepFocus(submitting);
+
+	// The form is gone by now, and focus with it. Moving to the new title also
+	// tells screen reader users that the request worked.
+	React.useEffect(() => {
+		if (submittedEmail) confirmationRef.current?.focus();
+	}, [submittedEmail]);
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
-		if (!EMAIL_REGEX.test(email)) {
+		if (submitting) return;
+		if (!isEmail(email)) {
 			setError({ code: "invalid_email", message: "Enter a valid email address." });
 			return;
 		}
@@ -69,17 +78,13 @@ export function AuthForgotPassword({
 		}
 		setError(null);
 		setSubmitting(true);
-		try {
-			const result = await adapter.requestPasswordReset({ email });
-			if (!result.ok) {
-				setError(result.error ?? { code: "unknown", message: "Couldn't send reset link." });
-				return;
-			}
-			setSubmittedEmail(email);
-			onSuccess?.();
-		} finally {
-			setSubmitting(false);
+		const result = await sendAuthRequest(() => adapter.requestPasswordReset?.({ email })).finally(() => setSubmitting(false));
+		if (!result.ok) {
+			setError(result.error ?? { code: "unknown", message: "Couldn't send reset link." });
+			return;
 		}
+		setSubmittedEmail(email);
+		onSuccess?.();
 	}
 
 	if (submittedEmail) {
@@ -93,12 +98,17 @@ export function AuthForgotPassword({
 				<div className="w-full max-w-sm">
 					<Empty
 						icon={<MailIcon />}
-						title="Check your inbox"
+						titleAs="h1"
+						title={
+							<span ref={confirmationRef} tabIndex={-1} className="outline-none">
+								Check your inbox
+							</span>
+						}
 						description={
 							<>
 								We sent a password-reset link to{" "}
-								<strong className="text-foreground">{submittedEmail}</strong>. The
-								link expires in 60 minutes.
+								<strong className="text-foreground [overflow-wrap:anywhere]">{submittedEmail}</strong>.
+								The link expires in 60 minutes.
 							</>
 						}
 						action={
@@ -124,22 +134,22 @@ export function AuthForgotPassword({
 
 				{error ? (
 					<Alert variant="destructive">
-						<AlertTitle>Couldn&rsquo;t send reset link</AlertTitle>
+						<AlertTitle as="h2">Couldn&rsquo;t send reset link</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
 					</Alert>
 				) : null}
 
 				<form onSubmit={handleSubmit} className="space-y-4" noValidate>
 					<div className="space-y-2">
-						<Label htmlFor="auth-forgot-email">Email</Label>
+						<Label htmlFor={emailId}>Email</Label>
 						<Input
-							id="auth-forgot-email"
+							id={emailId}
 							type="email"
 							autoComplete="email"
 							required
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
-							disabled={submitting}
+							readOnly={submitting}
 						/>
 					</div>
 					<Button
@@ -156,7 +166,7 @@ export function AuthForgotPassword({
 					Remembered your password?{" "}
 					<a
 						href={signInHref}
-						className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+						className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 					>
 						Sign in
 					</a>

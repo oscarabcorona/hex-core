@@ -1,8 +1,12 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { SLUG_REGEX, type TokenSet } from "@hex-core/registry";
 import pc from "picocolors";
+import { requireTheme } from "../lib/find-theme.js";
+import { isErrnoException, writeFileSafely } from "../lib/fs-errors.js";
 import { parseStudioUrl } from "../lib/parse-studio-url.js";
 import { detectSrcLayout } from "../lib/resolve-alias.js";
+import { mergeThemeTokens, setThemeToken } from "../lib/theme-css.js";
 
 interface InitOptions {
 	name: string;
@@ -39,31 +43,15 @@ interface EditOptions {
  * @param options.overwrite - If false and the file exists, abort with non-zero exit.
  */
 export async function themeInit(options: InitOptions) {
-	const tokens = await import("@hex-core/tokens");
-	const themesPkg = await import("@hex-core/themes");
-	// Lookup order: OSS presets first (so `default`/`midnight`/`ember`
-	// resolve to the canonical tokens objects), then the merged
-	// premium catalog which also carries the voltagent brand presets.
-	const theme = tokens.getTheme(options.name) ?? themesPkg.getPremiumTheme(options.name);
-	if (!theme) {
-		const all = [...new Set([...Object.keys(tokens.themes), ...Object.keys(themesPkg.premiumThemes)])].sort();
-		console.error(
-			`Unknown preset "${options.name}". Run \`hex theme list\` to see all ${all.length} available presets.`,
-		);
-		process.exit(1);
-	}
-	const outPath = path.resolve(process.cwd(), options.out);
+	const theme = await requireTheme(options.name);
+	const cwd = process.cwd();
+	const { cssTargetFor, renderTheme } = await import("./theme-interactive.js");
+	const content = renderTheme(theme, options.format, cssTargetFor(cwd));
 
-	if (fs.existsSync(outPath) && !options.overwrite) {
+	if (!writeFileSafely(path.resolve(cwd, options.out), content, options.overwrite)) {
 		console.error(`${options.out} already exists. Pass --overwrite to replace.`);
 		process.exit(1);
 	}
-
-	const { renderTheme } = await import("./theme-interactive.js");
-	const content = renderTheme(theme, options.format);
-
-	fs.mkdirSync(path.dirname(outPath), { recursive: true });
-	fs.writeFileSync(outPath, content, "utf8");
 
 	console.log(`Created ${options.out} from "${theme.displayName}" preset.`);
 	console.log(`Tokens: ${Object.keys(theme.tokens.light).length} light, ${Object.keys(theme.tokens.dark).length} dark.`);
@@ -87,6 +75,14 @@ export async function themeInit(options: InitOptions) {
  * @param options.overwrite - Replace an existing file at the target path.
  */
 export async function themeAdd(options: AddOptions) {
+	// The slug becomes a file name and part of an export name.
+	if (!SLUG_REGEX.test(options.slug)) {
+		console.error(
+			`Invalid theme slug "${options.slug}". Start with a lowercase letter, then use lowercase letters, digits and hyphens.`,
+		);
+		process.exit(1);
+	}
+
 	let parsed: ReturnType<typeof parseStudioUrl>;
 	try {
 		parsed = parseStudioUrl(options.from);
@@ -95,18 +91,8 @@ export async function themeAdd(options: AddOptions) {
 		process.exit(1);
 	}
 
-	const tokens = await import("@hex-core/tokens");
 	const themesPkg = await import("@hex-core/themes");
-	const baseTheme = tokens.getTheme(parsed.base) ?? themesPkg.getPremiumTheme(parsed.base);
-	if (!baseTheme) {
-		const all = [
-			...new Set([...Object.keys(tokens.themes), ...Object.keys(themesPkg.premiumThemes)]),
-		].sort();
-		console.error(
-			`Unknown base preset "${parsed.base}". Run \`hex theme list\` to see all ${all.length} options.`,
-		);
-		process.exit(1);
-	}
+	const baseTheme = await requireTheme(parsed.base);
 
 	for (const warning of parsed.warnings) {
 		console.warn(pc.yellow(`warn:`) + ` ${warning}`);
@@ -126,21 +112,10 @@ export async function themeAdd(options: AddOptions) {
 		? path.resolve(cwd, options.out)
 		: path.join(cwd, detectSrcLayout(cwd) ? "src/themes" : "themes", `${options.slug}.ts`);
 
-	const { renderTheme } = await import("./theme-interactive.js");
-	const content = renderTheme(customTheme, "ts");
-
-	fs.mkdirSync(path.dirname(outPath), { recursive: true });
-	// Atomic write: `wx` fails if outPath exists, closing the TOCTOU race
-	// between an existsSync check and writeFileSync that CodeQL flagged.
-	const writeFlag = options.overwrite ? "w" : "wx";
-	try {
-		fs.writeFileSync(outPath, content, { encoding: "utf8", flag: writeFlag });
-	} catch (err) {
-		if ((err as NodeJS.ErrnoException).code === "EEXIST") {
-			console.error(`${path.relative(cwd, outPath)} already exists. Pass --overwrite to replace.`);
-			process.exit(1);
-		}
-		throw err;
+	const { renderTheme, themeExportName } = await import("./theme-interactive.js");
+	if (!writeFileSafely(outPath, renderTheme(customTheme, "ts"), options.overwrite)) {
+		console.error(`${path.relative(cwd, outPath)} already exists. Pass --overwrite to replace.`);
+		process.exit(1);
 	}
 
 	const displayed = path.relative(cwd, outPath);
@@ -149,7 +124,8 @@ export async function themeAdd(options: AddOptions) {
 		`Tokens overridden: ${Object.keys(parsed.light).length} light, ${Object.keys(parsed.dark).length} dark.`,
 	);
 	console.log(pc.dim(`Import it from your app entry, e.g.:`));
-	console.log(pc.dim(`  import { theme } from "./${displayed.replace(/\.ts$/, "")}";`));
+	const modulePath = displayed.split(path.sep).join("/").replace(/\.ts$/, "");
+	console.log(pc.dim(`  import { ${themeExportName(options.slug)} } from "./${modulePath}";`));
 }
 
 function toDisplayName(slug: string): string {
@@ -172,18 +148,13 @@ function toDisplayName(slug: string): string {
  */
 export async function themeEdit(options: EditOptions) {
 	const filePath = path.resolve(process.cwd(), options.file);
-
-	if (!fs.existsSync(filePath)) {
-		console.error(`${options.file} not found. Run 'hex theme init' first.`);
-		process.exit(1);
-	}
+	let css = readStylesheet(filePath, `${options.file} not found. Run 'hex theme init' first.`);
 	if (options.tokens.length === 0) {
 		console.error(`No --token flags provided. Example: hex theme edit --token primary="240 50% 50%"`);
 		process.exit(1);
 	}
 
 	const overrides = parseTokenOverrides(options.tokens);
-	let css = fs.readFileSync(filePath, "utf8");
 	const updated: string[] = [];
 	const skipped: string[] = [];
 
@@ -197,14 +168,30 @@ export async function themeEdit(options: EditOptions) {
 		}
 	}
 
-	fs.writeFileSync(filePath, css, "utf8");
-
 	if (updated.length > 0) {
+		fs.writeFileSync(filePath, css, "utf8");
 		console.log(`Updated ${updated.length} token${updated.length === 1 ? "" : "s"} in ${options.file}: ${updated.join(", ")}.`);
 	}
 	if (skipped.length > 0) {
 		console.warn(`Skipped (token not found in file): ${skipped.join(", ")}.`);
 		console.warn(`Add the token manually or re-run 'hex theme init --overwrite' to start fresh.`);
+		process.exit(1);
+	}
+}
+
+/**
+ * Read a stylesheet the user named, or exit when it isn't there.
+ * @param filePath - Absolute path
+ * @param notFound - What to print when it doesn't exist
+ * @returns The file's text
+ */
+function readStylesheet(filePath: string, notFound: string): string {
+	try {
+		return fs.readFileSync(filePath, "utf8");
+	} catch (error) {
+		if (!isErrnoException(error) || error.code !== "ENOENT") throw error;
+		console.error(notFound);
+		process.exit(1);
 	}
 }
 
@@ -235,10 +222,9 @@ interface ApplyOptions {
 }
 
 /**
- * Swap an existing globals.css to a different preset's tokens without
- * touching @import directives, @theme inline blocks, body/border-color
- * rules, or anything else the user might have customized. Replaces only
- * the bodies of the `:root { ... }` and `.dark { ... }` token blocks.
+ * Swap an existing globals.css to a different preset's tokens. It changes the
+ * theme's own tokens inside `:root` and `.dark` and leaves everything else,
+ * including variables the user added to those blocks.
  *
  * Designed to be the opposite of `hex theme init --overwrite`: that one
  * regenerates the entire file from scratch (and clobbers user edits);
@@ -246,74 +232,32 @@ interface ApplyOptions {
  * re-run when switching themes.
  *
  * @param options - Configuration object.
- * @param options.name - Preset to apply: default, midnight, or ember.
+ * @param options.name - Any preset `hex theme list` shows.
  * @param options.file - Path to the globals.css to update (default: ./globals.css).
  */
 export async function themeApply(options: ApplyOptions) {
 	const filePath = path.resolve(process.cwd(), options.file);
-	if (!fs.existsSync(filePath)) {
-		console.error(`${options.file} not found. Run 'hex init' first.`);
-		process.exit(1);
-	}
+	const css = readStylesheet(filePath, `${options.file} not found. Run 'hex init' first.`);
+	const theme = await requireTheme(options.name);
 
-	const tokens = await import("@hex-core/tokens");
-	const themesPkg = await import("@hex-core/themes");
-	const theme = tokens.getTheme(options.name) ?? themesPkg.getPremiumTheme(options.name);
-	if (!theme) {
-		const all = [...new Set([...Object.keys(tokens.themes), ...Object.keys(themesPkg.premiumThemes)])].sort();
-		console.error(
-			`Unknown preset "${options.name}". Run \`hex theme list\` to see all ${all.length} available presets.`,
-		);
-		process.exit(1);
-	}
-
-	let css = fs.readFileSync(filePath, "utf8");
-	const replacedLight = replaceBlockBody(css, ":root", buildBlockBody(theme.tokens.light));
-	if (!replacedLight.updated) {
+	const light = mergeThemeTokens(css, "light", tokenValues(theme.tokens.light));
+	if (light === null) {
 		console.error(`Could not find a :root { ... } block in ${options.file}. Run 'hex init --overwrite' to regenerate from scratch.`);
 		process.exit(1);
 	}
-	css = replacedLight.css;
-	const replacedDark = replaceBlockBody(css, "\\.dark", buildBlockBody(theme.tokens.dark));
-	if (!replacedDark.updated) {
-		console.warn(`Could not find a .dark { ... } block — light theme updated, dark left untouched.`);
-	} else {
-		css = replacedDark.css;
+	const both = mergeThemeTokens(light, "dark", tokenValues(theme.tokens.dark));
+	if (both === null) {
+		console.warn(`Could not find a .dark { ... } block. The light theme was updated and dark left untouched.`);
 	}
 
-	fs.writeFileSync(filePath, css, "utf8");
+	fs.writeFileSync(filePath, both ?? light, "utf8");
 	console.log(`Applied "${theme.displayName}" preset to ${options.file}.`);
 	console.log(`Tokens: ${Object.keys(theme.tokens.light).length} light, ${Object.keys(theme.tokens.dark).length} dark.`);
 }
 
-function buildBlockBody(tokenSet: Record<string, unknown>): string {
-	const lines: string[] = [];
-	for (const [key, token] of Object.entries(tokenSet)) {
-		const value =
-			typeof token === "object" && token !== null && "value" in token
-				? String((token as { value: unknown }).value)
-				: String(token);
-		lines.push(`  --${key}: ${value};`);
-	}
-	return lines.join("\n");
-}
-
-interface BlockReplaceResult {
-	css: string;
-	updated: boolean;
-}
-
-/**
- * Replace the body of `<selector> { ... }` with `body`. Preserves the
- * selector + opening/closing braces so the file's overall shape stays
- * intact. Non-greedy match on the body so an unrelated block later in
- * the file isn't accidentally absorbed.
- */
-function replaceBlockBody(css: string, blockSelector: string, body: string): BlockReplaceResult {
-	const re = new RegExp(`(${blockSelector}\\s*\\{)([\\s\\S]*?)(\\n\\})`, "m");
-	const match = css.match(re);
-	if (!match) return { css, updated: false };
-	return { css: css.replace(re, `$1\n${body}$3`), updated: true };
+/** Flatten a token set to name and value. */
+function tokenValues(tokens: TokenSet): Record<string, string> {
+	return Object.fromEntries(Object.entries(tokens).map(([key, token]) => [key, token.value]));
 }
 
 interface OverrideResult {
@@ -322,9 +266,8 @@ interface OverrideResult {
 }
 
 /**
- * Replace a CSS custom property's value inside `:root` and/or `.dark` blocks.
- * Naive but precise — operates on the line declaring `--{key}: …;` so it
- * doesn't accidentally rewrite token references in the rest of the file.
+ * Replace a CSS custom property's value inside the `:root` and/or dark blocks.
+ * Token references in the rest of the file are left alone.
  *
  * @param css - The full CSS content to operate on.
  * @param key - The token name without the leading `--` (e.g. `"primary"`).
@@ -338,24 +281,7 @@ export function applyTokenOverride(
 	value: string,
 	mode: "light" | "dark" | "both",
 ): OverrideResult {
-	const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	let updatedAny = false;
-
-	const replaceInBlock = (input: string, blockSelector: string): string => {
-		const blockRegex = new RegExp(`(${blockSelector}\\s*\\{[^}]*?)(--${escapedKey}\\s*:\\s*)([^;]+)(;)`, "m");
-		const match = input.match(blockRegex);
-		if (!match) return input;
-		updatedAny = true;
-		return input.replace(blockRegex, `$1$2${value}$4`);
-	};
-
-	let result = css;
-	if (mode === "light" || mode === "both") {
-		result = replaceInBlock(result, ":root");
-	}
-	if (mode === "dark" || mode === "both") {
-		result = replaceInBlock(result, "\\.dark");
-	}
-
-	return { css: result, updated: updatedAny };
+	const light = mode === "dark" ? null : setThemeToken(css, "light", key, value);
+	const dark = mode === "light" ? null : setThemeToken(light ?? css, "dark", key, value);
+	return { css: dark ?? light ?? css, updated: light !== null || dark !== null };
 }

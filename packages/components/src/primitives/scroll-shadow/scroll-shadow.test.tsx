@@ -130,4 +130,11 @@ describe("ScrollShadow", () => {
 		expect(viewport.current).toBe(screen.getByRole("region"));
 		expect(outer.current).toContainElement(viewport.current);
 	});
+
+	it("outlines the root in forced colors, where the ring disappears", () => {
+		render(<ScrollShadow data-testid="root">Items</ScrollShadow>);
+		expect(screen.getByTestId("root")).toHaveClass(
+			"forced-colors:has-[>[data-scroll-viewport]:focus-visible]:[outline:2px_solid_CanvasText]",
+		);
+	});
 });

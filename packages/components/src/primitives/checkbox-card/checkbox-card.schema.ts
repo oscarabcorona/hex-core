@@ -84,6 +84,12 @@ export const checkboxCardSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the checkbox button inside the card. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [

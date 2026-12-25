@@ -35,7 +35,7 @@ export interface ColorSwatchProps {
 	shape?: "circle" | "square";
 	/** Extra class names. */
 	className?: string;
-	/** Ref to the swatch. */
+	/** Ref to the swatch. Needs React 19. */
 	ref?: React.Ref<HTMLSpanElement>;
 }
 
@@ -61,7 +61,7 @@ export interface ColorSwatchGroupProps {
 	shape?: "circle" | "square";
 	/** Extra class names on the group. */
 	className?: string;
-	/** Ref to the group. */
+	/** Ref to the group. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Name of the group. */
 	"aria-label"?: string;
@@ -85,7 +85,7 @@ export interface ColorSwatchItemProps {
 	disabled?: boolean;
 	/** Extra class names on the swatch. */
 	className?: string;
-	/** Ref to the radio input. */
+	/** Ref to the radio input. Needs React 19. */
 	ref?: React.Ref<HTMLInputElement>;
 }
 

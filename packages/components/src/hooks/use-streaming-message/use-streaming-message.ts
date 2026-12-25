@@ -7,8 +7,8 @@ export interface UseStreamingMessageReturn {
 	/** The matched message, or undefined if no message with this id exists. */
 	message: HexUIMessage | undefined;
 	/**
-	 * True when this message is the last assistant message AND the chat is
-	 * actively streaming or just-submitted. Render a `LoadingIndicator` or
+	 * True when this message is the last one in the chat, comes from the
+	 * assistant, AND the chat is streaming or just-submitted. Render a `LoadingIndicator` or
 	 * blinking cursor while this is true.
 	 */
 	isStreaming: boolean;
@@ -24,9 +24,9 @@ export interface UseStreamingMessageReturn {
  * expose abort/retry handles so individual message bubbles can wire their
  * own LoadingIndicator + retry button without re-implementing the math.
  *
- * `isStreaming` is true only for the *last* assistant message and only while
- * the chat is in `"submitted"` or `"streaming"` state — other messages, and
- * the same message after the stream ends, return false.
+ * `isStreaming` is true only for an assistant message that ends the list, and
+ * only while the chat is `"submitted"` or `"streaming"`. Right after a new
+ * question there is no such message yet, so the previous answer stays false.
  */
 export function useStreamingMessage(
 	chat: UseAIChatReturn,
@@ -34,15 +34,9 @@ export function useStreamingMessage(
 ): UseStreamingMessageReturn {
 	const message = chat.messages.find((m) => m.id === messageId);
 
-	const lastAssistant = (() => {
-		for (let i = chat.messages.length - 1; i >= 0; i--) {
-			if (chat.messages[i]?.role === "assistant") return chat.messages[i];
-		}
-		return undefined;
-	})();
-
+	const last = chat.messages.at(-1);
 	const isActive = chat.status === "submitted" || chat.status === "streaming";
-	const isStreaming = isActive && lastAssistant?.id === messageId;
+	const isStreaming = isActive && last?.role === "assistant" && last.id === messageId;
 
 	return {
 		message,

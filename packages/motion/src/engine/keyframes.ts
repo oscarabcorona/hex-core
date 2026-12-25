@@ -27,7 +27,36 @@ export interface Transition {
 	fill?: FillMode;
 }
 
-const TRANSFORM_KEYS: ReadonlyArray<keyof AnimateProps> = ["x", "y", "scale", "rotate"];
+/** The `AnimateProps` that end up in the one CSS `transform` property. */
+export const TRANSFORM_KEYS: ReadonlyArray<keyof AnimateProps> = ["x", "y", "scale", "rotate"];
+
+/** Every key of `AnimateProps`. */
+export const ANIMATE_KEYS: ReadonlyArray<keyof AnimateProps> = [
+	...TRANSFORM_KEYS,
+	"opacity",
+	"backgroundColor",
+	"color",
+	"filter",
+];
+
+/**
+ * Merge transitions left to right, skipping undefined fields so an unset
+ * prop (`duration={undefined}`) keeps the default below it.
+ * @param layers - Transitions from the most general to the most specific.
+ * @returns One transition holding the last defined value of each field.
+ */
+export function mergeTransitions(...layers: ReadonlyArray<Transition | undefined>): Transition {
+	const merged: Transition = {};
+	for (const layer of layers) {
+		const { duration, delay, easing, iterations, fill } = layer ?? {};
+		if (duration !== undefined) merged.duration = duration;
+		if (delay !== undefined) merged.delay = delay;
+		if (easing !== undefined) merged.easing = easing;
+		if (iterations !== undefined) merged.iterations = iterations;
+		if (fill !== undefined) merged.fill = fill;
+	}
+	return merged;
+}
 
 /**
  * Coerce a number to `<n><unit>` while passing strings through unchanged.

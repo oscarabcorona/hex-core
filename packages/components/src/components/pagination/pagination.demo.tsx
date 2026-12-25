@@ -14,7 +14,7 @@ import {
  */
 export function PaginationDemo() {
 	return (
-		<div className="grid w-full max-w-lg gap-6">
+		<div className="grid w-full max-w-lg grid-cols-1 gap-6">
 			<div>
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
 					Short (3 pages)

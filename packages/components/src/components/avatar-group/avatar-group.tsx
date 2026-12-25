@@ -10,9 +10,9 @@ const avatarGroupVariants = cva(
 	{
 		variants: {
 			size: {
-				sm: "*:not-first:-ms-1.5 *:size-7 **:text-[0.625rem]",
-				md: "*:not-first:-ms-2 *:size-10",
-				lg: "*:not-first:-ms-3 *:size-12",
+				sm: "[&>*:not(:first-child)]:-ms-1.5 *:size-7 [&_*]:text-[0.625rem]",
+				md: "[&>*:not(:first-child)]:-ms-2 *:size-10",
+				lg: "[&>*:not(:first-child)]:-ms-3 *:size-12",
 			},
 		},
 		defaultVariants: { size: "md" },
@@ -23,7 +23,7 @@ const avatarGroupVariants = cva(
 export interface AvatarGroupProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "aria-label">,
 		VariantProps<typeof avatarGroupVariants> {
-	/** Forwarded ref onto the group. */
+	/** Forwarded ref onto the group. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** The avatars, passed directly rather than inside a fragment. */
 	children: React.ReactNode;

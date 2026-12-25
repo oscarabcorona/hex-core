@@ -17,7 +17,7 @@ export interface MessageDiffSide {
 
 /** Props of {@link MessageDiff}. */
 export interface MessageDiffProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-	/** Ref to the root element. */
+	/** Ref to the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** First answer. */
 	left: MessageDiffSide;
@@ -49,7 +49,21 @@ interface Token {
 	space: string;
 }
 
-const WORDS = /[\p{L}\p{N}_]+(?:['’.-][\p{L}\p{N}_]+)*|[^\s\p{L}\p{N}_]/gu;
+const EMOJI = "\\p{Extended_Pictographic}[\\p{M}\\p{Emoji_Modifier}\\u{E0020}-\\u{E007F}]*";
+/** Scripts that put no spaces between words. They compare one character at a time. */
+const UNSPACED = `[${["Han", "Hiragana", "Katakana", "Thai", "Lao", "Khmer", "Myanmar"].map((name) => `\\p{Script_Extensions=${name}}`).join("")}]`;
+/** Letters with their accents and vowel signs. The two joiners hold some Persian and Indic words together. */
+const LETTERS = `(?:(?!${UNSPACED})[\\p{L}\\p{M}\\p{N}_\\u200c\\u200d])+`;
+// Emoji sequences and flags first, then words, then any other visible character.
+const WORDS = new RegExp(
+	[
+		`${EMOJI}(?:\\u200d${EMOJI})*`,
+		"\\p{Regional_Indicator}{2}",
+		`${LETTERS}(?:['’.-]${LETTERS})*`,
+		"\\S\\p{M}*",
+	].join("|"),
+	"gu",
+);
 const LINES = /\S[^\n]*/g;
 /** The comparison is quadratic. Past this many steps it compares lines instead of words. */
 const MAX_STEPS = 1_000_000;
@@ -213,7 +227,7 @@ function DiffPanel({ side, pieces, position }: DiffPanelProps) {
 			</figcaption>
 			<Message
 				role="assistant"
-				className={cn("block min-w-0 flex-1 break-words", typeof content === "string" && "whitespace-pre-wrap")}
+				className={cn("flex-1", typeof content === "string" && "whitespace-pre-wrap")}
 			>
 				{pieces
 					? pieces.map((piece, index) =>

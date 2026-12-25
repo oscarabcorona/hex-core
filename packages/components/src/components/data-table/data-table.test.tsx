@@ -108,3 +108,35 @@ describe("DataTable row reorder", () => {
 		expect(empty.closest("td")?.getAttribute("colspan")).toBe(String(columns.length + 1));
 	});
 });
+
+describe("DataTable grouped columns", () => {
+	const grouped: ColumnDef<DataTableFeatures, Row>[] = [
+		{ id: "group", header: "Group", columns },
+		{ id: "last", header: "Last", accessorKey: "name" },
+	];
+
+	it("spans a group header over its columns", () => {
+		render(<DataTable columns={grouped} data={data} />);
+		expect(screen.getByRole("columnheader", { name: "Group" })).toHaveAttribute("colspan", "2");
+	});
+
+	it("spans the empty message over every column", () => {
+		render(<DataTable columns={grouped} data={[]} />);
+		expect(screen.getByText("No results.")).toHaveAttribute("colspan", "3");
+	});
+});
+
+it("keeps the page from scrolling while a row handle is dragged by touch", () => {
+	render(
+		<DataTable
+			columns={columns}
+			data={data}
+			reorderableRows
+			getRowId={(row) => row.id}
+			onRowReorder={() => {}}
+		/>,
+	);
+	for (const handle of screen.getAllByRole("button", { name: "Drag to reorder row" })) {
+		expect(handle).toHaveClass("touch-none");
+	}
+});

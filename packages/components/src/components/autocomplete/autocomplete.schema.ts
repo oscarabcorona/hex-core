@@ -122,12 +122,18 @@ export const autocompleteSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes for the outer wrapper, for example a width.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the input. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["@base-ui/react@~1.10.0", "clsx", "tailwind-merge"],
-		internal: ["primitives/input/input", "lib/utils"],
+		npm: ["@base-ui/react@~1.10.0", "@radix-ui/react-popover", "clsx", "tailwind-merge"],
+		internal: ["primitives/input/input", "components/popover/popover", "lib/utils"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: [

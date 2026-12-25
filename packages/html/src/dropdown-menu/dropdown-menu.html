@@ -5,7 +5,7 @@
 	popovertarget="hex-menu-account"
 	aria-haspopup="menu"
 	aria-expanded="false"
-	class="inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] [anchor-name:--hex-menu-account]"
+	class="inline-flex items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-md text-sm font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06] hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12 h-[var(--control-height-md,2.5rem)] px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] [anchor-name:--hex-menu-account]"
 >
 	My account
 </button>
@@ -15,7 +15,7 @@
 	data-hex-menu
 	role="menu"
 	aria-labelledby="hex-menu-account-trigger"
-	class="z-50 min-w-[8rem] overflow-hidden rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-1,0.25rem)] text-popover-foreground shadow-md m-auto supports-[position-area:top]:m-0 supports-[position-area:top]:inset-auto supports-[position-area:top]:mt-1 open:animate-in open:fade-in-0 open:zoom-in-95 open:slide-in-from-top-2 [position-area:bottom_span-right] [position-try-fallbacks:flip-block] [position-anchor:--hex-menu-account]"
+	class="z-50 min-w-[8rem] max-h-[calc(50dvh-2rem)] overflow-y-auto overflow-x-hidden rounded-md border border-foreground/[0.08] bg-popover p-[var(--space-1,0.25rem)] text-popover-foreground shadow-md m-auto supports-[position-area:top]:m-0 supports-[position-area:top]:inset-auto supports-[position-area:top]:mt-1 open:animate-in open:fade-in-0 open:zoom-in-95 open:slide-in-from-top-2 [position-area:bottom_span-right] [position-try-fallbacks:flip-block] [position-anchor:--hex-menu-account] motion-reduce:!animate-none"
 >
 	<div role="presentation" class="px-[var(--space-2,0.5rem)] py-1.5 text-sm font-semibold">
 		My account
@@ -28,7 +28,7 @@
 		type="button"
 		role="menuitem"
 		tabindex="-1"
-		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
+		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
 	>
 		Profile<span class="ml-auto text-xs tracking-widest text-muted-foreground">⇧⌘P</span>
 	</button>
@@ -36,7 +36,7 @@
 		type="button"
 		role="menuitem"
 		tabindex="-1"
-		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
+		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
 	>
 		Billing<span class="ml-auto text-xs tracking-widest text-muted-foreground">⌘B</span>
 	</button>
@@ -44,7 +44,7 @@
 		type="button"
 		role="menuitem"
 		tabindex="-1"
-		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
+		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
 	>
 		Settings<span class="ml-auto text-xs tracking-widest text-muted-foreground">⌘S</span>
 	</button>
@@ -57,7 +57,7 @@
 		role="menuitem"
 		tabindex="-1"
 		disabled
-		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
+		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
 	>
 		Team (coming soon)
 	</button>
@@ -65,7 +65,7 @@
 		type="button"
 		role="menuitem"
 		tabindex="-1"
-		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
+		class="relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm focus:outline-hidden transition-all duration-[var(--duration-normal,200ms)] ease-out hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground w-full text-left disabled:pointer-events-none disabled:opacity-50"
 	>
 		Log out
 	</button>

@@ -24,7 +24,7 @@ const dataListVariants = cva("group/data-list m-0 w-full text-sm", {
 
 /** Props for {@link DataList}. */
 export interface DataListProps extends React.HTMLAttributes<HTMLDListElement> {
-	/** Forwarded ref onto the `dl`. */
+	/** Forwarded ref onto the `dl`. Needs React 19. */
 	ref?: React.Ref<HTMLDListElement>;
 	/** Label beside the value, above it, or above it in columns. Defaults to `horizontal`. */
 	layout?: NonNullable<VariantProps<typeof dataListVariants>["layout"]>;
@@ -64,7 +64,7 @@ export function DataList({
 
 /** Props for {@link DataListItem}. */
 export interface DataListItemProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the pair's wrapper. */
+	/** Forwarded ref onto the pair's wrapper. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -88,7 +88,7 @@ export function DataListItem({ className, ref, ...props }: DataListItemProps) {
 
 /** Props for {@link DataListLabel}. */
 export interface DataListLabelProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the `dt`. */
+	/** Forwarded ref onto the `dt`. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 }
 
@@ -104,7 +104,7 @@ export function DataListLabel({ className, ref, ...props }: DataListLabelProps) 
 
 /** Props for {@link DataListValue}. */
 export interface DataListValueProps extends React.HTMLAttributes<HTMLElement> {
-	/** Forwarded ref onto the `dd`. */
+	/** Forwarded ref onto the `dd`. Needs React 19. */
 	ref?: React.Ref<HTMLElement>;
 	/** Select the whole value with one click, for ids and keys people copy. */
 	selectAll?: boolean;

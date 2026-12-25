@@ -6,13 +6,21 @@ import { useFormReset } from "../../_shared/use-form-reset.js";
 import { moveRadioInRtl } from "../../_shared/move-radio-in-rtl.js";
 import { cn } from "../../lib/utils.js";
 
+// React 18 warns about useLayoutEffect in server rendering.
+const useIsomorphicLayoutEffect =
+	typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
 const segmentedControlItemVariants = cva(
 	[
 		"relative z-10 inline-flex flex-1 cursor-pointer select-none items-center justify-center gap-[var(--gap-sm,0.5rem)] whitespace-nowrap rounded-sm font-medium text-muted-foreground",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 		"hover:text-foreground active:scale-[0.98] motion-reduce:active:scale-100",
 		"data-[state=checked]:text-foreground",
+		"forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:forced-color-adjust-none",
 		"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+		// High contrast mode removes the ring, which is a shadow. In Tailwind 3
+		// `outline-2` sets no style, so the outline is written in full.
+		"forced-colors:has-[:focus-visible]:[outline:2px_solid_CanvasText] forced-colors:has-[:focus-visible]:outline-offset-2",
 		"has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:disabled]:active:scale-100",
 		"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 	].join(" "),
@@ -54,7 +62,7 @@ interface IndicatorBox {
 /** Props for {@link SegmentedControl}. */
 export interface SegmentedControlProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
-	/** Forwarded ref onto the root `role="radiogroup"` element. */
+	/** Forwarded ref onto the root `role="radiogroup"` element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Controlled selected value. */
 	value?: string;
@@ -113,7 +121,7 @@ export function SegmentedControl({
 
 	// Follow the selected segment: on selection, and whenever a segment resizes
 	// (font load, container change, translated labels).
-	React.useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const track = trackRef.current;
 		if (!track) return;
 		const measure = () => {
@@ -147,10 +155,10 @@ export function SegmentedControl({
 
 	const select = React.useCallback(
 		(next: string) => {
-			setInnerValue(next);
+			if (valueProp === undefined) setInnerValue(next);
 			onValueChange?.(next);
 		},
-		[onValueChange],
+		[onValueChange, valueProp],
 	);
 
 	const context = React.useMemo(
@@ -175,7 +183,7 @@ export function SegmentedControl({
 			aria-required={required || undefined}
 			className={cn(
 				"rounded-md border border-foreground/[0.06] bg-muted p-[var(--space-1,0.25rem)] shadow-sm",
-				"aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive",
+				"aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive",
 				fullWidth ? "flex w-full" : "inline-flex w-fit",
 				className,
 			)}
@@ -206,7 +214,7 @@ export function SegmentedControl({
 /** Props for {@link SegmentedControlItem}. */
 export interface SegmentedControlItemProps
 	extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, "htmlFor"> {
-	/** Forwarded ref onto the segment's `<label>`. */
+	/** Forwarded ref onto the segment's `<label>`. Needs React 19. */
 	ref?: React.Ref<HTMLLabelElement>;
 	/** Value reported when this segment is selected. */
 	value: string;

@@ -70,7 +70,7 @@ export function BreadcrumbDemo() {
 						</BreadcrumbItem>
 						<BreadcrumbSeparator>/</BreadcrumbSeparator>
 						<BreadcrumbItem>
-							<BreadcrumbLink href="/settings">Settings</BreadcrumbLink>
+							<BreadcrumbLink href="#settings">Settings</BreadcrumbLink>
 						</BreadcrumbItem>
 						<BreadcrumbSeparator>/</BreadcrumbSeparator>
 						<BreadcrumbItem>

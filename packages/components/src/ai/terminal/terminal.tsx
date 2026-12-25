@@ -16,9 +16,12 @@ import { cn } from "../../lib/utils.js";
  *     WebSocket / IPC / fetch stream — terminal doesn't care.
  *
  * Heavy peer: requires `@xterm/xterm` (~150 KB gzip). The hex-core CLI's
- * `add` flow prompts before installing.
+ * `add` flow prompts before installing. Import its stylesheet once in your
+ * app, or its helper elements show up above the output.
  *
  * @example
+ * import "@xterm/xterm/css/xterm.css";
+ *
  * <Terminal
  *   output={["$ ls\r\n", "package.json  src/\r\n", "$ "]}
  *   onInput={(data) => ws.send(data)}
@@ -43,7 +46,7 @@ export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 	theme?: "dark" | "light";
 	/** Enable cursor blink. Default true. */
 	cursorBlink?: boolean;
-	/** Whether the user can type into the terminal. Default true. */
+	/** Read-only: `onInput` doesn't fire, and Tab moves on to the next element. Default false. */
 	disableInput?: boolean;
 }
 
@@ -85,6 +88,24 @@ function readCssVarAsHex(name: string): string | null {
 }
 
 /**
+ * Build the colors for xterm from the page's `--background` and `--foreground`,
+ * with hand-tuned ones for a page without them.
+ *
+ * @param theme - The component's theme prop.
+ * @returns Hex colors, since xterm can't read CSS variables.
+ */
+function readTheme(theme: "dark" | "light") {
+	const fallback = theme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK;
+	const foreground = readCssVarAsHex("foreground") ?? fallback.foreground;
+	return {
+		background: readCssVarAsHex("background") ?? fallback.background,
+		foreground,
+		cursor: foreground,
+		selectionBackground: fallback.selectionBackground,
+	};
+}
+
+/**
  * Renders an xterm.js terminal display.
  * @param props - Terminal output + input handler + display options
  * @returns A div containing the xterm grid
@@ -103,13 +124,10 @@ function Terminal({
 	const containerRef = React.useRef<HTMLDivElement | null>(null);
 	const termRef = React.useRef<import("@xterm/xterm").Terminal | null>(null);
 	const writtenRef = React.useRef<string>("");
-	const onInputRef = React.useRef(onInput);
-	onInputRef.current = onInput;
-	// Latest-output mirror so the dynamic-import callback can read the value
-	// at the moment the engine actually mounts (not the value at first render
-	// — those can differ when the parent's `output` prop is set lazily).
-	const outputRef = React.useRef(output);
-	outputRef.current = output;
+	// Latest props, because the engine loads after the first render: they may
+	// have changed by the time it mounts, and its callbacks outlive this render.
+	const latestRef = React.useRef({ output, onInput, theme, cursorBlink, disableInput });
+	latestRef.current = { output, onInput, theme, cursorBlink, disableInput };
 
 	// Initialize xterm once on mount. Dynamic import keeps the engine out
 	// of consumers' bundles unless they actually mount the component.
@@ -123,43 +141,33 @@ function Terminal({
 			const xtermModule = await import("@xterm/xterm");
 			if (disposed || !containerRef.current) return;
 
-			// xterm needs hex colors (it can't accept CSS vars), so read
-			// the consumer's `--background` / `--foreground` triplets at
-			// mount time and convert. A consumer who themes those tokens
-			// gets a terminal that follows the page; a consumer mounting
-			// Terminal in isolation falls back to the hand-tuned defaults.
-			const fallback = theme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK;
-			const bgHex = readCssVarAsHex("background") ?? fallback.background;
-			const fgHex = readCssVarAsHex("foreground") ?? fallback.foreground;
-
 			const term = new xtermModule.Terminal({
 				cols,
 				rows,
-				cursorBlink,
-				disableStdin: disableInput,
-				theme: {
-					background: bgHex,
-					foreground: fgHex,
-					cursor: fgHex,
-					selectionBackground: fallback.selectionBackground,
-				},
+				cursorBlink: latestRef.current.cursorBlink,
+				disableStdin: latestRef.current.disableInput,
+				theme: readTheme(latestRef.current.theme),
+				// The visible rows are hidden from screen readers. This adds a copy they can read.
+				screenReaderMode: true,
 				fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
 				fontSize: 13,
 			});
 			term.open(containerRef.current);
 			termRef.current = term;
+			// A shell needs Tab, but without input it would only trap the keyboard.
+			term.attachCustomKeyEventHandler((event) => !(latestRef.current.disableInput && event.key === "Tab"));
 
 			// Read the LATEST output via the ref — between mount and
 			// import-resolve, the parent may have updated the prop. Without
 			// this, fast prop changes get clobbered.
-			const latest = normalizeOutput(outputRef.current);
+			const latest = normalizeOutput(latestRef.current.output);
 			if (latest) {
 				term.write(latest);
 				writtenRef.current = latest;
 			}
 
 			inputDispose = term.onData((data) => {
-				onInputRef.current?.(data);
+				latestRef.current.onInput?.(data);
 			});
 		})();
 
@@ -170,10 +178,26 @@ function Terminal({
 			termRef.current = null;
 			writtenRef.current = "";
 		};
-		// cols/rows/theme/cursorBlink/disableInput are mount-time options.
-		// Changing them mid-session would force a full re-init that'd lose
-		// scrollback — out of scope for v1.
+		// cols and rows are only read here: the grid doesn't resize later.
 	}, []);
+
+	React.useEffect(() => {
+		const term = termRef.current;
+		if (!term) return;
+		term.options.cursorBlink = cursorBlink;
+		term.options.disableStdin = disableInput;
+	}, [cursorBlink, disableInput]);
+
+	// The colors come from the page's tokens, so they change with its theme.
+	React.useEffect(() => {
+		const refresh = () => {
+			if (termRef.current) termRef.current.options.theme = readTheme(theme);
+		};
+		refresh();
+		const observer = new MutationObserver(refresh);
+		observer.observe(document.documentElement, { attributeFilter: ["class", "data-theme", "style"] });
+		return () => observer.disconnect();
+	}, [theme]);
 
 	// Diff `output` against what's already on screen and write only the new tail.
 	React.useEffect(() => {
@@ -210,7 +234,7 @@ function Terminal({
 			data-theme={theme}
 			style={{ backgroundColor: themeBg, ...(rest.style ?? {}) }}
 			className={cn(
-				"overflow-hidden rounded-md border p-2",
+				"overflow-x-auto overflow-y-hidden rounded-md border p-2",
 				"font-mono text-sm leading-tight",
 				// xterm.js mounts hidden helper elements (`<textarea>` for
 				// keyboard / IME input, `.xterm-char-measure-element` for
@@ -223,6 +247,8 @@ function Terminal({
 				// textarea — so AT won't see meaningful content there.
 				"[&_textarea]:!text-transparent [&_textarea]:!caret-transparent",
 				"[&_.xterm-char-measure-element]:!text-transparent",
+				// iOS zooms in on a focused field with text under 16px.
+				"max-md:[&_textarea]:!text-base",
 				className,
 			)}
 		/>

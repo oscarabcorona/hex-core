@@ -52,7 +52,7 @@ export const backToTopSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the button. Null while it is hidden.",
+			description: "Ref to the button. Null while it is hidden. Needs React 19.",
 		},
 	],
 	variants: [],

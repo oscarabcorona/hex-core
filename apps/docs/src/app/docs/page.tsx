@@ -64,7 +64,7 @@ function CategorySection({ title, items }: { title: string; items: RegistryIndex
 			<h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
 				{title}
 			</h2>
-			<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) => (
 					<li key={item.name}>
 						<Link

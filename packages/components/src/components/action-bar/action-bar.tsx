@@ -42,7 +42,7 @@ export interface ActionBarProps
 	 * user came from is gone too, such as a deleted row. The list is a good choice.
 	 */
 	returnFocusRef?: React.RefObject<HTMLElement | null>;
-	/** Ref to the bar. Null while nothing is selected. */
+	/** Ref to the bar. Null while nothing is selected. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 

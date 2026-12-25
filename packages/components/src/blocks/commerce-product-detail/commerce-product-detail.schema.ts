@@ -8,7 +8,7 @@ export const commerceProductDetailSchema: ComponentSchemaDefinition = {
 	category: "block",
 	subcategory: "commerce",
 	props: [
-		{ name: "name", type: "ReactNode", required: true, description: "Product name (renders as the page <h1>)." },
+		{ name: "name", type: "ReactNode", required: true, description: "Product name, rendered as the heading." },
 		{ name: "price", type: "ReactNode", required: true, description: "Display price, e.g. '$48'." },
 		{ name: "media", type: "ReactNode", required: true, description: "Product imagery (gallery / hero image), left column on ≥lg." },
 		{ name: "eyebrow", type: "ReactNode", required: false, description: "Optional eyebrow above the name (brand, category)." },
@@ -30,6 +30,14 @@ export const commerceProductDetailSchema: ComponentSchemaDefinition = {
 			type: "ReactNode",
 			required: false,
 			description: "Extra details (shipping, materials, an accordion) shown below the actions.",
+		},
+		{
+			name: "titleAs",
+			type: "enum",
+			required: false,
+			default: "h1",
+			description: "Heading level of the name. Lower it when the page already has an <h1>.",
+			enumValues: ["h1", "h2", "h3", "h4", "h5", "h6"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root <section>." },
 	],
@@ -77,8 +85,8 @@ import { Button, RadioGroup } from "@hex-core/components";
 		],
 		relatedComponents: ["commerce-product-grid", "commerce-reviews", "commerce-cart", "button", "radio-group", "accordion"],
 		accessibilityNotes:
-			"The product name renders as the page <h1>. The block is layout; option controls and buttons you pass must carry their own labels. Gallery images need descriptive alt text.",
-		tokenBudget: 1079,
+			"The product name is the page <h1> unless titleAs says otherwise. The block is layout; option controls and buttons you pass must carry their own labels. Gallery images need descriptive alt text.",
+		tokenBudget: 1174,
 	},
 	tags: ["block", "commerce", "product-detail", "pdp", "storefront", "store", "shop"],
 };

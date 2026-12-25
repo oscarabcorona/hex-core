@@ -23,7 +23,7 @@ export type MasonryGap = "sm" | "md" | "lg";
 
 /** Props for {@link Masonry}. */
 export interface MasonryProps extends React.HTMLAttributes<HTMLUListElement> {
-	/** Forwarded ref onto the list element. */
+	/** Forwarded ref onto the list element. Needs React 19. */
 	ref?: React.Ref<HTMLUListElement>;
 	/** One column count for every screen, or counts by breakpoint. */
 	columns?: MasonryColumnCount | MasonryColumns;
@@ -33,7 +33,7 @@ export interface MasonryProps extends React.HTMLAttributes<HTMLUListElement> {
 
 /** Props for {@link MasonryItem}. */
 export interface MasonryItemProps extends React.LiHTMLAttributes<HTMLLIElement> {
-	/** Forwarded ref onto the list item element. */
+	/** Forwarded ref onto the list item element. Needs React 19. */
 	ref?: React.Ref<HTMLLIElement>;
 }
 

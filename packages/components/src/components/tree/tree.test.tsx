@@ -115,3 +115,61 @@ describe("Tree reorder (top-level only)", () => {
 		expect(b).toHaveAttribute("tabindex", "0");
 	});
 });
+
+describe("Tree focus", () => {
+	it("moves the real focus with the arrow keys, Home and End", async () => {
+		const user = userEvent.setup();
+		render(<Tree aria-label="Org" data={TREE} defaultExpanded={["ceo"]} />);
+		const item = (name: RegExp) => screen.getByRole("treeitem", { name });
+		await user.tab();
+		expect(item(/CEO/)).toHaveFocus();
+		await user.keyboard("{ArrowDown}");
+		expect(item(/CTO/)).toHaveFocus();
+		await user.keyboard("{ArrowDown}");
+		expect(item(/CMO/)).toHaveFocus();
+		await user.keyboard("{ArrowUp}");
+		expect(item(/CTO/)).toHaveFocus();
+		await user.keyboard("{ArrowRight}{ArrowRight}");
+		expect(item(/Eng Lead/)).toHaveFocus();
+		await user.keyboard("{ArrowLeft}");
+		expect(item(/CTO/)).toHaveFocus();
+		await user.keyboard("{End}");
+		expect(item(/CMO/)).toHaveFocus();
+		await user.keyboard("{Home}");
+		expect(item(/CEO/)).toHaveFocus();
+	});
+
+	it("can be reached with Tab when the data arrives late", async () => {
+		const { rerender } = render(<Tree aria-label="Org" data={[]} />);
+		rerender(<Tree aria-label="Org" data={TREE} />);
+		await userEvent.tab();
+		expect(screen.getByRole("treeitem", { name: /CEO/ })).toHaveFocus();
+	});
+
+	it("leaves keys pressed on the drag handle to the drag", async () => {
+		const onSelect = vi.fn();
+		const onExpandedChange = vi.fn();
+		render(
+			<Tree
+				aria-label="Org"
+				data={TREE}
+				reorderable
+				onSelect={onSelect}
+				onExpandedChange={onExpandedChange}
+			/>,
+		);
+		const handle = screen.getByRole("button", { name: "Drag to reorder CEO" });
+		expect(handle).toHaveClass("touch-none");
+		handle.focus();
+		await userEvent.keyboard(" {ArrowDown} ");
+		expect(onSelect).not.toHaveBeenCalled();
+		expect(onExpandedChange).not.toHaveBeenCalled();
+	});
+
+	it("indents from the reading side and marks the selection without color", () => {
+		render(<Tree aria-label="Org" data={TREE} defaultExpanded={["ceo"]} selected="cto" />);
+		const row = screen.getByRole("treeitem", { name: /CTO/ }).firstElementChild;
+		expect(row?.getAttribute("style")).toContain("padding-inline-start");
+		expect(row).toHaveClass("forced-colors:[outline:2px_solid_Highlight]");
+	});
+});

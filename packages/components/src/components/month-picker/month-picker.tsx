@@ -39,7 +39,7 @@ export interface MonthPickerProps {
 	name?: string;
 	/** Extra class names on the panel. */
 	className?: string;
-	/** Ref to the panel. */
+	/** Ref to the panel. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Name of the picker. */
 	"aria-label"?: string;
@@ -148,7 +148,7 @@ function PageButton({
 				"inline-flex size-7 items-center justify-center rounded-md border border-foreground/[0.08] text-muted-foreground",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"hover:bg-accent hover:text-accent-foreground hover:shadow-sm active:scale-[0.98]",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"disabled:pointer-events-none disabled:opacity-50",
 				"aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground aria-disabled:hover:shadow-none aria-disabled:active:scale-100",
 			)}
@@ -343,11 +343,11 @@ function MonthPicker({
 											"inline-flex h-[var(--control-height-sm,2.25rem)] w-full items-center justify-center rounded-md text-sm tabular-nums",
 											"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 											"hover:bg-accent hover:text-accent-foreground hover:shadow-sm active:scale-[0.98]",
-											"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+											"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 											"disabled:pointer-events-none disabled:opacity-50",
 											"aria-[current=date]:font-semibold aria-[current=date]:underline aria-[current=date]:underline-offset-4",
 											isSelected &&
-												"bg-primary font-medium text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground",
+												"bg-primary font-medium text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground forced-colors:forced-color-adjust-none forced-colors:!bg-[Highlight] forced-colors:!text-[HighlightText]",
 										)}
 									>
 										{text}

@@ -20,6 +20,12 @@ export const errorStateSchema: ComponentSchemaDefinition = {
 			description: "Visual tone — destructive draws more attention, default is calmer.",
 			enumValues: ["default", "destructive"],
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the alert region. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -105,7 +111,7 @@ export const errorStateSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["alert", "alert-dialog", "form", "empty", "loading", "sonner"],
 		accessibilityNotes:
 			"role='alert' so screen readers announce on first render. Icon decorative (aria-hidden). Retry button uses focus-visible ring; pressing it doesn't dismiss the surface — caller controls that via state.",
-		tokenBudget: 1348,
+		tokenBudget: 1387,
 	},
 	tags: ["error", "error-state", "failure", "retry", "feedback"],
 };

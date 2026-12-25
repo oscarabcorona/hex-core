@@ -265,6 +265,11 @@ describe("Tour", () => {
 		expect(ref.current).toHaveClass("extra");
 	});
 
+	it("scrolls a card that is taller than the window", () => {
+		render(<Tour defaultOpen steps={[{ title: "Long" }]} />);
+		expect(card("Long")).toHaveClass("max-h-[calc(100dvh-1rem)]", "overflow-y-auto");
+	});
+
 	it("renders nothing without steps", () => {
 		render(<Tour defaultOpen steps={[]} />);
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

@@ -37,22 +37,21 @@ export const metadata: Metadata = {
 		"radix ui",
 		"tailwind css",
 	],
+	// No title, description or fixed URL here: every page inherits this object,
+	// and Next fills those fields from the page's own metadata. The image comes
+	// from opengraph-image.tsx.
 	openGraph: {
 		type: "website",
-		url: siteUrl,
+		url: "./",
 		siteName: "Hex Core",
-		title: siteTitle,
-		description: siteDescription,
 		locale: "en_US",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: siteTitle,
-		description: siteDescription,
 		images: ["/opengraph-image"],
 	},
 	alternates: {
-		canonical: siteUrl,
+		canonical: "./",
 	},
 };
 

@@ -97,4 +97,23 @@ describe("MessageDiff", () => {
 		expect(screen.getByRole("group", { name: "Runs 1 and 2" })).toBe(ref.current);
 		expect(ref.current).toHaveClass("mine");
 	});
+
+	it("marks characters, not whole sentences, in scripts without spaces", () => {
+		const container = renderTexts("这个计划每十二个月自动续订一次", "这个计划每二十四个月自动续订一次");
+		expect(marks(container, "left").join("").length).toBeLessThanOrEqual(2);
+		expect(marks(container, "right").join("").length).toBeLessThanOrEqual(3);
+		expect(marks(renderTexts("データを保存", "データを削除"), "right")).toEqual(["削除"]);
+	});
+
+	it.each([
+		["a skin tone", "👍🏽", "👍🏿"],
+		["a joined emoji", "👩‍💻", "👩‍🚀"],
+		["a flag", "🇬🇹", "🇬🇧"],
+		["a vowel sign", "कि", "की"],
+		["a combining accent", "cafe\u0301", "cafe"],
+	])("never starts a mark inside a character: %s", (_name, left, right) => {
+		const container = renderTexts(`ok ${left} ok`, `ok ${right} ok`);
+		expect(marks(container, "left")).toEqual([left]);
+		expect(marks(container, "right")).toEqual([right]);
+	});
 });

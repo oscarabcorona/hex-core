@@ -45,4 +45,15 @@ describe("TimePicker", () => {
 		render(<TimePicker ref={ref} aria-label="Time" />);
 		expect(ref.current).toBeInstanceOf(HTMLInputElement);
 	});
+
+	it("starts from defaultValue and keeps what the user enters", () => {
+		const onError = vi.spyOn(console, "error").mockImplementation(() => {});
+		render(<TimePicker defaultValue="09:00" aria-label="Time" />);
+		const input = screen.getByLabelText("Time");
+		expect(input).toHaveValue("09:00");
+		fireEvent.change(input, { target: { value: "14:45" } });
+		expect(input).toHaveValue("14:45");
+		expect(onError).not.toHaveBeenCalled();
+		onError.mockRestore();
+	});
 });

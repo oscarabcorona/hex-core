@@ -31,4 +31,11 @@ describe("CommerceCart", () => {
 		);
 		expect(screen.getByRole("button", { name: "Remove Tote" })).toBeInTheDocument();
 	});
+
+	it("lets a row shrink and its controls wrap on a narrow phone", () => {
+		render(<CommerceCart items={[{ name: "Tote", price: "$48", quantity: 1, controls: <button>Remove</button> }]} />);
+		expect(screen.getByRole("list").parentElement).toHaveClass("grid-cols-1");
+		expect(screen.getByText("Qty 1").parentElement).toHaveClass("flex-wrap");
+		expect(screen.getByText("Qty 1").parentElement?.parentElement).toHaveClass("min-w-0");
+	});
 });

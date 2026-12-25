@@ -131,7 +131,7 @@ export const authSignUpCardSchema: ComponentSchemaDefinition = {
 		commonMistakes: [
 			"Forgetting to pass the AuthAdapter — the block has no built-in fallback and surfaces an 'unimplemented' error on submit.",
 			"Skipping onSuccess and relying on adapter.redirect alone — the redirect is informational; the consumer's onSuccess handler is what actually navigates.",
-			"Wiring auth state inside the adapter methods instead of returning { ok, error } — the block reads result.error.message into the Alert; throwing inside the adapter loses the structured payload.",
+			"Wiring auth state inside the adapter methods instead of returning { ok, error } — the block shows result.error.message. A method that throws only gets a generic 'Something went wrong' message, except for a Next.js redirect(), which navigates.",
 			"Setting termsHref / privacyHref to absolute URLs when in-app routes exist — they're plain anchor hrefs; prefer relative paths so the consumer's router handles navigation.",
 			"Forgetting that name is optional — passing required={true} on the name field would lock out users who don't want to share it; the block already treats name as optional and trims whitespace before forwarding.",
 		],
@@ -147,8 +147,8 @@ export const authSignUpCardSchema: ComponentSchemaDefinition = {
 			"separator",
 		],
 		accessibilityNotes:
-			"All inputs have explicit Label htmlFor pairing, autoComplete='email' / 'new-password', and required attributes where relevant. The password helper text is wired via aria-describedby. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Terms checkbox label is clickable and the legal links remain reachable by keyboard.",
-		tokenBudget: 1149,
+			"The title is the page's <h1>. All inputs have explicit Label htmlFor pairing, autoComplete='email' / 'new-password', and required attributes where relevant. The password helper text is wired via aria-describedby. Submit button uses the canonical loading prop (sets aria-busy + disabled). Errors render in an Alert with role='alert' so they're announced. Terms checkbox label is clickable and the legal links remain reachable by keyboard.",
+		tokenBudget: 1173,
 	},
 	tags: ["block", "auth", "sign-up", "register", "form", "card"],
 };

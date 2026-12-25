@@ -71,12 +71,16 @@ function Matrix({
 	const cells = React.useMemo(() => layout(nodes, matrix, size, labelMargin), [nodes, matrix, size, labelMargin]);
 	const desc = `Matrix with ${nodes.length} node${nodes.length === 1 ? "" : "s"} (${nodes.length}×${nodes.length} cells)`;
 	const cellSize = nodes.length > 0 ? (size - labelMargin) / nodes.length : 0;
+	// About 5.5px per character. Column labels run diagonally, so they get more room.
+	const rowLabelChars = Math.floor((labelMargin - 8) / 5.5);
+	const colLabelChars = Math.floor(((labelMargin - 12) * Math.SQRT2) / 5.5);
 
 	return (
 		<svg
 			{...rest}
 			data-hex-matrix
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onCellHover || onCellClick ? "group" : "img"}
 			width={size}
 			height={size}
 			viewBox={`0 0 ${size} ${size}`}
@@ -95,10 +99,12 @@ function Matrix({
 						fontSize={10}
 						fill="hsl(var(--foreground))"
 					>
-						{n.label}
+						{fitLabel(n.label, rowLabelChars)}
 					</text>
 				))}
 			</g>
+			{/* Labels come down from the upper left and end at their column, so they
+			    stay off the cells and never pass the right edge. */}
 			<g data-hex-matrix-cols>
 				{nodes.map((n, i) => (
 					<text
@@ -108,9 +114,9 @@ function Matrix({
 						textAnchor="end"
 						fontSize={10}
 						fill="hsl(var(--foreground))"
-						transform={`rotate(-45 ${labelMargin + cellSize * i + cellSize / 2} ${labelMargin - 4})`}
+						transform={`rotate(45 ${labelMargin + cellSize * i + cellSize / 2} ${labelMargin - 4})`}
 					>
-						{n.label}
+						{fitLabel(n.label, colLabelChars)}
 					</text>
 				))}
 			</g>
@@ -126,7 +132,7 @@ function Matrix({
 							data-hex-matrix-cell
 							data-row={c.rowIndex}
 							data-col={c.colIndex}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? `${c.row.label} → ${c.col.label}: ${c.value}` : undefined}
@@ -186,24 +192,26 @@ function layout(
 	const cellSize = (size - labelMargin) / nodes.length;
 	let maxValue = 0;
 	for (const row of matrix) {
-		for (const v of row) if (v > maxValue) maxValue = v;
+		// One NaN or Infinity, such as 0/0, would blank every other cell.
+		for (const v of row) if (Number.isFinite(v)) maxValue = Math.max(maxValue, Math.abs(v));
 	}
 	const cells: LaidOutCell[] = [];
-	for (let i = 0; i < nodes.length; i++) {
-		for (let j = 0; j < nodes.length; j++) {
+	nodes.forEach((row, i) => {
+		nodes.forEach((col, j) => {
 			const value = matrix[i]?.[j] ?? 0;
 			cells.push({
-				row: nodes[i],
-				col: nodes[j],
+				row,
+				col,
 				rowIndex: i,
 				colIndex: j,
 				value,
 				x: labelMargin + cellSize * j,
 				y: labelMargin + cellSize * i,
-				intensity: maxValue > 0 ? value / maxValue : 0,
+				// By size, so a large negative value is as strong as a positive one.
+				intensity: maxValue > 0 && Number.isFinite(value) ? Math.abs(value) / maxValue : 0,
 			});
-		}
-	}
+		});
+	});
 	return cells;
 }
 
@@ -212,6 +220,17 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+/** Shorten a label to `max` characters, with the full text in a tooltip. */
+function fitLabel(label: string, max: number): React.ReactNode {
+	if (label.length <= max) return label;
+	return (
+		<>
+			<title>{label}</title>
+			{`${label.slice(0, Math.max(1, max - 1))}…`}
+		</>
+	);
 }
 
 export { Matrix };

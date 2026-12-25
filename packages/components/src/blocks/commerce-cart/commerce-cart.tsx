@@ -38,7 +38,7 @@ export interface CommerceCartProps {
 export function CommerceCart({ items, summary, actions, className }: CommerceCartProps) {
 	return (
 		<section className={cn("bg-background py-12 sm:py-16", className)}>
-			<div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-3 lg:gap-12 lg:px-8">
+			<div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-3 lg:gap-12 lg:px-8">
 				<ul className="divide-y divide-border lg:col-span-2">
 					{items.map((item, index) => (
 						<li key={index} className="flex gap-4 py-6 first:pt-0">
@@ -47,13 +47,13 @@ export function CommerceCart({ items, summary, actions, className }: CommerceCar
 									{item.image}
 								</div>
 							) : null}
-							<div className="flex flex-1 flex-col gap-1">
+							<div className="flex min-w-0 flex-1 flex-col gap-1">
 								<div className="flex items-start justify-between gap-3">
 									<h3 className="text-sm font-medium text-foreground">{item.name}</h3>
 									<span className="flex-none text-sm font-medium text-foreground">{item.price}</span>
 								</div>
 								{item.meta ? <p className="text-sm text-muted-foreground">{item.meta}</p> : null}
-								<div className="mt-auto flex items-center justify-between gap-3 pt-2">
+								<div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
 									<span className="text-sm text-muted-foreground">Qty {item.quantity}</span>
 									{item.controls ? <div className="flex items-center gap-2">{item.controls}</div> : null}
 								</div>

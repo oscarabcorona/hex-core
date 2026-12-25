@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils.js";
 const linkVariants = cva(
 	[
 		"rounded-sm underline-offset-4 transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+		"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 	].join(" "),
 	{
 		variants: {
@@ -31,7 +31,7 @@ interface LinkChildProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorEleme
 export interface LinkProps
 	extends React.AnchorHTMLAttributes<HTMLAnchorElement>,
 		VariantProps<typeof linkVariants> {
-	/** Forwarded ref onto the anchor. */
+	/** Forwarded ref onto the anchor. Needs React 19. */
 	ref?: React.Ref<HTMLAnchorElement>;
 	/** Destination. Unsafe schemes such as `javascript:` are dropped. */
 	href?: string;

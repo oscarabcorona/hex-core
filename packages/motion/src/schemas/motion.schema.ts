@@ -19,7 +19,7 @@ export const motionSchema: ComponentSchemaDefinition = {
 			name: "animate",
 			type: "object",
 			required: false,
-			description: "Target animation state. Re-runs whenever the value changes.",
+			description: "Target animation state. Re-runs whenever the value changes. A change goes on from the current position; with `iterations: Infinity` the new loop starts from the resting style.",
 		},
 		{
 			name: "exit",
@@ -93,8 +93,8 @@ export const motionSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["presence", "transition", "variants", "use-animate"],
 		accessibilityNotes:
-			"Honors `prefers-reduced-motion` automatically. Override with <MotionConfig reducedMotion=\"never\"> only for screenshot tests.",
-		tokenBudget: 808,
+			"Honors `prefers-reduced-motion` automatically. Override with <MotionConfig reducedMotion=\"never\"> only for screenshot tests. For no-JS visitors, add `[data-hex-motion-hidden]{opacity:1!important}` in a <noscript> style.",
+		tokenBudget: 859,
 	},
 	tags: ["motion", "animation", "react", "waapi", "transition"],
 };

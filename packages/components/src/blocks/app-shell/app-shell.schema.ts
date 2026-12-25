@@ -4,7 +4,7 @@ export const appShellSchema: ComponentSchemaDefinition = {
 	name: "app-shell",
 	displayName: "AppShell",
 	description:
-		"Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and slides in as an overlay drawer. Client Component. Theme-driven.",
+		"Application layout frame: a fixed left sidebar on ≥lg, a sticky top bar, and a scrollable main region. On mobile the sidebar collapses behind a menu button and opens as a modal drawer. Client Component. Theme-driven.",
 	category: "block",
 	subcategory: "app",
 	props: [
@@ -12,7 +12,7 @@ export const appShellSchema: ComponentSchemaDefinition = {
 			name: "sidebar",
 			type: "ReactNode",
 			required: true,
-			description: "Sidebar content — typically an <AppSidebarNav>. Fixed on ≥lg, a drawer on mobile.",
+			description: "Sidebar content — typically an <AppSidebarNav>. Fixed on ≥lg, a drawer on mobile. Rendered twice while the drawer is open, so give nothing in it a fixed id.",
 		},
 		{
 			name: "header",
@@ -30,8 +30,8 @@ export const appShellSchema: ComponentSchemaDefinition = {
 		{ name: "children", description: "Main content region.", required: true, acceptedTypes: ["ReactNode"] },
 	],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
-		internal: [],
+		npm: ["@radix-ui/react-dialog", "class-variance-authority", "clsx", "tailwind-merge"],
+		internal: ["components/sheet/sheet"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: ["background", "foreground", "card", "muted", "border", "ring"],
@@ -62,8 +62,8 @@ export const appShellSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["app-sidebar-nav", "app-stats", "app-data-table", "sidebar", "breadcrumb"],
 		accessibilityNotes:
-			"The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
-		tokenBudget: 838,
+			"The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer is a modal dialog named 'Menu': focus moves in and stays inside, Escape, the backdrop, 'Close' or following a link closes it, and focus returns to the menu button. The sticky top bar stays above content via z-index without trapping focus.",
+		tokenBudget: 882,
 	},
 	tags: ["block", "app", "shell", "layout", "dashboard", "sidebar"],
 };

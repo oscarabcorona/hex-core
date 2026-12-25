@@ -73,7 +73,7 @@ export const actionBarSchema: ComponentSchemaDefinition = {
 			name: "ref",
 			type: "object",
 			required: false,
-			description: "Ref to the bar. Null while nothing is selected.",
+			description: "Ref to the bar. Null while nothing is selected. Needs React 19.",
 		},
 	],
 	variants: [

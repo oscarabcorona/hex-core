@@ -5,6 +5,7 @@ export const nativeRadioGroupSchema = deriveNativeSchema(radioGroupSchema, {
 	description:
 		"A set of mutually exclusive options. Controlled only on native — pass value and onValueChange — with each item named by a Label through aria-labelledby.",
 	removeProps: ["defaultValue", "orientation", "name"],
+	requireProps: ["value", "onValueChange"],
 	dependencies: {
 		npm: ["@rn-primitives/radio-group", "clsx", "tailwind-merge"],
 		internal: ["lib/utils"],

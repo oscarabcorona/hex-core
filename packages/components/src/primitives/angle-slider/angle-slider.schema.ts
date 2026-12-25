@@ -98,6 +98,12 @@ export const angleSliderSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the slider element. Needs React 19.",
+		},
 	],
 	variants: [
 		{

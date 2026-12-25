@@ -10,7 +10,7 @@ export type CopyButtonState = "idle" | "copied" | "error";
 /** Props for {@link CopyButton}. */
 export interface CopyButtonProps
 	extends Omit<ButtonProps, "value" | "asChild" | "loading" | "onCopy" | "ref"> {
-	/** Forwarded ref onto the button element. */
+	/** Forwarded ref onto the button element. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Text written to the clipboard. */
 	value: string;

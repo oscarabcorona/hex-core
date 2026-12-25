@@ -62,14 +62,53 @@ describe("addComponents — shared lib file behavior", () => {
 		expect(fs.readFileSync(path.join(tmpDir, "lib/utils.ts"), "utf-8")).toBe(customized);
 	});
 
-	it("with --overwrite, lib files ARE replaced", async () => {
-		await addComponents(["button"], { yes: false, overwrite: false, deps: false, install: false });
-		fs.writeFileSync(path.join(tmpDir, "lib/utils.ts"), "// stale\n");
-		await addComponents(["input"], { yes: false, overwrite: true, deps: false, install: false });
-		const after = fs.readFileSync(path.join(tmpDir, "lib/utils.ts"), "utf-8");
-		expect(after).not.toBe("// stale\n");
-		expect(after).toContain("twMerge"); // sentinel from the real registry's lib/utils.ts
+	it("--overwrite replaces the named component, and keeps lib files and dependencies", async () => {
+		const add = (overwrite: boolean) => addComponents(["date-picker"], { yes: false, overwrite, deps: true, install: false });
+		await add(false);
+		const read = (file: string) => fs.readFileSync(path.join(tmpDir, file), "utf-8");
+		for (const file of ["lib/utils.ts", "components/ui/popover.tsx", "components/ui/date-picker.tsx"]) {
+			fs.writeFileSync(path.join(tmpDir, file), "// mine\n");
+		}
+		logSpy.mockClear();
+		await add(true);
+		expect(read("lib/utils.ts")).toBe("// mine\n");
+		expect(logSpy.mock.calls.flat().join("\n")).toMatch(/Kept .*lib\/utils\.ts.*delete it/);
+		expect(read("components/ui/popover.tsx")).toBe("// mine\n");
+		expect(read("components/ui/date-picker.tsx")).toContain("DatePicker");
+		expect(logSpy.mock.calls.flat().join("\n")).toContain("popover.tsx (kept, add popover by name to overwrite it)");
 	});
+
+	it.each([
+		["kanban", "dnd"],
+		["reasoning", "collapsible"],
+	])("--overwrite of %s keeps %s, which it ships without declaring", async (slug, dep) => {
+		await addComponents([slug], { yes: false, overwrite: false, deps: true, install: false });
+		const file = path.join(tmpDir, `components/ui/${dep}.tsx`);
+		fs.writeFileSync(file, "// mine\n");
+		logSpy.mockClear();
+		await addComponents([slug], { yes: false, overwrite: true, deps: true, install: false });
+		expect(fs.readFileSync(file, "utf-8")).toBe("// mine\n");
+		const output = logSpy.mock.calls.flat().join("\n");
+		expect(output).toContain(`Write: components/ui/${slug}.tsx`);
+		expect(output).toContain(`add ${dep} by name to overwrite it`);
+	});
+
+	it("--overwrite replaces a dependency that is named too", async () => {
+		await addComponents(["date-picker"], { yes: false, overwrite: false, deps: true, install: false });
+		const popover = path.join(tmpDir, "components/ui/popover.tsx");
+		fs.writeFileSync(popover, "// mine\n");
+		await addComponents(["date-picker", "popover"], { yes: false, overwrite: true, deps: true, install: false });
+		expect(fs.readFileSync(popover, "utf-8")).toContain("PopoverContent");
+	});
+
+	it("a first install reports each file once and skips none", async () => {
+		await addComponents(["date-picker"], { yes: false, overwrite: false, deps: true, install: false });
+		const lines = logSpy.mock.calls.flat().join("\n").split("\n");
+		expect(lines.filter((line) => line.includes("Skip:"))).toEqual([]);
+		expect(lines.filter((line) => line.includes("components/ui/button.tsx"))).toHaveLength(1);
+	});
+
+
 });
 
 /**
@@ -484,5 +523,73 @@ describe("addComponents — existing projects", () => {
 		const link = fs.readFileSync(path.join(tmpDir, "components/ui/link.tsx"), "utf-8");
 		expect(link).toContain('import { safeUrl } from "@/lib/safe-url";');
 		expect(fs.existsSync(path.join(tmpDir, "lib/safe-url.ts"))).toBe(true);
+	});
+});
+
+describe("addComponents — project config", () => {
+	const OPTIONS = { yes: false, overwrite: false, deps: true, install: false } as const;
+	let errSpy: ReturnType<typeof vi.spyOn>;
+	let warnSpy: ReturnType<typeof vi.spyOn>;
+	let exitSpy: ReturnType<typeof vi.spyOn>;
+
+	beforeEach(() => {
+		errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+		exitSpy = vi.spyOn(process, "exit").mockImplementation((code) => {
+			throw new Error(`exit ${String(code)}`);
+		});
+	});
+
+	afterEach(() => {
+		errSpy.mockRestore();
+		warnSpy.mockRestore();
+		exitSpy.mockRestore();
+	});
+
+	it.each(['{"aliases":{"components":"@/ui",}}', '{"aliases":{"components":null}}'])(
+		"stops on a broken hex.config.json: %s",
+		async (content) => {
+			fs.writeFileSync("hex.config.json", content);
+			await expect(addComponents(["separator"], OPTIONS)).rejects.toThrow("exit 1");
+			expect(errSpy.mock.calls.flat().join("\n")).toContain("Could not read hex.config.json");
+			expect(fs.readdirSync(tmpDir)).toEqual(["hex.config.json"]);
+		},
+	);
+
+	it("fails and plans no install when an alias leaves the project", async () => {
+		fs.writeFileSync("hex.config.json", JSON.stringify({ aliases: { components: "../shared/components" } }));
+		await expect(addComponents(["separator"], OPTIONS)).rejects.toThrow("exit 1");
+		expect(errSpy.mock.calls.flat().join("\n")).toContain("path escapes project directory");
+		expect(logSpy.mock.calls.flat().join("\n")).not.toContain("@radix-ui/react-separator");
+		expect(fs.readdirSync(tmpDir)).toEqual(["hex.config.json"]);
+	});
+
+	it("fails when tsconfig maps `@/` to another package only", async () => {
+		fs.writeFileSync("tsconfig.json", JSON.stringify({ compilerOptions: { paths: { "@/*": ["../../packages/ui/src/*"] } } }));
+		await expect(addComponents(["separator"], OPTIONS)).rejects.toThrow("exit 1");
+		expect(errSpy.mock.calls.flat().join("\n")).toContain("in the package that owns that folder");
+		expect(fs.existsSync("components")).toBe(false);
+	});
+
+	it("writes through a `~/` alias", async () => {
+		fs.writeFileSync("hex.config.json", JSON.stringify({ aliases: { components: "~/components", lib: "~/lib" } }));
+		fs.writeFileSync("tsconfig.json", JSON.stringify({ compilerOptions: { paths: { "~/*": ["./src/*"] } } }));
+		await addComponents(["separator"], OPTIONS);
+		expect(fs.existsSync("src/components/ui/separator.tsx")).toBe(true);
+		expect(fs.existsSync("src/lib/utils.ts")).toBe(true);
+		expect(fs.existsSync("~")).toBe(false);
+	});
+
+	it("does not warn about internal deps that need no install", async () => {
+		await addComponents(["parallax", "stagger", "kanban"], OPTIONS);
+		expect(warnSpy.mock.calls.flat().join("\n")).not.toContain("unrecognized internal dep");
+	});
+
+	it("prints commands for the project's package manager, with ranges quoted", async () => {
+		await addComponents(["use-ai-chat"], OPTIONS);
+		const stdout = logSpy.mock.calls.flat().join("\n");
+		expect(stdout).toContain("npm install @hex-core/components");
+		expect(stdout).toContain('npm install "@ai-sdk/react@^3.0.0 || ^4.0.0"');
+		expect(stdout).not.toContain("pnpm add");
 	});
 });

@@ -4,7 +4,7 @@ export const fileTreeSchema: ComponentSchemaDefinition = {
 	name: "file-tree",
 	displayName: "File Tree",
 	description:
-		"Hierarchical tree view for files, folders, and any nested navigation. Implements the WAI-ARIA tree pattern with role='tree' / 'treeitem' / 'group', aria-level, aria-expanded, aria-selected, and full keyboard navigation (Up/Down/Left/Right/Home/End/Enter/Space).",
+		"Hierarchical tree view for files, folders, and any nested navigation. Implements the WAI-ARIA tree pattern with role='tree' / 'treeitem' / 'group', aria-level, aria-expanded, aria-selected, and full keyboard navigation with the arrow keys, Home, End, Enter and Space.",
 	category: "component",
 	subcategory: "navigation",
 	props: [
@@ -91,7 +91,7 @@ export const fileTreeSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["accordion", "navigation-menu", "sidebar"],
 		accessibilityNotes:
 			"Root: role='tree' with aria-label. Each node: role='treeitem' with aria-level, aria-expanded (folders only), aria-selected, tabIndex=0 only on the active visible node (roving tabindex). Children container: role='group'. Click semantics: row click selects only; the chevron is a separate decorative button that toggles. Keyboard: ArrowDown/Up move through visible non-disabled nodes (disabled nodes are skipped); ArrowRight expands a closed folder or moves to first child; ArrowLeft collapses an open folder or moves to parent; Home/End jump to first/last visible; Enter/Space activate (toggle on folders, select on all).",
-		tokenBudget: 1295,
+		tokenBudget: 1291,
 	},
 	tags: ["file-tree", "tree", "navigation", "explorer", "hierarchy"],
 };

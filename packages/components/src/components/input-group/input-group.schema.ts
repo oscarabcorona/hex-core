@@ -52,6 +52,12 @@ export const inputGroupSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Extra CSS classes, accepted by every part.",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "InputGroupButton only. Ref to the button. Needs React 19.",
+		},
 	],
 	variants: [
 		{

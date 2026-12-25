@@ -125,8 +125,8 @@ export const stepperSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["progress", "tabs", "breadcrumb"],
 		accessibilityNotes:
-			"Renders <ol> with the provided aria-label. The active step's interactive element gets aria-current='step'. Completed steps prefix the label with visually-hidden 'Completed:'; error steps prefix with 'Error:' and set aria-invalid='true' on the indicator. Connector lines are aria-hidden. When onStepClick is omitted, steps are plain <span>s — not fake buttons.",
-		tokenBudget: 1370,
+			"Renders <ol> with the provided aria-label. The current step's <li> gets aria-current='step', also when its status is 'error'. Completed steps prefix the label with visually-hidden 'Completed:'; error steps prefix with 'Error:' and set aria-invalid='true' on the indicator. Connector lines are aria-hidden. When onStepClick is omitted, steps are plain <span>s — not fake buttons.",
+		tokenBudget: 1387,
 	},
 	tags: ["stepper", "wizard", "progress", "navigation", "form"],
 };

@@ -19,7 +19,7 @@ export const messageSchema: ComponentSchemaDefinition = {
 			name: "children",
 			type: "ReactNode",
 			required: true,
-			description: "Message content. Strings, Markdown, CodeBlock, ToolCall, or any composition.",
+			description: "Message content. Blocks stack; pass className=\"flex gap-3 space-y-0\" to put an avatar beside the text. A plain string keeps its line breaks.",
 		},
 		{
 			name: "className",
@@ -68,6 +68,12 @@ export const messageSchema: ComponentSchemaDefinition = {
 			code: '<Message role="assistant">\n  <Markdown>{response}</Markdown>\n  <ToolCall name="search" state="result" result={hits} />\n</Message>',
 			composition: ["chat", "agent", "tool-use"],
 		},
+		{
+			title: "Avatar beside the text",
+			description: "`space-y-0` drops the margin between stacked blocks, so the text lines up with the avatar.",
+			code: '<Message role="assistant" className="flex gap-3 space-y-0">\n  <Avatar><AvatarFallback>AI</AvatarFallback></Avatar>\n  <div className="min-w-0 flex-1"><Markdown>Your order ships tomorrow.</Markdown></div>\n</Message>',
+			composition: ["chat", "avatar"],
+		},
 	],
 	ai: {
 		whenToUse:
@@ -81,8 +87,8 @@ export const messageSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["message-list", "markdown", "code-block", "tool-call", "message-actions"],
 		accessibilityNotes:
-			"Renders as a div with `data-role`. For screen-reader chat semantics, wrap MessageList in `role=\"log\"` and consider `aria-live=\"polite\"` on the streaming container.",
-		tokenBudget: 899,
+			"Renders as a div with `data-role`. Put it inside MessageList, which is the live `role=\"log\"` region.",
+		tokenBudget: 1022,
 	},
 	tags: ["ai", "chat", "message", "turn", "conversation"],
 };

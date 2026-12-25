@@ -14,7 +14,7 @@ export interface LoadingOverlayProps extends React.HTMLAttributes<HTMLDivElement
 	label?: string;
 	/** Visual shown on the cover. Decorative: `label` carries the meaning. */
 	indicator?: React.ReactNode;
-	/** Ref to the outer element. */
+	/** Ref to the outer element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -36,7 +36,6 @@ function LoadingOverlay({
 	...props
 }: LoadingOverlayProps) {
 	const [elapsed, setElapsed] = React.useState(false);
-	const contentRef = React.useRef<HTMLDivElement>(null);
 	const lostFocus = React.useRef<HTMLElement | null>(null);
 	const visible = loading && (delay <= 0 || elapsed);
 
@@ -49,14 +48,21 @@ function LoadingOverlay({
 		};
 	}, [loading, delay]);
 
-	// `inert` makes the browser drop focus. Note who had it before that happens,
-	// then hand it back once the cover lifts, unless the user has moved on.
-	React.useLayoutEffect(() => {
-		if (!visible) return;
-		const focused = document.activeElement;
-		lostFocus.current =
-			focused instanceof HTMLElement && contentRef.current?.contains(focused) ? focused : null;
-	}, [visible]);
+	// React 18 drops a boolean `inert` prop, so it is set on the element. That makes
+	// the browser drop focus: note who had it first, then hand it back once the
+	// cover lifts, unless the user has moved on.
+	const setContent = React.useCallback(
+		(content: HTMLDivElement | null) => {
+			if (!content) return;
+			if (visible) {
+				const focused = document.activeElement;
+				lostFocus.current =
+					focused instanceof HTMLElement && content.contains(focused) ? focused : null;
+			}
+			content.toggleAttribute("inert", visible);
+		},
+		[visible],
+	);
 
 	React.useEffect(() => {
 		if (!visible) return;
@@ -68,7 +74,7 @@ function LoadingOverlay({
 
 	return (
 		<div {...props} className={cn("relative", className)}>
-			<div ref={contentRef} aria-busy={loading} inert={visible}>
+			<div ref={setContent} aria-busy={loading}>
 				{children}
 			</div>
 			{/* Outside the busy region, because some screen readers mute live

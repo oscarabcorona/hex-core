@@ -44,7 +44,7 @@ export const avatarSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["badge", "card", "avatar-group", "indicator"],
 		accessibilityNotes:
 			"AvatarImage requires alt text. AvatarFallback renders initials or an icon — ensure the visible text is meaningful.",
-		tokenBudget: 433,
+		tokenBudget: 442,
 	},
 	tags: ["avatar", "profile", "user", "image", "display"],
 };

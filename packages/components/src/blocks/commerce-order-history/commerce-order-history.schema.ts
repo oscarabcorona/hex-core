@@ -59,8 +59,8 @@ export const commerceOrderHistorySchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["commerce-order-summary", "app-data-table", "badge", "table"],
 		accessibilityNotes:
-			"Renders a semantic <table> with <thead>/<tbody>; column headers have scope='col'. The View link's accessible name includes 'order {id}' via sr-only text so screen-reader users can tell which row's link they're activating.",
-		tokenBudget: 891,
+			"Renders a semantic <table> with <thead>/<tbody>; column headers have scope='col'. On narrow screens the table scrolls inside a focusable region named 'Orders'. The View link's accessible name includes 'order {id}' via sr-only text so screen-reader users can tell which row's link they're activating.",
+		tokenBudget: 906,
 	},
 	tags: ["block", "commerce", "order-history", "account", "storefront"],
 };

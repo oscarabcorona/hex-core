@@ -50,3 +50,17 @@ describe("Switch", () => {
 		expect(ref.current).toBeInstanceOf(HTMLButtonElement);
 	});
 });
+
+describe("Switch thumb", () => {
+	it("mirrors its travel in right-to-left pages and stays visible in forced colors", () => {
+		render(<Switch aria-label="t" defaultChecked />);
+		const thumb = screen.getByRole("switch").firstElementChild;
+		expect(thumb).toHaveClass("rtl:data-[state=checked]:-translate-x-5");
+		expect(thumb).toHaveClass("forced-colors:bg-[CanvasText]");
+	});
+
+	it("keeps an outline that forced colors can paint on focus", () => {
+		render(<Switch aria-label="t" />);
+		expect(screen.getByRole("switch")).toHaveClass("focus-visible:outline-hidden");
+	});
+});

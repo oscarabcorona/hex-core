@@ -28,11 +28,17 @@ const stepperRoot = cva(
 	{
 		variants: {
 			orientation: {
-				horizontal: "flex-row items-start",
+				horizontal: "flex-row items-start max-sm:gap-1",
 				vertical: "flex-col items-stretch",
 			},
+			// The connector is placed from the indicator's size.
+			size: {
+				sm: "[--stepper-indicator:1.75rem]",
+				default: "[--stepper-indicator:var(--control-height-sm,2.25rem)]",
+				lg: "[--stepper-indicator:var(--control-height-md,2.75rem)]",
+			},
 		},
-		defaultVariants: { orientation: "horizontal" },
+		defaultVariants: { orientation: "horizontal", size: "default" },
 	},
 );
 
@@ -40,13 +46,15 @@ const stepperRoot = cva(
  * Horizontal: each step sizes to its content; the connector (`flex-1`) fills
  * the gap between steps. Going `flex-1` on the step item itself would shrink
  * labels to the point of `text-overflow: ellipsis` ("Account" → "A...").
+ * On phones that does not fit, so the steps share the width, the label sits
+ * under the indicator and wraps, and the connector runs between indicators.
  * Vertical: items take the full width so multi-line descriptions wrap
  * naturally below the indicator.
  */
 const stepItem = cva("flex gap-[var(--space-3,0.75rem)]", {
 	variants: {
 		orientation: {
-			horizontal: "flex-row items-center",
+			horizontal: "flex-row items-center max-sm:relative max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col",
 			vertical: "flex-row items-start w-full",
 		},
 	},
@@ -54,13 +62,13 @@ const stepItem = cva("flex gap-[var(--space-3,0.75rem)]", {
 });
 
 const stepIndicator = cva(
-	"inline-flex shrink-0 items-center justify-center rounded-full border-2 font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out",
+	"inline-flex h-[var(--stepper-indicator)] w-[var(--stepper-indicator)] shrink-0 items-center justify-center rounded-full border-2 font-medium transition-all duration-[var(--duration-normal,200ms)] ease-out",
 	{
 		variants: {
 			size: {
-				sm: "h-7 w-7 text-xs",
-				default: "h-[var(--control-height-sm,2.25rem)] w-[var(--control-height-sm,2.25rem)] text-sm",
-				lg: "h-[var(--control-height-md,2.75rem)] w-[var(--control-height-md,2.75rem)] text-base",
+				sm: "text-xs",
+				default: "text-sm",
+				lg: "text-base",
 			},
 			status: {
 				complete: "bg-primary border-primary text-primary-foreground",
@@ -77,8 +85,12 @@ const stepIndicator = cva(
 const stepConnector = cva("bg-input transition-all duration-[var(--duration-normal,200ms)] ease-out", {
 	variants: {
 		orientation: {
-			horizontal: "h-px flex-1 min-w-[var(--space-6,1.5rem)] mx-[var(--space-2,0.5rem)]",
-			vertical: "w-px self-stretch ml-[1.0625rem] my-[var(--space-1,0.25rem)] min-h-[var(--space-6,1.5rem)]",
+			horizontal: [
+				"h-px flex-1 min-w-[var(--space-6,1.5rem)] mx-[var(--space-2,0.5rem)]",
+				"max-sm:absolute max-sm:mx-0 max-sm:min-w-0 max-sm:top-[calc(var(--stepper-indicator)/2)]",
+				"max-sm:start-[calc(50%+var(--stepper-indicator)/2+0.25rem)] max-sm:w-[calc(100%-var(--stepper-indicator)-0.25rem)]",
+			],
+			vertical: "w-px self-stretch ms-[calc(var(--stepper-indicator)/2-0.5px)] my-[var(--space-1,0.25rem)] min-h-[var(--space-6,1.5rem)]",
 		},
 		complete: {
 			true: "bg-primary",
@@ -199,18 +211,29 @@ function Stepper({
 	return (
 		<ol
 			aria-label={ariaLabel}
-			className={cn(stepperRoot({ orientation }), className)}
+			className={cn(stepperRoot({ orientation, size }), className)}
 			{...rest}
 		>
 			{steps.map((step, index) => {
 				const status = step.status ?? deriveStatus(index, current);
 				const isCurrent = status === "current";
 				const isLast = index === steps.length - 1;
+				const contentClasses = cn(
+					"flex items-center gap-[var(--space-3,0.75rem)]",
+					orientation === "horizontal" &&
+						"max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:text-center",
+				);
 				const labelNode = (
-					<span className="flex flex-col gap-[var(--space-1,0.25rem)]">
+					<span
+						className={cn(
+							"flex flex-col gap-[var(--space-1,0.25rem)]",
+							orientation === "horizontal" && "max-sm:w-full max-sm:[overflow-wrap:anywhere]",
+						)}
+					>
 						<span
 							className={cn(
 								"text-sm font-medium whitespace-nowrap",
+								orientation === "horizontal" && "max-sm:text-xs max-sm:whitespace-normal",
 								isCurrent && "text-foreground",
 								status === "complete" && "text-foreground",
 								status === "upcoming" && "text-muted-foreground",
@@ -249,7 +272,7 @@ function Stepper({
 					 */
 					<li
 						key={step.id}
-						aria-current={isCurrent ? "step" : undefined}
+						aria-current={index === current ? "step" : undefined}
 						className={cn(
 							stepItem({ orientation }),
 							/*
@@ -267,15 +290,17 @@ function Stepper({
 								disabled={step.disabled}
 								onClick={() => onStepClick?.(index)}
 								className={cn(
-									"flex items-center gap-[var(--space-3,0.75rem)] text-left rounded-md transition-all duration-[var(--duration-normal,200ms)] ease-out",
-									"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+									"text-start",
+									contentClasses,
+									"rounded-md transition-all duration-[var(--duration-normal,200ms)] ease-out",
+									"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 									"disabled:opacity-50 disabled:pointer-events-none",
 								)}
 							>
 								{innerContent}
 							</button>
 						) : (
-							<span className="flex items-center gap-[var(--space-3,0.75rem)]">
+							<span className={contentClasses}>
 								{innerContent}
 							</span>
 						)}

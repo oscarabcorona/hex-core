@@ -33,12 +33,10 @@ export function Shake({
 }: ShakeProps) {
 	const ctx = useMotionContext();
 	const ref = useRef<HTMLDivElement | null>(null);
-	const firstRender = useRef(true);
+	const lastTrigger = useRef(trigger);
 	useEffect(() => {
-		if (firstRender.current) {
-			firstRender.current = false;
-			return;
-		}
+		if (Object.is(lastTrigger.current, trigger)) return;
+		lastTrigger.current = trigger;
 		const el = ref.current;
 		if (!el) return;
 		if (shouldReduceMotion(ctx.reducedMotion)) return;

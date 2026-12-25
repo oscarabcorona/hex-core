@@ -39,7 +39,7 @@ const itemMediaVariants = cva("flex shrink-0 items-center justify-center", {
 export interface ItemProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof itemVariants> {
-	/** Forwarded ref onto the row. */
+	/** Forwarded ref onto the row. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -56,7 +56,7 @@ export function Item({ variant, size, className, ref, ...props }: ItemProps) {
 export interface ItemMediaProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof itemMediaVariants> {
-	/** Forwarded ref onto the media box. */
+	/** Forwarded ref onto the media box. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -70,7 +70,7 @@ export function ItemMedia({ variant, className, ref, ...props }: ItemMediaProps)
 
 /** Props for {@link ItemContent}, {@link ItemTitle} and {@link ItemActions}. */
 export interface ItemPartProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the part's element. */
+	/** Forwarded ref onto the part's element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -94,7 +94,7 @@ export function ItemTitle({ className, ref, ...props }: ItemPartProps) {
 
 /** Props for {@link ItemDescription}. */
 export interface ItemDescriptionProps extends React.HTMLAttributes<HTMLParagraphElement> {
-	/** Forwarded ref onto the paragraph. */
+	/** Forwarded ref onto the paragraph. Needs React 19. */
 	ref?: React.Ref<HTMLParagraphElement>;
 }
 
@@ -152,7 +152,7 @@ export function ItemLink({ className, ...props }: ItemLinkProps) {
 
 /** Props for {@link ItemGroup}. */
 export interface ItemGroupProps extends React.HTMLAttributes<HTMLUListElement> {
-	/** Forwarded ref onto the list. */
+	/** Forwarded ref onto the list. Needs React 19. */
 	ref?: React.Ref<HTMLUListElement>;
 	/** Draw a line between rows instead of leaving a gap. */
 	divided?: boolean;

@@ -113,4 +113,14 @@ describe("writeMcpEntry", () => {
 		const servers = after.mcpServers as Record<string, unknown>;
 		expect("hex-core" in servers).toBe(true);
 	});
+
+	it.each([
+		["mcpServers as an array", { mcpServers: [{ name: "mine" }] }],
+		["the whole file as an array", [{ name: "mine" }]],
+	])("leaves %s alone and reports it", (_, content) => {
+		const abs = path.join(tmpDir, ".mcp.json");
+		fs.writeFileSync(abs, JSON.stringify(content));
+		expect(writeMcpEntry(tmpDir)).toMatchObject({ wrote: false, malformed: true });
+		expect(JSON.parse(fs.readFileSync(abs, "utf-8"))).toEqual(content);
+	});
 });

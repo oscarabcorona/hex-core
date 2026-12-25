@@ -46,7 +46,7 @@ export const badgeSchema: ComponentSchemaDefinition = {
 		commonMistakes: ["Using destructive variant for non-error states", "Badge text too long"],
 		relatedComponents: ["button", "card", "status", "indicator"],
 		accessibilityNotes: "Purely decorative by default. Add role='status' for dynamic status badges.",
-		tokenBudget: 538,
+		tokenBudget: 575,
 	},
 	tags: ["badge", "tag", "status", "label", "indicator"],
 };

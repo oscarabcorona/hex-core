@@ -236,3 +236,26 @@ describe("right to left", () => {
 		expect(screen.getByRole("radio", { name: "Day" })).toBeChecked();
 	});
 });
+
+describe("SegmentedControl in forced colors", () => {
+	it("marks the selected segment and the focused one with system colors", () => {
+		render(
+			<SegmentedControl aria-label="Range" defaultValue="day">
+				<SegmentedControlItem value="day">Day</SegmentedControlItem>
+			</SegmentedControl>,
+		);
+		expect(screen.getByRole("radio").closest("label")).toHaveClass(
+			"forced-colors:data-[state=checked]:bg-[Highlight]",
+			"forced-colors:has-[:focus-visible]:[outline:2px_solid_CanvasText]",
+		);
+	});
+});
+
+describe("SegmentedControl going from controlled to uncontrolled", () => {
+	it("keeps its own state once the value is gone", async () => {
+		const { rerender } = render(<Range value="day" />);
+		rerender(<Range defaultValue="day" />);
+		await userEvent.click(screen.getByRole("radio", { name: "Week" }));
+		expect(screen.getByRole("radio", { name: "Week" })).toBeChecked();
+	});
+});

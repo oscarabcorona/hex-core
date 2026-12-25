@@ -20,7 +20,7 @@ export function AvatarDemo() {
 					</Avatar>
 					<Avatar>
 						{/* Broken URL falls back to initials. */}
-						<AvatarImage src="https://example.invalid/missing.jpg" alt="" />
+						<AvatarImage src="data:image/png;base64," alt="" />
 						<AvatarFallback>JD</AvatarFallback>
 					</Avatar>
 				</div>

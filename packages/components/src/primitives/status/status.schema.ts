@@ -12,7 +12,7 @@ export const statusSchema: ComponentSchemaDefinition = {
 		{ name: "size", type: "enum", required: false, default: "md", description: "Size of the dot and label.", enumValues: ["sm", "md"] },
 		{ name: "children", type: "ReactNode", required: false, description: "Label beside the dot. Defaults to the English name of the state." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root span." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root span. Needs React 19." },
 	],
 	variants: [
 		{

@@ -74,7 +74,7 @@ export const confirmationSchema: ComponentSchemaDefinition = {
 		},
 		{ name: "children", type: "ReactNode", required: false, description: "Preview of the action, such as the email to be sent." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the card." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root div." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root div. Needs React 19." },
 	],
 	variants: [
 		{

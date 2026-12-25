@@ -17,4 +17,10 @@ describe("MarketingStats", () => {
 		expect(screen.getByText("Across 64 countries.")).toBeInTheDocument();
 		expect(screen.getByText("$48M")).toBeInTheDocument();
 	});
+
+	it("holds only dt and dd in each group, as a dl requires", () => {
+		const { container } = render(<MarketingStats stats={STATS} />);
+		const tags = [...container.querySelectorAll("dl > div > *")].map((el) => el.tagName);
+		expect(new Set(tags)).toEqual(new Set(["DT", "DD"]));
+	});
 });

@@ -56,7 +56,7 @@ export const chordSchema: ComponentSchemaDefinition = {
 	variants: [],
 	slots: [],
 	dependencies: {
-		npm: ["clsx", "tailwind-merge"],
+		npm: ["clsx", "tailwind-merge", "@types/d3-chord@^3.0.6", "@types/d3-shape@^3.2.0"],
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 		heavyPeer: [
@@ -105,8 +105,8 @@ export const chordSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["sankey", "matrix", "arc", "venn"],
 		accessibilityNotes:
-			"The SVG carries role=\"img\" with a <title> and <desc> summarizing node and ribbon counts. Interactive ribbons and node arcs declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel adjacency table so screen-reader users get the matrix without relying on the visual.",
-		tokenBudget: 1083,
+			"The SVG carries role=\"img\" (role=\"group\" when its parts are interactive) with a <title> and <desc> summarizing node and ribbon counts. Interactive ribbons and node arcs declare role=\"button\", tabIndex, and Enter/Space activation. For agent outputs, also expose a parallel adjacency table so screen-reader users get the matrix without relying on the visual.",
+		tokenBudget: 1094,
 	},
 	tags: ["artifact", "diagram", "chord", "relational", "weighted", "circular"],
 };

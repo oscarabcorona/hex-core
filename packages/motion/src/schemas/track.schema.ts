@@ -48,7 +48,7 @@ export const trackSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["motion-timeline", "scene", "clip"],
 		accessibilityNotes:
 			"Renders no interactive element of its own — it is a structural label. Reduced-motion behavior comes from the child Clips, which respect prefers-reduced-motion; grouping them under a Track changes nothing for assistive tech.",
-		tokenBudget: 379,
+		tokenBudget: 417,
 	},
 	tags: ["motion", "timeline", "track", "composer"],
 };

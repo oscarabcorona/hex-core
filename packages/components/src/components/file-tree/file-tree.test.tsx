@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { fileTreeSchema } from "./file-tree.schema.js";
 import { FileTree, type FileTreeNode } from "./file-tree.js";
 
 const nodes: FileTreeNode[] = [
@@ -176,5 +177,24 @@ describe("FileTree", () => {
 		expect(last).toHaveAttribute("tabindex", "0");
 		await userEvent.keyboard("{Home}");
 		expect(items[0]).toHaveAttribute("tabindex", "0");
+	});
+});
+
+describe("FileTree details", () => {
+	it("enlarges the target of the folder button", () => {
+		const { container } = render(<FileTree aria-label="Files" nodes={nodes} />);
+		expect(container.querySelector("button")).toHaveClass("relative", "after:-inset-1.5");
+	});
+
+	it("marks the selected row without relying on color", () => {
+		render(<FileTree aria-label="Files" nodes={nodes} selected="pkg" />);
+		expect(screen.getByRole("treeitem", { name: "package.json" })).toHaveClass(
+			"forced-colors:[outline:2px_solid_Highlight]",
+		);
+	});
+
+	it("has a description that can wrap on a phone", () => {
+		const longest = Math.max(...fileTreeSchema.description.split(/\s+/).map((word) => word.length));
+		expect(longest).toBeLessThan(25);
 	});
 });

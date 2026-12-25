@@ -37,7 +37,10 @@ export interface ColorPickerProps {
 	 * tab order, wrap in a parent that handles `tabIndex` accordingly.
 	 */
 	disabled?: boolean;
-	/** Accessible name for the trigger button (defaults to "Pick color"). */
+	/**
+	 * What is being edited (defaults to "Pick color"). Names the popup, and the
+	 * trigger together with the current hex value.
+	 */
 	"aria-label"?: string;
 	/** Additional class names merged onto the trigger. */
 	className?: string;
@@ -102,29 +105,30 @@ function ColorPicker({
 	const hexId = React.useId();
 
 	return (
-		<Popover>
+		// Drop unfinished hex text, so the field always reopens on the real color.
+		<Popover onOpenChange={() => setHexBuffer(hex)}>
 			<PopoverTrigger asChild>
 				<button
 					type="button"
 					disabled={disabled}
-					aria-label={ariaLabel}
+					aria-label={`${ariaLabel}, ${hex.toUpperCase()}`}
 					className={cn(
 						"inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm shadow-sm",
 						"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-						"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+						"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 						"hover:shadow-md disabled:pointer-events-none disabled:opacity-50",
 						className,
 					)}
 				>
 					<span
 						aria-hidden="true"
-						className="h-5 w-5 rounded-sm border border-border"
+						className="h-5 w-5 rounded-sm border border-border [forced-color-adjust:none]"
 						style={{ backgroundColor: `hsl(${value})` }}
 					/>
 					<span className="font-mono text-xs uppercase">{hex}</span>
 				</button>
 			</PopoverTrigger>
-			<PopoverContent className="w-72 p-4" align="start">
+			<PopoverContent aria-label={ariaLabel} className="w-72 p-4" align="start">
 				<div className="space-y-4">
 					<SliderRow
 						label="Hue"
@@ -160,14 +164,16 @@ function ColorPicker({
 								ref={hexInputRef}
 								value={hexBuffer}
 								onChange={handleHexChange}
-								className="font-mono text-xs uppercase"
+								onBlur={() => setHexBuffer(hex)}
+								// iOS zooms the page in on text under 16px.
+								className="font-mono text-base uppercase md:text-xs"
 								spellCheck={false}
 								autoComplete="off"
 							/>
 						</div>
 						<span
 							aria-hidden="true"
-							className="h-9 w-9 shrink-0 rounded-md border border-border"
+							className="h-9 w-9 shrink-0 rounded-md border border-border [forced-color-adjust:none]"
 							style={{ backgroundColor: `hsl(${value})` }}
 						/>
 					</div>
@@ -196,7 +202,7 @@ function SliderRow({ label, suffix, value, max, step, onChange }: SliderRowProps
 	return (
 		<div className="space-y-1.5">
 			<div className="flex items-center justify-between">
-				<Label className="text-xs">{label}</Label>
+				<span className="text-xs font-medium leading-none">{label}</span>
 				<span className="font-mono text-xs tabular-nums text-muted-foreground">
 					{display}
 					{suffix}

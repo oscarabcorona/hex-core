@@ -24,6 +24,7 @@ export const appGridListSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "three",
 			description: "Cards per row on ≥lg: 'two' or 'three'.",
+			enumValues: ["two", "three"],
 		},
 		{ name: "className", type: "string", required: false, description: "Additional classes applied to the root wrapper." },
 	],
@@ -81,7 +82,7 @@ export const appGridListSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["app-stacked-list", "app-data-table", "card", "empty"],
 		accessibilityNotes:
 			"When href is set the card is a single anchor with an accessible name from the title. Focus ring is visible (not inset). Unlinked cards render as <article>.",
-		tokenBudget: 982,
+		tokenBudget: 998,
 	},
 	tags: ["block", "app", "list", "grid-list", "dashboard"],
 };

@@ -7,7 +7,7 @@ export type QrCodeLevel = "L" | "M" | "Q" | "H";
 
 /** Props for {@link QrCode}. */
 export interface QrCodeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role"> {
-	/** Forwarded ref onto the root element. */
+	/** Forwarded ref onto the root element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Text or URL to encode. Shorter values make larger, easier to scan modules. */
 	value: string;

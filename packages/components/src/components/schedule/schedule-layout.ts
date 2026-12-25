@@ -85,6 +85,17 @@ export function addDays(date: Date, days: number): Date {
 }
 
 /**
+ * First moment of a local day. Built from the calendar day alone: moving a date by
+ * whole days would keep the 1:00 start of a day whose midnight the clock skips.
+ * @param date - Any moment of the day
+ * @param offset - Days to add; negative goes back
+ * @returns The start of that day
+ */
+export function startOfDay(date: Date, offset = 0): Date {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+}
+
+/**
  * Whole-number index of a local calendar day. Neighbouring days always differ by
  * exactly 1, which subtracting timestamps does not give on a clock change.
  * @param date - Any moment of the day
@@ -104,15 +115,24 @@ export function minuteOfDay(date: Date): number {
 }
 
 /**
+ * First day of the week that holds a date.
+ * @param date - Any moment of the week
+ * @param weekStartsOn - First day, 0 for Sunday to 6 for Saturday
+ * @returns The start of that day
+ */
+export function weekStart(date: Date, weekStartsOn: number): Date {
+	return startOfDay(date, -((date.getDay() - weekStartsOn + 7) % 7));
+}
+
+/**
  * The seven days of the week that holds a date.
  * @param date - Any moment of the week
  * @param weekStartsOn - First day, 0 for Sunday to 6 for Saturday
- * @returns Seven local midnights
+ * @returns The start of each day
  */
 export function weekDays(date: Date, weekStartsOn: number): Date[] {
-	const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-	const offset = (midnight.getDay() - weekStartsOn + 7) % 7;
-	return Array.from({ length: 7 }, (_, index) => addDays(midnight, index - offset));
+	const start = weekStart(date, weekStartsOn);
+	return Array.from({ length: 7 }, (_, index) => startOfDay(start, index));
 }
 
 /**
@@ -124,10 +144,10 @@ export function weekDays(date: Date, weekStartsOn: number): Date[] {
 export function monthWeeks(date: Date, weekStartsOn: number): Date[][] {
 	const lastDay = dayNumber(new Date(date.getFullYear(), date.getMonth() + 1, 0));
 	const weeks: Date[][] = [];
-	let week = weekDays(new Date(date.getFullYear(), date.getMonth(), 1), weekStartsOn);
-	while (dayNumber(week[0]) <= lastDay) {
-		weeks.push(week);
-		week = week.map((day) => addDays(day, 7));
+	let start = weekStart(new Date(date.getFullYear(), date.getMonth(), 1), weekStartsOn);
+	while (dayNumber(start) <= lastDay) {
+		weeks.push(weekDays(start, weekStartsOn));
+		start = startOfDay(start, 7);
 	}
 	return weeks;
 }
@@ -216,8 +236,9 @@ export function layoutSpans(
 	events: readonly ScheduleEvent[],
 	days: readonly Date[],
 ): SpanSegment[] {
-	if (days.length === 0) return [];
-	const base = dayNumber(days[0]);
+	const [firstDay] = days;
+	if (!firstDay) return [];
+	const base = dayNumber(firstDay);
 	const bars = events
 		.map((event) => {
 			const { first, last } = eventDays(event);

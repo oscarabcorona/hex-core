@@ -37,7 +37,7 @@ export const contextSchema: ComponentSchemaDefinition = {
 				"Replacement texts for translation: usage(used, max), valueText(used, max, percent), warning, danger, over, parts(label), cost",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes on the root." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the root div." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the root div. Needs React 19." },
 	],
 	variants: [],
 	slots: [],

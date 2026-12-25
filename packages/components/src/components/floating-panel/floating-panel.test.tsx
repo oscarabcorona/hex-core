@@ -54,6 +54,22 @@ describe("FloatingPanel", () => {
 		expect(panel()).toHaveStyle({ left: "0px", top: "0px" });
 	});
 
+	it("ignores a second finger during a drag, and accepts a new drag after one that never ended", () => {
+		renderPanel();
+		const bar = screen.getByRole("heading");
+		fireEvent.pointerDown(bar, { button: 0, pointerId: 1, isPrimary: true, clientX: 0, clientY: 0 });
+		fireEvent.pointerMove(bar, { pointerId: 1, clientX: 50, clientY: 0 });
+		fireEvent.pointerDown(bar, { button: 0, pointerId: 2, isPrimary: false, clientX: 90, clientY: 0 });
+		fireEvent.pointerMove(bar, { pointerId: 2, clientX: 200, clientY: 0 });
+		fireEvent.pointerUp(bar, { pointerId: 2 });
+		expect(panel()).toHaveStyle({ left: "150px" });
+		fireEvent.pointerMove(bar, { pointerId: 1, clientX: 51, clientY: 0 });
+		expect(panel()).toHaveStyle({ left: "151px" });
+		fireEvent.pointerDown(bar, { button: 0, pointerId: 3, isPrimary: true, clientX: 0, clientY: 0 });
+		fireEvent.pointerMove(bar, { pointerId: 3, clientX: 10, clientY: 0 });
+		expect(panel()).toHaveStyle({ left: "161px" });
+	});
+
 	it("resizes by pointer between its minimum and the window edge", () => {
 		renderPanel({ minWidth: 220, minHeight: 150 });
 		drag(handle("Resize panel"), 40, 20);

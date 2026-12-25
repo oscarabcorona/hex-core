@@ -13,7 +13,7 @@ export const highlightSchema: ComponentSchemaDefinition = {
 		{ name: "caseSensitive", type: "boolean", required: false, default: false, description: "Match letter case exactly." },
 		{ name: "markClassName", type: "string", required: false, description: "Additional CSS classes for each mark." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes for the wrapping span." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the wrapping span." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the wrapping span. Needs React 19." },
 	],
 	variants: [],
 	slots: [],

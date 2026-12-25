@@ -104,6 +104,12 @@ export const mentionsSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names on the textarea",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the textarea. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [

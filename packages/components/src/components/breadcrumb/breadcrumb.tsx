@@ -16,7 +16,7 @@ const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWi
 		<ol
 			ref={ref}
 			className={cn(
-				"flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-[var(--gap-sm,0.5rem)].5",
+				"flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground [overflow-wrap:anywhere] sm:gap-[var(--gap-sm,0.5rem)]",
 				className,
 			)}
 			{...props}
@@ -88,6 +88,7 @@ function BreadcrumbSeparator({
 					strokeWidth="2"
 					strokeLinecap="round"
 					strokeLinejoin="round"
+					className="rtl:-scale-x-100"
 					aria-hidden="true"
 				>
 					<polyline points="9 18 15 12 9 6" />

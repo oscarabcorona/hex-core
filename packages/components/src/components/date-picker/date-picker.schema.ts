@@ -18,7 +18,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			name: "onChange",
 			type: "function",
 			required: false,
-			description: "Callback when the user selects a date: (date: Date | undefined) => void",
+			description: "Called with the picked date, or undefined when the user clears it: (date: Date | undefined) => void",
 		},
 		{
 			name: "placeholder",
@@ -35,6 +35,20 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			description: "date-fns format token for the trigger label (e.g. 'PPP', 'yyyy-MM-dd')",
 		},
 		{
+			name: "clearLabel",
+			type: "string",
+			required: false,
+			default: "Clear",
+			description: "Text of the button that empties the picker",
+		},
+		{
+			name: "required",
+			type: "boolean",
+			required: false,
+			default: false,
+			description: "Hide the clear button, for a date that must stay filled in. Does not validate a form: the picker has no form field",
+		},
+		{
 			name: "disabled",
 			type: "boolean",
 			required: false,
@@ -45,7 +59,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			name: "aria-label",
 			type: "string",
 			required: false,
-			description: "Accessible label — required when no adjacent visible <label> is used",
+			description: "Name of the trigger and the dialog. The chosen date is added to the trigger's name",
 		},
 		{
 			name: "captionLayout",
@@ -73,7 +87,7 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 	slots: [],
 	dependencies: {
 		npm: ["react-day-picker", "date-fns", "@radix-ui/react-popover", "clsx", "tailwind-merge"],
-		internal: ["components/calendar/calendar", "components/popover/popover", "lib/utils"],
+		internal: ["primitives/button/button", "components/calendar/calendar", "components/popover/popover", "lib/utils"],
 		peer: ["react", "react-dom"],
 	},
 	tokensUsed: ["background", "border", "input", "ring", "accent", "accent-foreground", "muted-foreground"],
@@ -100,12 +114,13 @@ export const datePickerSchema: ComponentSchemaDefinition = {
 			"Missing aria-label when the picker has no adjacent visible <label>",
 			"Overriding className in a way that hurts focus ring visibility",
 			"Forgetting that the popover auto-closes on select — provide onChange to capture the value",
+			"Starting with new Date() on a server-rendered page — the server and the browser can be on different days, which breaks hydration; set it in an effect or pass a fixed date",
 			"Setting captionLayout='dropdown' without startMonth/endMonth — react-day-picker defaults to ±100 years, producing a 200-option dropdown",
 		],
 		relatedComponents: ["calendar", "popover", "input", "date-field", "date-range-picker", "date-time-picker", "month-picker"],
 		accessibilityNotes:
-			"Trigger is a real <button> with focus ring. When rendered without a visible label, pass aria-label. The popover portals and traps keyboard focus inside Calendar until the user selects or presses Escape.",
-		tokenBudget: 1116,
+			"Trigger is a real <button> with focus ring. When rendered without a visible label, pass aria-label. The popover portals and traps keyboard focus inside Calendar until the user selects or presses Escape. Picking the chosen day again keeps it.",
+		tokenBudget: 1333,
 	},
 	tags: ["date-picker", "date", "input", "popover", "calendar"],
 };

@@ -75,7 +75,7 @@ function Plan({
 	return (
 		<div
 			className={cn(
-				"overflow-hidden rounded-md border border-border bg-card",
+				"overflow-hidden break-words rounded-md border border-border bg-card",
 				className,
 			)}
 		>

@@ -12,14 +12,16 @@ const Progress = React.forwardRef<
 	React.ComponentRef<typeof ProgressPrimitive.Root>,
 	React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
 >(({ className, value, max = 100, ...props }, ref) => {
-	const pct = Math.max(0, Math.min(100, ((value ?? 0) / max) * 100));
+	// Radix reads an invalid value as "unknown amount", so both are made valid first.
+	const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
+	const amount = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value ?? 0)) : 0;
 	return (
 		<ProgressPrimitive.Root
 			ref={ref}
-			// Clamp undefined → 0 so ARIA (aria-valuenow) matches the visual fill.
+			// A missing value counts as 0, so ARIA (aria-valuenow) matches the fill.
 			// Consumers who want an indeterminate loading bar should use <Skeleton />.
-			value={value ?? 0}
-			max={max}
+			value={amount}
+			max={safeMax}
 			className={cn(
 				"relative h-2 w-full overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary",
 				className,
@@ -27,8 +29,9 @@ const Progress = React.forwardRef<
 			{...props}
 		>
 			<ProgressPrimitive.Indicator
-				className="h-full w-full flex-1 bg-primary transition-transform duration-500 ease-out"
-				style={{ transform: `translateX(-${100 - pct}%)` }}
+				// `scale` itself, as Tailwind 3 mirrors with the transform set inline below.
+				className="h-full w-full flex-1 bg-primary transition-transform duration-500 ease-out rtl:[scale:-1_1] forced-colors:bg-[Highlight] motion-reduce:transition-none"
+				style={{ transform: `translateX(-${100 - (amount / safeMax) * 100}%)` }}
 			/>
 		</ProgressPrimitive.Root>
 	);

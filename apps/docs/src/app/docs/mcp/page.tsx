@@ -159,7 +159,8 @@ export default function McpPage() {
 					<Link className="underline underline-offset-2 hover:text-foreground" href="/docs/spec-driven">
 						Spec-driven development
 					</Link>{" "}
-					for how the last four compose.
+					for how <strong>list_recipes</strong>, <strong>get_recipe</strong>,{" "}
+					<strong>resolve_spec</strong> and <strong>verify_checklist</strong> compose.
 				</p>
 			</DocSection>
 

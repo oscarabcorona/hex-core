@@ -5,7 +5,7 @@ import type { Role } from "../types.js";
 
 const messageVariants = cva(
 	[
-		"flex w-full gap-3 px-4 py-3 text-sm",
+		"w-full min-w-0 space-y-2 break-words px-4 py-3 text-sm",
 		"transition-colors duration-[var(--duration-normal,200ms)] ease-out",
 	].join(" "),
 	{
@@ -28,7 +28,9 @@ const messageVariants = cva(
  * `data-role` attribute so consumers can target arbitrary roles via CSS.
  *
  * Headless: accepts any `children`. Pair with `Markdown` + `CodeBlock` for
- * assistant turns, with `ToolCall` for agent steps, or with plain strings.
+ * assistant turns, with `ToolCall` for agent steps, or with plain strings,
+ * whose line breaks are kept. Blocks stack; pass
+ * `className="flex gap-3 space-y-0"` to put an avatar beside the content.
  *
  * @example
  * <Message role="user">What's the weather?</Message>
@@ -53,7 +55,11 @@ export interface MessageProps
  */
 function Message({ role, className, children, ...props }: MessageProps) {
 	return (
-		<div data-role={role} className={cn(messageVariants({ role }), className)} {...props}>
+		<div
+			data-role={role}
+			className={cn(messageVariants({ role }), typeof children === "string" && "whitespace-pre-wrap", className)}
+			{...props}
+		>
 			{children}
 		</div>
 	);

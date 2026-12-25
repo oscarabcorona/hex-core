@@ -54,4 +54,17 @@ describe("Text", () => {
 		expect(element.props.numberOfLines).toBe(1);
 		expect(element.props.selectable).toBe(true);
 	});
+
+	it("keeps the size of a sized variant inside a styling parent", async () => {
+		await render(
+			<TextClassContext.Provider value="text-base text-primary-foreground">
+				<Text variant="h1">Title</Text>
+				<Text>Body</Text>
+			</TextClassContext.Provider>,
+		);
+		const title: string = screen.getByText("Title").props.className;
+		expect(title).toContain("text-4xl");
+		expect(title).toContain("text-primary-foreground");
+		expect(screen.getByText("Body").props.className).toContain("text-base");
+	});
 });

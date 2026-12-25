@@ -2,6 +2,7 @@
 
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import * as React from "react";
+import { useResetAwareState } from "../../_shared/use-reset-aware-state.js";
 import { cn } from "../../lib/utils.js";
 
 // Local ambient — components run in browsers where bundlers (Next, Vite, tsup)
@@ -28,8 +29,9 @@ interface SliderProps
 const Slider = React.forwardRef<
 	React.ComponentRef<typeof SliderPrimitive.Root>,
 	SliderProps
->(({ className, thumbLabels, ...props }, ref) => {
-	const values = props.value ?? props.defaultValue ?? [0];
+>(({ className, thumbLabels, value, defaultValue, onValueChange, ...props }, ref) => {
+	const [values, setValues] = useResetAwareState(value, defaultValue ?? [props.min ?? 0], onValueChange);
+	const vertical = props.orientation === "vertical";
 	const rootLabel = props["aria-label"];
 	const rootLabelledBy = props["aria-labelledby"];
 
@@ -48,11 +50,23 @@ const Slider = React.forwardRef<
 	return (
 		<SliderPrimitive.Root
 			ref={ref}
-			className={cn("relative flex w-full touch-none select-none items-center", className)}
+			className={cn(
+				"relative flex touch-none select-none items-center",
+				"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+				vertical ? "h-40 w-5 flex-col" : "w-full",
+				className,
+			)}
 			{...props}
+			value={values}
+			onValueChange={setValues}
 		>
-			<SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary">
-				<SliderPrimitive.Range className="absolute h-full bg-primary" />
+			<SliderPrimitive.Track
+				className={cn(
+					"relative grow overflow-hidden rounded-full border border-foreground/[0.08] bg-secondary",
+					vertical ? "w-2" : "h-2 w-full",
+				)}
+			>
+				<SliderPrimitive.Range className={cn("absolute bg-primary", vertical ? "w-full" : "h-full")} />
 			</SliderPrimitive.Track>
 			{values.map((_, i) => {
 				const explicit = thumbLabels?.[i];
@@ -71,11 +85,11 @@ const Slider = React.forwardRef<
 							explicit || fallback ? undefined : rootLabelledBy
 						}
 						className={cn(
-							"block h-5 w-5 rounded-full border-2 border-primary bg-background",
+							"relative block h-5 w-5 rounded-full border-2 border-primary bg-background after:absolute after:-inset-1",
 							"transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-md",
 							"hover:shadow-lg hover:scale-110",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-							"disabled:pointer-events-none disabled:opacity-50",
+							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+							"data-[disabled]:pointer-events-none",
 						)}
 					/>
 				);

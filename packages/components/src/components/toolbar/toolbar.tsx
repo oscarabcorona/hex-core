@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils.js";
 const toolbarVariants = cva("flex items-center gap-[var(--gap-xs,0.25rem)] rounded-md border border-border bg-card p-[var(--space-1,0.25rem)]", {
 	variants: {
 		orientation: {
-			horizontal: "flex-row",
+			horizontal: "flex-row flex-wrap",
 			vertical: "flex-col items-stretch",
 		},
 	},
@@ -20,7 +20,7 @@ const toolbarItemBaseClasses = [
 	"px-[var(--space-2,0.5rem)] h-[var(--control-height-sm,2.25rem)] text-sm font-medium",
 	"text-foreground/80 hover:text-foreground hover:bg-accent",
 	"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+	"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 	"disabled:pointer-events-none disabled:opacity-50",
 	"data-[state=on]:bg-accent data-[state=on]:text-accent-foreground",
 	"active:scale-[0.98]",
@@ -38,7 +38,7 @@ export interface ToolbarProps
 		React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Root>,
 		"aria-label"
 	> {
-	/** Forwarded ref onto the Radix `Toolbar.Root`. */
+	/** Forwarded ref onto the Radix `Toolbar.Root`. Needs React 19. */
 	ref?: React.Ref<React.ElementRef<typeof ToolbarPrimitive.Root>>;
 	/** Required accessible name for the toolbar landmark. */
 	"aria-label": string;
@@ -121,7 +121,11 @@ function ToolbarToggleGroup({
 	return (
 		<ToolbarPrimitive.ToggleGroup
 			ref={ref}
-			className={cn("flex items-center gap-[var(--gap-xs,0.25rem)]", className)}
+			className={cn(
+				"flex flex-wrap items-center gap-[var(--gap-xs,0.25rem)]",
+				"data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+				className,
+			)}
 			{...props}
 		/>
 	);

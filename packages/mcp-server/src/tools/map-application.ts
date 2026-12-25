@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { buildApplicationMap } from "@hex-core/payload";
 import { TOOL } from "../tool-names.js";
-import { toolErrorText } from "./_shared.js";
+import { MAX_BRIEF_LENGTH, toolErrorText } from "./_shared.js";
 
 /**
  * Register the `map-application` tool.
@@ -22,6 +22,7 @@ export function register(server: McpServer): void {
 					brief: z
 						.string()
 						.min(3)
+						.max(MAX_BRIEF_LENGTH)
 						.describe("Freeform description of the application to build (multiple screens welcome)"),
 					limit: z
 						.number()

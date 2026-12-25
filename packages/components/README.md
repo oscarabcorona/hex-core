@@ -32,18 +32,24 @@ Without it, classes like `inset-ring-foreground/[0.06]` (used by Button outline,
 ## Imports — barrel vs deep (RSC)
 
 ```tsx
-// Deep import — RSC-safe for visual primitives, tree-shake friendly
+// From the component's own path
 import { Badge } from "@hex-core/components/badge";
 import { Card, CardContent } from "@hex-core/components/card";
 import { Stack } from "@hex-core/components/stack";
 
-// Barrel import — convenience, but always client-side
+// From the main entry, which re-exports the same files
 import { Button, Card, Stack } from "@hex-core/components";
 ```
 
-Each component file declares its own `"use client"` directive — and only when it needs one. Deep imports of visual primitives (`Badge`, `Card`, `Stack`, …) render directly inside Next.js Server Components without forcing the subtree client-side. Deep imports of stateful components (`Dialog`, `Form`, `Calendar`, …) carry the directive automatically.
+Each component file declares its own `"use client"` directive — and only when it needs one. Visual primitives (`Badge`, `Card`, `Stack`, …) render directly inside Next.js Server Components without forcing the subtree client-side. Stateful components (`Dialog`, `Form`, `Calendar`, …) carry the directive automatically.
 
-The barrel re-exports everything together, so it's marked client. Existing barrel imports keep working — but if you want RSC + tree-shake, prefer deep imports.
+Both ways load the same modules, so you can mix them, and your bundle only gets the components you import.
+
+The main entry also points at components that need an [optional peer](#peer-dependency-matrix). If you haven't installed all of those peers, some bundlers stop with "Module not found" or "Could not resolve". Any of these fixes it:
+
+- Import from the component's own path, such as `@hex-core/components/button`. This works everywhere, Node included.
+- Next.js with webpack: `experimental: { optimizePackageImports: ["@hex-core/components"] }`. Turbopack needs no setting.
+- Vite 8 builds: `build: { rolldownOptions: { experimental: { lazyBarrel: true } } }`. The dev server still needs the component's own path.
 
 ### RSC-safe components (no `"use client"` needed)
 
@@ -215,16 +221,28 @@ This entry is intentionally separate from the runtime barrel — `import { Butto
 
 `@hex-core/components` keeps its install footprint small by listing optional dependencies as peers. Install only the ones backing the components you actually use.
 
-| Component | Optional peer to install |
+| Import path | Optional peer to install |
 | --- | --- |
-| `<Calendar>`, `<DatePicker>` | `react-day-picker`, `date-fns` |
-| `<Toaster>`, `toast()` | `sonner` |
-| `<Combobox>`, `<MultiCombobox>`, `<Command>` | `cmdk` |
-| `<Drawer>` | `vaul` |
-| `<InputOTP>` | `input-otp` |
-| `<ResizableHandle>`, `<ResizablePanel>`, `<ResizablePanelGroup>` | `react-resizable-panels` |
-| `<Form>`, `<FormField>`, `<FormItem>` | `react-hook-form` |
-| `<DataTable>` | `@tanstack/react-table` |
+| `calendar`, `date-range-picker`, `date-time-picker` | `react-day-picker` |
+| `date-picker` | `react-day-picker`, `date-fns` |
+| `sonner` | `sonner` |
+| `combobox`, `multi-combobox`, `command` | `cmdk` |
+| `drawer` | `vaul` |
+| `input-otp`, `auth-verify-otp` | `input-otp` |
+| `resizable` | `react-resizable-panels` |
+| `form` | `react-hook-form` |
+| `data-table` | `@tanstack/react-table`, `@tanstack/table-core`, `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
+| `dnd`, `kanban`, `tree` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
+| `rich-text` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/pm` |
+| `use-ai-chat` | `@ai-sdk/react`, `ai` |
+| `canvas` | `reactflow` |
+| `diagram` | `mermaid` |
+| `terminal` | `@xterm/xterm` |
+| `audio-player`, `audio-waveform` | `wavesurfer.js` |
+| `chord` | `d3-chord`, `d3-shape` |
+| `sunburst` | `d3-hierarchy`, `d3-shape` |
+| `dendrogram`, `mind-map`, `org-chart`, `tree-map` | `d3-hierarchy` |
+| `sankey` | `d3-sankey` |
 
 Hard peers: `react` 18+/19, `react-dom` 18+/19.
 

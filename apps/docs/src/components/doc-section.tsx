@@ -24,6 +24,6 @@ export function DocSection({
 /** Inline code token styled consistently across all prose. */
 export function InlineCode({ children }: { children: ReactNode }) {
 	return (
-		<code className="rounded bg-muted px-1.5 py-0.5 text-xs">{children}</code>
+		<code className="rounded bg-muted px-1.5 py-0.5 text-xs break-words">{children}</code>
 	);
 }

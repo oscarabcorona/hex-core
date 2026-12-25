@@ -10,12 +10,6 @@
   "platform": "native",
   "props": [
     {
-      "name": "children",
-      "type": "ReactNode",
-      "required": true,
-      "description": "Message content. Strings, Markdown, CodeBlock, ToolCall, or any composition."
-    },
-    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -24,7 +18,8 @@
     {
       "name": "role",
       "type": "enum",
-      "required": true,
+      "required": false,
+      "default": "assistant",
       "description": "Speaker. Drives the bubble's alignment, its background colour, and the body text colour it publishes.",
       "enumValues": [
         "user",
@@ -32,6 +27,12 @@
         "system",
         "tool"
       ]
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "Message body. Wrap plain text in Text."
     }
   ],
   "variants": [
@@ -66,8 +67,8 @@
   "slots": [
     {
       "name": "children",
-      "description": "Message body. Compose with Markdown, CodeBlock, ToolCall, or plain text.",
-      "required": true,
+      "description": "Message body: Text, Markdown or ToolCall.",
+      "required": false,
       "acceptedTypes": [
         "ReactNode"
       ]

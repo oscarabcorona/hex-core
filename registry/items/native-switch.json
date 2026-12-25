@@ -12,13 +12,13 @@
     {
       "name": "checked",
       "type": "boolean",
-      "required": false,
+      "required": true,
       "description": "Controlled checked state"
     },
     {
       "name": "onCheckedChange",
       "type": "function",
-      "required": false,
+      "required": true,
       "description": "Callback: (checked: boolean) => void"
     },
     {

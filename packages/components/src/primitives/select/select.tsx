@@ -2,10 +2,28 @@
 
 import * as SelectPrimitive from "@radix-ui/react-select";
 import * as React from "react";
+import { useResetAwareState } from "../../_shared/use-reset-aware-state.js";
 import { cn } from "../../lib/utils.js";
 
-/** Root container controlling the select's state. */
-const Select = SelectPrimitive.Root;
+/**
+ * Root container controlling the select's state.
+ * @returns The select's context provider
+ */
+function Select({
+	value: valueProp,
+	defaultValue,
+	onValueChange,
+	...props
+}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>) {
+	const [value, setValue] = useResetAwareState(valueProp, defaultValue ?? "", onValueChange);
+	return (
+		<SelectPrimitive.Root
+			{...props}
+			value={value}
+			onValueChange={setValue}
+		/>
+	);
+}
 
 /** Groups a set of related SelectItem elements. */
 const SelectGroup = SelectPrimitive.Group;
@@ -24,7 +42,7 @@ const SelectTrigger = React.forwardRef<
 			"flex h-[var(--control-height-md,2.5rem)] w-full items-center justify-between rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 			"placeholder:text-muted-foreground",
-			"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			"focus-visible:shadow-md focus-visible:border-ring/50",
 			"hover:border-ring/30 hover:shadow-md",
 			"disabled:cursor-not-allowed disabled:opacity-50",
@@ -65,12 +83,12 @@ const SelectContent = React.forwardRef<
 			position={position}
 			className={cn(
 				"relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border border-foreground/[0.08] bg-popover text-popover-foreground shadow-md",
-				"data-[state=open]:animate-in data-[state=closed]:animate-out",
+				"data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:!animate-none",
 				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 				"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
 				"data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
 				position === "popper" &&
-					"data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+					"max-h-[min(24rem,var(--radix-select-content-available-height))] data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
 				className,
 			)}
 			{...props}
@@ -113,6 +131,7 @@ const SelectItem = React.forwardRef<
 			"relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-[var(--space-8,2rem)] pr-[var(--space-2,0.5rem)] text-sm outline-none",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+			"forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:forced-color-adjust-none",
 			"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 			className,
 		)}

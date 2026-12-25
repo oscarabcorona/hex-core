@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SpeechRecognition } from "./speech-recognition.js";
 
@@ -247,5 +248,29 @@ describe("SpeechRecognition", () => {
 		// bounce isListening to false during a prop-change rebuild.
 		first?.onend?.();
 		expect(onListeningChange).not.toHaveBeenCalledWith(false);
+	});
+
+	it("keeps working in StrictMode, which runs effects twice", async () => {
+		const onTranscript = vi.fn();
+		const onListeningChange = vi.fn();
+		render(
+			<StrictMode>
+				<SpeechRecognition isListening onListeningChange={onListeningChange} onTranscript={onTranscript} />
+			</StrictMode>,
+		);
+		lastInstance?.onresult?.({
+			resultIndex: 0,
+			results: buildResults([{ transcript: "hello", isFinal: true }]),
+		});
+		expect(onTranscript).toHaveBeenCalledWith("hello", true);
+		await Promise.resolve();
+		lastInstance?.onend?.();
+		expect(onListeningChange).toHaveBeenCalledWith(false);
+	});
+
+	it("only pulses when motion is welcome", () => {
+		render(<SpeechRecognition isListening onListeningChange={() => {}} onTranscript={() => {}} />);
+		expect(screen.getByRole("button")).toHaveClass("motion-safe:animate-pulse");
+		expect(screen.getByRole("button")).not.toHaveClass("animate-pulse");
 	});
 });

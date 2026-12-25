@@ -19,7 +19,7 @@ export const deckSchema: ComponentSchemaDefinition = {
 			type: "boolean",
 			required: false,
 			default: false,
-			description: "Initial shuffle. Order recomputes only when `cards` identity changes — not on every prev/next, so the user never gets re-shuffled mid-session.",
+			description: "Shuffle once after mount (the server renders the given order). Shuffles again only when the card ids change, so the user is never re-shuffled mid-session.",
 		},
 		{
 			name: "ratingSlot",
@@ -93,12 +93,12 @@ export const deckSchema: ComponentSchemaDefinition = {
 			"Toggling `shuffle` mid-session — the deck recomputes order and resets to card 1. Set `shuffle` once at mount or pre-shuffle in the consumer's data layer",
 			"Mutating the cards array in place — internal layout treats `cards` as immutable; spread or rebuild from source on each change",
 			"Card ids that aren't unique — React's reconciliation depends on the unique id key for Flashcard. Duplicate ids cause stale flip state to leak between cards",
-			"Putting interactive content inside `front` / `back` that's also clickable — those click events bubble to Flashcard's flip handler. Stop propagation in the inner click handler",
+			"Putting interactive content inside `front` / `back` that's also clickable — those click events bubble and also flip the card. Stop propagation in the inner click handler",
 		],
 		relatedComponents: ["flashcard", "spaced-repetition", "cloze", "quiz", "progress"],
 		accessibilityNotes:
-			"Prev / Next buttons declare aria-label including current and total positions (\"Next card. Currently 3 of 12.\"). The progress bar is aria-hidden because the same information is in the visible '3 / 12' label and in the button labels. The inner Flashcard owns its own ARIA semantics; flipping it via Enter/Space works while the deck nav buttons remain accessible via tab order.",
-		tokenBudget: 1155,
+			"Prev / Next buttons declare aria-label including current and total positions (\"Next card. Currently 3 of 12.\"). At either end they use aria-disabled, so focus stays put. The progress bar is aria-hidden because the same information is in the visible '3 / 12' label and in the button labels. The inner Flashcard owns its own ARIA semantics; flipping it via Enter/Space works while the deck nav buttons remain accessible via tab order.",
+		tokenBudget: 1168,
 	},
 	tags: ["artifact", "study", "deck", "flashcard", "session"],
 };

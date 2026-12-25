@@ -41,7 +41,7 @@ const buttonGroupVariants = cva(
 export interface ButtonGroupProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof buttonGroupVariants> {
-	/** Forwarded ref onto the group element. */
+	/** Forwarded ref onto the group element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Accessible name that says what the buttons have in common. */
 	"aria-label"?: string;
@@ -72,7 +72,7 @@ function ButtonGroup({ orientation, className, ref, ...props }: ButtonGroupProps
 
 /** Props for {@link ButtonGroupSeparator}. */
 export interface ButtonGroupSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
-	/** Forwarded ref onto the separator element. */
+	/** Forwarded ref onto the separator element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Tone of the line: `solid` for filled buttons, `subtle` for light ones. */
 	tone?: "solid" | "subtle";

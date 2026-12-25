@@ -22,6 +22,15 @@ export const dndSchema: ComponentSchemaDefinition = {
 				"DndProvider: called with `{active, over}` after a drop. SortableList handles this internally and calls `onChange` with the new array.",
 		},
 		{
+			name: "touchActivation",
+			type: "enum",
+			required: false,
+			default: "hold",
+			enumValues: ["hold", "move"],
+			description:
+				"DndProvider: what starts a drag by touch. `hold` waits for a short press so swipes still scroll; `move` starts at once and needs `touch-none` on the handle.",
+		},
+		{
 			name: "items",
 			type: "object",
 			required: false,
@@ -47,7 +56,8 @@ export const dndSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "vertical",
 			description:
-				"SortableList: collision strategy. One of \"vertical\" | \"horizontal\" | \"rect\". `rect` is for grid layouts (e.g. Kanban columns).",
+				"SortableList: collision strategy. `rect` is for grid layouts (e.g. Kanban columns).",
+			enumValues: ["vertical", "horizontal", "rect"],
 		},
 		{
 			name: "className",
@@ -111,8 +121,8 @@ export const dndSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["kanban", "card", "data-table", "tree"],
 		accessibilityNotes:
-			"@dnd-kit ships KeyboardSensor by default — Tab to focus a draggable, Space/Enter to pick up, arrow keys to move, Space/Enter to drop, Escape to cancel. Live-region announcements are built in. The PointerSensor uses a 4px activation distance so accidental clicks don't trigger drag.",
-		tokenBudget: 420,
+			"@dnd-kit ships KeyboardSensor by default — Tab to focus a draggable, Space/Enter to pick up, arrow keys to move, Space/Enter to drop, Escape to cancel. Live-region announcements are built in. Keys pressed in controls inside an item are left alone. By mouse a drag starts after 4px; by touch, after a short press.",
+		tokenBudget: 1424,
 	},
 	tags: ["dnd", "sortable", "drag-and-drop", "primitive", "headless", "dnd-kit"],
 };

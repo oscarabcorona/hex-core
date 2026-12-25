@@ -214,3 +214,15 @@ describe("daylight-saving days in New York", () => {
 		expect(before?.end).toEqual(after?.start);
 	});
 });
+
+describe("weeks after a midnight clock change", () => {
+	it.each([
+		["America/Santiago", new Date(2026, 8, 1)],
+		["Africa/Cairo", new Date(2026, 4, 1)],
+	])("start every day at its first moment in %s", (zone, date) => {
+		vi.stubEnv("TZ", zone);
+		for (const day of monthWeeks(date, 0).flat()) {
+			expect(day).toEqual(new Date(day.getFullYear(), day.getMonth(), day.getDate()));
+		}
+	});
+});

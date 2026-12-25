@@ -18,4 +18,13 @@ describe("CommerceCheckout", () => {
 		expect(screen.getByRole("complementary", { name: "Order summary" })).toBeInTheDocument();
 		expect(screen.getByText("Total $110")).toBeInTheDocument();
 	});
+
+	it("renders the title at the level titleAs asks for", () => {
+		render(
+			<CommerceCheckout title="Checkout" titleAs="h2" summary="Total">
+				Form
+			</CommerceCheckout>,
+		);
+		expect(screen.getByRole("heading", { level: 2, name: "Checkout" })).toBeInTheDocument();
+	});
 });

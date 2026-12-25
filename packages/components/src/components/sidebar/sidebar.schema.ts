@@ -86,11 +86,12 @@ export const sidebarSchema: ComponentSchemaDefinition = {
 			"Forgetting that SidebarProvider is a flex container — main content must be its direct sibling",
 			"Using the wrong ordering for side='right' — SidebarProvider handles this via order-last",
 			"Overriding the width variant manually instead of toggling open state",
+			"Closing it from an item inside without moving focus to the trigger; focus is lost",
 		],
 		relatedComponents: ["sheet", "navigation-menu", "separator"],
 		accessibilityNotes:
-			"Sidebar is an <aside> landmark (not a modal — no focus trap). When collapsed, the aside sets inert + aria-hidden so its children are removed from the tab order and the accessibility tree. SidebarTrigger exposes aria-expanded and a rotating aria-label (suppressed when asChild so the consumer's visible label/aria-label wins). SidebarItem uses aria-current='page' when active. Focus rings use the ring token.",
-		tokenBudget: 960,
+			"Sidebar is an <aside> landmark (not a modal — no focus trap). When collapsed, the aside sets inert + aria-hidden so its children are removed from the tab order and the accessibility tree. SidebarTrigger exposes aria-expanded and a rotating aria-label (suppressed when asChild, which also leaves the styling to the child). SidebarItem uses aria-current='page' when active. Focus rings use the ring token.",
+		tokenBudget: 979,
 	},
 	tags: ["sidebar", "navigation", "app-shell", "layout"],
 };

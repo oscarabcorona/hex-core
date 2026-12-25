@@ -19,7 +19,7 @@ export interface TreeSelectNode {
 }
 
 interface TreeSelectBaseProps {
-	/** Forwarded ref onto the trigger button. */
+	/** Forwarded ref onto the trigger button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 	/** Root nodes. */
 	data: TreeSelectNode[];
@@ -278,6 +278,7 @@ export function TreeSelect(props: TreeSelectProps) {
 
 	const handleOpenChange = (next: boolean) => {
 		if (next) {
+			typedRef.current.text = "";
 			const trails = present.map((value) => trailTo(data, value));
 			const ancestors = trails.flatMap((trail) => trail.slice(0, -1).map((node) => node.value));
 			setExpanded((current) => new Set([...current, ...ancestors]));
@@ -329,7 +330,11 @@ export function TreeSelect(props: TreeSelectProps) {
 		};
 		const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
 
-		switch (event.key) {
+		const typed = typedRef.current;
+		const isTyping = typed.text !== "" && event.timeStamp - typed.at < 500;
+
+		// A space inside a typed name belongs to the search, so it does not select.
+		switch (event.key === " " && isTyping ? "" : event.key) {
 			case "ArrowDown":
 				focusRow(rows[index + 1]);
 				break;
@@ -357,8 +362,7 @@ export function TreeSelect(props: TreeSelectProps) {
 			default: {
 				if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
 				// Letters typed within half a second build one search text.
-				const typed = typedRef.current;
-				typed.text = event.timeStamp - typed.at < 500 ? typed.text + event.key : event.key;
+				typed.text = isTyping ? typed.text + event.key : event.key;
 				typed.at = event.timeStamp;
 				const query = typed.text.toLowerCase();
 				// A single letter moves on from the current row; more letters may stay on it.
@@ -367,13 +371,15 @@ export function TreeSelect(props: TreeSelectProps) {
 				focusRow(ordered.find((item) => item.node.label.toLowerCase().startsWith(query)));
 			}
 		}
+		// Any other key, such as an arrow, ends the search text.
+		if (event.key.length > 1) typed.text = "";
 		event.preventDefault();
 	};
 
 	const popupLabel = ariaLabel ?? (ariaLabelledBy ? undefined : (fieldLabel ?? placeholder));
 
 	return (
-		<span ref={wrapperRef} className="relative inline-flex">
+		<span ref={wrapperRef} className="relative inline-flex max-w-full has-[>button.w-full]:w-full">
 			<Popover open={open} onOpenChange={handleOpenChange}>
 				<PopoverTrigger asChild>
 					<button
@@ -396,11 +402,11 @@ export function TreeSelect(props: TreeSelectProps) {
 							handleOpenChange(true);
 						}}
 						className={cn(
-							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+							"inline-flex h-[var(--control-height-md,2.5rem)] w-64 min-w-0 max-w-full items-center justify-between gap-[var(--gap-sm,0.5rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)] text-sm shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 							"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 							"hover:border-ring/30 hover:shadow-md",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-							"disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
+							"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+							"disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive",
 							text === undefined && "text-muted-foreground",
 							className,
 						)}
@@ -480,6 +486,7 @@ export function TreeSelect(props: TreeSelectProps) {
 											"flex min-h-8 cursor-pointer select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm py-1 pe-[var(--space-2,0.5rem)] text-sm outline-none",
 											"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 											"hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+											"forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:-outline-offset-2",
 											isSelected && "bg-accent font-medium text-accent-foreground",
 											row.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
 										)}

@@ -44,7 +44,7 @@ export const progressSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["skeleton", "slider", "sonner", "progress-circle", "meter", "loading-overlay"],
 		accessibilityNotes:
 			"Radix wires role='progressbar', aria-valuenow, aria-valuemin, aria-valuemax. Pair with a visible label or aria-label for context.",
-		tokenBudget: 443,
+		tokenBudget: 477,
 	},
 	tags: ["progress", "loading", "bar", "feedback", "determinate"],
 };

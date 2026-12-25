@@ -25,7 +25,6 @@ const SECTIONS = [
 	{ id: "shape", title: "Shape" },
 	{ id: "auth-adapter", title: "AuthAdapter" },
 	{ id: "install", title: "Install" },
-	{ id: "roadmap", title: "Roadmap" },
 ];
 
 const AUTH_JOURNEY = [
@@ -95,13 +94,6 @@ const MOCK_EXAMPLE = `import { mockAuthAdapter } from "@hex-core/components";
 // resolves { ok: true }. Never ship in production.
 <SignInBlock adapter={mockAuthAdapter} />`;
 
-const ROADMAP = [
-	{ category: "Auth (advanced)", count: 3, status: "Future — passkey, MFA, social-only" },
-	{ category: "Landing", count: 8, status: "Future — hero, bento, pricing, faq, footer, …" },
-	{ category: "App shell + dashboard", count: 5, status: "Future" },
-	{ category: "Errors + utility", count: 5, status: "Future" },
-];
-
 /** Concept page introducing blocks as the third tier above primitives + components. */
 export default function BlocksDocPage() {
 	const shipped = listBlocks();
@@ -162,7 +154,7 @@ export default function BlocksDocPage() {
 						>
 							<Link
 								href={b.route}
-								className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+								className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
 							>
 								<div className="flex items-start justify-between gap-3">
 									<div>
@@ -200,17 +192,8 @@ export default function BlocksDocPage() {
 				</p>
 				<p className="text-sm leading-6">
 					Currently shipped: <strong>{shipped.length}</strong>{" "}
-					{shipped.length === 1 ? "block" : "blocks"}. This release ships the
-					foundation plus the first vertical slice (
-					<InlineCode>auth-sign-in-split</InlineCode>) end-to-end — block component,
-					schema, recipe, demo, and showcase route at{" "}
-					<Link
-						className="underline underline-offset-2 hover:text-foreground"
-						href="/sign-in"
-					>
-						/sign-in
-					</Link>
-					.
+					{shipped.length === 1 ? "block" : "blocks"} for marketing, commerce, app and auth
+					pages.
 				</p>
 			</DocSection>
 
@@ -250,21 +233,6 @@ export default function BlocksDocPage() {
 					see the post-install checklist:
 				</p>
 				<CodeBlock label="bash" code={RECIPE_CMD} />
-			</DocSection>
-
-			<DocSection id="roadmap" title="Roadmap">
-				<p className="text-sm leading-6">
-					Phase 1 (this release) ships only the <InlineCode>AuthAdapter</InlineCode>{" "}
-					contract and the directory scaffold. Concrete blocks land per category in
-					subsequent phases:
-				</p>
-				<ul className="list-disc space-y-1 pl-6 text-sm text-muted-foreground">
-					{ROADMAP.map((r) => (
-						<li key={r.category}>
-							<strong>{r.category}</strong> — {r.count} blocks ({r.status})
-						</li>
-					))}
-				</ul>
 			</DocSection>
 		</DocsPage>
 	);

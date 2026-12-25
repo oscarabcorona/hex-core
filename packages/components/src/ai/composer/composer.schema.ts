@@ -31,7 +31,7 @@ export const composerSchema: ComponentSchemaDefinition = {
 			type: "boolean",
 			required: false,
 			default: false,
-			description: "Lock the input and suppress submission (e.g. during streaming).",
+			description: "Lock the input and suppress submission (e.g. during streaming). Focus returns on unlock.",
 		},
 		{
 			name: "placeholder",
@@ -101,7 +101,7 @@ export const composerSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["message-list", "suggestion", "loading-indicator"],
 		accessibilityNotes:
 			"Renders a real <form> + <textarea>, so Enter submission and screen-reader announcements work without extra ARIA. Pass `aria-label` on the wrapper if there's no visible label.",
-		tokenBudget: 914,
+		tokenBudget: 919,
 	},
 	tags: ["ai", "input", "chat", "form", "composer", "textarea"],
 };

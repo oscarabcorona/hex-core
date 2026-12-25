@@ -20,8 +20,8 @@ Pick your client below. Every snippet calls the same `npx -y @hex-core/mcp`; the
 
 ### Claude Code
 
-Config: `.claude/settings.json`  
-Project-scoped; for global wiring use ~/.claude/settings.json.
+Config: `.mcp.json`  
+Project-scoped, at the repo root. For all your projects, run: claude mcp add --scope user hex-core -- npx -y @hex-core/mcp
 
 ```json
 {

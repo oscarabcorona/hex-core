@@ -10,6 +10,7 @@ import {
 	linearScale,
 	niceStep,
 	niceTicks,
+	placeLabels,
 	pieSlices,
 	polarPoint,
 	stackValues,
@@ -188,5 +189,62 @@ describe("labels", () => {
 	] as const)("formats ticks of %j with %j", (extent, base, value, expected) => {
 		const options = tickFormat(niceTicks(extent), base);
 		expect(new Intl.NumberFormat("en-US", options).format(value)).toBe(expected);
+	});
+});
+
+describe("nearly equal values", () => {
+	const scale = (...values: number[]) => niceTicks(valueExtent(values, false));
+
+	it.each([
+		[[0.3, 0.1 + 0.2]],
+		[[24.75066557454998, 24.75066557455026]],
+		[[1766500000001, 1766500000005]],
+		[[-0.3, -(0.1 + 0.2)]],
+	])("gives a few distinct ticks around %j", (values) => {
+		const { ticks, domain } = scale(...values);
+		expect(ticks.length).toBeGreaterThan(1);
+		expect(ticks.length).toBeLessThan(15);
+		expect(new Set(ticks).size).toBe(ticks.length);
+		expect(domain[0]).toBeLessThanOrEqual(Math.min(...values));
+		expect(domain[1]).toBeGreaterThanOrEqual(Math.max(...values));
+	});
+
+	it("still tells apart times a few milliseconds apart", () => {
+		expect(scale(1766500000001, 1766500000005).ticks).toEqual([
+			1766500000001, 1766500000002, 1766500000003, 1766500000004, 1766500000005,
+		]);
+	});
+});
+
+describe("compact tick labels", () => {
+	it.each([
+		[[0, 2000], { notation: "compact" }, ["0", "500", "1K", "1.5K", "2K"]],
+		[[0, 0.004], { notation: "compact" }, ["0", "0.001", "0.002", "0.003", "0.004"]],
+		[
+			[0, 1500],
+			{ notation: "compact", style: "currency", currency: "USD" },
+			["$0", "$500", "$1K", "$1.5K"],
+		],
+	] as const)("labels %j with %j", (extent, base, expected) => {
+		const scale = niceTicks(extent);
+		const { format } = new Intl.NumberFormat("en-US", tickFormat(scale, base));
+		expect(scale.ticks.map((tick) => format(tick))).toEqual(expected);
+	});
+});
+
+describe("placeLabels", () => {
+	const label = (index: number, at: number, width = 40) => ({ index, at, width });
+
+	it("centers labels that have room", () => {
+		expect(placeLabels([label(0, 50), label(1, 100)], 200).map(({ left }) => left)).toEqual([30, 80]);
+	});
+
+	it("turns the ends inward and drops labels that get too close", () => {
+		const placed = placeLabels([label(0, 5), label(1, 55), label(2, 105), label(3, 160), label(4, 195)], 200);
+		expect(placed.map(({ index, left }) => [index, left])).toEqual([
+			[0, 0],
+			[2, 85],
+			[3, 140],
+		]);
 	});
 });

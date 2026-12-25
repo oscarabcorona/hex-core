@@ -76,9 +76,46 @@
  */
 [data-shiki] span {
 	color: var(--shiki-light);
-	background-color: var(--shiki-light-bg, transparent);
 }
 .dark [data-shiki] span {
 	color: var(--shiki-dark);
-	background-color: var(--shiki-dark-bg, transparent);
+}
+
+/*
+ * Paper is white whatever the theme, so dark mode prints with the light
+ * theme's colours: every token `.dark` changes, with its value from `:root` in
+ * tokens.generated.css. A partial set would pair light text with dark fills.
+ */
+@media print {
+	.dark {
+		color-scheme: light !important;
+		--background: var(--surface-light);
+		--foreground: var(--slate-950);
+		--card: var(--surface-light);
+		--card-foreground: var(--slate-950);
+		--popover: var(--surface-light);
+		--popover-foreground: var(--slate-950);
+		--primary: var(--slate-900);
+		--primary-foreground: var(--slate-50);
+		--secondary: var(--slate-muted);
+		--secondary-foreground: var(--slate-contrast);
+		--muted: var(--slate-muted);
+		--muted-foreground: var(--slate-500);
+		--accent: var(--slate-muted);
+		--accent-foreground: var(--slate-contrast);
+		--destructive: var(--red-600);
+		--destructive-foreground: var(--slate-50);
+		--border: var(--slate-200);
+		--input: var(--slate-200);
+		--ring: var(--slate-900);
+		--chart-1: var(--chart-light-1);
+		--chart-2: var(--chart-light-2);
+		--chart-3: var(--chart-light-3);
+		--chart-4: var(--chart-light-4);
+		--chart-5: var(--chart-light-5);
+		--chart-6: var(--chart-light-6);
+	}
+	.dark [data-shiki] span {
+		color: var(--shiki-light);
+	}
 }

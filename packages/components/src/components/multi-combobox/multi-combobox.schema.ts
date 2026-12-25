@@ -4,7 +4,7 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 	name: "multi-combobox",
 	displayName: "MultiCombobox",
 	description:
-		"Searchable multi-select input. Composes Popover + Command (cmdk) + a styled trigger. Trigger shows '{n} selected'; each option exposes aria-selected.",
+		"Searchable multi-select input. Composes Popover + Command (cmdk) + a styled trigger. Trigger shows '{n} selected'; picked options have aria-checked.",
 	category: "component",
 	subcategory: "input",
 	props: [
@@ -18,7 +18,7 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 			name: "value",
 			type: "object",
 			required: false,
-			description: "Controlled selected values (string[])",
+			description: "Controlled selected values (string[]). Values not in options are not counted",
 		},
 		{
 			name: "onChange",
@@ -116,12 +116,12 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 	],
 	ai: {
 		whenToUse:
-			"Use to pick multiple items from a list of >~8 options where users benefit from typing to narrow. Common for tags, recipients, filters. Trigger shows count, each option exposes aria-selected.",
+			"Use to pick multiple items from a list of >~8 options where users benefit from typing to narrow. Common for tags, recipients, filters. Trigger shows how many are picked.",
 		whenNotToUse:
 			"Don't use for single-select (use Combobox). Don't use for free-text entry (use TagsInput). Don't use for very large lists (>500 options) without server-side filtering — cmdk filters in-memory.",
 		commonMistakes: [
 			"Passing duplicate option values — Set-based selection treats them as one",
-			"Two options with identical labels — cmdk dedupes by the Item's filter value (the label here), so one will be dropped from the list",
+			"Two options with the same label — both can be picked, but the user cannot tell them apart",
 			"Forgetting that value is string[] not string — passing a single string breaks Array iteration",
 			"Setting closeOnSelect={true} for a power-user picker — multi-select normally stays open until the user dismisses",
 			"Missing aria-label / aria-labelledby — role='combobox' does not derive its name from contents, so the trigger has no accessible name without one",
@@ -129,8 +129,8 @@ export const multiComboboxSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["combobox", "command", "popover", "select", "tags-input", "listbox", "transfer-list", "tree-select"],
 		accessibilityNotes:
-			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList only when open. Each option carries aria-selected; capped/disabled options carry aria-disabled. A visually-hidden aria-live='polite' region inside the trigger announces selection-count changes.",
-		tokenBudget: 1311,
+			"Trigger has role='combobox' + aria-expanded + aria-haspopup='listbox'. aria-controls points at the inner CommandList only when open. Picked options carry aria-checked (aria-selected is the highlight); capped/disabled options carry aria-disabled. A visually-hidden aria-live='polite' region beside the trigger announces selection-count changes.",
+		tokenBudget: 1329,
 	},
 	tags: ["combobox", "multi-select", "select", "search", "cmdk", "input"],
 };

@@ -216,3 +216,46 @@ describe("fast drags", () => {
 		expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(90);
 	});
 });
+
+describe("AngleSlider steps that do not divide 360", () => {
+	it("wraps between 0 and the last step, one step at a time", async () => {
+		render(<AngleSlider aria-label="Rotation" step={7} defaultValue={357} />);
+		const dial = screen.getByRole("slider");
+		act(() => dial.focus());
+		await userEvent.keyboard("{ArrowRight}");
+		expect(dial).toHaveAttribute("aria-valuenow", "0");
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(dial).toHaveAttribute("aria-valuenow", "357");
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(dial).toHaveAttribute("aria-valuenow", "350");
+	});
+
+	it("shows decimal steps without floating point noise", async () => {
+		render(<AngleSlider aria-label="Rotation" step={0.1} defaultValue={0.2} />);
+		const dial = screen.getByRole("slider");
+		act(() => dial.focus());
+		await userEvent.keyboard("{ArrowRight}");
+		expect(dial).toHaveAttribute("aria-valuetext", "0.3°");
+	});
+
+	it("never goes above aria-valuemax with a decimal step", async () => {
+		render(<AngleSlider aria-label="Rotation" step={0.1} />);
+		const dial = screen.getByRole("slider");
+		act(() => dial.focus());
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(dial).toHaveAttribute("aria-valuenow", "359.9");
+		expect(dial).toHaveAttribute("aria-valuemax", "359.9");
+	});
+});
+
+describe("AngleSlider values off the step grid", () => {
+	it("stops at 0 on the way down before it wraps", async () => {
+		render(<AngleSlider aria-label="Rotation" step={15} defaultValue={10} />);
+		const dial = screen.getByRole("slider");
+		act(() => dial.focus());
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(dial).toHaveAttribute("aria-valuenow", "0");
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(dial).toHaveAttribute("aria-valuenow", "345");
+	});
+});

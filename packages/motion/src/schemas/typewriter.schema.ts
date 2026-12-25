@@ -43,8 +43,8 @@ export const typewriterSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["motion", "fade-in"],
 		accessibilityNotes:
-			"Reduced-motion snaps to the full string immediately, still firing onDone. Add aria-live='polite' if the text reveals on user action so screen readers re-announce.",
-		tokenBudget: 659,
+			"Screen readers and server HTML get the full text. Reduced-motion snaps to the full string immediately, still firing onDone. Add aria-live='polite' if the text reveals on user action so screen readers re-announce.",
+		tokenBudget: 668,
 	},
 	tags: ["motion", "typewriter", "wrapper", "text", "reveal"],
 };

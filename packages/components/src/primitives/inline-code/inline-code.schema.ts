@@ -10,7 +10,7 @@ export const inlineCodeSchema: ComponentSchemaDefinition = {
 	props: [
 		{ name: "children", type: "ReactNode", required: true, description: "The code text." },
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes." },
-		{ name: "ref", type: "object", required: false, description: "Ref to the code element." },
+		{ name: "ref", type: "object", required: false, description: "Ref to the code element. Needs React 19." },
 	],
 	variants: [],
 	slots: [{ name: "children", description: "The code text.", required: true, acceptedTypes: ["ReactNode"] }],

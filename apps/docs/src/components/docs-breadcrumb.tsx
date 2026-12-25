@@ -26,7 +26,7 @@ export function DocsBreadcrumb({ trail }: { trail: readonly Crumb[] }) {
 									{crumb.label}
 								</Link>
 							) : (
-								<span className={isLast ? "text-foreground" : undefined}>
+								<span aria-current={isLast ? "page" : undefined} className={isLast ? "text-foreground" : undefined}>
 									{crumb.label}
 								</span>
 							)}

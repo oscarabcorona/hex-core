@@ -1,11 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMotionContext } from "../../react/MotionConfig.js";
 import { shouldReduceMotion } from "../../engine/reduced-motion.js";
 
 const BLINK_KEYFRAME_ID = "hex-motion-blink-keyframe";
 const BLINK_CSS = `@keyframes hex-motion-blink { from { opacity: 1; } to { opacity: 0; } }`;
+
+/** Hides text from sight only. Inline, because the package ships no CSS. */
+const SCREEN_READER_ONLY: CSSProperties = {
+	position: "absolute",
+	width: 1,
+	height: 1,
+	margin: -1,
+	padding: 0,
+	overflow: "hidden",
+	clipPath: "inset(50%)",
+	whiteSpace: "nowrap",
+	border: 0,
+};
 
 /**
  * Inject the cursor-blink keyframe into the document head once per page.
@@ -44,6 +57,9 @@ export interface TypewriterProps {
  * clock. Doesn't go through the WAAPI driver (the animation is text
  * content, not a CSS property), but uses the same clock abstraction so
  * tests can advance with `manualClock`.
+ *
+ * While typing, the full text is present for screen readers and in the server
+ * HTML, and the partial text is hidden from both.
  *
  * Reduced-motion collapses to the full string immediately, still firing
  * `onDone` so callers waiting on completion don't stall.
@@ -101,18 +117,20 @@ export function Typewriter({
 		};
 	}, [ctx.clock, ctx.reducedMotion, text, speed, delay]);
 
-	const isComplete = shown.length === text.length;
+	if (shown === text) return <Tag className={className}>{text}</Tag>;
 	return (
 		<Tag className={className}>
-			{shown}
-			{cursor && !isComplete ? (
-				<span
-					aria-hidden="true"
-					style={{ display: "inline-block", animation: "hex-motion-blink 1s steps(2) infinite" }}
-				>
-					{cursorChar}
-				</span>
-			) : null}
+			<span style={SCREEN_READER_ONLY}>{text}</span>
+			<span aria-hidden="true">
+				{shown}
+				{cursor ? (
+					<span
+						style={{ display: "inline-block", animation: "hex-motion-blink 1s steps(2) infinite" }}
+					>
+						{cursorChar}
+					</span>
+				) : null}
+			</span>
 		</Tag>
 	);
 }

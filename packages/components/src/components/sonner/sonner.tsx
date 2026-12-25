@@ -1,33 +1,65 @@
 "use client";
 
+import * as React from "react";
 import { Toaster as SonnerToaster, toast } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof SonnerToaster>;
 
+/** Inline, because Sonner's own stylesheet wins over utility classes. */
+const TOKEN_STYLE: React.CSSProperties & Record<`--${string}`, string> = {
+	"--normal-bg": "hsl(var(--background))",
+	"--normal-text": "hsl(var(--foreground))",
+	"--normal-border": "hsl(var(--border))",
+};
+
+/**
+ * Watch the class list of `<html>`.
+ * @param onChange - Called after each change
+ * @returns A function that stops watching
+ */
+function watchRootClass(onChange: () => void): () => void {
+	const observer = new MutationObserver(onChange);
+	observer.observe(document.documentElement, { attributeFilter: ["class"] });
+	return () => observer.disconnect();
+}
+
 /**
  * The global toast container. Render once in your app root.
- * Re-export of Sonner's Toaster styled to use Hex Core theme tokens.
+ * Sonner's Toaster in the colors of your Hex Core theme, light or dark.
+ * Toasts can be used while a modal Dialog is open.
  * @param props - Sonner Toaster props (position, richColors, etc.)
- * @returns A styled portal container for toast notifications
+ * @returns A styled container for toast notifications
  */
-function Toaster({ ...props }: ToasterProps) {
+function Toaster({ style, ...props }: ToasterProps) {
+	const dark = React.useSyncExternalStore(
+		watchRootClass,
+		() => document.documentElement.classList.contains("dark"),
+		() => false,
+	);
 	return (
-		<SonnerToaster
-			theme="system"
-			className="toaster group"
-			toastOptions={{
-				classNames: {
-					toast:
-						"group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-					description: "group-[.toast]:text-muted-foreground",
-					actionButton:
-						"group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-					cancelButton:
-						"group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-				},
-			}}
-			{...props}
-		/>
+		// An open Radix dialog turns pointer events off for the rest of the page and
+		// closes on a press outside of it. It listens on the document, which can also
+		// be React's root, so stopping propagation alone would not be enough.
+		<div
+			className="pointer-events-auto contents"
+			onPointerDown={(event) => event.nativeEvent.stopImmediatePropagation()}
+		>
+			<SonnerToaster
+				theme={dark ? "dark" : "light"}
+				className="toaster group"
+				style={{ ...TOKEN_STYLE, ...style }}
+				toastOptions={{
+					classNames: {
+						// With richColors the description takes the color of its toast.
+						toast:
+							"group toast [&:not([data-rich-colors=true])_[data-description]]:!text-muted-foreground",
+						actionButton: "!bg-primary !text-primary-foreground",
+						cancelButton: "!bg-muted !text-muted-foreground",
+					},
+				}}
+				{...props}
+			/>
+		</div>
 	);
 }
 

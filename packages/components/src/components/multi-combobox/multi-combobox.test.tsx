@@ -71,7 +71,7 @@ describe("MultiCombobox", () => {
 		expect(handle).not.toHaveBeenCalled();
 	});
 
-	it("each option's aria-selected reflects current value membership", async () => {
+	it("each option's aria-checked reflects current value membership", async () => {
 		render(
 			<MultiCombobox options={tags} value={["bug"]} aria-label="Tags" />,
 		);
@@ -80,8 +80,8 @@ describe("MultiCombobox", () => {
 		const feature = (await screen.findByText("Feature")).closest(
 			"[role='option']",
 		);
-		expect(bug).toHaveAttribute("aria-selected", "true");
-		expect(feature).toHaveAttribute("aria-selected", "false");
+		expect(bug).toHaveAttribute("aria-checked", "true");
+		expect(feature).toHaveAttribute("aria-checked", "false");
 	});
 
 	it("trigger label shows '{n} selected' with the comma-joined list mirrored on title", () => {
@@ -123,5 +123,52 @@ describe("MultiCombobox", () => {
 		await userEvent.click(await screen.findByText("Bug"));
 		expect(handle).toHaveBeenLastCalledWith(["bug"]);
 		expect(trigger).toHaveAttribute("aria-expanded", "false");
+	});
+});
+
+describe("MultiCombobox list", () => {
+	it("is a named popup, and the trigger points at its listbox", async () => {
+		render(<MultiCombobox options={tags} aria-label="Tags" />);
+		const trigger = screen.getByRole("combobox", { name: "Tags" });
+		await userEvent.click(trigger);
+		expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
+		expect(trigger).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+	});
+
+	it("tells options with the same label apart", async () => {
+		const onChange = vi.fn();
+		render(
+			<MultiCombobox
+				options={[
+					{ value: "il", label: "Springfield" },
+					{ value: "ma", label: "Springfield" },
+				]}
+				onChange={onChange}
+				aria-label="City"
+			/>,
+		);
+		await userEvent.click(screen.getByRole("combobox", { name: "City" }));
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith(["ma"]);
+	});
+
+	it("does not count values that are not in the options", async () => {
+		const onChange = vi.fn();
+		render(
+			<MultiCombobox
+				options={tags}
+				value={["gone"]}
+				maxSelected={1}
+				placeholder="Pick tags"
+				onChange={onChange}
+				aria-label="Tags"
+			/>,
+		);
+		const trigger = screen.getByRole("combobox", { name: "Tags" });
+		expect(trigger).toHaveTextContent("Pick tags");
+		expect(screen.getByText("No items selected")).toBeInTheDocument();
+		await userEvent.click(trigger);
+		await userEvent.click(screen.getByRole("option", { name: "Bug" }));
+		expect(onChange).toHaveBeenLastCalledWith(["gone", "bug"]);
 	});
 });

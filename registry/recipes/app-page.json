@@ -65,7 +65,7 @@
     },
     {
       "id": "app-shell-a11y",
-      "check": "[AppShell] A11y: The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer backdrop is a labelled button so it's keyboard-dismissable. The sticky top bar stays above content via z-index without trapping focus.",
+      "check": "[AppShell] A11y: The mobile menu button is a <button> with aria-expanded and an aria-label. The drawer is a modal dialog named 'Menu': focus moves in and stays inside, Escape, the backdrop, 'Close' or following a link closes it, and focus returns to the menu button. The sticky top bar stays above content via z-index without trapping focus.",
       "severity": "warn",
       "source": "derived-a11y"
     },

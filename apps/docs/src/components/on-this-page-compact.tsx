@@ -21,7 +21,7 @@ export function OnThisPageCompact({
 		<nav
 			aria-label="On this page"
 			className={cn(
-				"hidden rounded-md border bg-muted/30 px-3 py-2 lg:block xl:hidden",
+				"hidden rounded-md border bg-muted/30 px-3 py-2 lg:block xl:hidden print:hidden",
 				className,
 			)}
 		>

@@ -40,8 +40,8 @@ export const sonnerSchema: ComponentSchemaDefinition = {
 			name: "theme",
 			type: "enum",
 			required: false,
-			default: "system",
-			description: "Visual theme",
+			description:
+				"Color set for richColors. Follows the dark class on <html> unless set. The rest uses your tokens.",
 			enumValues: ["light", "dark", "system"],
 		},
 	],
@@ -73,7 +73,7 @@ export const sonnerSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["alert", "alert-dialog"],
 		accessibilityNotes:
 			"Sonner handles aria-live='polite' on the toast region so screen readers announce new toasts. Critical messages should still use Alert/AlertDialog for persistent visibility.",
-		tokenBudget: 620,
+		tokenBudget: 634,
 	},
 	tags: ["toast", "sonner", "notification", "transient", "feedback"],
 };

@@ -30,7 +30,7 @@ describe("Grid", () => {
 		);
 		const root = screen.getByTestId("root");
 		expect(root.style.gridTemplateColumns).toBe(
-			"repeat(auto-fit, minmax(20rem, 1fr))",
+			"repeat(auto-fit, minmax(min(100%, 20rem), 1fr))",
 		);
 	});
 
@@ -41,7 +41,7 @@ describe("Grid", () => {
 			</Grid>,
 		);
 		expect(screen.getByTestId("root").style.gridTemplateColumns).toBe(
-			"repeat(auto-fit, minmax(16rem, 1fr))",
+			"repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
 		);
 	});
 

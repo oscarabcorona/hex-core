@@ -36,4 +36,9 @@ describe("Badge", () => {
 		expect(badge).toHaveClass("custom-class");
 		expect(badge).toHaveClass("rounded-full");
 	});
+
+	it("keeps a focus outline for forced colors", () => {
+		render(<Badge>x</Badge>);
+		expect(screen.getByText("x")).toHaveClass("focus-visible:outline-hidden");
+	});
 });

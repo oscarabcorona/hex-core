@@ -2,12 +2,27 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Button } from "../../primitives/button/button.js";
 import {
 	FloatingActionButton,
 	FloatingActionMenu,
 	FloatingActionMenuItem,
 	type FloatingActionMenuProps,
 } from "./floating-action-button.js";
+
+/** Component types placed under the menu trigger, which passes its ref to them. */
+const slotted = vi.hoisted((): unknown[] => []);
+vi.mock("../dropdown-menu/dropdown-menu.js", async (importOriginal) => {
+	const original = await importOriginal<typeof import("../dropdown-menu/dropdown-menu.js")>();
+	const Trigger = original.DropdownMenuTrigger;
+	return {
+		...original,
+		DropdownMenuTrigger: (props: React.ComponentProps<typeof Trigger>) => {
+			if (React.isValidElement(props.children)) slotted.push(props.children.type);
+			return <Trigger {...props} />;
+		},
+	};
+});
 
 const icon = <svg />;
 
@@ -95,5 +110,13 @@ describe("FloatingActionMenu", () => {
 		await user.click(screen.getByRole("button", { name: "Create" }));
 		expect(onOpenChange).toHaveBeenCalledWith(true);
 		expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+	});
+
+	it("hands the trigger's ref to Button itself, as React 18 needs", () => {
+		const ref = React.createRef<HTMLButtonElement>();
+		renderMenu({ ref, className: "extra", extended: true });
+		expect(ref.current).toBe(screen.getByRole("button", { name: "Create" }));
+		expect(ref.current).toHaveClass("extra", "rounded-full");
+		expect(slotted.at(-1)).toBe(Button);
 	});
 });

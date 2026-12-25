@@ -70,7 +70,7 @@ export interface FloatingPanelProps extends Omit<
 	boundary?: React.RefObject<HTMLElement | null>;
 	/** Replacement texts for the controls. */
 	labels?: Partial<FloatingPanelLabels>;
-	/** Ref to the panel. Null while closed. */
+	/** Ref to the panel. Null while closed. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -106,7 +106,7 @@ const ARROWS: Partial<Record<string, readonly [number, number]>> = {
 const CONTROL_CLASS = [
 	"inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground",
 	"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground hover:shadow-sm active:scale-[0.98]",
-	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+	"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 ].join(" ");
 
 /**
@@ -206,6 +206,7 @@ function PanelWindow({
 	const [overflowing, setOverflowing] = React.useState(false);
 	const gesture = React.useRef<{
 		kind: Gesture;
+		pointerId: number;
 		x: number;
 		y: number;
 		from: FloatingPanelBounds;
@@ -351,6 +352,14 @@ function PanelWindow({
 	};
 
 	/**
+	 * Stop the drag when the pointer that started it goes away.
+	 * @param event - Pointer event
+	 */
+	const endGesture = (event: React.PointerEvent<HTMLElement>) => {
+		if (gesture.current?.pointerId === event.pointerId) gesture.current = null;
+	};
+
+	/**
 	 * Pointer handlers for a drag surface. Capture keeps the drag going when
 	 * the pointer leaves it.
 	 * @param kind - What dragging changes.
@@ -365,20 +374,24 @@ function PanelWindow({
 				(target instanceof Element && target.closest("[data-panel-action]"))
 			)
 				return;
+			// A second finger must not take over the drag.
+			if (gesture.current && !event.isPrimary) return;
 			event.currentTarget.setPointerCapture(event.pointerId);
-			gesture.current = { kind, x: event.clientX, y: event.clientY, from: shown };
+			gesture.current = {
+				kind,
+				pointerId: event.pointerId,
+				x: event.clientX,
+				y: event.clientY,
+				from: shown,
+			};
 		},
 		onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
 			const current = gesture.current;
-			if (current?.kind !== kind) return;
+			if (current?.kind !== kind || current.pointerId !== event.pointerId) return;
 			change(kind, current.from, event.clientX - current.x, event.clientY - current.y);
 		},
-		onPointerUp: () => {
-			gesture.current = null;
-		},
-		onPointerCancel: () => {
-			gesture.current = null;
-		},
+		onPointerUp: endGesture,
+		onPointerCancel: endGesture,
 	});
 
 	/**
@@ -404,7 +417,7 @@ function PanelWindow({
 			data-minimized={minimized || undefined}
 			className={cn(
 				"z-40 flex flex-col overflow-hidden rounded-md border border-foreground/[0.08] bg-popover text-popover-foreground shadow-lg",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				boundary ? "absolute" : "fixed",
 				className,
 			)}
@@ -480,7 +493,7 @@ function PanelWindow({
 				tabIndex={overflowing ? 0 : -1}
 				role={overflowing ? "region" : undefined}
 				aria-labelledby={overflowing ? `${id}-title` : undefined}
-				className="min-h-0 flex-1 overflow-auto p-[var(--space-4,1rem)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+				className="min-h-0 flex-1 overflow-auto p-[var(--space-4,1rem)] text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 			>
 				{children}
 			</div>

@@ -15,7 +15,7 @@ export type ReadingDirection = "ltr" | "rtl";
 export interface DirectionProviderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "dir"> {
 	/** Reading direction for everything inside. */
 	direction: ReadingDirection;
-	/** Ref to the wrapper element. */
+	/** Ref to the wrapper element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 }
 

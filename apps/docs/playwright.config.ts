@@ -23,6 +23,10 @@ const BASE_URL = `http://localhost:${PORT}`;
  */
 const USE_PROD_SERVER = Boolean(process.env.CI || process.env.PLAYWRIGHT_PROD);
 
+/** `PLAYWRIGHT_ALL=1` also runs the specs in Firefox and WebKit; the visual baselines are Chromium only. */
+const ALL_BROWSERS = process.env.PLAYWRIGHT_ALL === "1";
+const VISUAL_SPEC = /visual\.spec\.ts/;
+
 /**
  * Local-only Playwright config. `webServer` boots `next dev` on {@link PORT}
  * and tears it down when the run ends. Reuses an already-running dev server
@@ -59,7 +63,15 @@ export default defineConfig({
 	expect: {
 		toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
 	},
-	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+	projects: [
+		{ name: "chromium", use: { ...devices["Desktop Chrome"] } },
+		...(ALL_BROWSERS
+			? [
+					{ name: "firefox", use: { ...devices["Desktop Firefox"] }, testIgnore: VISUAL_SPEC },
+					{ name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: VISUAL_SPEC },
+				]
+			: []),
+	],
 	/*
 	 * Prod-server runs (CI, or PLAYWRIGHT_PROD=1) serve a build produced
 	 * earlier — by the CI workflow, or by the `pnpm build` step of

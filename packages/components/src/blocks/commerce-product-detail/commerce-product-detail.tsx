@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils.js";
 
 /** Props for {@link CommerceProductDetail}. */
 export interface CommerceProductDetailProps {
-	/** Product name (renders as the page `<h1>`). */
+	/** Product name (the page `<h1>` unless `titleAs` says otherwise). */
 	name: React.ReactNode;
 	/** Display price, e.g. "$48". */
 	price: React.ReactNode;
@@ -19,6 +19,8 @@ export interface CommerceProductDetailProps {
 	actions?: React.ReactNode;
 	/** Extra details (shipping, materials, an accordion) shown below the actions. */
 	details?: React.ReactNode;
+	/** Heading level of the name (default `h1`). Lower it when the page already has an `<h1>`. */
+	titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 	/** Additional classes applied to the root `<section>`. */
 	className?: string;
 }
@@ -38,6 +40,7 @@ export function CommerceProductDetail({
 	options,
 	actions,
 	details,
+	titleAs: Title = "h1",
 	className,
 }: CommerceProductDetailProps) {
 	return (
@@ -52,7 +55,7 @@ export function CommerceProductDetail({
 						{eyebrow ? (
 							<p className="text-sm font-medium text-muted-foreground">{eyebrow}</p>
 						) : null}
-						<h1 className="text-3xl font-semibold tracking-tight text-foreground">{name}</h1>
+						<Title className="text-3xl font-semibold tracking-tight text-foreground">{name}</Title>
 						<p className="text-2xl font-semibold tracking-tight text-foreground">{price}</p>
 					</div>
 

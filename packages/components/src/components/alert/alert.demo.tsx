@@ -17,7 +17,7 @@ export function AlertDemo() {
 				>
 					<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
 				</svg>
-				<AlertTitle>Heads up!</AlertTitle>
+				<AlertTitle as="h3">Heads up!</AlertTitle>
 				<AlertDescription>
 					You can add components to your app via the CLI with{" "}
 					<code className="rounded bg-muted px-1">pnpm dlx @hex-core/cli add</code>.
@@ -38,7 +38,7 @@ export function AlertDemo() {
 					<line x1="12" y1="8" x2="12" y2="12" />
 					<line x1="12" y1="16" x2="12.01" y2="16" />
 				</svg>
-				<AlertTitle>Error</AlertTitle>
+				<AlertTitle as="h3">Error</AlertTitle>
 				<AlertDescription>Your session has expired. Please sign in again.</AlertDescription>
 			</Alert>
 		</div>

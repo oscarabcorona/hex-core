@@ -17,7 +17,7 @@ const loadingVariants = cva("flex w-full", {
 export interface LoadingProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "role">,
 		VariantProps<typeof loadingVariants> {
-	/** Forwarded ref onto the status region. */
+	/** Forwarded ref onto the status region. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/**
 	 * Number of placeholder rows to render. Each row may contain multiple

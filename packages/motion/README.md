@@ -27,6 +27,7 @@ import { Motion, Presence } from "@hex-core/motion";
 <Presence>
   {open && (
     <Motion.div
+      key="panel"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
@@ -54,7 +55,19 @@ import { Timeline, Scene, Clip } from "@hex-core/motion/timeline";
 ## Adapter (optional)
 
 ```tsx
-import { MotionPro, PresencePro } from "@hex-core/motion/adapters/motion";
+import { loadMotionAdapter } from "@hex-core/motion/adapters/motion";
+
+const { motion: MotionPro, AnimatePresence: PresencePro } = await loadMotionAdapter();
 ```
 
-Throws `MotionAdapterMissingError` with install instructions if `motion` isn't installed.
+The loader returns untyped values. In TypeScript, import from `motion/react` directly when you need its types. `loadMotionAdapter()` throws `MotionAdapterMissingError` with install instructions if `motion` isn't installed.
+
+## Without JavaScript
+
+Elements that fade in are hidden in the server HTML until the script runs. To show them when scripts are off, add this to your page head:
+
+```tsx
+<noscript>
+  <style>{`[data-hex-motion-hidden]{opacity:1!important}`}</style>
+</noscript>
+```

@@ -81,8 +81,8 @@ export const toolCallSchema: ComponentSchemaDefinition = {
 		],
 		relatedComponents: ["message", "reasoning", "loading-indicator"],
 		accessibilityNotes:
-			"Built on Radix Collapsible — keyboard expand/collapse with Enter/Space works natively. Add `aria-label` on the trigger if the tool name is opaque.",
-		tokenBudget: 771,
+			"Built on Radix Collapsible — keyboard expand/collapse with Enter/Space works natively. Long values scroll in a labelled, focusable box. Add `aria-label` on the trigger if the tool name is opaque.",
+		tokenBudget: 783,
 	},
 	tags: ["ai", "agent", "tool-call", "function-call", "collapsible", "transparency"],
 };

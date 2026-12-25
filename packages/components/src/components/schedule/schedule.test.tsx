@@ -262,6 +262,64 @@ describe("server rendering", () => {
 	});
 });
 
+describe("a server in another time zone", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it.each(["day", "week", "month"] as const)("shows the browser's times in %s view", async (view) => {
+		const call: ScheduleEvent = {
+			id: "call",
+			title: "Call",
+			start: new Date("2026-12-24T14:00:00Z"),
+			end: new Date("2026-12-24T15:00:00Z"),
+		};
+		const element = (
+			<Schedule
+				defaultDate={new Date("2026-12-24T12:00:00Z")}
+				defaultView={view}
+				now={new Date("2026-12-24T16:00:00Z")}
+				events={[call]}
+				onSlotSelect={() => {}}
+			/>
+		);
+		vi.stubEnv("TZ", "UTC");
+		const host = document.createElement("div");
+		host.innerHTML = renderToString(element);
+		expect(host.textContent).toContain("2:00 PM");
+		document.body.append(host);
+		vi.stubEnv("TZ", "America/New_York");
+		const onError = vi.spyOn(console, "error").mockImplementation(() => {});
+		const onRecoverableError = vi.fn();
+		const root = await act(async () => hydrateRoot(host, element, { onRecoverableError }));
+		expect(onRecoverableError).not.toHaveBeenCalled();
+		expect(onError).not.toHaveBeenCalled();
+		const chip = within(host).getByTitle("Call, 9:00 AM – 10:00 AM, Thursday, December 24, 2026");
+		expect(chip).toHaveTextContent("9:00 AM");
+		expect(chip).not.toHaveTextContent("2:00 PM");
+		if (view !== "month") {
+			expect(chip.closest("li")).toHaveStyle({ top: "37.5%" });
+			expect(host.querySelector("[data-schedule-now]")).toHaveStyle({ top: `${(11 / 24) * 100}%` });
+		}
+		onError.mockRestore();
+		act(() => root.unmount());
+		host.remove();
+	});
+
+	it("shows the browser's day when it is not the server's", async () => {
+		const element = <Schedule date={new Date("2026-12-24T02:00:00Z")} view="day" events={[]} />;
+		vi.stubEnv("TZ", "UTC");
+		const host = document.createElement("div");
+		host.innerHTML = renderToString(element);
+		document.body.append(host);
+		vi.stubEnv("TZ", "America/New_York");
+		const root = await act(async () => hydrateRoot(host, element));
+		expect(within(host).getByText("Wednesday, December 23, 2026")).toBeInTheDocument();
+		act(() => root.unmount());
+		host.remove();
+	});
+});
+
 describe("right to left", () => {
 	it.each(["week", "month"] as const)("moves forward with the left arrow in %s view", async (view) => {
 		const onDateChange = vi.fn();
@@ -296,5 +354,67 @@ describe("event names", () => {
 		for (const chip of chips) {
 			expect(words(chip.getAttribute("aria-label"))).toContain(words(chip.textContent));
 		}
+	});
+});
+
+describe("opening a day from the month view", () => {
+	it.each(["Thursday, December 24, 2026", /^\+2 more, Thursday/])(
+		"keeps keyboard focus without onSlotSelect: %s",
+		async (name) => {
+			render(<Schedule defaultDate={DAY} defaultView="month" events={EVENTS} maxEventsPerDay={1} />);
+			button(name).focus();
+			await userEvent.keyboard("{Enter}");
+			expect(screen.getByRole("region", { name: "Thursday, December 24, 2026" })).toHaveFocus();
+		},
+	);
+});
+
+describe("whole days around a midnight clock change", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("selects days that start and end at midnight", async () => {
+		vi.stubEnv("TZ", "America/Santiago");
+		const onSlotSelect = vi.fn();
+		render(
+			<Schedule defaultDate={new Date(2026, 8, 1)} defaultView="month" events={[]} onSlotSelect={onSlotSelect} />,
+		);
+		await userEvent.click(button("Sunday, September 13, 2026"));
+		expect(onSlotSelect).toHaveBeenLastCalledWith({
+			start: new Date(2026, 8, 13),
+			end: new Date(2026, 8, 14),
+			allDay: true,
+		});
+		await userEvent.click(button("Sunday, September 6, 2026"));
+		expect(onSlotSelect.mock.lastCall?.[0].end).toEqual(new Date(2026, 8, 7));
+	});
+});
+
+describe("runtimes that write dates differently", () => {
+	it.each(["day", "week", "month"] as const)("hydrates the %s view without errors", async (view) => {
+		// Another locale stands in for a browser that writes the same one differently.
+		const schedule = (locale: string) => (
+			<Schedule
+				defaultDate={DAY}
+				defaultView={view}
+				now={at(10)}
+				events={EVENTS}
+				maxEventsPerDay={1}
+				locale={locale}
+				onSlotSelect={() => {}}
+			/>
+		);
+		const host = document.createElement("div");
+		host.innerHTML = renderToString(schedule("en-US"));
+		document.body.append(host);
+		const onError = vi.spyOn(console, "error").mockImplementation(() => {});
+		const onRecoverableError = vi.fn();
+		const root = await act(async () => hydrateRoot(host, schedule("ja-JP"), { onRecoverableError }));
+		expect(onRecoverableError).not.toHaveBeenCalled();
+		expect(onError).not.toHaveBeenCalled();
+		onError.mockRestore();
+		act(() => root.unmount());
+		host.remove();
 	});
 });

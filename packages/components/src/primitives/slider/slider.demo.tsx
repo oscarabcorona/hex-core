@@ -53,6 +53,11 @@ export function SliderDemo() {
 			</div>
 
 			<div>
+				<p className="mb-2 text-xs font-medium text-muted-foreground">Vertical</p>
+				<Slider aria-label="Vertical" orientation="vertical" defaultValue={[60]} max={100} />
+			</div>
+
+			<div>
 				<p className="mb-2 text-xs font-medium text-muted-foreground">Disabled</p>
 				<Slider aria-label="Disabled" defaultValue={[50]} max={100} disabled />
 			</div>

@@ -29,7 +29,7 @@ shadcn/ui is built for humans browsing docs. Hex Core is built for **AI agents**
 
 ### For AI (MCP)
 
-Add to your Claude Code settings (`.claude/settings.json`):
+Add to `.mcp.json` at the root of your project:
 
 ```json
 {

@@ -128,6 +128,12 @@ export const treeSelectSchema: ComponentSchemaDefinition = {
 			required: false,
 			description: "Additional class names on the trigger",
 		},
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the trigger button. Needs React 19.",
+		},
 	],
 	variants: [],
 	slots: [],

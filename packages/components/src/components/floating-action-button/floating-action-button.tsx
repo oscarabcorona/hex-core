@@ -40,7 +40,7 @@ export interface FloatingActionButtonProps
 	label: string;
 	/** Show the label next to the icon. */
 	extended?: boolean;
-	/** Ref to the button. */
+	/** Ref to the button. Needs React 19. */
 	ref?: React.Ref<HTMLButtonElement>;
 }
 
@@ -71,8 +71,27 @@ export interface FloatingActionMenuItemProps {
 	disabled?: boolean;
 	/** Extra class names on the item. */
 	className?: string;
-	/** Ref to the item. */
+	/** Ref to the item. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
+}
+
+/**
+ * What both floating buttons show.
+ * @returns The icon, and the label when `extended`.
+ */
+function FloatingActionButtonContent({
+	icon,
+	label,
+	extended,
+}: Pick<FloatingActionButtonProps, "icon" | "label" | "extended">) {
+	return (
+		<>
+			<span aria-hidden="true" className="inline-flex">
+				{icon}
+			</span>
+			{extended && <span>{label}</span>}
+		</>
+	);
 }
 
 /**
@@ -96,10 +115,7 @@ function FloatingActionButton({
 			aria-label={extended ? undefined : label}
 			className={cn(floatingActionButtonVariants({ position, size }), className)}
 		>
-			<span aria-hidden="true" className="inline-flex">
-				{icon}
-			</span>
-			{extended && <span>{label}</span>}
+			<FloatingActionButtonContent icon={icon} label={label} extended={extended} />
 		</Button>
 	);
 }
@@ -121,21 +137,31 @@ function FloatingActionMenu({
 	open,
 	defaultOpen,
 	onOpenChange,
+	icon,
+	label,
+	extended = false,
 	position,
+	size,
 	className,
+	ref,
 	...props
 }: FloatingActionMenuProps) {
 	return (
 		<DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-			<DropdownMenuTrigger asChild>
-				<FloatingActionButton
+			<DropdownMenuTrigger asChild ref={ref}>
+				{/* Not FloatingActionButton: on React 18 a function component drops the trigger's ref. */}
+				<Button
 					{...props}
-					position={position}
+					type="button"
+					aria-label={extended ? undefined : label}
 					className={cn(
+						floatingActionButtonVariants({ position, size }),
 						"[&[data-state=open]_svg]:rotate-45 [&_svg]:transition-transform motion-reduce:[&_svg]:transition-none",
 						className,
 					)}
-				/>
+				>
+					<FloatingActionButtonContent icon={icon} label={label} extended={extended} />
+				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				side="top"

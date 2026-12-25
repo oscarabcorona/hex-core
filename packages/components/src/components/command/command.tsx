@@ -1,6 +1,6 @@
 "use client";
 
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import * as React from "react";
 import {
 	Dialog,
@@ -9,6 +9,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "../dialog/dialog.js";
+import { useMergedRef } from "../../_shared/use-merged-ref.js";
 import { cn } from "../../lib/utils.js";
 
 /** Root Command container — drives search, filtering, and keyboard navigation over items. */
@@ -49,11 +50,11 @@ function CommandDialog({
 }: CommandDialogProps) {
 	return (
 		<Dialog {...props}>
-			<DialogHeader className="sr-only">
-				<DialogTitle>{title}</DialogTitle>
-				<DialogDescription>{description}</DialogDescription>
-			</DialogHeader>
 			<DialogContent className="overflow-hidden p-0" scrollable={false}>
+				<DialogHeader className="sr-only">
+					<DialogTitle>{title}</DialogTitle>
+					<DialogDescription>{description}</DialogDescription>
+				</DialogHeader>
 				<Command className="[&_[cmdk-group-heading]]:px-[var(--space-2,0.5rem)] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-[var(--space-2,0.5rem)] [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-[var(--space-2,0.5rem)] [&_[cmdk-item]]:py-[var(--space-3,0.75rem)] [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
 					{children}
 				</Command>
@@ -62,36 +63,62 @@ function CommandDialog({
 	);
 }
 
+/**
+ * Keep the input pointing at the highlighted item. cmdk works that out before
+ * the filtered items have rendered, so after typing it points at nothing.
+ * @returns A ref for the input
+ */
+function useActiveDescendant() {
+	const inputRef = React.useRef<React.ComponentRef<typeof CommandPrimitive.Input>>(null);
+	// Read only to run the effect again: each can change which item is highlighted.
+	const value = useCommandState((state) => state.value);
+	const search = useCommandState((state) => state.search);
+	const count = useCommandState((state) => state.filtered.count);
+	const cmdkId = useCommandState((state) => state.selectedItemId);
+	React.useEffect(() => {
+		const input = inputRef.current;
+		const active = input
+			?.closest("[cmdk-root]")
+			?.querySelector('[cmdk-item][aria-selected="true"]');
+		if (active) input?.setAttribute("aria-activedescendant", active.id);
+		else input?.removeAttribute("aria-activedescendant");
+	}, [value, search, count, cmdkId]);
+	return inputRef;
+}
+
 /** Search input for the Command menu. Fires onValueChange as the user types. */
 const CommandInput = React.forwardRef<
 	React.ComponentRef<typeof CommandPrimitive.Input>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
->(({ className, ...props }, ref) => (
-	<div className="flex items-center border-b border-b-foreground/[0.08] px-[var(--space-3,0.75rem)]" cmdk-input-wrapper="">
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			className="mr-[var(--space-2,0.5rem)] h-4 w-4 shrink-0 opacity-50"
-			aria-hidden="true"
-		>
-			<circle cx="11" cy="11" r="8" />
-			<line x1="21" y1="21" x2="16.65" y2="16.65" />
-		</svg>
-		<CommandPrimitive.Input
-			ref={ref}
-			className={cn(
-				"flex h-[var(--control-height-lg,2.75rem)] w-full rounded-md bg-transparent py-[var(--space-3,0.75rem)] text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-				className,
-			)}
-			{...props}
-		/>
-	</div>
-));
+>(({ className, ...props }, ref) => {
+	const inputRef = useMergedRef(useActiveDescendant(), ref);
+	return (
+		<div className="flex items-center border-b border-b-foreground/[0.08] px-[var(--space-3,0.75rem)]" cmdk-input-wrapper="">
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="mr-[var(--space-2,0.5rem)] h-4 w-4 shrink-0 opacity-50"
+				aria-hidden="true"
+			>
+				<circle cx="11" cy="11" r="8" />
+				<line x1="21" y1="21" x2="16.65" y2="16.65" />
+			</svg>
+			<CommandPrimitive.Input
+				ref={inputRef}
+				className={cn(
+					"flex h-[var(--control-height-lg,2.75rem)] w-full rounded-md bg-transparent py-[var(--space-3,0.75rem)] text-base outline-none placeholder:text-muted-foreground md:text-sm disabled:cursor-not-allowed disabled:opacity-50",
+					className,
+				)}
+				{...props}
+			/>
+		</div>
+	);
+});
 CommandInput.displayName = "CommandInput";
 
 /** Scrollable list that contains CommandGroup / CommandItem / CommandEmpty. */
@@ -167,6 +194,7 @@ const CommandItem = React.forwardRef<
 			"relative flex cursor-default select-none items-center gap-[var(--gap-sm,0.5rem)] rounded-sm px-[var(--space-2,0.5rem)] py-1.5 text-sm outline-none transition-all duration-[var(--duration-normal,200ms)] ease-out",
 			"data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
 			"data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
+			"forced-colors:data-[selected=true]:[outline:2px_solid_CanvasText] forced-colors:data-[selected=true]:-outline-offset-2",
 			"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 			className,
 		)}

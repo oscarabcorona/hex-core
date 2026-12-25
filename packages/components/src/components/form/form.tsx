@@ -48,6 +48,10 @@ const FormField = <
 
 interface FormItemContextValue {
 	id: string;
+	hasDescription: boolean;
+	hasMessage: boolean;
+	setHasDescription: (present: boolean) => void;
+	setHasMessage: (present: boolean) => void;
 }
 
 const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
@@ -83,14 +87,37 @@ function useFormField() {
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
 	({ className, ...props }, ref) => {
 		const id = React.useId();
+		const [hasDescription, setHasDescription] = React.useState(false);
+		const [hasMessage, setHasMessage] = React.useState(false);
+		const context = React.useMemo(
+			() => ({ id, hasDescription, hasMessage, setHasDescription, setHasMessage }),
+			[id, hasDescription, hasMessage],
+		);
 		return (
-			<FormItemContext.Provider value={{ id }}>
+			<FormItemContext.Provider value={context}>
 				<div ref={ref} className={cn("space-y-2", className)} {...props} />
 			</FormItemContext.Provider>
 		);
 	},
 );
 FormItem.displayName = "FormItem";
+
+/**
+ * Tell the FormItem that a text is on the page, so the control only points at
+ * ids that exist.
+ * @param setPresent - Setter from the item's context, missing outside a FormItem.
+ * @param present - Whether the text is rendered.
+ */
+function useAnnouncePresence(
+	setPresent: ((present: boolean) => void) | undefined,
+	present: boolean,
+): void {
+	React.useEffect(() => {
+		if (!present) return;
+		setPresent?.(true);
+		return () => setPresent?.(false);
+	}, [setPresent, present]);
+}
 
 /** Accessible label wired to the FormItem's control. Turns red on error. */
 const FormLabel = React.forwardRef<
@@ -115,13 +142,15 @@ const FormControl = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof Slot>
 >(({ ...props }, ref) => {
 	const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+	const { hasDescription, hasMessage } = React.useContext(FormItemContext);
+	const describedBy = [hasDescription && formDescriptionId, error && hasMessage && formMessageId]
+		.filter(Boolean)
+		.join(" ");
 	return (
 		<Slot
 			ref={ref}
 			id={formItemId}
-			aria-describedby={
-				error ? `${formDescriptionId} ${formMessageId}` : `${formDescriptionId}`
-			}
+			aria-describedby={describedBy || undefined}
 			aria-invalid={!!error}
 			{...props}
 		/>
@@ -135,6 +164,7 @@ const FormDescription = React.forwardRef<
 	React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => {
 	const { formDescriptionId } = useFormField();
+	useAnnouncePresence(React.useContext(FormItemContext).setHasDescription, true);
 	return (
 		<p
 			ref={ref}
@@ -153,6 +183,7 @@ const FormMessage = React.forwardRef<
 >(({ className, children, ...props }, ref) => {
 	const { error, formMessageId } = useFormField();
 	const body = error?.message ? String(error.message) : children;
+	useAnnouncePresence(React.useContext(FormItemContext).setHasMessage, Boolean(body));
 	if (!body) return null;
 	return (
 		<p

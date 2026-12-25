@@ -13,7 +13,7 @@ export const nativePopoverSchema = deriveNativeSchema(popoverSchema, {
 			name: "portalHost",
 			type: "string",
 			required: false,
-			description: "Name of the PortalHost to render into. Only needed when the app mounts more than one.",
+			description: "PopoverContent only. Name of the PortalHost to render into. Only needed when the app mounts more than one.",
 		},
 	],
 	dependencies: {

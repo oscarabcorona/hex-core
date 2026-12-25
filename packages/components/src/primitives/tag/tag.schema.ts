@@ -35,6 +35,12 @@ export const tagSchema: ComponentSchemaDefinition = {
 			description: "Override the auto-derived close-button aria-label (default: 'Remove ${children}').",
 		},
 		{ name: "className", type: "string", required: false, description: "Additional CSS classes" },
+		{
+			name: "ref",
+			type: "object",
+			required: false,
+			description: "Ref to the root element. Needs React 19.",
+		},
 	],
 	variants: [
 		{
@@ -135,7 +141,7 @@ export const tagSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["badge", "toggle", "toggle-group", "multi-combobox"],
 		accessibilityNotes:
 			"Close button gets aria-label derived from children when they're a string ('Remove Urgent'). Override via removeLabel. Tag itself is a span — wrap in a list (`role='list'` + `role='listitem'`) when rendering N tags as a collection.",
-		tokenBudget: 1407,
+		tokenBudget: 1447,
 	},
 	tags: ["tag", "chip", "pill", "filter", "removable", "multi-select"],
 };

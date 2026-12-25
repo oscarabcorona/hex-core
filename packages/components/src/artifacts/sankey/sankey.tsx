@@ -39,9 +39,9 @@ export type SankeyLink = {
 };
 
 export interface SankeyProps extends Omit<React.SVGAttributes<SVGSVGElement>, "children"> {
-	/** Node definitions. Every link's `source` and `target` MUST match an `id` in this array. */
+	/** Node definitions. Links whose `source` or `target` id is missing here are skipped. */
 	nodes: SankeyNode[];
-	/** Weighted links between nodes. Values must be positive. */
+	/** Weighted links between nodes. Values must be positive, and links must not form a loop. */
 	links: SankeyLink[];
 	/** Pixel width of the rendered SVG. Default 720. */
 	width?: number;
@@ -95,12 +95,18 @@ function Sankey({
 	...rest
 }: SankeyProps) {
 	const [d3s, setD3s] = React.useState<D3SankeyMod | null>(null);
+	const [loadFailed, setLoadFailed] = React.useState(false);
 
 	React.useEffect(() => {
 		let cancelled = false;
-		void import("d3-sankey").then((mod) => {
-			if (!cancelled) setD3s(mod);
-		});
+		void import("d3-sankey").then(
+			(mod) => {
+				if (!cancelled) setD3s(mod);
+			},
+			() => {
+				if (!cancelled) setLoadFailed(true);
+			},
+		);
 		return () => {
 			cancelled = true;
 		};
@@ -115,27 +121,46 @@ function Sankey({
 		return layout(d3s, nodes, links, width, height, nodeAlign, nodeWidth, nodePadding);
 	}, [d3s, nodes, links, width, height, nodeAlign, nodeWidth, nodePadding]);
 
-	if (!d3s || !laidOut) {
+	if (loadFailed || laidOut === "cycle") {
+		return (
+			<div
+				data-hex-sankey-error
+				role="alert"
+				className={cn(
+					"inline-flex items-center justify-center rounded-md border border-destructive/40 bg-destructive/5 p-3 text-center text-sm text-destructive",
+					className,
+				)}
+				style={{ width, height, maxWidth: "100%" }}
+			>
+				{loadFailed
+					? "This chart could not load. It needs d3-sankey."
+					: "These links form a loop, so the flow cannot be drawn."}
+			</div>
+		);
+	}
+
+	if (!laidOut) {
 		return (
 			<div
 				data-hex-sankey-loading
 				aria-busy="true"
 				aria-label="Loading Sankey diagram"
 				className={cn("inline-block bg-muted/20", className)}
-				style={{ width, height }}
+				style={{ width, height, maxWidth: "100%" }}
 			/>
 		);
 	}
 
 	const { nodes: laidOutNodes, links: laidOutLinks } = laidOut;
-	const desc = `Sankey diagram with ${nodes.length} node${nodes.length === 1 ? "" : "s"} and ${links.length} link${links.length === 1 ? "" : "s"}`;
+	const desc = `Sankey diagram with ${nodes.length} node${nodes.length === 1 ? "" : "s"} and ${laidOutLinks.length} link${laidOutLinks.length === 1 ? "" : "s"}`;
 
 	return (
 		<svg
 			{...rest}
 			data-hex-sankey
 			data-node-align={nodeAlign}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onLinkHover || onNodeClick ? "group" : "img"}
 			width={width}
 			height={height}
 			viewBox={`0 0 ${width} ${height}`}
@@ -152,6 +177,7 @@ function Sankey({
 						<path
 							key={`${l.original.source}-${l.original.target}-${i}`}
 							data-hex-sankey-link
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							d={l.d}
 							stroke={stroke}
 							strokeOpacity={0.45}
@@ -183,7 +209,7 @@ function Sankey({
 						<g
 							key={n.original.id}
 							data-hex-sankey-node
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							transform={`translate(${n.x0},${n.y0})`}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
@@ -222,7 +248,24 @@ function layout(
 	align: "left" | "right" | "center" | "justify",
 	nodeWidth: number,
 	nodePadding: number,
-): { nodes: LaidOutNode[]; links: LaidOutLink[] } {
+): { nodes: LaidOutNode[]; links: LaidOutLink[] } | "cycle" {
+	const idxById = new Map(nodes.map((n, i) => [n.id, i]));
+	const validLinks = links.filter(
+		(l) => idxById.has(l.source) && idxById.has(l.target) && Number.isFinite(l.value) && l.value >= 0,
+	);
+	// d3-sankey divides by the total flow. With none yet (still loading, or lone
+	// nodes), list the nodes in one column instead.
+	if (!validLinks.some((l) => l.value > 0)) {
+		const rowHeight = (height - 2) / Math.max(1, nodes.length);
+		return {
+			nodes: nodes.map((original, idx) => {
+				const y0 = 1 + rowHeight * (idx + 0.5) - 1;
+				return { original, x0: 1, x1: 1 + nodeWidth, y0, y1: y0 + 2, idx };
+			}),
+			links: [],
+		};
+	}
+
 	const alignFn =
 		align === "left"
 			? d3s.sankeyLeft
@@ -234,7 +277,7 @@ function layout(
 
 	// d3-sankey mutates its input — clone so consumer arrays stay pristine.
 	const nodesClone = nodes.map((n) => ({ ...n }));
-	const linksClone = links.map((l) => ({ ...l }));
+	const linksClone = validLinks.map((l) => ({ ...l }));
 
 	type WorkingNode = SankeyNode & {
 		index?: number;
@@ -256,35 +299,38 @@ function layout(
 			[width - 1, height - 1],
 		]);
 
-	const result = sankeyGen({ nodes: nodesClone, links: linksClone });
+	let result: ReturnType<typeof sankeyGen>;
+	try {
+		result = sankeyGen({ nodes: nodesClone, links: linksClone });
+	} catch {
+		// The ids are checked above, so what is left to throw is "circular link".
+		return "cycle";
+	}
 	const linkPath = d3s.sankeyLinkHorizontal<WorkingNode, WorkingLink>();
 
 	// Carry the consumer-supplied node/link by index so future widenings of
 	// SankeyNode / SankeyLink (color, group, metadata) round-trip into
 	// callbacks without us having to re-cherry-pick fields here.
-	const idByIndex = new Map<string, number>();
-	nodes.forEach((n, i) => idByIndex.set(n.id, i));
+	const idOf = (end: string | number | WorkingNode) => (typeof end === "object" ? end.id : String(end));
 
 	return {
-		nodes: result.nodes.map((n, i) => ({
-			original: { ...nodes[i] },
-			x0: n.x0 ?? 0,
-			x1: n.x1 ?? 0,
-			y0: n.y0 ?? 0,
-			y1: n.y1 ?? 0,
-			idx: i,
-		})),
-		links: result.links.map((l, i) => {
+		nodes: result.nodes.flatMap((n, idx) => {
+			const original = nodes[idx];
+			if (!original) return [];
+			return { original: { ...original }, x0: n.x0 ?? 0, x1: n.x1 ?? 0, y0: n.y0 ?? 0, y1: n.y1 ?? 0, idx };
+		}),
+		links: result.links.flatMap((l, i) => {
+			const original = validLinks[i];
+			if (!original) return [];
 			// Re-pin source/target to ids — d3-sankey replaced them with the
 			// resolved node objects in place, but the consumer-facing shape
 			// is `{ source: string, target: string, value: number }`.
-			const sourceId = typeof l.source === "string" ? l.source : (l.source as WorkingNode).id;
-			const targetId = typeof l.target === "string" ? l.target : (l.target as WorkingNode).id;
+			const source = idOf(l.source);
 			return {
-				original: { ...links[i], source: sourceId, target: targetId, value: l.value },
+				original: { ...original, source, target: idOf(l.target), value: l.value },
 				d: linkPath(l) ?? "",
 				width: l.width ?? 1,
-				sourceIdx: idByIndex.get(sourceId) ?? 0,
+				sourceIdx: idxById.get(source) ?? 0,
 			};
 		}),
 	};

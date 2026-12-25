@@ -29,6 +29,7 @@ export interface ComposerProps
 	value: string;
 	onValueChange: (value: string) => void;
 	onSubmit: (value: string) => void;
+	/** Locks the field, for example while an answer streams. Focus returns to it on unlock. */
 	disabled?: boolean;
 	placeholder?: string;
 	/** Submit on Enter without Shift. Default true. */
@@ -56,6 +57,26 @@ function Composer({
 	className,
 	...rest
 }: ComposerProps) {
+	const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+	const hadFocusRef = React.useRef(false);
+
+	// Fit the field to its text. `max-h-48` still caps it.
+	React.useEffect(() => {
+		const el = textareaRef.current;
+		if (!el) return;
+		el.style.height = "auto";
+		// A hidden field measures 0.
+		if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight}px`;
+	}, [value]);
+
+	// Browsers drop focus from a field that gets disabled. Give it back on
+	// unlock, unless the user has moved on.
+	React.useEffect(() => {
+		const el = textareaRef.current;
+		if (!el || disabled || !hadFocusRef.current) return;
+		if (el.ownerDocument.activeElement === el.ownerDocument.body) el.focus({ preventScroll: true });
+	}, [disabled]);
+
 	function trySubmit() {
 		const trimmed = value.trim();
 		if (!trimmed || disabled) return;
@@ -64,7 +85,10 @@ function Composer({
 
 	function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
 		if (!submitOnEnter) return;
-		if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+		// The Enter that confirms an IME composition is not a submit. Safari ends the
+		// composition before that key press, so there only the key code 229 tells.
+		if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+		if (event.key === "Enter" && !event.shiftKey) {
 			event.preventDefault();
 			trySubmit();
 		}
@@ -87,16 +111,24 @@ function Composer({
 			)}
 		>
 			<textarea
+				ref={textareaRef}
 				value={value}
 				onChange={(event) => onValueChange(event.target.value)}
 				onKeyDown={handleKeyDown}
+				onFocus={() => {
+					hadFocusRef.current = true;
+				}}
+				onBlur={(event) => {
+					// Being disabled can blur the field too. That is not the user leaving.
+					if (!event.currentTarget.disabled) hadFocusRef.current = false;
+				}}
 				disabled={disabled}
 				placeholder={placeholder}
 				aria-label={textareaAriaLabel ?? placeholder ?? "Message"}
 				rows={1}
 				className={cn(
-					"flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-6",
-					"placeholder:text-muted-foreground focus:outline-none",
+					"flex-1 resize-none bg-transparent px-2 py-1.5 text-base leading-6 md:text-sm md:leading-6",
+					"placeholder:text-muted-foreground focus:outline-hidden",
 					"disabled:cursor-not-allowed disabled:opacity-50",
 					"max-h-48 min-h-[2.25rem] overflow-y-auto",
 				)}

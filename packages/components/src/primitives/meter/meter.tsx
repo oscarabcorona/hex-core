@@ -25,7 +25,7 @@ export interface MeterBounds {
 /** Props for {@link Meter}. */
 export interface MeterProps
 	extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role"> {
-	/** Forwarded ref onto the meter element. */
+	/** Forwarded ref onto the meter element. Needs React 19. */
 	ref?: React.Ref<HTMLDivElement>;
 	/** Current measurement. Values outside the range are clamped. */
 	value: number;
@@ -144,9 +144,11 @@ function Meter({
 					</span>
 				</div>
 			) : null}
-			<MeterPrimitive.Track className="relative h-2 w-full overflow-hidden rounded-full bg-foreground/15">
+			<MeterPrimitive.Track className="relative h-2 w-full overflow-hidden rounded-full bg-foreground/15 forced-colors:border">
 				<MeterPrimitive.Indicator
-					className="rounded-full transition-all duration-500 ease-out motion-reduce:transition-none"
+					// High contrast mode drops the color; important, as the color is
+					// inline, with the mark in front because Tailwind 3 reads it only there.
+					className="rounded-full transition-all duration-500 ease-out motion-reduce:transition-none forced-colors:!bg-[Highlight]"
 					style={{ backgroundColor: zone ? ZONE_FILL[zone] : ZONE_FILL.optimal }}
 				/>
 				{thresholds.map((edge) => (

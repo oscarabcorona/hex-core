@@ -4,7 +4,7 @@ export const calendarSchema: ComponentSchemaDefinition = {
 	name: "calendar",
 	displayName: "Calendar",
 	description:
-		"Date grid built on react-day-picker v9. Supports single, multiple, and range selection modes. Keyboard navigable and localizable.",
+		"Date grid built on react-day-picker. Supports single, multiple, and range selection modes. Keyboard navigable and localizable.",
 	category: "component",
 	subcategory: "input",
 	props: [
@@ -32,7 +32,7 @@ export const calendarSchema: ComponentSchemaDefinition = {
 			type: "object",
 			required: false,
 			description:
-				"DayPicker Matcher — accepts a Date, Date[], { from, to }, { before | after }, or a (date: Date) => boolean predicate",
+				"DayPicker Matcher — accepts a Date, Date[], { from, to }, { before, after }, or a (date: Date) => boolean predicate",
 		},
 		{
 			name: "showOutsideDays",
@@ -55,16 +55,17 @@ export const calendarSchema: ComponentSchemaDefinition = {
 			description: "The month to render first (uncontrolled). Date object.",
 		},
 		{
-			name: "fromDate",
+			name: "startMonth",
 			type: "object",
 			required: false,
-			description: "Earliest selectable date (Date). Days before are disabled.",
+			description:
+				"Earliest month to navigate to (Date). To limit days, use disabled={{ before, after }}.",
 		},
 		{
-			name: "toDate",
+			name: "endMonth",
 			type: "object",
 			required: false,
-			description: "Latest selectable date (Date). Days after are disabled.",
+			description: "Latest month to navigate to (Date).",
 		},
 		{
 			name: "locale",
@@ -121,7 +122,7 @@ export const calendarSchema: ComponentSchemaDefinition = {
 		relatedComponents: ["date-picker", "popover", "input", "date-range-picker", "date-time-picker", "month-picker", "schedule"],
 		accessibilityNotes:
 			"react-day-picker wires aria-label, aria-selected, and keyboard navigation (arrows, Home/End, PageUp/Down). Focus rings on day buttons use the ring token.",
-		tokenBudget: 1116,
+		tokenBudget: 1154,
 	},
 	tags: ["calendar", "date", "date-picker", "input"],
 };

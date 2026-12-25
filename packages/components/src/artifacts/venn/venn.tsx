@@ -4,6 +4,10 @@ import * as React from "react";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
+// Local ambient: bundlers replace `process.env.NODE_ENV` at build time. Avoids
+// pulling @types/node in for one development warning.
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+
 /**
  * Set-overlap (Venn) diagram for 2 or 3 sets. Pure SVG; no heavy peer
  * dependency. Set positions and radii are fixed at sensible defaults
@@ -42,6 +46,8 @@ interface LaidOutCircle {
 	r: number;
 	labelX: number;
 	labelY: number;
+	/** Width the label may take without leaving the svg or meeting another label. */
+	labelWidth: number;
 	depth: number;
 }
 
@@ -64,14 +70,13 @@ function Venn({
 	// ref guard fires once per mount, not per render. Reads NODE_ENV via
 	// globalThis to avoid pulling `@types/node` into the components package.
 	const warnedRef = React.useRef(false);
-	const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV;
+	const isDev = typeof process !== "undefined" && process.env.NODE_ENV !== "production";
 	if (
-		nodeEnv !== "production" &&
+		isDev &&
 		!warnedRef.current &&
 		(sets.length === 0 || sets.length > 3)
 	) {
 		warnedRef.current = true;
-		// eslint-disable-next-line no-console
 		console.warn(
 			`[hex-core/Venn] Got ${sets.length} sets — Venn supports 2 or 3. Use TreeMap or Matrix for higher-arity overlaps.`,
 		);
@@ -110,7 +115,8 @@ function Venn({
 			{...rest}
 			data-hex-venn
 			data-set-count={sets.length}
-			role="img"
+			// role="img" would hide the buttons inside it.
+			role={onSetClick ? "group" : "img"}
 			width={size}
 			height={size}
 			viewBox={`0 0 ${size} ${size}`}
@@ -127,7 +133,7 @@ function Venn({
 							key={c.set.id}
 							data-hex-venn-set
 							data-depth={c.depth}
-							className={interactive ? "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring" : undefined}
+							className={interactive ? "focus-visible:outline-2 focus-visible:outline-ring" : undefined}
 							role={interactive ? "button" : undefined}
 							tabIndex={interactive ? 0 : undefined}
 							aria-label={interactive ? c.set.label : undefined}
@@ -149,7 +155,10 @@ function Venn({
 				})}
 			</g>
 			<g data-hex-venn-labels>
-				{circles.map((c) => (
+				{circles.map((c) => {
+					const value = c.set.value != null ? ` (${c.set.value})` : "";
+					const label = truncate(c.set.label, Math.floor((c.labelWidth - 8) / 6.5) - value.length);
+					return (
 					<text
 						key={`label-${c.set.id}`}
 						data-hex-venn-label
@@ -165,9 +174,11 @@ function Venn({
 						strokeWidth={3}
 						strokeLinejoin="round"
 					>
-						{`${c.set.label}${c.set.value != null ? ` (${c.set.value})` : ""}`}
+						{label !== c.set.label ? <title>{`${c.set.label}${value}`}</title> : null}
+						{`${label}${value}`}
 					</text>
-				))}
+					);
+				})}
 			</g>
 		</svg>
 	);
@@ -180,8 +191,9 @@ function layout(sets: VennSet[], size: number): LaidOutCircle[] {
 	const r = size * 0.22; // circle radius
 	const sep = size * 0.12; // half-distance between centers
 
-	if (sets.length === 1) {
-		return [{ set: sets[0], cx, cy, r, labelX: cx, labelY: cy - r - 8, depth: 0 }];
+	const [only] = sets;
+	if (sets.length === 1 && only) {
+		return [{ set: only, cx, cy, r, labelX: cx, labelY: cy - r - 8, labelWidth: size, depth: 0 }];
 	}
 
 	if (sets.length === 2) {
@@ -194,6 +206,7 @@ function layout(sets: VennSet[], size: number): LaidOutCircle[] {
 				r,
 				labelX: cx + dx + (i === 0 ? -r * 0.6 : r * 0.6),
 				labelY: cy - r - 8,
+				labelWidth: size / 2,
 				depth: i,
 			};
 		});
@@ -203,17 +216,13 @@ function layout(sets: VennSet[], size: number): LaidOutCircle[] {
 	// bottom-right, top. Label position pushes outward along the radial
 	// direction from the centroid so labels don't overlap the circles.
 	const verticalOffset = sep * 0.866; // sin(60°)
-	const triangle: Array<{ dx: number; dy: number }> = [
-		{ dx: -sep, dy: verticalOffset }, // bottom-left
-		{ dx: sep, dy: verticalOffset }, // bottom-right
-		{ dx: 0, dy: -verticalOffset }, // top
-	];
 	const LABEL_PUSH = 1.7;
 	const TOP_LABEL_NUDGE = -8; // top label sits above its circle; pull up
 	const BOTTOM_LABEL_NUDGE = 16; // bottom labels sit below; push down
 	return sets.map((s, i) => {
-		const { dx, dy } = triangle[i] ?? triangle[0];
 		const isTop = i === 2;
+		const dx = isTop ? 0 : i === 0 ? -sep : sep;
+		const dy = isTop ? -verticalOffset : verticalOffset;
 		return {
 			set: s,
 			cx: cx + dx,
@@ -221,6 +230,7 @@ function layout(sets: VennSet[], size: number): LaidOutCircle[] {
 			r,
 			labelX: cx + dx * LABEL_PUSH,
 			labelY: cy + dy * LABEL_PUSH + (isTop ? TOP_LABEL_NUDGE : BOTTOM_LABEL_NUDGE),
+			labelWidth: isTop ? size : sep * LABEL_PUSH * 2,
 			depth: i,
 		};
 	});
@@ -231,6 +241,11 @@ function activateOnKey(e: React.KeyboardEvent, fn: () => void): void {
 		e.preventDefault();
 		fn();
 	}
+}
+
+function truncate(s: string, max: number): string {
+	if (s.length <= max) return s;
+	return `${s.slice(0, Math.max(1, max - 1))}…`;
 }
 
 export { Venn };
