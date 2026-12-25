@@ -26,6 +26,8 @@ const palette = {
 	"slate-200": "220 14% 92%",
 	"slate-300": "220 13% 88%",
 	"slate-400": "220 9% 70%",
+	// At least 3:1 on the light page and card (WCAG 1.4.11), for the edge of a field.
+	"slate-450": "220 10% 55%",
 	"slate-500": "220 9% 38%",
 	"slate-800": "224 30% 15%",
 	"slate-825": "224 20% 14%",
@@ -92,7 +94,7 @@ export const midnightTheme: Theme = {
 			destructive: ref("red-600"),
 			"destructive-foreground": ref("slate-0"),
 			border: ref("slate-300"),
-			input: ref("slate-300"),
+			input: ref("slate-450"),
 			ring: ref("indigo-500"),
 			radius: { value: "0.5rem", type: "radius" },
 			// Chart palette — cool-leaning hues that complement the

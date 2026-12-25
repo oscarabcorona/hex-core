@@ -29,7 +29,7 @@ const indicator = cva(
 	{
 		variants: {
 			status: {
-				default: "bg-background border-input text-muted-foreground",
+				default: "bg-background border-border text-muted-foreground",
 				success: "bg-background border-primary text-primary",
 				warning:
 					"bg-background border-[var(--color-warning,oklch(0.65_0.14_82))] text-[var(--color-warning,oklch(0.65_0.14_82))]",
@@ -96,7 +96,7 @@ function Timeline({
 							{!isLast ? (
 								<span
 									aria-hidden="true"
-									className="w-px flex-1 bg-input min-h-[var(--space-6,1.5rem)]"
+									className="w-px flex-1 bg-border min-h-[var(--space-6,1.5rem)]"
 								/>
 							) : null}
 						</div>

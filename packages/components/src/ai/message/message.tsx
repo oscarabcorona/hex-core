@@ -11,7 +11,7 @@ const messageVariants = cva(
 	{
 		variants: {
 			role: {
-				user: "bg-secondary/40 text-foreground",
+				user: "bg-primary/12 text-foreground",
 				assistant: "bg-card text-card-foreground",
 				system: "bg-muted text-muted-foreground italic",
 				tool: "bg-accent/15 text-accent-foreground border-l-2 border-accent",

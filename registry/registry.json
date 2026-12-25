@@ -1535,7 +1535,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 10562
+      "tokenBudget": 10564
     },
     {
       "name": "date-time-picker",
@@ -1559,7 +1559,7 @@
         "primitives/button/button",
         "lib/utils"
       ],
-      "tokenBudget": 11410
+      "tokenBudget": 11412
     },
     {
       "name": "dialog",
@@ -3427,7 +3427,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 861
+      "tokenBudget": 1327
     },
     {
       "name": "chain-of-thought",
@@ -4140,7 +4140,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1736
+      "tokenBudget": 1754
     },
     {
       "name": "gantt",
@@ -4252,7 +4252,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 1951
+      "tokenBudget": 2010
     },
     {
       "name": "quiz",
@@ -4346,7 +4346,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 3227
+      "tokenBudget": 3346
     },
     {
       "name": "time-axis",
@@ -4384,7 +4384,7 @@
       "internalDeps": [
         "lib/utils"
       ],
-      "tokenBudget": 2366
+      "tokenBudget": 2412
     },
     {
       "name": "venn",

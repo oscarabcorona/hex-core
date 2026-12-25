@@ -60,7 +60,7 @@ export const defaultSemanticTokens: SemanticTokenSet = {
 		type: "color",
 	},
 	"button.outline.border": {
-		value: "{input}",
+		value: "{border}",
 		useWhen: "tertiary actions on flat surfaces; signals 'optional'",
 		type: "color",
 	},

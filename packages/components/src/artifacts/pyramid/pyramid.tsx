@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OUTLINED_LABEL } from "../../_shared/outlined-label.js";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
@@ -134,22 +135,13 @@ function Pyramid({
 								strokeWidth={1}
 							/>
 							<text
-								// Page-bg fill + foreground-tinted stroke gives
-								// a readable "outline label" on any chart-1..6
-								// fill — same technique as Funnel.
 								x={width / 2}
 								y={(t.yTop + t.yBottom) / 2}
 								dy="0.35em"
 								textAnchor="middle"
 								fontSize={12}
 								fontWeight={600}
-								fill="hsl(var(--background))"
-								style={{
-									pointerEvents: "none",
-									paintOrder: "stroke",
-									stroke: "hsl(var(--foreground) / 0.45)",
-									strokeWidth: 2,
-								}}
+								{...OUTLINED_LABEL}
 							>
 								{`${t.tier.label}${valueText}`}
 							</text>

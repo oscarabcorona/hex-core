@@ -21,8 +21,6 @@ const PAIRS: Array<[bg: string, fg: string, min: number]> = [
 	// Hairlines are quiet, but must not melt into the surface.
 	["background", "border", 1.18],
 	["card", "border", 1.18],
-	["background", "input", 1.18],
-	["card", "input", 1.18],
 ];
 
 describe("WCAG contrast of the first-party themes", () => {
@@ -33,6 +31,15 @@ describe("WCAG contrast of the first-party themes", () => {
 				const fg = theme.tokens[mode][fgKey];
 				if (!bg || !fg) throw new Error(`Missing ${bgKey}/${fgKey}`);
 				expect(contrastRatio(fg.value, bg.value)).toBeGreaterThanOrEqual(min);
+			});
+
+			// The border is what shows an empty field, so WCAG 1.4.11 asks for 3:1.
+			// The dark themes are quieter for now.
+			it.each(["background", "card"])(`${theme.name} ${mode}: the edge of a field shows on %s`, (bgKey) => {
+				const bg = theme.tokens[mode][bgKey];
+				const { input } = theme.tokens[mode];
+				if (!bg || !input) throw new Error(`Missing ${bgKey}/input`);
+				expect(contrastRatio(input.value, bg.value)).toBeGreaterThanOrEqual(mode === "light" ? 3 : 1.18);
 			});
 		}
 	}

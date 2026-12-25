@@ -846,7 +846,7 @@ function ChoiceRow({ option, disabled, render }: ChoiceRowProps) {
 				"relative flex items-start gap-[var(--space-3,0.75rem)] rounded-md border border-input bg-background px-[var(--space-3,0.75rem)] py-[var(--space-2,0.5rem)]",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-foreground/[0.04]",
-				disabled ? "opacity-60" : "hover:border-ring/50 hover:shadow-sm",
+				disabled ? "opacity-60" : "hover:border-ring/80 hover:shadow-sm",
 			)}
 		>
 			{render({ id, "aria-describedby": hasHelp ? `${id}-help` : undefined, className: "mt-0.5 shrink-0" })}

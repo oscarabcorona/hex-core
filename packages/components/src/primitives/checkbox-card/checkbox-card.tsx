@@ -84,7 +84,7 @@ export function CheckboxCard({
 			className={cn(
 				"flex w-full cursor-pointer items-start gap-[var(--space-3,0.75rem)] rounded-lg border border-input bg-background p-[var(--space-4,1rem)] text-start text-foreground shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-				"hover:border-ring/50 hover:shadow-md active:scale-[0.98] motion-reduce:active:scale-100",
+				"hover:border-ring/80 hover:shadow-md active:scale-[0.98] motion-reduce:active:scale-100",
 				"has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
 				"has-[[data-state=checked]]:border-primary has-[[data-state=indeterminate]]:border-primary has-[[data-state=checked]]:bg-accent/50",
 				"has-[[aria-invalid=true]]:border-destructive",

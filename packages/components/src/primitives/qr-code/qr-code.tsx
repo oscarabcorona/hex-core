@@ -110,7 +110,7 @@ function QrCode({
 			<div
 				ref={ref}
 				className={cn(
-					"flex aspect-square max-w-full items-center justify-center rounded-md border border-input p-[var(--space-3,0.75rem)] text-center text-sm text-muted-foreground",
+					"flex aspect-square max-w-full items-center justify-center rounded-md border border-border p-[var(--space-3,0.75rem)] text-center text-sm text-muted-foreground",
 					className,
 				)}
 				style={box}

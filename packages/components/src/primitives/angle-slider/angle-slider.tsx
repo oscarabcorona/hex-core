@@ -10,7 +10,7 @@ const angleSliderVariants = cva(
 		"relative inline-flex shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-full border border-input bg-background text-foreground",
 		"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 		"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-		"hover:border-ring/50 hover:shadow-md active:cursor-grabbing",
+		"hover:border-ring/80 hover:shadow-md active:cursor-grabbing",
 		"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 		"aria-[invalid=true]:border-destructive",
 		"aria-disabled:pointer-events-none aria-disabled:opacity-50",

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OUTLINED_LABEL } from "../../_shared/outlined-label.js";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
@@ -105,25 +106,13 @@ function Funnel({
 							strokeWidth={1}
 						/>
 						<text
-							// Page-bg fill + foreground-tinted stroke is the
-							// classic "outline label" technique: text reads on
-							// any chart-1..6 fill regardless of hue, and stays
-							// readable when the trapezoid narrows below the
-							// label's width (the label spans outside the
-							// polygon onto the page bg).
 							x={width / 2}
 							y={(s.yTop + s.yBottom) / 2}
 							dy="0.35em"
 							textAnchor="middle"
 							fontSize={12}
 							fontWeight={600}
-							fill="hsl(var(--background))"
-							style={{
-								pointerEvents: "none",
-								paintOrder: "stroke",
-								stroke: "hsl(var(--foreground) / 0.45)",
-								strokeWidth: 2,
-							}}
+							{...OUTLINED_LABEL}
 						>
 							{`${s.stage.label} · ${s.stage.value.toLocaleString("en-US")}`}
 						</text>

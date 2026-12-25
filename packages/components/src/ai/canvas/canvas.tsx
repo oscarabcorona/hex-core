@@ -4,6 +4,53 @@ import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
 /**
+ * reactflow's stylesheet has fixed light colors. These rules point them at the
+ * theme. They are unlayered like that stylesheet, and only a little more
+ * specific, so a `style` on a node still wins. Plain CSS because utilities are
+ * in a layer, which unlayered rules beat.
+ */
+const THEME_CSS = `
+[data-hex-canvas] :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output) {
+	background-color: hsl(var(--card));
+	border-color: hsl(var(--input));
+	color: hsl(var(--card-foreground));
+}
+[data-hex-canvas] .react-flow__node-group {
+	background-color: hsl(var(--muted) / 0.4);
+	border-color: hsl(var(--input));
+	color: hsl(var(--foreground));
+}
+[data-hex-canvas] :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group).selectable:is(.selected, :focus, :focus-visible) {
+	border-color: hsl(var(--ring));
+	box-shadow: 0 0 0 1px hsl(var(--ring));
+}
+[data-hex-canvas] .react-flow__controls-button {
+	background: hsl(var(--card));
+	border-bottom-color: hsl(var(--border));
+	color: hsl(var(--card-foreground));
+	fill: currentColor;
+}
+[data-hex-canvas] .react-flow__controls-button:hover {
+	background: hsl(var(--accent));
+}
+[data-hex-canvas] .react-flow__edge-textbg {
+	fill: hsl(var(--background));
+}
+[data-hex-canvas] .react-flow__edge-text {
+	fill: hsl(var(--foreground));
+}
+[data-hex-canvas] .react-flow__minimap {
+	background-color: hsl(var(--card));
+}
+[data-hex-canvas] .react-flow__attribution {
+	background: hsl(var(--background) / 0.5);
+}
+[data-hex-canvas] .react-flow__attribution a {
+	color: hsl(var(--muted-foreground));
+}
+`;
+
+/**
  * Headless node-graph canvas backed by reactflow. Renders an interactive
  * graph of agent steps, workflow nodes, RAG document refs — anywhere your
  * AI app needs to visualize relationships.
@@ -96,6 +143,7 @@ function Canvas({
 			data-hex-canvas
 			className={cn("h-full w-full", className)}
 		>
+			<style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
 			<ReactFlow
 				nodes={nodes}
 				edges={edges}

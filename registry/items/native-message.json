@@ -49,7 +49,7 @@
       "values": [
         {
           "value": "user",
-          "description": "Tinted secondary background — user turns.",
+          "description": "Light tint of the primary color — user turns.",
           "useWhen": "The author is the human."
         },
         {

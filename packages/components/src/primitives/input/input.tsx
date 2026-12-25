@@ -18,8 +18,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 					"file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
 					"placeholder:text-muted-foreground",
 					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-					"focus-visible:shadow-sm focus-visible:border-ring/50",
-					"hover:border-ring/30 hover:shadow-sm",
+					"focus-visible:shadow-sm focus-visible:border-ring/80",
+					"hover:border-ring/80 hover:shadow-sm",
 					"disabled:cursor-not-allowed disabled:opacity-50",
 					className,
 				)}

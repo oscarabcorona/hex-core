@@ -107,12 +107,12 @@ describe("Stepper", () => {
 		// Two connectors: after [0] cart, after [1] shipping. The cart one is
 		// complete (cart < current=2, no error). The shipping one is NOT —
 		// shipping carries status="error" so the gap to payment stays empty.
-		const connectors = container.querySelectorAll('[aria-hidden="true"].bg-input, [aria-hidden="true"].bg-primary');
+		const connectors = container.querySelectorAll('[aria-hidden="true"].bg-border, [aria-hidden="true"].bg-primary');
 		expect(connectors).toHaveLength(2);
 		// First connector (after cart, completed step) should be primary-colored
 		expect(connectors[0].className).toContain("bg-primary");
-		// Second connector (after error step) should remain bg-input
-		expect(connectors[1].className).toContain("bg-input");
+		// Second connector (after error step) should remain bg-border
+		expect(connectors[1].className).toContain("bg-border");
 	});
 
 	it("keeps aria-current on the current step when it failed", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OUTLINED_LABEL } from "../../_shared/outlined-label.js";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
@@ -252,8 +253,7 @@ function Sunburst({
 								dy="0.35em"
 								fontSize={11}
 								fontWeight={500}
-								fill="hsl(var(--background))"
-								style={{ paintOrder: "stroke", stroke: "hsl(var(--foreground) / 0.25)", strokeWidth: 2 }}
+								{...OUTLINED_LABEL}
 							>
 								{s.node.label}
 							</text>

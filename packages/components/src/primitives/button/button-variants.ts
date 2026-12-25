@@ -32,7 +32,7 @@ export const buttonVariants = cva(
 					"hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25",
 				].join(" "),
 				outline: [
-					"border border-input bg-background",
+					"border border-border bg-background",
 					"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 					"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12",
 				].join(" "),

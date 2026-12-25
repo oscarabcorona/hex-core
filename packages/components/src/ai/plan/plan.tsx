@@ -108,7 +108,7 @@ function Plan({
 							aria-hidden
 							className={cn(
 								"mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-								"border border-input bg-background text-[0.65rem] font-medium tabular-nums text-muted-foreground",
+								"border border-border bg-background text-[0.65rem] font-medium tabular-nums text-muted-foreground",
 							)}
 						>
 							{index + 1}

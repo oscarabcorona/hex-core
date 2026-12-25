@@ -1480,7 +1480,7 @@
         "interactive",
         "workflow"
       ],
-      "tokenBudget": 861,
+      "tokenBudget": 1327,
       "degree": 8,
       "exports": [
         "Canvas"
@@ -3312,7 +3312,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 10562,
+      "tokenBudget": 10564,
       "degree": 19,
       "exports": [
         "Button",
@@ -3381,7 +3381,7 @@
         "form",
         "validation"
       ],
-      "tokenBudget": 11410,
+      "tokenBudget": 11412,
       "degree": 18,
       "exports": [
         "Button",
@@ -4272,13 +4272,15 @@
         "interactive",
         "stages"
       ],
-      "tokenBudget": 1736,
+      "tokenBudget": 1754,
       "degree": 10,
       "exports": [
-        "Funnel"
+        "Funnel",
+        "OUTLINED_LABEL"
       ],
       "exportPaths": {
-        "Funnel": "ui/funnel"
+        "Funnel": "ui/funnel",
+        "OUTLINED_LABEL": "_shared/outlined-label"
       }
     },
     {
@@ -7867,12 +7869,14 @@
         "pyramid",
         "rank"
       ],
-      "tokenBudget": 1951,
+      "tokenBudget": 2010,
       "degree": 6,
       "exports": [
+        "OUTLINED_LABEL",
         "Pyramid"
       ],
       "exportPaths": {
+        "OUTLINED_LABEL": "_shared/outlined-label",
         "Pyramid": "ui/pyramid"
       }
     },
@@ -9326,12 +9330,14 @@
         "sunburst",
         "value-scaled"
       ],
-      "tokenBudget": 3227,
+      "tokenBudget": 3346,
       "degree": 10,
       "exports": [
+        "OUTLINED_LABEL",
         "Sunburst"
       ],
       "exportPaths": {
+        "OUTLINED_LABEL": "_shared/outlined-label",
         "Sunburst": "ui/sunburst"
       }
     },
@@ -10145,12 +10151,14 @@
         "tree-map",
         "value-scaled"
       ],
-      "tokenBudget": 2366,
+      "tokenBudget": 2412,
       "degree": 13,
       "exports": [
+        "OUTLINED_LABEL",
         "TreeMap"
       ],
       "exportPaths": {
+        "OUTLINED_LABEL": "_shared/outlined-label",
         "TreeMap": "ui/tree-map"
       }
     },

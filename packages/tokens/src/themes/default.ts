@@ -23,6 +23,8 @@ const palette = {
 	"slate-200": "222 8% 90%",
 	"slate-300": "222 8% 65%",
 	"slate-400": "222 30% 60%",
+	// At least 3:1 on the light page and card (WCAG 1.4.11), for the edge of a field.
+	"slate-450": "222 8% 56%",
 	"slate-500": "222 8% 38%",
 	"slate-600": "222 12% 24%",
 	"slate-700": "222 8% 12%",
@@ -102,7 +104,7 @@ export const defaultTheme: Theme = {
 			destructive: ref("red-600"),
 			"destructive-foreground": ref("slate-50"),
 			border: ref("slate-200"),
-			input: ref("slate-200"),
+			input: ref("slate-450"),
 			ring: ref("slate-900"),
 			radius: { value: "0.375rem", type: "radius" },
 			"chart-1": ref("chart-light-1"),

@@ -37,7 +37,7 @@ describe("Toggle", () => {
 				X
 			</Toggle>,
 		);
-		expect(screen.getByRole("button")).toHaveClass("border-input");
+		expect(screen.getByRole("button")).toHaveClass("border-border");
 	});
 
 	it("applies the small size class", () => {
