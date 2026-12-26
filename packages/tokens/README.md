@@ -16,7 +16,7 @@ Or, more commonly, copy the CSS block from the [Theming guide](https://hex-core.
 
 ## Contents
 
-- Light + dark HSL palette (zinc neutral base, WCAG-safe pairs)
+- Light + dark HSL palette (text pairs reach 4.5:1; in the light themes `--input`, the border of a field, reaches 3:1)
 - Typography scale (`--text-2xs` → `--text-5xl`)
 - Radii (`--radius-sm/md/lg`)
 - Shadows (`--shadow-glow`)

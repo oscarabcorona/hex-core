@@ -172,7 +172,8 @@ export default function CliPage() {
 						<InlineCode>hex add &lt;slug&gt;</InlineCode> — copy components (transitive deps
 						included); <InlineCode>--from</InlineCode> accepts a manifest or a{" "}
 						<InlineCode>hex.map.json</InlineCode>; <InlineCode>--pack layout</InlineCode> installs
-						the layout primitives.
+						the layout primitives. <InlineCode>--overwrite</InlineCode> updates the components you
+						name and keeps their dependencies and your <InlineCode>lib/</InlineCode> files.
 					</li>
 					<li>
 						<InlineCode>hex list</InlineCode> / <InlineCode>hex recipe list</InlineCode> /{" "}

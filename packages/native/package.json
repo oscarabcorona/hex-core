@@ -1,6 +1,6 @@
 {
 	"name": "@hex-core/native",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "React Native components for Hex Core — the web catalog's schemas, tokens and AI hints rendered with NativeWind and @rn-primitives.",
 	"keywords": [
 		"hex-core",

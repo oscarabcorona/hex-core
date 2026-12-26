@@ -1,5 +1,26 @@
 # @hex-core/tokens
 
+## 1.7.0
+
+### Minor Changes
+
+- ad548c3: - 21 brand presets had their light and dark colors swapped. They now match the mode.
+  - Primary, focus ring and destructive colors were adjusted in many presets so they stand out from the page. Presets you already use can look different after you regenerate the CSS.
+  - `extendTheme` keeps the palette. Extending `midnight`, `ember` or `default` used to produce undefined variables.
+  - Colors outside sRGB are converted, and colors with transparency are refused instead of written wrong.
+  - Borders and input outlines stand out from the page in 30 presets. In some, such as `bmw-m`, `wired` and `supabase`, they had the color of the page.
+  - The destructive color of `airtable` and `bmw-m` is red. It was the same as the primary color.
+- af6bf72: The `input` color of the light themes (default, ember and midnight) is darker, at least 3:1 against the page and the card, so that an empty field can be seen. The dark themes and the brand presets are unchanged. An app that already has a theme keeps its colors. To get this one, first update the components you have (`hex add button input … --overwrite`), then change `--input` in your CSS, for the default theme to `222 8% 56%`. In the other order, outline buttons get the dark line too and fields get lighter on hover.
+
+  The semantic token `button.outline.border` now points at `border`.
+
+### Patch Changes
+
+- 063bef1: Tailwind v4: put the generated `body` and `*` rules in `@layer base`. They were outside every layer, so the default border color replaced utilities such as `border-destructive`. To fix an existing project, wrap those two rules in its `globals.css` with `@layer base { … }`.
+- Updated dependencies [ad548c3]
+- Updated dependencies [6e2712a]
+  - @hex-core/registry@0.12.0
+
 ## 1.6.0
 
 ### Minor Changes

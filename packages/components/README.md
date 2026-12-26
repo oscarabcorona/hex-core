@@ -228,8 +228,8 @@ This entry is intentionally separate from the runtime barrel — `import { Butto
 | `sonner` | `sonner` |
 | `combobox`, `multi-combobox`, `command` | `cmdk` |
 | `drawer` | `vaul` |
-| `input-otp`, `auth-verify-otp` | `input-otp` |
-| `resizable` | `react-resizable-panels` |
+| `input-otp`, `auth-verify-otp` | `input-otp` 1.3+ |
+| `resizable` | `react-resizable-panels` 4+ |
 | `form` | `react-hook-form` |
 | `data-table` | `@tanstack/react-table`, `@tanstack/table-core`, `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
 | `dnd`, `kanban`, `tree` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
@@ -244,7 +244,7 @@ This entry is intentionally separate from the runtime barrel — `import { Butto
 | `dendrogram`, `mind-map`, `org-chart`, `tree-map` | `d3-hierarchy` |
 | `sankey` | `d3-sankey` |
 
-Hard peers: `react` 18+/19, `react-dom` 18+/19.
+Hard peers: `react` 18+/19, `react-dom` 18+/19. On React 18, the newer components don't pass `ref` on; their docs mark it "Needs React 19".
 
 ## Docs
 

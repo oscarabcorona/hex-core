@@ -1,6 +1,6 @@
 {
 	"name": "@hex-core/cli",
-	"version": "0.13.0",
+	"version": "0.14.0",
 	"description": "CLI for Hex Core — copy components into your project with one command.",
 	"keywords": [
 		"hex-core",
