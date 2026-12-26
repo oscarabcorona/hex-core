@@ -39,8 +39,9 @@ export function injected(type: unknown, props: Record<string, unknown>, site: st
 	else if (first !== site) return props;
 	const next = { ...props, ...forced };
 	// `asChild` merges into one element, so text needs one around it, and a form control needs one at all.
+	// A part that draws an `icon` of its own puts it inside that element, which an input can't hold.
 	if (forced.asChild === true && !isValidElement(next.children)) {
-		const child = next.children == null ? createElement("input") : createElement("a", { href: "#item" }, asNode(next.children));
+		const child = next.children == null ? ("icon" in next ? createElement("a", { href: "#item" }) : createElement("input")) : createElement("a", { href: "#item" }, asNode(next.children));
 		return { ...next, children: child };
 	}
 	return next;
