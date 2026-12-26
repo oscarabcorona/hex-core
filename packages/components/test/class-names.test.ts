@@ -27,6 +27,7 @@ it.each([
 	["a not-* or ** variant", /[\s"'`:](?:(?:group-|peer-)?not-(?:\[[^\]\s]+\]|[a-z-]+(?:\[[^\]\s]+\])?)|\*\*):(?=[a-z[!-])/g],
 	["a trailing important mark", /[\s"'`:](?:[a-z][a-z-]*-(?:[\w./%-]+|\[[^\]\s"'`]+\])|flex|grid|block|inline|hidden|absolute|relative|fixed|sticky|static|border|rounded|shadow|ring|truncate|underline|italic|uppercase)!(?=[\s"'`])/g],
 	["a variable in delay-* or ease-*", /[\s"'`:](?:delay|ease)-\[var\(/g],
+	["a color opacity that is not a multiple of 5", /[\s"'`:-](?:bg|text|border|ring|fill|stroke|from|via|to|shadow|outline|divide)-[a-z][a-z-]*\/(?!\d*[05](?!\d))\d+(?=[\s"'`])(?<!text-(?:xs|sm|base|lg|xl)\/\d+)/g],
 	["outline-solid", /[\s"'`:]outline-solid\b/g],
 ])("no class uses %s", (_, pattern) => {
 	expect(uses(pattern)).toEqual([]);

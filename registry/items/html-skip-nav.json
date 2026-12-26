@@ -26,7 +26,7 @@
   "tokensUsed": [
     "background",
     "foreground",
-    "input",
+    "border",
     "accent",
     "accent-foreground",
     "ring"

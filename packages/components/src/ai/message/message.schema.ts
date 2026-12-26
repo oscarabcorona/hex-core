@@ -33,7 +33,7 @@ export const messageSchema: ComponentSchemaDefinition = {
 			name: "role",
 			description: "Visual treatment per speaker.",
 			values: [
-				{ value: "user", description: "Light tint of the primary color — user turns.", useWhen: "The author is the human." },
+				{ value: "user", description: "Light tint and thin edge in the primary color — user turns.", useWhen: "The author is the human." },
 				{ value: "assistant", description: "Card background — model output.", useWhen: "The author is the LLM/agent." },
 				{ value: "system", description: "Muted, italic — system instructions.", useWhen: "Rendering a visible system prompt or framing message." },
 				{ value: "tool", description: "Accent left-border — tool messages distinct from assistant text.", useWhen: "Showing raw tool/function output as its own turn." },

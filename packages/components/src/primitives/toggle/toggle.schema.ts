@@ -85,7 +85,7 @@ export const toggleSchema: ComponentSchemaDefinition = {
 		internal: [],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["muted", "muted-foreground", "accent", "accent-foreground", "input", "ring"],
+	tokensUsed: ["muted", "muted-foreground", "accent", "accent-foreground", "border", "ring"],
 	examples: [
 		{
 			title: "Basic toggle",

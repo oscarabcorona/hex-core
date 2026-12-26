@@ -21,6 +21,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 					"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					"focus-visible:shadow-sm focus-visible:border-ring/80",
 					"hover:border-ring/80 hover:shadow-sm",
+					"aria-[invalid=true]:border-destructive",
 					"disabled:cursor-not-allowed disabled:opacity-50",
 					className,
 				)}

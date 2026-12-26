@@ -95,7 +95,7 @@
     "background",
     "foreground",
     "muted-foreground",
-    "input",
+    "border",
     "primary",
     "destructive",
     "destructive-foreground",

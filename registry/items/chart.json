@@ -277,7 +277,6 @@
     "foreground",
     "muted-foreground",
     "border",
-    "input",
     "popover",
     "popover-foreground",
     "ring"

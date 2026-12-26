@@ -62,7 +62,7 @@ export const funnelSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["primary", "primary-foreground", "muted-foreground", "background"],
+	tokensUsed: ["primary", "muted-foreground", "background", "foreground"],
 	examples: [
 		{
 			title: "Signup funnel",

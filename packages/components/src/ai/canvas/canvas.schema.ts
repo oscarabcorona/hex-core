@@ -94,7 +94,7 @@ export const canvasSchema: ComponentSchemaDefinition = {
 			},
 		],
 	},
-	tokensUsed: ["muted"],
+	tokensUsed: ["background", "foreground", "card", "card-foreground", "border", "input", "ring", "accent", "muted", "muted-foreground"],
 	examples: [
 		{
 			title: "Static agent workflow",
@@ -118,6 +118,8 @@ export const canvasSchema: ComponentSchemaDefinition = {
 			"Forgetting `import \"reactflow/dist/style.css\"` — without it, nodes render as unstyled divs and the canvas appears empty",
 			"Setting fitView={false} without specifying viewport bounds — nodes may render off-screen",
 			"Re-creating the nodes/edges arrays on every render without memoization — reactflow re-runs layout on identity change",
+			"Styling nodes with a single class such as `.my-node`: the theme's rules win over it. Use `style` on the node, or write the rule as `.react-flow__node.my-node`",
+			"Adding a MiniMap without `maskColor`: reactflow's default is a pale haze that stands out in dark mode",
 			"Forgetting the canvas needs explicit height — wrap in a sized container or it collapses to 0px",
 		],
 		relatedComponents: ["diagram", "tree"],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, themes } from "../src/index.js";
+import { formatHex, interpolate } from "culori";
+import { colorInputToTokenValue, contrastRatio, themes } from "../src/index.js";
 
 /** Text needs 4.5:1; focus rings only have to be visible, 3:1; borders far less. */
 const PAIRS: Array<[bg: string, fg: string, min: number]> = [
@@ -40,6 +41,16 @@ describe("WCAG contrast of the first-party themes", () => {
 				const { input } = theme.tokens[mode];
 				if (!bg || !input) throw new Error(`Missing ${bgKey}/input`);
 				expect(contrastRatio(input.value, bg.value)).toBeGreaterThanOrEqual(mode === "light" ? 3 : 1.18);
+			});
+
+			it(`${theme.name} ${mode}: a field's edge does not get fainter on hover`, () => {
+				const { background, input, ring } = theme.tokens[mode];
+				if (!background || !input || !ring) throw new Error("Missing a token");
+				// What `hover:border-ring/80` looks like on the page.
+				const hover = interpolate([`hsl(${background.value})`, `hsl(${ring.value})`], "rgb")(0.8);
+				const seen = colorInputToTokenValue(formatHex(hover));
+				if (!seen) throw new Error("Not a color");
+				expect(contrastRatio(seen, background.value)).toBeGreaterThan(contrastRatio(input.value, background.value));
 			});
 		}
 	}

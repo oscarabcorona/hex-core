@@ -111,7 +111,7 @@ export const qrCodeSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["input", "muted-foreground"],
+	tokensUsed: ["border", "muted-foreground"],
 	examples: [
 		{
 			title: "Invite link",

@@ -130,7 +130,7 @@
     "primary-foreground",
     "foreground",
     "muted-foreground",
-    "input",
+    "border",
     "destructive",
     "destructive-foreground",
     "ring"

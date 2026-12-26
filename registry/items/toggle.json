@@ -149,7 +149,7 @@
     "muted-foreground",
     "accent",
     "accent-foreground",
-    "input",
+    "border",
     "ring"
   ],
   "examples": [

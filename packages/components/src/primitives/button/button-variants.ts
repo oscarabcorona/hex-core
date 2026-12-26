@@ -34,7 +34,7 @@ export const buttonVariants = cva(
 				outline: [
 					"border border-border bg-background",
 					"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
-					"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12",
+					"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/[0.12]",
 				].join(" "),
 				secondary: [
 					"bg-secondary text-secondary-foreground",

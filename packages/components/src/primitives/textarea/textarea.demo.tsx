@@ -48,7 +48,7 @@ export function TextareaDemo() {
 						defaultValue=""
 						aria-invalid="true"
 						aria-describedby="feedback-err"
-						className="border-destructive focus-visible:ring-destructive"
+						className="focus-visible:ring-destructive"
 					/>
 					<p id="feedback-err" className="text-xs text-destructive">
 						Feedback is required.

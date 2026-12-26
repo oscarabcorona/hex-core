@@ -135,4 +135,22 @@ test.describe("popups with reduced motion", () => {
 			expect(await page.evaluate(() => Reflect.get(window, "seen"))).toEqual([]);
 		});
 	}
+
+	test("Canvas nodes follow the dark theme, and your own colors win", async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem("hex-core-theme", "dark"));
+		await page.goto("/docs/components/canvas");
+		const node = page.locator(".react-flow__node-default").first();
+		await expect(node).toHaveCSS("background-color", "rgb(31, 34, 40)");
+		await expect(node).toHaveCSS("color", "rgb(221, 224, 233)");
+
+		await node.evaluate((element) => element.style.setProperty("background", "rgb(255, 243, 196)"));
+		await expect(node).toHaveCSS("background-color", "rgb(255, 243, 196)");
+		// Light text could not be read on it.
+		await expect(node).toHaveCSS("color", "rgb(34, 34, 34)");
+
+		await page.addStyleTag({ content: ".react-flow__node.mine { background: rgb(0, 80, 0); }" });
+		const other = page.locator(".react-flow__node-default").nth(1);
+		await other.evaluate((element) => element.classList.add("mine"));
+		await expect(other).toHaveCSS("background-color", "rgb(0, 80, 0)");
+	});
 });

@@ -5,47 +5,55 @@ import { cn } from "../../lib/utils.js";
 
 /**
  * reactflow's stylesheet has fixed light colors. These rules point them at the
- * theme. They are unlayered like that stylesheet, and only a little more
- * specific, so a `style` on a node still wins. Plain CSS because utilities are
- * in a layer, which unlayered rules beat.
+ * theme. They weigh the same as the rules they replace and come later, so a
+ * `style` still wins, and so does `.react-flow__node.my-node`. Plain CSS because
+ * utilities are in a layer, which unlayered rules beat.
+ *
+ * A node or edge label with its own background keeps reactflow's dark text:
+ * the theme's light text could be unreadable on it.
  */
 const THEME_CSS = `
-[data-hex-canvas] :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output) {
-	background-color: hsl(var(--card));
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group) {
 	border-color: hsl(var(--input));
+}
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):where(:not([style*="background"])) {
+	background-color: hsl(var(--card));
 	color: hsl(var(--card-foreground));
 }
-[data-hex-canvas] .react-flow__node-group {
+:where([data-hex-canvas]) .react-flow__node-group:where(:not([style*="background"])) {
 	background-color: hsl(var(--muted) / 0.4);
-	border-color: hsl(var(--input));
 	color: hsl(var(--foreground));
 }
-[data-hex-canvas] :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group).selectable:is(.selected, :focus, :focus-visible) {
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group).selectable:is(.selected, :focus, :focus-visible) {
 	border-color: hsl(var(--ring));
 	box-shadow: 0 0 0 1px hsl(var(--ring));
+	outline: 2px solid transparent;
 }
-[data-hex-canvas] .react-flow__controls-button {
+:where([data-hex-canvas]) .react-flow__edge:is(.selected, :focus, :focus-visible) .react-flow__edge-path {
+	stroke: hsl(var(--ring));
+}
+:where([data-hex-canvas]) .react-flow__edge-textbg {
+	fill: hsl(var(--background));
+}
+:where([data-hex-canvas]) .react-flow__edge-textwrapper:where(:not(:has(.react-flow__edge-textbg[style*="fill"]))) .react-flow__edge-text {
+	fill: hsl(var(--foreground));
+}
+:where([data-hex-canvas]) .react-flow__controls-button {
 	background: hsl(var(--card));
 	border-bottom-color: hsl(var(--border));
 	color: hsl(var(--card-foreground));
 	fill: currentColor;
 }
-[data-hex-canvas] .react-flow__controls-button:hover {
+:where([data-hex-canvas]) .react-flow__controls-button:hover {
 	background: hsl(var(--accent));
 }
-[data-hex-canvas] .react-flow__edge-textbg {
-	fill: hsl(var(--background));
-}
-[data-hex-canvas] .react-flow__edge-text {
-	fill: hsl(var(--foreground));
-}
-[data-hex-canvas] .react-flow__minimap {
+:where([data-hex-canvas]) .react-flow__minimap {
 	background-color: hsl(var(--card));
 }
-[data-hex-canvas] .react-flow__attribution {
+:where([data-hex-canvas]) .react-flow__attribution {
 	background: hsl(var(--background) / 0.5);
 }
-[data-hex-canvas] .react-flow__attribution a {
+:where([data-hex-canvas]) .react-flow__attribution a {
 	color: hsl(var(--muted-foreground));
 }
 `;

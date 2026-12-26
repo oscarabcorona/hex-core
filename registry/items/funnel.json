@@ -104,9 +104,9 @@
   },
   "tokensUsed": [
     "primary",
-    "primary-foreground",
     "muted-foreground",
-    "background"
+    "background",
+    "foreground"
   ],
   "examples": [
     {
