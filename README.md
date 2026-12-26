@@ -8,7 +8,7 @@
 
 **The component layer for spec-driven UI development.**
 
-Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 290 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo. Another 75 items ship as plain HTML + Tailwind through the CLI.
+Hex Core turns a brief (or a `spec.md` / `plan.md` section) into a ranked component checklist over MCP. No server, no runtime — just static JSON and 19 MCP tools over a catalog of 297 components, including 43 section blocks, 8 page recipes, and 26 React Native components for Expo. Another 75 items ship as plain HTML + Tailwind through the CLI.
 
 ## Why Hex Core?
 
