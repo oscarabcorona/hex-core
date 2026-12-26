@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OUTLINED_LABEL } from "../../_shared/outlined-label.js";
 import { pickChartHue } from "../../lib/chart-palette.js";
 import { cn } from "../../lib/utils.js";
 
@@ -178,13 +179,7 @@ function TreeMap({
 								y={16}
 								fontSize={12}
 								fontWeight={500}
-								fill="hsl(var(--background))"
-								style={{
-									pointerEvents: "none",
-									paintOrder: "stroke",
-									stroke: "hsl(var(--foreground) / 0.35)",
-									strokeWidth: 2,
-								}}
+								{...OUTLINED_LABEL}
 							>
 								{label}
 							</text>
@@ -194,13 +189,7 @@ function TreeMap({
 								x={6}
 								y={32}
 								fontSize={11}
-								fill="hsl(var(--background) / 0.85)"
-								style={{
-									pointerEvents: "none",
-									paintOrder: "stroke",
-									stroke: "hsl(var(--foreground) / 0.3)",
-									strokeWidth: 1.5,
-								}}
+								{...OUTLINED_LABEL}
 							>
 								{value}
 							</text>

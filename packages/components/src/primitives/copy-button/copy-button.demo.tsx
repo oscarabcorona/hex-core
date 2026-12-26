@@ -11,7 +11,7 @@ const COMMAND = "pnpm dlx @hex-core/cli add button";
 export function CopyButtonDemo() {
 	return (
 		<div className="flex w-full max-w-md flex-col gap-4">
-			<div className="flex items-center justify-between gap-2 rounded-md border border-input bg-background ps-3 shadow-sm">
+			<div className="flex items-center justify-between gap-2 rounded-md border border-border bg-background ps-3 shadow-sm">
 				<code className="truncate font-mono text-sm">{COMMAND}</code>
 				<CopyButton value={COMMAND} label="Copy install command" />
 			</div>

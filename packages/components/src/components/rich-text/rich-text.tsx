@@ -514,9 +514,9 @@ function RichText({
 			className={cn(
 				"relative w-full rounded-md border border-input bg-background text-sm text-foreground shadow-xs",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
-				"has-[[role=textbox]:focus-visible]:border-ring/50 has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-ring has-[[role=textbox]:focus-visible]:ring-offset-2",
+				"has-[[role=textbox]:focus-visible]:border-ring/80 has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-ring has-[[role=textbox]:focus-visible]:ring-offset-2",
 				"forced-colors:has-[[role=textbox]:focus-visible]:[outline:2px_solid_CanvasText]",
-				editable && "hover:border-ring/30 hover:shadow-sm",
+				editable && "hover:border-ring/80 hover:shadow-sm",
 				disabled && "cursor-not-allowed opacity-50",
 				// As a variant, so that it holds while hovered and focused.
 				"data-[invalid]:border-destructive",

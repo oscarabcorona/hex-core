@@ -70,7 +70,7 @@ export const pyramidSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["primary", "primary-foreground", "background"],
+	tokensUsed: ["primary", "background", "foreground"],
 	examples: [
 		{
 			title: "Maslow's hierarchy",

@@ -18,9 +18,9 @@ permissions:
 # its own readme-sync check; the test suites re-build packages and run side
 # by side. Wall-clock is set by the slowest of them. All of these jobs build, so each restores Turbo's local cache from the last run (see the
 # `Restore Turbo cache` step): packages whose inputs did not change
-# replay instead of rebuilding. The slow regression suite (a11y + visual) lives in its own
+# replay instead of rebuilding. The slow a11y audit lives in its own
 # workflow at regression.yml — workflow_dispatch only; the canonical
-# pre-release gate is `pnpm regression` run locally.
+# pre-release gate, with the visual comparison, is `pnpm regression` run locally.
 jobs:
   lint:
     name: Lint

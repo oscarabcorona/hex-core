@@ -4,6 +4,61 @@ import * as React from "react";
 import { cn } from "../../lib/utils.js";
 
 /**
+ * reactflow's stylesheet has fixed light colors. These rules point them at the
+ * theme. They weigh the same as the rules they replace and come later, so a
+ * `style` still wins, and so does `.react-flow__node.my-node`. Plain CSS because
+ * utilities are in a layer, which unlayered rules beat.
+ *
+ * A node or edge label with its own background keeps reactflow's dark text:
+ * the theme's light text could be unreadable on it.
+ */
+const THEME_CSS = `
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group) {
+	border-color: hsl(var(--input));
+}
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):where(:not([style*="background"])) {
+	background-color: hsl(var(--card));
+	color: hsl(var(--card-foreground));
+}
+:where([data-hex-canvas]) .react-flow__node-group:where(:not([style*="background"])) {
+	background-color: hsl(var(--muted) / 0.4);
+	color: hsl(var(--foreground));
+}
+:where([data-hex-canvas]) :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output, .react-flow__node-group).selectable:is(.selected, :focus, :focus-visible) {
+	border-color: hsl(var(--ring));
+	box-shadow: 0 0 0 1px hsl(var(--ring));
+	outline: 2px solid transparent;
+}
+:where([data-hex-canvas]) .react-flow__edge:is(.selected, :focus, :focus-visible) .react-flow__edge-path {
+	stroke: hsl(var(--ring));
+}
+:where([data-hex-canvas]) .react-flow__edge-textbg {
+	fill: hsl(var(--background));
+}
+:where([data-hex-canvas]) .react-flow__edge-textwrapper:where(:not(:has(.react-flow__edge-textbg[style*="fill"]))) .react-flow__edge-text {
+	fill: hsl(var(--foreground));
+}
+:where([data-hex-canvas]) .react-flow__controls-button {
+	background: hsl(var(--card));
+	border-bottom-color: hsl(var(--border));
+	color: hsl(var(--card-foreground));
+	fill: currentColor;
+}
+:where([data-hex-canvas]) .react-flow__controls-button:hover {
+	background: hsl(var(--accent));
+}
+:where([data-hex-canvas]) .react-flow__minimap {
+	background-color: hsl(var(--card));
+}
+:where([data-hex-canvas]) .react-flow__attribution {
+	background: hsl(var(--background) / 0.5);
+}
+:where([data-hex-canvas]) .react-flow__attribution a {
+	color: hsl(var(--muted-foreground));
+}
+`;
+
+/**
  * Headless node-graph canvas backed by reactflow. Renders an interactive
  * graph of agent steps, workflow nodes, RAG document refs — anywhere your
  * AI app needs to visualize relationships.
@@ -96,6 +151,7 @@ function Canvas({
 			data-hex-canvas
 			className={cn("h-full w-full", className)}
 		>
+			<style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
 			<ReactFlow
 				nodes={nodes}
 				edges={edges}

@@ -16,6 +16,11 @@ describe("Input", () => {
 		expect(input).toHaveAttribute("type", "password");
 	});
 
+	it("has a red border when invalid", () => {
+		render(<Input aria-invalid />);
+		expect(screen.getByRole("textbox")).toHaveClass("aria-[invalid=true]:border-destructive");
+	});
+
 	it("fires onChange while the user types", async () => {
 		const onChange = vi.fn();
 		render(<Input placeholder="t" onChange={onChange} />);

@@ -253,7 +253,7 @@ Hex Core ships from `main` via the [`release` skill](.claude/commands/release.md
 ### Workflows
 
 - **`.github/workflows/ci.yml`** — fires on PR + push to `main`. Three parallel jobs (`Lint` / `Build` / `Test`, ~2 min). Gates merging to `main`.
-- **`.github/workflows/regression.yml`** — `workflow_dispatch` only. Slow regression suite (a11y axe-scan + Playwright visual diffs); use when you want artifact uploads. The first-class pre-release gate is `pnpm regression` locally.
+- **`.github/workflows/regression.yml`** — `workflow_dispatch` only. The slow a11y axe-scan; use when you want artifact uploads. The first-class pre-release gate is `pnpm regression` locally.
 
 ### Pre-release gate
 

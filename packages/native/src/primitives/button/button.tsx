@@ -18,7 +18,7 @@ export const buttonVariants = cva(
 			variant: {
 				default: "bg-primary shadow-sm shadow-black/5 active:bg-primary/90",
 				destructive: "bg-destructive shadow-sm shadow-black/5 active:bg-destructive/90",
-				outline: "border border-input bg-background shadow-sm shadow-black/5 active:bg-accent",
+				outline: "border border-border bg-background shadow-sm shadow-black/5 active:bg-accent",
 				secondary: "bg-secondary shadow-sm shadow-black/5 active:bg-secondary/80",
 				ghost: "active:bg-accent",
 				link: "",

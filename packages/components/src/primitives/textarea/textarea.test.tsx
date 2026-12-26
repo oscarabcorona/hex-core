@@ -9,6 +9,11 @@ describe("Textarea", () => {
 		expect(screen.getByRole("textbox")).toBe(screen.getByPlaceholderText("Notes"));
 	});
 
+	it("has a red border when invalid", () => {
+		render(<Textarea aria-invalid />);
+		expect(screen.getByRole("textbox")).toHaveClass("aria-[invalid=true]:border-destructive");
+	});
+
 	it("fires onChange while the user types", async () => {
 		const onChange = vi.fn();
 		render(<Textarea placeholder="t" onChange={onChange} />);

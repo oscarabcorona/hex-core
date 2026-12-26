@@ -141,7 +141,7 @@ function CheckboxGroupBox({
 				"group relative inline-flex size-4 shrink-0 items-center justify-center rounded-sm border border-input bg-background",
 				"transition-all duration-[var(--duration-normal,200ms)] ease-out motion-reduce:transition-none",
 				"shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
-				"hover:border-ring/50 hover:shadow-md",
+				"hover:border-ring/80 hover:shadow-md",
 				"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				"data-[disabled]:cursor-not-allowed",
 				"data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground",

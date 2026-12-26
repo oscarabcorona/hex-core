@@ -405,7 +405,7 @@ function ChartFrame({
 			<div ref={plotRef} className="relative w-full min-w-0">
 				{count === 0 ? (
 					<p
-						className="m-0 flex items-center justify-center rounded-md border border-dashed border-input text-sm text-muted-foreground"
+						className="m-0 flex items-center justify-center rounded-md border border-dashed border-border text-sm text-muted-foreground"
 						style={{ height }}
 					>
 						{emptyText}

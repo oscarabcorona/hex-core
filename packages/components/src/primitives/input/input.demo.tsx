@@ -60,7 +60,7 @@ export function InputDemo() {
 						defaultValue="not-an-email"
 						aria-invalid="true"
 						aria-describedby="email-error-msg"
-						className="border-destructive focus-visible:ring-destructive"
+						className="focus-visible:ring-destructive"
 					/>
 					<p id="email-error-msg" className="text-xs text-destructive">
 						Please enter a valid email address.

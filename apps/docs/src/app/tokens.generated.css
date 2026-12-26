@@ -20,6 +20,7 @@
   --slate-200: 222 8% 90%;
   --slate-300: 222 8% 65%;
   --slate-400: 222 30% 60%;
+  --slate-450: 222 8% 56%;
   --slate-500: 222 8% 38%;
   --slate-600: 222 12% 24%;
   --slate-700: 222 8% 12%;
@@ -63,7 +64,7 @@
   --destructive: var(--red-600);
   --destructive-foreground: var(--slate-50);
   --border: var(--slate-200);
-  --input: var(--slate-200);
+  --input: var(--slate-450);
   --ring: var(--slate-900);
   --radius: 0.375rem;
   --chart-1: var(--chart-light-1);

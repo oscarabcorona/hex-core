@@ -64,7 +64,7 @@ describe("ToggleGroup (multiple)", () => {
 				</ToggleGroupItem>
 			</ToggleGroup>,
 		);
-		expect(screen.getByRole("button", { name: "Bold" })).toHaveClass("border-input");
+		expect(screen.getByRole("button", { name: "Bold" })).toHaveClass("border-border");
 	});
 });
 

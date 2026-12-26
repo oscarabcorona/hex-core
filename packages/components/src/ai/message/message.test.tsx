@@ -21,6 +21,11 @@ describe("Message", () => {
 		expect(row).toHaveAttribute("id", "m1");
 	});
 
+	it("sets the user's bubble apart with an edge, and keeps its links readable", () => {
+		render(<Message role="user">Hello</Message>);
+		expect(screen.getByText("Hello")).toHaveClass("ring-1", "ring-primary/25", "[&_a]:text-foreground");
+	});
+
 	it("stacks its content instead of laying it out in columns", () => {
 		render(
 			<Message role="assistant">

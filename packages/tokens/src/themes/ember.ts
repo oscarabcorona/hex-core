@@ -25,6 +25,8 @@ const palette = {
 	"sand-100": "30 20% 94%",
 	"sand-200": "30 20% 92%",
 	"sand-300": "30 15% 87%",
+	// At least 3:1 on the light page and card (WCAG 1.4.11), for the edge of a field.
+	"sand-500": "30 10% 54%",
 	"amber-100": "36 60% 90%",
 
 	// Bark — warm dark neutrals.
@@ -96,7 +98,7 @@ export const emberTheme: Theme = {
 			destructive: ref("red-600"),
 			"destructive-foreground": ref("sand-0"),
 			border: ref("sand-300"),
-			input: ref("sand-300"),
+			input: ref("sand-500"),
 			ring: ref("ember-500"),
 			radius: { value: "0.75rem", type: "radius" },
 			// Chart palette — warm-leaning hues that complement the ember

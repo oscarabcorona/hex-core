@@ -11,7 +11,10 @@ const messageVariants = cva(
 	{
 		variants: {
 			role: {
-				user: "bg-secondary/40 text-foreground",
+				// The edge is what shows in the dark themes, where the tint is close to the
+				// assistant's card. A stronger tint makes the text too faint in a theme with gray
+				// text, such as `ollama`. Links lose their color because it is too faint on the tint.
+				user: "bg-primary/[0.04] text-foreground ring-1 ring-inset ring-primary/25 [&_a]:text-foreground",
 				assistant: "bg-card text-card-foreground",
 				system: "bg-muted text-muted-foreground italic",
 				tool: "bg-accent/15 text-accent-foreground border-l-2 border-accent",

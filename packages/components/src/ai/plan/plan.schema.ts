@@ -66,7 +66,7 @@ export const planSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils", "primitives/button/button"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["card", "card-foreground", "border", "input", "muted", "muted-foreground", "foreground", "background"],
+	tokensUsed: ["card", "card-foreground", "border", "muted", "muted-foreground", "foreground", "background"],
 	examples: [
 		{
 			title: "Approval-gated plan",

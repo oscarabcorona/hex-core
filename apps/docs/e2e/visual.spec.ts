@@ -8,7 +8,7 @@
  * doesn't churn baselines.
  *
  * Baselines live under `e2e/visual.spec.ts-snapshots/` in git. Refresh
- * after intentional visual changes: see the README there. CI uploads `playwright-report/` as an artifact on diff failure.
+ * after intentional visual changes: see the README there. CI does not run this.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";

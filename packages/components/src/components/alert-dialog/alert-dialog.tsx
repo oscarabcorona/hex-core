@@ -140,9 +140,9 @@ const AlertDialogCancel = React.forwardRef<
 		ref={ref}
 		className={cn(
 			"inline-flex h-[var(--control-height-md,2.5rem)] items-center justify-center rounded-md px-[var(--space-4,1rem)] py-[var(--space-2,0.5rem)] text-sm font-medium",
-			"border border-input bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
+			"border border-border bg-background shadow-sm inset-ring-1 inset-ring-foreground/[0.06]",
 			"transition-all duration-[var(--duration-normal,200ms)] ease-out",
-			"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/12",
+			"hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:inset-ring-foreground/[0.12]",
 			"focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 			"mt-[var(--space-2,0.5rem)] sm:mt-0",
 			"active:scale-[0.98]",

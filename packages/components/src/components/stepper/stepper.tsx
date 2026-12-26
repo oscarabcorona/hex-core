@@ -73,7 +73,7 @@ const stepIndicator = cva(
 			status: {
 				complete: "bg-primary border-primary text-primary-foreground",
 				current: "bg-background border-primary text-primary",
-				upcoming: "bg-background border-input text-muted-foreground",
+				upcoming: "bg-background border-border text-muted-foreground",
 				error:
 					"bg-destructive border-destructive text-destructive-foreground",
 			},
@@ -82,7 +82,7 @@ const stepIndicator = cva(
 	},
 );
 
-const stepConnector = cva("bg-input transition-all duration-[var(--duration-normal,200ms)] ease-out", {
+const stepConnector = cva("bg-border transition-all duration-[var(--duration-normal,200ms)] ease-out", {
 	variants: {
 		orientation: {
 			horizontal: [

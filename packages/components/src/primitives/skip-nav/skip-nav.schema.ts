@@ -50,7 +50,7 @@ export const skipNavSchema: ComponentSchemaDefinition = {
 		internal: ["lib/utils"],
 		peer: ["react", "react-dom"],
 	},
-	tokensUsed: ["background", "foreground", "input", "accent", "accent-foreground", "ring"],
+	tokensUsed: ["background", "foreground", "border", "accent", "accent-foreground", "ring"],
 	examples: [
 		{
 			title: "Page layout",
