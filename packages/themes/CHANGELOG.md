@@ -1,5 +1,26 @@
 # @hex-core/themes
 
+## 0.3.0
+
+### Minor Changes
+
+- ad548c3: - 21 brand presets had their light and dark colors swapped. They now match the mode.
+  - Primary, focus ring and destructive colors were adjusted in many presets so they stand out from the page. Presets you already use can look different after you regenerate the CSS.
+  - `extendTheme` keeps the palette. Extending `midnight`, `ember` or `default` used to produce undefined variables.
+  - Colors outside sRGB are converted, and colors with transparency are refused instead of written wrong.
+  - Borders and input outlines stand out from the page in 30 presets. In some, such as `bmw-m`, `wired` and `supabase`, they had the color of the page.
+  - The destructive color of `airtable` and `bmw-m` is red. It was the same as the primary color.
+
+### Patch Changes
+
+- Updated dependencies [ad548c3]
+- Updated dependencies [ad548c3]
+- Updated dependencies [063bef1]
+- Updated dependencies [af6bf72]
+- Updated dependencies [6e2712a]
+  - @hex-core/registry@0.12.0
+  - @hex-core/tokens@1.7.0
+
 ## 0.2.8
 
 ### Patch Changes

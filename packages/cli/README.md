@@ -64,9 +64,12 @@ Copies one or more components (and their internal dependencies) into `components
 hex add button input dialog
 hex add combobox --no-deps      # only the named slug; print the missing deps
 hex add dialog --no-install     # write files but don't run pnpm/npm/yarn add
+hex add button --overwrite      # update a component you already have
 hex add --pack layout           # install the layout primitives in one shot
 hex add --from hex.map.json     # install everything a `hex map` run planned
 ```
+
+`--overwrite` replaces only the components you name. Their dependencies and your `lib/` files stay as they are: to update a dependency, name it too, and to update a `lib/` file, delete it first.
 
 On a React Native project the platform comes from the project rather than the slug: `hex add button` installs `native-button`, writing it to `components/ui/button.tsx` unprefixed. On an HTML project the same command installs `html-button` as `components/hex/button.html`: open it and copy the example you need. Items with behavior (dialog, tabs, dropdown-menu, tooltip, code-block) also install a small `.js` file, and the command prints the `<script>` tag to add.
 
@@ -195,7 +198,7 @@ Every step is deterministic and file-based, so agents can diff, retry, and hand 
 
 ## How it works
 
-The published `@hex-core/cli` tarball ships the registry JSON inside it, so `hex list`, `hex add`, and `hex recipe add` work offline from a fresh `npx` install — no monorepo checkout required. Component source is written into `components/ui/`, imports are rewritten to your `hex.config.json` aliases (`@/lib/utils`, `@/components/ui/<sibling>`), and the npm peer deps each item declares are installed via your detected package manager. You own the code — future CLI upgrades never overwrite your edits unless you pass `--overwrite`.
+The published `@hex-core/cli` tarball ships the registry JSON inside it, so `hex list`, `hex add`, and `hex recipe add` work offline from a fresh `npx` install — no monorepo checkout required. Component source is written into `components/ui/`, imports are rewritten to your `hex.config.json` aliases (`@/lib/utils`, `@/components/ui/<sibling>`), and the npm peer deps each item declares are installed via your detected package manager. You own the code — future CLI upgrades never overwrite your edits unless you name the component and pass `--overwrite`.
 
 ## Docs
 

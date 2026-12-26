@@ -4,7 +4,7 @@
 [![downloads](https://img.shields.io/npm/dm/@hex-core/themes.svg)](https://www.npmjs.com/package/@hex-core/themes)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/oscarabcorona/hex-core/blob/main/LICENSE)
 
-Premium theme catalog for Hex Core — preset palettes that consume the same `Theme` shape as `@hex-core/tokens`.
+Theme catalog for Hex Core — 73 presets, 71 of them inspired by well-known brands, that consume the same `Theme` shape as `@hex-core/tokens`.
 
 ## Why this is its own package
 
@@ -36,14 +36,34 @@ for (const { name, displayName, description } of listPremiumThemes()) {
 }
 ```
 
-## Catalog (today)
+## Catalog
 
 | Name | Display name | Notes |
 |---|---|---|
 | `midnight` | Midnight | Dark canvas, indigo accents. Re-exported from `@hex-core/tokens`. |
 | `ember` | Ember | Warm dark canvas with amber primary. Re-exported from `@hex-core/tokens`. |
+| 71 brand presets | Tesla, Stripe, Linear, Notion, Apple, … | Light and dark. Each has a category, tags and the design brief it was made from. |
 
-Future premium presets (`fintech-dark`, `editorial-warm`, `data-dense`, `pastel-soft`, `monochrome-strict`) ship here directly.
+Find one and change it:
+
+```ts
+import { extendTheme, loadThemeBrief, searchThemes, teslaTheme } from "@hex-core/themes";
+
+const fintech = searchThemes({ category: "fintech" });
+
+const mine = extendTheme(teslaTheme, {
+  name: "mine",
+  tokens: { light: { primary: { value: "0 100% 40%", type: "color" } } },
+});
+
+const brief = await loadThemeBrief("stripe"); // the design brief, as markdown
+```
+
+Categories: `ai`, `dev-tools`, `backend`, `productivity`, `design`, `fintech`, `ecommerce`, `media` and `automotive`. With the CLI, `hex theme list` shows them all.
+
+The brand presets are style references based on public designs, from the MIT-licensed [voltagent/awesome-design-md](https://github.com/voltagent/awesome-design-md). Names belong to their owners, who do not endorse or sponsor Hex Core.
+
+Colors can change between versions, for example to fix contrast. An app that already has the CSS keeps its colors until you generate it again.
 
 ## License
 

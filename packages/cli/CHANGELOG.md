@@ -1,5 +1,85 @@
 # @hex-core/cli
 
+## 0.14.0
+
+### Minor Changes
+
+- ad548c3: - `hex theme apply` keeps your own variables and the dark theme. It could delete both.
+  - `hex add` installs the type packages that chart items need, finds the package manager of a monorepo, works when tsconfig `extends` is a list, and exits after the prompt for large packages.
+  - `hex add` and `hex migrate` write class names that Tailwind 3 knows in Tailwind 3 projects, so focus styles look right there.
+  - Automatic installs work on Windows.
+  - `hex init` writes a stylesheet that Vite projects load, and Tailwind v3 projects keep their existing config file. It finds `styles/globals.css` in Pages Router projects.
+  - `hex add --overwrite` replaces only the components you name. It used to replace your edited `lib/utils.ts` and every dependency too. To refresh a dependency, name it. To refresh a file in `lib/`, delete it first.
+  - `hex migrate` can be run in steps, and no longer deletes a file that is still in use. It keeps your edits in a `sonner.tsx` that is already converted.
+  - `hex migrate` leaves a file as it is when its backup fails.
+  - Commands exit with 1 when an install fails, when `hex.config.json` is broken, or when a path leaves the project.
+  - The Claude Code setup now writes `.mcp.json`. The old file was not read for MCP servers.
+  - `scaffold_project` returns code that compiles, and lists the names it does not know in `skipped`. Class names match the Tailwind 3 stylesheet it returns.
+  - `hex add` warns when a project has a `react-resizable-panels` or `input-otp` that is too old.
+  - `map_application` and `scaffold_poc` refuse a brief over 20,000 characters.
+  - `buildPocFiles` throws when every item in the map is React Native, since it builds a Next.js app.
+  - HTML items: Tabs follows right-to-left pages and leaves browser shortcuts such as Alt+Left alone. Dialog stays open when a drag that starts inside it ends on the backdrop. Popover and dropdown menus scroll when they are too tall, and form fields use 16px text on phones.
+  - `hex poc` no longer has a role gate for settings frames, which never ran. Frames look the same for every role until they read `can`.
+- 6e2712a: Add 77 components: 71 core and 6 AI.
+
+  - **Inputs:** number-field, field, fieldset, input-group, password-field, search-field, mask-input, phone-input, autocomplete, basic-select, editable, tags-input, mentions
+  - **Choices:** segmented-control, rating, listbox, checkbox-group, checkbox-card, radio-card, cascader, tree-select, transfer-list, angle-slider, color-swatch
+  - **Dates:** date-field, date-range-picker, date-time-picker, month-picker, schedule
+  - **Display:** typography, kbd, item, data-list, stat, link, image, blockquote, highlight, inline-code, number-formatter, avatar-group, indicator, status, watermark, chart, carousel, lightbox, compare-slider, masonry, spoiler, qr-code, meter, progress-circle, overflow-list
+  - **Overlays, navigation and helpers:** popconfirm, tour, floating-panel, loading-overlay, action-bar, floating-action-button, back-to-top, scroll-shadow, table-of-contents, skip-nav, button-group, copy-button, focus-trap, visually-hidden, portal, direction-provider
+  - **Rich text and AI:** rich-text (needs the optional Tiptap packages), trace, context, message-diff, confirmation, questionnaire, marker
+
+  Some of them use Base UI, where Radix has no equivalent. `@base-ui/react` is pinned to `~1.10.0` because its listbox is still a preview.
+
+  The ones that need no JavaScript also ship as plain HTML: 22 new `html-*` items.
+
+  Fixes to what already shipped:
+
+  - `Toolbar`: a separator is now drawn as a line across the toolbar, not a short dash.
+  - `Calendar`: days hidden by a limit no longer shift the first week under the wrong weekday, and a selected day keeps its color on hover.
+  - `safeUrl`: `tel:` links and relative URLs with a colon keep their destination. It has its own file, `lib/safe-url`, and `lib/utils` still exports it.
+  - `hex add` warns when the project has a package version the component does not support.
+  - Components that build on an AI component now list it as a dependency in the graph and in MCP.
+  - The guidance of 18 existing components points to the new ones.
+
+  The main entry is about twice as large. Bundlers drop what you don't use, and deep imports such as `@hex-core/components/button` avoid the question.
+
+### Patch Changes
+
+- 4be67b2: - `Menubar`: the left and right arrow keys move from one open menu to the next. The menu that was closing took the next one with it.
+  - Text fields and select triggers (`Input`, `Textarea`, `Select`, `Combobox`, `DateField`, `TagsInput` and others) have one thin border and a lighter shadow. A ring inside the border made it look doubled.
+  - `Autocomplete`: pressing the list's padding or scrollbar keeps the list open and the keyboard in the field.
+  - `Drawer`: opening moves the keyboard into the panel. It used to stay on the button behind it. A field that you focus in `onOpenAutoFocus` keeps focus, also with `autoFocus`.
+  - `RichText`: an invalid editor has the error border.
+  - `Command` and `Combobox`: the empty message is now a disabled option in the list, because a listbox may hold only options. Tests that look for it by role need `option`. Put a button such as "Create" in a `CommandItem` with `forceMount`, or outside the list. A `className` on `CommandEmpty` adds to its own classes and no longer replaces them.
+  - `MultiCombobox`: the list says that it takes several choices.
+  - `Slider`: with several thumbs the root is a named group. With one, only the thumb carries the label.
+  - `Meter`: has its name in server-rendered HTML.
+  - `Kanban`: column titles are no longer page headers.
+  - `Chord` and `Sankey`: the loading box has a role, so its label is read.
+  - `Attachment`, `Reasoning`, `Task` and `Funnel`: labels just under a round number no longer read `1024.0 KB`, `10.0s` or `10.0%`.
+  - `Tag` and `Attachment`: the AI hints say to move focus after a removal, and the demos do it.
+  - Documented examples of `Input`, `Select`, `Checkbox`, `Progress` and `Stack` have labels.
+- af6bf72: - Fields, checkboxes, radios and an unchecked `Switch` follow the darker `--input` color. Their border gets darker on hover and focus; it used to get lighter.
+  - Outline `Button` and `Toggle`, `AlertDialogCancel`, `Stepper`, `Timeline`, `Plan`, `SkipNav`, `QRCode` and the empty `Chart` use `--border` in place of `--input`. They look the same unless your theme gives the two different values.
+  - `Funnel`, `Pyramid`, `TreeMap` and `Sunburst`: labels have an outline in the page color, so they read on every shade and outside a narrow shape.
+  - `Canvas`: nodes, zoom controls and the attribution follow the theme, dark mode included. A `style` on a node still wins, and a node with its own `background` keeps dark text unless you set `color`. **If you style nodes with a class,** write it as `.react-flow__node.my-node`: one class alone no longer wins.
+  - `Message`: the user's bubble has a light tint and a thin edge in the primary color, and links in it have the color of the text. The bubble was almost the same as the page.
+  - `Input` and `Textarea`: `aria-invalid` turns the border red, also on hover and focus. A `border-destructive` class is no longer needed.
+  - The `html-*` items have the same changes.
+- Updated dependencies [ad548c3]
+- Updated dependencies [ad548c3]
+- Updated dependencies [ad548c3]
+- Updated dependencies [063bef1]
+- Updated dependencies [4be67b2]
+- Updated dependencies [af6bf72]
+- Updated dependencies [af6bf72]
+- Updated dependencies [6e2712a]
+  - @hex-core/payload@0.9.0
+  - @hex-core/registry@0.12.0
+  - @hex-core/tokens@1.7.0
+  - @hex-core/themes@0.3.0
+
 ## 0.13.0
 
 ### Minor Changes
