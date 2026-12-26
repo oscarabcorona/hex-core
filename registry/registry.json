@@ -1185,6 +1185,27 @@
       "tokenBudget": 2215
     },
     {
+      "name": "bottom-nav",
+      "displayName": "Bottom Nav",
+      "description": "Tab bar at the foot of a phone screen: three to five places with an icon and a short word, the current one marked, counts or dots, and an optional main button in the middle. It leaves room for the phone's edge, tells the page its height, and hides from a chosen width.",
+      "category": "component",
+      "subcategory": "navigation",
+      "tags": [
+        "navigation",
+        "mobile",
+        "tab bar",
+        "bottom bar",
+        "phone",
+        "app shell"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/indicator/indicator",
+        "lib/utils"
+      ],
+      "tokenBudget": 4748
+    },
+    {
       "name": "breadcrumb",
       "displayName": "Breadcrumb",
       "description": "A path trail showing the user's location within a hierarchy, with links back to ancestors and a non-interactive current page.",
@@ -1536,6 +1557,28 @@
         "lib/utils"
       ],
       "tokenBudget": 10566
+    },
+    {
+      "name": "date-strip",
+      "displayName": "DateStrip",
+      "description": "Days in one row to choose one from, a week in view at a time. Marks closed days with a reason, shows a dot or a count per day, and moves by swipe, arrow buttons or keys. Names and week start follow the locale.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "date",
+        "day",
+        "week",
+        "strip",
+        "calendar",
+        "booking",
+        "picker"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/skeleton/skeleton",
+        "lib/utils"
+      ],
+      "tokenBudget": 11241
     },
     {
       "name": "date-time-picker",
@@ -2076,6 +2119,27 @@
       "tokenBudget": 1441
     },
     {
+      "name": "notice-bar",
+      "displayName": "Notice Bar",
+      "description": "Quiet bar at the top or bottom that stays for as long as something is true, such as offline or unsaved changes. With a tone, one action and an optional close button. Announced once, and publishes its height for other sticky parts.",
+      "category": "component",
+      "subcategory": "feedback",
+      "tags": [
+        "banner",
+        "notice",
+        "status",
+        "offline",
+        "unsaved",
+        "sticky",
+        "system-message"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "lib/utils"
+      ],
+      "tokenBudget": 5315
+    },
+    {
       "name": "overflow-list",
       "displayName": "Overflow List",
       "description": "One row that shows as many children as fit and puts the rest behind a +N button that opens them in a popover.",
@@ -2275,6 +2339,51 @@
         "lib/utils"
       ],
       "tokenBudget": 2813
+    },
+    {
+      "name": "signature-pad",
+      "displayName": "Signature Pad",
+      "description": "A place to sign by finger, pen or mouse, or by typing the name. Undo of the last line, clear, and a signature kept as data that scales and exports to SVG and PNG. It can belong to a value such as a total, and asks to sign again when that value changes.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "signature",
+        "sign",
+        "form",
+        "drawing",
+        "approval",
+        "contract"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/input/input",
+        "primitives/segmented-control/segmented-control",
+        "lib/utils"
+      ],
+      "tokenBudget": 11754
+    },
+    {
+      "name": "slot-picker",
+      "displayName": "SlotPicker",
+      "description": "The free times of one day in groups such as morning and afternoon, to choose one or several from. Shows taken and nearly full times, says when a chosen time was taken meanwhile, and has empty and loading states.",
+      "category": "component",
+      "subcategory": "forms",
+      "tags": [
+        "time",
+        "slot",
+        "appointment",
+        "booking",
+        "availability",
+        "reservation",
+        "picker"
+      ],
+      "internalDeps": [
+        "primitives/button/button",
+        "primitives/empty/empty",
+        "primitives/skeleton/skeleton",
+        "lib/utils"
+      ],
+      "tokenBudget": 13129
     },
     {
       "name": "sonner",
@@ -5441,6 +5550,25 @@
       "tokenBudget": 804
     },
     {
+      "name": "use-persistent-state",
+      "displayName": "usePersistentState",
+      "description": "State kept in localStorage that says whether it is really saved. A refused write stays in memory and is tried again, stored data is checked before use, and changes from other tabs are taken over. Safe for server rendering and hydration.",
+      "category": "hook",
+      "subcategory": "state",
+      "tags": [
+        "hook",
+        "storage",
+        "localstorage",
+        "persist",
+        "draft",
+        "offline",
+        "autosave",
+        "usePersistentState"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 900
+    },
+    {
       "name": "use-streaming-message",
       "displayName": "useStreamingMessage",
       "description": "Per-message helper for chat UIs. Given a chat from useAIChat and a target message id, derives 'is this one still streaming?' plus abort/retry handles. Use to wire a LoadingIndicator into a single message bubble, or to expose a retry button on the last assistant turn. Pure selector — no DOM, no extra state.",
@@ -5455,6 +5583,23 @@
       ],
       "internalDeps": [],
       "tokenBudget": 645
+    },
+    {
+      "name": "use-undo",
+      "displayName": "useUndo",
+      "description": "A record of changes in which each undo takes back only its own step, also when it is not the newest. A step is refused with a reason to show when the same thing was changed again since, or when your own check says that something hangs on it. With redo, a limit and clear. Made for the Undo button of a toast: a double press does not undo twice.",
+      "category": "hook",
+      "subcategory": "state",
+      "tags": [
+        "hook",
+        "undo",
+        "redo",
+        "history",
+        "toast",
+        "useUndo"
+      ],
+      "internalDeps": [],
+      "tokenBudget": 1100
     },
     {
       "name": "html-accordion",

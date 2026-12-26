@@ -200,8 +200,9 @@ describe("dist bundle shape", () => {
 		// library inside: chart draws four chart types without one, schedule
 		// has three calendar views, questionnaire four question types plus a
 		// parser for model output, rich-text its toolbar and link editor
-		// (Tiptap itself loads on demand), and date-time-picker holds a
-		// calendar, a popover and the typed time segments.
+		// (Tiptap itself loads on demand), date-time-picker holds a
+		// calendar, a popover and the typed time segments, and signature-pad
+		// draws, types, smooths lines and writes its own SVG and PNG.
 		const PER_COMPONENT_LIMIT = 24 * 1024;
 		const LIMITS = new Map([
 			["markdown.js", 32 * 1024],
@@ -210,6 +211,7 @@ describe("dist bundle shape", () => {
 			["questionnaire.js", 31 * 1024],
 			["date-time-picker.js", 28 * 1024],
 			["rich-text.js", 30 * 1024],
+			["signature-pad.js", 28 * 1024],
 		]);
 		const all = fs
 			.readdirSync(distDir)

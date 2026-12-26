@@ -71,6 +71,7 @@ export { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 export { Autocomplete, type AutocompleteProps, type AutocompleteSuggestion } from "./components/autocomplete/autocomplete.js";
 export { AvatarGroup, type AvatarGroupProps } from "./components/avatar-group/avatar-group.js";
 export { BackToTop, type BackToTopProps } from "./components/back-to-top/back-to-top.js";
+export { BottomNav, BottomNavAction, BottomNavItem, type BottomNavActionProps, type BottomNavBadge, type BottomNavItemProps, type BottomNavProps } from "./components/bottom-nav/bottom-nav.js";
 export { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./components/breadcrumb/breadcrumb.js";
 export { ButtonGroup, ButtonGroupSeparator, type ButtonGroupProps, type ButtonGroupSeparatorProps } from "./components/button-group/button-group.js";
 export { Calendar } from "./components/calendar/calendar.js";
@@ -89,6 +90,7 @@ export { DataTable, dataTableFeatures, type DataTableFeatures, type DataTablePro
 export { DateField, type DateFieldProps, type DateFieldSegment } from "./components/date-field/date-field.js";
 export { DatePicker, type DatePickerProps } from "./components/date-picker/date-picker.js";
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset, type DateRangeValue } from "./components/date-range-picker/date-range-picker.js";
+export { DateStrip, type DateStripLabels, type DateStripMark, type DateStripProps } from "./components/date-strip/date-strip.js";
 export { DateTimePicker, type DateTimePickerProps } from "./components/date-time-picker/date-time-picker.js";
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DialogContentProps } from "./components/dialog/dialog.js";
 export { DirectionProvider, useReadingDirection, type DirectionProviderProps, type ReadingDirection } from "./components/direction-provider/direction-provider.js";
@@ -117,6 +119,7 @@ export { Menubar, MenubarContent, MenubarGroup, MenubarItem, MenubarLabel, Menub
 export { MonthPicker, type MonthPickerGranularity, type MonthPickerProps } from "./components/month-picker/month-picker.js";
 export { MultiCombobox, type MultiComboboxOption, type MultiComboboxProps } from "./components/multi-combobox/multi-combobox.js";
 export { NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport, navigationMenuTriggerStyle } from "./components/navigation-menu/navigation-menu.js";
+export { NoticeBar, type NoticeBarLabels, type NoticeBarProps, type NoticeBarTone } from "./components/notice-bar/notice-bar.js";
 export { OverflowList, type OverflowListProps } from "./components/overflow-list/overflow-list.js";
 export { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "./components/pagination/pagination.js";
 export { PHONE_INPUT_COUNTRIES, PhoneInput, type PhoneInputCountry, type PhoneInputProps } from "./components/phone-input/phone-input.js";
@@ -127,6 +130,8 @@ export { RichText, type RichTextDetails, type RichTextJSON, type RichTextLabels,
 export { Schedule, type ScheduleEvent, type ScheduleLabels, type ScheduleProps, type ScheduleSlot, type ScheduleTone, type ScheduleView } from "./components/schedule/schedule.js";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger } from "./components/sheet/sheet.js";
 export { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, SidebarProvider, SidebarTrigger, useSidebar } from "./components/sidebar/sidebar.js";
+export { SignaturePad, isSignatureStale, signatureToPng, signatureToSvg, type DrawnSignature, type Signature, type SignaturePadLabels, type SignaturePadProps, type SignaturePngOptions, type SignaturePoint, type SignatureStroke, type SignatureSvgOptions, type TypedSignature } from "./components/signature-pad/signature-pad.js";
+export { SlotPicker, type SlotPickerLabels, type SlotPickerProps, type SlotPickerSlot } from "./components/slot-picker/slot-picker.js";
 export { Toaster, toast } from "./components/sonner/sonner.js";
 export { Spoiler, type SpoilerProps } from "./components/spoiler/spoiler.js";
 export { Stat, StatGroup, StatHelp, StatLabel, StatTrend, StatValue, type StatGroupProps, type StatPartProps, type StatProps, type StatTrendDirection, type StatTrendProps, type StatTrendSentiment } from "./components/stat/stat.js";
@@ -253,6 +258,6 @@ export { MarketingTestimonial, type MarketingTestimonialItem, type MarketingTest
 // ─── shared ───
 export { cn } from "./lib/utils.js";
 export { formatHslTriplet, hexToHslTriplet, hslToRgb, hslTripletToHex, parseHslTriplet, rgbToHsl, type HslTriplet, type RgbColor } from "./lib/color.js";
-export { useAIChat, useStreamingMessage, type ChatComposerSlice, type ChatStatus, type HexUIMessage, type UseAIChatHookOptions, type UseAIChatOptions, type UseAIChatReturn, type UseStreamingMessageReturn } from "./hooks/index.js";
+export { useAIChat, usePersistentState, useStreamingMessage, useUndo, type ChatComposerSlice, type ChatStatus, type HexUIMessage, type PersistentStateStatus, type PersistentStorage, type SetPersistentState, type UndoChange, type UndoDirection, type UndoRefusal, type UndoResult, type UndoStep, type UseAIChatHookOptions, type UseAIChatOptions, type UseAIChatReturn, type UsePersistentStateOptions, type UsePersistentStateReturn, type UseStreamingMessageReturn, type UseUndoOptions, type UseUndoReturn } from "./hooks/index.js";
 export { type Role, type ToolCallState } from "./ai/types.js";
 export { mockAuthAdapter, type AuthAdapter, type AuthAdapterResult, type AuthOtpIntent, type AuthSocialProvider } from "./blocks/_shared/auth-adapter.js";

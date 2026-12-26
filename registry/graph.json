@@ -2,9 +2,9 @@
   "$schema": "https://hex-core.dev/schema/graph.json",
   "version": 1,
   "meta": {
-    "itemCount": 290,
+    "itemCount": 297,
     "recipeCount": 26,
-    "edgeCount": 1690,
+    "edgeCount": 1737,
     "hubs": [
       "button",
       "input",
@@ -69,7 +69,7 @@
         "table"
       ],
       "tokenBudget": 2766,
-      "degree": 11,
+      "degree": 13,
       "exports": [
         "ActionBar",
         "Button",
@@ -100,7 +100,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 619,
-      "degree": 31,
+      "degree": 33,
       "exports": [
         "Alert",
         "AlertDescription",
@@ -132,7 +132,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1453,
-      "degree": 17,
+      "degree": 19,
       "exports": [
         "AlertDialog",
         "AlertDialogAction",
@@ -1266,6 +1266,48 @@
       "importPath": "@hex-core/motion"
     },
     {
+      "id": "item:bottom-nav",
+      "slug": "bottom-nav",
+      "label": "Bottom Nav",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "navigation",
+      "community": "component/navigation",
+      "communityName": "Navigation components",
+      "tags": [
+        "app shell",
+        "bottom bar",
+        "mobile",
+        "navigation",
+        "phone",
+        "tab bar"
+      ],
+      "compositionTags": [
+        "app-shell",
+        "mobile",
+        "navigation",
+        "router"
+      ],
+      "tokenBudget": 4748,
+      "degree": 9,
+      "exports": [
+        "BottomNav",
+        "BottomNavAction",
+        "BottomNavItem",
+        "Indicator",
+        "buttonVariants",
+        "useMergedRef"
+      ],
+      "exportPaths": {
+        "BottomNav": "ui/bottom-nav",
+        "BottomNavAction": "ui/bottom-nav",
+        "BottomNavItem": "ui/bottom-nav",
+        "Indicator": "ui/indicator",
+        "buttonVariants": "ui/button-variants",
+        "useMergedRef": "_shared/use-merged-ref"
+      }
+    },
+    {
       "id": "item:bounce",
       "slug": "bounce",
       "label": "Bounce",
@@ -1388,7 +1430,7 @@
         "toolbar"
       ],
       "tokenBudget": 1347,
-      "degree": 93,
+      "degree": 98,
       "exports": [
         "Button",
         "buttonVariants"
@@ -1449,7 +1491,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 2012,
-      "degree": 14,
+      "degree": 15,
       "exports": [
         "Calendar"
       ],
@@ -1764,7 +1806,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1185,
-      "degree": 28,
+      "degree": 29,
       "exports": [
         "Checkbox",
         "useResetAwareState"
@@ -3226,7 +3268,7 @@
         "validation"
       ],
       "tokenBudget": 6569,
-      "degree": 14,
+      "degree": 16,
       "exports": [
         "DateField",
         "DateFormInput",
@@ -3264,7 +3306,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 5217,
-      "degree": 21,
+      "degree": 22,
       "exports": [
         "Button",
         "Calendar",
@@ -3313,7 +3355,7 @@
         "form"
       ],
       "tokenBudget": 10566,
-      "degree": 19,
+      "degree": 20,
       "exports": [
         "Button",
         "Calendar",
@@ -3355,6 +3397,70 @@
         "useDateState": "_shared/date-control",
         "useDateTrigger": "_shared/date-popover",
         "useFormReset": "_shared/use-form-reset"
+      }
+    },
+    {
+      "id": "item:date-strip",
+      "slug": "date-strip",
+      "label": "DateStrip",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "forms",
+      "community": "component/forms",
+      "communityName": "Forms components",
+      "tags": [
+        "booking",
+        "calendar",
+        "date",
+        "day",
+        "picker",
+        "strip",
+        "week"
+      ],
+      "compositionTags": [
+        "booking",
+        "calendar",
+        "dashboard",
+        "filter",
+        "form"
+      ],
+      "tokenBudget": 11241,
+      "degree": 10,
+      "exports": [
+        "Button",
+        "DateFormInput",
+        "DateSegmentInput",
+        "DateStrip",
+        "Skeleton",
+        "WEEK",
+        "buttonVariants",
+        "dateFieldName",
+        "dayAt",
+        "indexOfDay",
+        "isoDay",
+        "localeWeekStart",
+        "useControllable",
+        "useDateState",
+        "useFormReset",
+        "weekStartIndex"
+      ],
+      "exportPaths": {
+        "Button": "ui/button",
+        "DateFormInput": "_shared/date-control",
+        "DateSegmentInput": "_shared/date-control",
+        "DateStrip": "ui/date-strip",
+        "Skeleton": "ui/skeleton",
+        "WEEK": "ui/date-strip-days",
+        "buttonVariants": "ui/button",
+        "dateFieldName": "_shared/date-control",
+        "dayAt": "ui/date-strip-days",
+        "indexOfDay": "ui/date-strip-days",
+        "isoDay": "_shared/date-control",
+        "localeWeekStart": "ui/date-strip-days",
+        "useControllable": "_shared/use-controllable",
+        "useDateState": "_shared/date-control",
+        "useFormReset": "_shared/use-form-reset",
+        "weekStartIndex": "ui/date-strip-days"
       }
     },
     {
@@ -3836,7 +3942,7 @@
         "zero-state"
       ],
       "tokenBudget": 1165,
-      "degree": 19,
+      "degree": 20,
       "exports": [
         "Empty",
         "emptyVariants"
@@ -3924,7 +4030,7 @@
         "settings"
       ],
       "tokenBudget": 3822,
-      "degree": 19,
+      "degree": 20,
       "exports": [
         "Field",
         "FieldControl",
@@ -4061,7 +4167,7 @@
         "primary-action"
       ],
       "tokenBudget": 5169,
-      "degree": 9,
+      "degree": 10,
       "exports": [
         "Button",
         "DropdownMenu",
@@ -4501,7 +4607,7 @@
         "toolbar"
       ],
       "tokenBudget": 1186,
-      "degree": 11,
+      "degree": 12,
       "exports": [
         "Indicator"
       ],
@@ -4592,7 +4698,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 625,
-      "degree": 68,
+      "degree": 70,
       "exports": [
         "Input",
         "fieldTextSize"
@@ -7246,7 +7352,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1441,
-      "degree": 16,
+      "degree": 17,
       "exports": [
         "NavigationMenu",
         "NavigationMenuContent",
@@ -7268,6 +7374,48 @@
         "NavigationMenuTrigger": "ui/navigation-menu",
         "NavigationMenuViewport": "ui/navigation-menu",
         "navigationMenuTriggerStyle": "ui/navigation-menu"
+      }
+    },
+    {
+      "id": "item:notice-bar",
+      "slug": "notice-bar",
+      "label": "Notice Bar",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "feedback",
+      "community": "component/feedback",
+      "communityName": "Feedback components",
+      "tags": [
+        "banner",
+        "notice",
+        "offline",
+        "status",
+        "sticky",
+        "system-message",
+        "unsaved"
+      ],
+      "compositionTags": [
+        "banner",
+        "header",
+        "layout",
+        "offline",
+        "status",
+        "sticky",
+        "trial"
+      ],
+      "tokenBudget": 5315,
+      "degree": 9,
+      "exports": [
+        "Button",
+        "NoticeBar",
+        "buttonVariants",
+        "useMergedRef"
+      ],
+      "exportPaths": {
+        "Button": "ui/button",
+        "NoticeBar": "ui/notice-bar",
+        "buttonVariants": "ui/button",
+        "useMergedRef": "_shared/use-merged-ref"
       }
     },
     {
@@ -7665,7 +7813,7 @@
         "table"
       ],
       "tokenBudget": 3138,
-      "degree": 11,
+      "degree": 12,
       "exports": [
         "Button",
         "Popconfirm",
@@ -8061,7 +8209,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1077,
-      "degree": 27,
+      "degree": 28,
       "exports": [
         "RadioGroup",
         "RadioGroupItem",
@@ -8367,7 +8515,7 @@
         "dialog"
       ],
       "tokenBudget": 13632,
-      "degree": 17,
+      "degree": 20,
       "exports": [
         "Button",
         "DAY_MINUTES",
@@ -8535,7 +8683,7 @@
         "toolbar"
       ],
       "tokenBudget": 3046,
-      "degree": 11,
+      "degree": 13,
       "exports": [
         "SegmentedControl",
         "SegmentedControlItem",
@@ -8782,7 +8930,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 2813,
-      "degree": 8,
+      "degree": 10,
       "exports": [
         "Sidebar",
         "SidebarContent",
@@ -8807,6 +8955,71 @@
       }
     },
     {
+      "id": "item:signature-pad",
+      "slug": "signature-pad",
+      "label": "Signature Pad",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "forms",
+      "community": "component/forms",
+      "communityName": "Forms components",
+      "tags": [
+        "approval",
+        "contract",
+        "drawing",
+        "form",
+        "sign",
+        "signature"
+      ],
+      "compositionTags": [
+        "approval",
+        "checkout",
+        "export",
+        "file",
+        "form",
+        "read-only",
+        "receipt"
+      ],
+      "tokenBudget": 11754,
+      "degree": 7,
+      "exports": [
+        "Button",
+        "DRAWING_WIDTH",
+        "Input",
+        "LINE_WIDTH",
+        "SegmentedControl",
+        "SegmentedControlItem",
+        "SignaturePad",
+        "buttonVariants",
+        "fieldTextSize",
+        "isSignatureStale",
+        "moveRadioInRtl",
+        "signatureToPng",
+        "signatureToSvg",
+        "strokeToPath",
+        "useFormReset",
+        "useMergedRef"
+      ],
+      "exportPaths": {
+        "Button": "ui/button",
+        "DRAWING_WIDTH": "ui/signature-image",
+        "Input": "ui/input",
+        "LINE_WIDTH": "ui/signature-image",
+        "SegmentedControl": "ui/segmented-control",
+        "SegmentedControlItem": "ui/segmented-control",
+        "SignaturePad": "ui/signature-pad",
+        "buttonVariants": "ui/button",
+        "fieldTextSize": "_shared/field-text-size",
+        "isSignatureStale": "ui/signature-pad",
+        "moveRadioInRtl": "_shared/move-radio-in-rtl",
+        "signatureToPng": "ui/signature-pad",
+        "signatureToSvg": "ui/signature-pad",
+        "strokeToPath": "ui/signature-image",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
+      }
+    },
+    {
       "id": "item:skeleton",
       "slug": "skeleton",
       "label": "Skeleton",
@@ -8823,7 +9036,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 119,
-      "degree": 17,
+      "degree": 19,
       "exports": [
         "Skeleton"
       ],
@@ -8924,6 +9137,66 @@
       }
     },
     {
+      "id": "item:slot-picker",
+      "slug": "slot-picker",
+      "label": "SlotPicker",
+      "kind": "item",
+      "category": "component",
+      "subcategory": "forms",
+      "community": "component/forms",
+      "communityName": "Forms components",
+      "tags": [
+        "appointment",
+        "availability",
+        "booking",
+        "picker",
+        "reservation",
+        "slot",
+        "time"
+      ],
+      "compositionTags": [
+        "booking",
+        "date-strip",
+        "form"
+      ],
+      "tokenBudget": 13129,
+      "degree": 11,
+      "exports": [
+        "Button",
+        "DateFormInput",
+        "DateSegmentInput",
+        "Empty",
+        "Skeleton",
+        "SlotPicker",
+        "buttonVariants",
+        "dateFieldName",
+        "emptyVariants",
+        "isoDay",
+        "moveRadioInRtl",
+        "useControllable",
+        "useDateState",
+        "useFormReset",
+        "useMergedRef"
+      ],
+      "exportPaths": {
+        "Button": "ui/button",
+        "DateFormInput": "_shared/date-control",
+        "DateSegmentInput": "_shared/date-control",
+        "Empty": "ui/empty",
+        "Skeleton": "ui/skeleton",
+        "SlotPicker": "ui/slot-picker",
+        "buttonVariants": "ui/button",
+        "dateFieldName": "_shared/date-control",
+        "emptyVariants": "ui/empty",
+        "isoDay": "_shared/date-control",
+        "moveRadioInRtl": "_shared/move-radio-in-rtl",
+        "useControllable": "_shared/use-controllable",
+        "useDateState": "_shared/date-control",
+        "useFormReset": "_shared/use-form-reset",
+        "useMergedRef": "_shared/use-merged-ref"
+      }
+    },
+    {
       "id": "item:sonner",
       "slug": "sonner",
       "label": "Sonner (Toast)",
@@ -8941,7 +9214,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 552,
-      "degree": 10,
+      "degree": 13,
       "exports": [
         "Toaster",
         "toast"
@@ -9463,7 +9736,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 755,
-      "degree": 11,
+      "degree": 13,
       "exports": [
         "Tabs",
         "TabsContent",
@@ -9700,7 +9973,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 773,
-      "degree": 5,
+      "degree": 7,
       "exports": [
         "TimePicker"
       ],
@@ -9780,7 +10053,7 @@
       ],
       "compositionTags": [],
       "tokenBudget": 1038,
-      "degree": 16,
+      "degree": 17,
       "exports": [
         "Toggle",
         "ToggleGroup",
@@ -10323,6 +10596,36 @@
       "importPath": "@hex-core/motion"
     },
     {
+      "id": "item:use-persistent-state",
+      "slug": "use-persistent-state",
+      "label": "usePersistentState",
+      "kind": "item",
+      "category": "hook",
+      "subcategory": "state",
+      "community": "hook/state",
+      "communityName": "State hooks",
+      "tags": [
+        "autosave",
+        "draft",
+        "hook",
+        "localstorage",
+        "offline",
+        "persist",
+        "storage",
+        "usePersistentState"
+      ],
+      "compositionTags": [
+        "draft",
+        "hook",
+        "notice-bar",
+        "session",
+        "storage"
+      ],
+      "tokenBudget": 900,
+      "degree": 2,
+      "importPath": "@hex-core/components"
+    },
+    {
       "id": "item:use-scroll",
       "slug": "use-scroll",
       "label": "useScroll",
@@ -10367,6 +10670,34 @@
       ],
       "tokenBudget": 645,
       "degree": 5,
+      "importPath": "@hex-core/components"
+    },
+    {
+      "id": "item:use-undo",
+      "slug": "use-undo",
+      "label": "useUndo",
+      "kind": "item",
+      "category": "hook",
+      "subcategory": "state",
+      "community": "hook/state",
+      "communityName": "State hooks",
+      "tags": [
+        "history",
+        "hook",
+        "redo",
+        "toast",
+        "undo",
+        "useUndo"
+      ],
+      "compositionTags": [
+        "hook",
+        "list",
+        "toast",
+        "undo",
+        "validation"
+      ],
+      "tokenBudget": 1100,
+      "degree": 3,
       "importPath": "@hex-core/components"
     },
     {
@@ -12360,6 +12691,71 @@
     {
       "source": "item:blur-in",
       "target": "item:motion",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:sidebar",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "Using BottomNav with seven places"
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:tabs",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "Using BottomNav to switch panels inside a page"
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:action-bar",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:floating-action-button",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:navigation-menu",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:sidebar",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:tabs",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:indicator",
       "relation": "requires",
       "confidence": "extracted",
       "weight": 1
@@ -14542,6 +14938,71 @@
     {
       "source": "item:date-range-picker",
       "target": "item:popover",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:date-field",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "DateStrip for a date of birth"
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:date-range-picker",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "DateStrip to choose a start and an end"
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:calendar",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:date-field",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:date-picker",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:schedule",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:slot-picker",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:date-strip",
+      "target": "item:skeleton",
       "relation": "requires",
       "confidence": "extracted",
       "weight": 1
@@ -18301,6 +18762,64 @@
       "weight": 0.6
     },
     {
+      "source": "item:notice-bar",
+      "target": "item:alert",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "Using NoticeBar for an error of one form"
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:sonner",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "Using NoticeBar to say that something was saved"
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:action-bar",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:alert",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:alert-dialog",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:sonner",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:use-persistent-state",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:notice-bar",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:number-field",
       "target": "item:mask-input",
       "relation": "instead-use",
@@ -20113,6 +20632,55 @@
       "weight": 0.6
     },
     {
+      "source": "item:signature-pad",
+      "target": "item:checkbox",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:field",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:input",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:segmented-control",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:input",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:signature-pad",
+      "target": "item:segmented-control",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
       "source": "item:skeleton",
       "target": "item:avatar",
       "relation": "related",
@@ -20277,6 +20845,78 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:schedule",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "SlotPicker with the times of a whole week"
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:time-picker",
+      "relation": "instead-use",
+      "confidence": "extracted",
+      "weight": 0.5,
+      "note": "SlotPicker with every minute of the day"
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:date-strip",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:radio-group",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:schedule",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:time-picker",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:toggle-group",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:empty",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:slot-picker",
+      "target": "item:skeleton",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:sonner",
@@ -21741,6 +22381,13 @@
       "weight": 0.6
     },
     {
+      "source": "item:use-persistent-state",
+      "target": "item:notice-bar",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
       "source": "item:use-scroll",
       "target": "item:motion",
       "relation": "related",
@@ -21771,6 +22418,27 @@
     {
       "source": "item:use-streaming-message",
       "target": "item:use-ai-chat",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:use-undo",
+      "target": "item:alert-dialog",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:use-undo",
+      "target": "item:popconfirm",
+      "relation": "related",
+      "confidence": "extracted",
+      "weight": 0.6
+    },
+    {
+      "source": "item:use-undo",
+      "target": "item:sonner",
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6

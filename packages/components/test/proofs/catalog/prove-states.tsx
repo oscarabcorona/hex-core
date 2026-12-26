@@ -103,6 +103,14 @@ const EXCEPTIONS: Readonly<Record<string, readonly Exception[]>> = {
 		after: /^(?:click menuitem|press )/,
 		why: "A right-click opens it from an area that can't take focus, so nothing had focus before to give it back to",
 	})),
+	"date-strip": [
+		{
+			law: "a disabled control does nothing",
+			seen: /^Calls: \[\]$/m,
+			after: /^(?:click button "|press (?:Enter|Space)$)/,
+			why: "Documented: a closed day takes focus and says why it is closed. It is never chosen, and onValueChange is not called",
+		},
+	],
 	sonner: [
 		{
 			law: "using a control never leaves the keyboard nowhere",

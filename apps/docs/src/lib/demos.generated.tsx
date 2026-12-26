@@ -26,6 +26,7 @@ import { BadgeDemo } from "../../../../packages/components/src/primitives/badge/
 import { BasicSelectDemo } from "../../../../packages/components/src/primitives/basic-select/basic-select.demo";
 import { BlockquoteDemo } from "../../../../packages/components/src/primitives/blockquote/blockquote.demo";
 import { BlurInDemo } from "../../../../packages/motion/src/components/blur-in/blur-in.demo";
+import { BottomNavDemo } from "../../../../packages/components/src/components/bottom-nav/bottom-nav.demo";
 import { BounceDemo } from "../../../../packages/motion/src/components/bounce/bounce.demo";
 import { BranchDemo } from "../../../../packages/components/src/ai/branch/branch.demo";
 import { BreadcrumbDemo } from "../../../../packages/components/src/components/breadcrumb/breadcrumb.demo";
@@ -67,6 +68,7 @@ import { DataTableDemo } from "../../../../packages/components/src/components/da
 import { DateFieldDemo } from "../../../../packages/components/src/components/date-field/date-field.demo";
 import { DatePickerDemo } from "../../../../packages/components/src/components/date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "../../../../packages/components/src/components/date-range-picker/date-range-picker.demo";
+import { DateStripDemo } from "../../../../packages/components/src/components/date-strip/date-strip.demo";
 import { DateTimePickerDemo } from "../../../../packages/components/src/components/date-time-picker/date-time-picker.demo";
 import { DeckDemo } from "../../../../packages/components/src/artifacts/deck/deck.demo";
 import { DendrogramDemo } from "../../../../packages/components/src/artifacts/dendrogram/dendrogram.demo";
@@ -132,6 +134,7 @@ import { MotionDemo } from "../../../../packages/motion/src/schemas/motion.demo"
 import { MotionTimelineDemo } from "../../../../packages/motion/src/schemas/motion-timeline.demo";
 import { MultiComboboxDemo } from "../../../../packages/components/src/components/multi-combobox/multi-combobox.demo";
 import { NavigationMenuDemo } from "../../../../packages/components/src/components/navigation-menu/navigation-menu.demo";
+import { NoticeBarDemo } from "../../../../packages/components/src/components/notice-bar/notice-bar.demo";
 import { NumberFieldDemo } from "../../../../packages/components/src/primitives/number-field/number-field.demo";
 import { NumberFormatterDemo } from "../../../../packages/components/src/primitives/number-formatter/number-formatter.demo";
 import { OrgChartDemo } from "../../../../packages/components/src/artifacts/org-chart/org-chart.demo";
@@ -176,10 +179,12 @@ import { SheetDemo } from "../../../../packages/components/src/components/sheet/
 import { ShimmerDemo } from "../../../../packages/components/src/ai/shimmer/shimmer.demo";
 import { ShineDemo } from "../../../../packages/motion/src/components/shine/shine.demo";
 import { SidebarDemo } from "../../../../packages/components/src/components/sidebar/sidebar.demo";
+import { SignaturePadDemo } from "../../../../packages/components/src/components/signature-pad/signature-pad.demo";
 import { SkeletonDemo } from "../../../../packages/components/src/primitives/skeleton/skeleton.demo";
 import { SkipNavDemo } from "../../../../packages/components/src/primitives/skip-nav/skip-nav.demo";
 import { SlideInDemo } from "../../../../packages/motion/src/components/slide-in/slide-in.demo";
 import { SliderDemo } from "../../../../packages/components/src/primitives/slider/slider.demo";
+import { SlotPickerDemo } from "../../../../packages/components/src/components/slot-picker/slot-picker.demo";
 import { SonnerDemo } from "../../../../packages/components/src/components/sonner/sonner.demo";
 import { SourcesDemo } from "../../../../packages/components/src/ai/sources/sources.demo";
 import { SpacedRepetitionDemo } from "../../../../packages/components/src/artifacts/spaced-repetition/spaced-repetition.demo";
@@ -219,7 +224,9 @@ import { TreeSelectDemo } from "../../../../packages/components/src/components/t
 import { TypewriterDemo } from "../../../../packages/motion/src/components/typewriter/typewriter.demo";
 import { TypographyDemo } from "../../../../packages/components/src/primitives/typography/typography.demo";
 import { UseAnimateDemo } from "../../../../packages/motion/src/schemas/use-animate.demo";
+import { UsePersistentStateDemo } from "../../../../packages/components/src/hooks/schemas/use-persistent-state.demo";
 import { UseScrollDemo } from "../../../../packages/motion/src/schemas/use-scroll.demo";
+import { UseUndoDemo } from "../../../../packages/components/src/hooks/schemas/use-undo.demo";
 import { VariantsDemo } from "../../../../packages/motion/src/schemas/variants.demo";
 import { VennDemo } from "../../../../packages/components/src/artifacts/venn/venn.demo";
 import { VisuallyHiddenDemo } from "../../../../packages/components/src/primitives/visually-hidden/visually-hidden.demo";
@@ -251,6 +258,7 @@ export const demos: Record<string, ComponentType> = {
 	"basic-select": BasicSelectDemo,
 	blockquote: BlockquoteDemo,
 	"blur-in": BlurInDemo,
+	"bottom-nav": BottomNavDemo,
 	bounce: BounceDemo,
 	branch: BranchDemo,
 	breadcrumb: BreadcrumbDemo,
@@ -292,6 +300,7 @@ export const demos: Record<string, ComponentType> = {
 	"date-field": DateFieldDemo,
 	"date-picker": DatePickerDemo,
 	"date-range-picker": DateRangePickerDemo,
+	"date-strip": DateStripDemo,
 	"date-time-picker": DateTimePickerDemo,
 	deck: DeckDemo,
 	dendrogram: DendrogramDemo,
@@ -357,6 +366,7 @@ export const demos: Record<string, ComponentType> = {
 	"motion-timeline": MotionTimelineDemo,
 	"multi-combobox": MultiComboboxDemo,
 	"navigation-menu": NavigationMenuDemo,
+	"notice-bar": NoticeBarDemo,
 	"number-field": NumberFieldDemo,
 	"number-formatter": NumberFormatterDemo,
 	"org-chart": OrgChartDemo,
@@ -401,10 +411,12 @@ export const demos: Record<string, ComponentType> = {
 	shimmer: ShimmerDemo,
 	shine: ShineDemo,
 	sidebar: SidebarDemo,
+	"signature-pad": SignaturePadDemo,
 	skeleton: SkeletonDemo,
 	"skip-nav": SkipNavDemo,
 	"slide-in": SlideInDemo,
 	slider: SliderDemo,
+	"slot-picker": SlotPickerDemo,
 	sonner: SonnerDemo,
 	sources: SourcesDemo,
 	"spaced-repetition": SpacedRepetitionDemo,
@@ -444,7 +456,9 @@ export const demos: Record<string, ComponentType> = {
 	typewriter: TypewriterDemo,
 	typography: TypographyDemo,
 	"use-animate": UseAnimateDemo,
+	"use-persistent-state": UsePersistentStateDemo,
 	"use-scroll": UseScrollDemo,
+	"use-undo": UseUndoDemo,
 	variants: VariantsDemo,
 	venn: VennDemo,
 	"visually-hidden": VisuallyHiddenDemo,

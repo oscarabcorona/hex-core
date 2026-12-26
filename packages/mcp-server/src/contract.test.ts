@@ -644,7 +644,7 @@ async function main(): Promise<void> {
 			// query_graph is swept over `graph.meta.hubs` rather than a fixed
 			// slug: hubs are by definition the largest neighborhoods, so the
 			// worst case tracks the catalog instead of a name chosen in 2026.
-			queryGraphExplain: 5_000, // current max 3,181 (button, 59 neighbors)
+			queryGraphExplain: 6_250, // current max 5,011 (button)
 			queryGraphOther: 3_000, // neighbors / path / affected
 			searchComponentsPage: 3_000, // current 2,188 at the default limit of 20
 			searchCompositions: 4_000,

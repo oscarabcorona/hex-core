@@ -61,7 +61,7 @@ Everything else — anything backed by Radix or Base UI, hooks, `embla-carousel-
 
 ## What's inside
 
-138 components across primitives (Button, Input, NumberField, …) and compounds (Combobox, DataTable, Schedule, Chart, …), plus 43 section blocks composed into 8 page recipes. Every component ships with:
+143 components across primitives (Button, Input, NumberField, …) and compounds (Combobox, DataTable, Schedule, Chart, …), plus 43 section blocks composed into 8 page recipes. Every component ships with:
 
 - A Radix UI foundation, or Base UI where Radix has no equivalent (`NumberField`, `Autocomplete`, `Listbox`)
 - CVA variants (`default`, `outline`, `ghost`, etc.)
@@ -225,6 +225,7 @@ This entry is intentionally separate from the runtime barrel — `import { Butto
 | --- | --- |
 | `calendar`, `date-range-picker`, `date-time-picker` | `react-day-picker` |
 | `date-picker` | `react-day-picker`, `date-fns` |
+| `date-strip` | `date-fns` |
 | `sonner` | `sonner` |
 | `combobox`, `multi-combobox`, `command` | `cmdk` |
 | `drawer` | `vaul` |

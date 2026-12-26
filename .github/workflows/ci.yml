@@ -1,9 +1,8 @@
 name: CI
 
+# On main only, never on a pull request (owner's rule): the author runs the same commands first.
 on:
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
 
 concurrency:
@@ -240,7 +239,6 @@ jobs:
 
   proofs:
     name: Proofs (${{ matrix.part }})
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -250,7 +248,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # `--changed` compares with the branch this will merge into.
+          # `--changed` compares with main as it was before this push.
           fetch-depth: 0
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -263,13 +261,13 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # At most 20 of the items this pull request changes, with a warning that
+      # At most 20 of the items this push changes, with a warning that
       # names the rest. A green check is not a proof of the whole catalog: that
       # takes about 10 minutes on a fast Mac, so run `pnpm prove` before a release.
       - name: Prove the changed items
-        run: pnpm prove --changed "origin/$BASE" --part "$PART"
+        run: pnpm prove --changed "$BASE" --part "$PART"
         env:
-          BASE: ${{ github.base_ref }}
+          BASE: ${{ github.event.before }}
           PART: ${{ matrix.part }}
 
   audit:
