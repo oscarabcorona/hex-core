@@ -40,7 +40,7 @@ export const slotPickerSchema: ComponentSchemaInput = {
 			description: "Id chosen at first when uncontrolled. An array of ids when multiple",
 		},
 		{
-			name: "onChange",
+			name: "onValueChange",
 			type: "function",
 			required: false,
 			description: "Called with the choice: (id: string, slot: SlotPickerSlot) => void, or (ids: string[]) => void when multiple",
@@ -96,7 +96,7 @@ export const slotPickerSchema: ComponentSchemaInput = {
 			type: "boolean",
 			required: false,
 			default: false,
-			description: "Require a time before the form can be submitted. Only for one time",
+			description: "Require a time before the form can be submitted, with or without a name. A chosen time counts while it is shown and still free. Only for one time",
 		},
 		{
 			name: "disabled",
@@ -152,7 +152,7 @@ export const slotPickerSchema: ComponentSchemaInput = {
 		{
 			title: "A day, then a time",
 			description: "With DateStrip, loading and a way to the next free day",
-			code: "import { useState } from \"react\";\nimport { DateStrip } from \"@/components/ui/date-strip\";\nimport { SlotPicker, type SlotPickerSlot } from \"@/components/ui/slot-picker\";\n\nexport function PickTime({ day, onDay, slots, loading, nextFreeDay }: {\n  day: Date;\n  onDay: (day: Date) => void;\n  slots: SlotPickerSlot[];\n  loading: boolean;\n  nextFreeDay: Date;\n}) {\n  const [slot, setSlot] = useState<string | null>(null);\n  return (\n    <div className=\"grid gap-4\">\n      <DateStrip aria-label=\"Day\" value={day} onChange={onDay} />\n      <SlotPicker\n        aria-label=\"Time\"\n        day={day}\n        slots={slots}\n        loading={loading}\n        value={slot}\n        onChange={setSlot}\n        onNextFree={() => onDay(nextFreeDay)}\n      />\n    </div>\n  );\n}",
+			code: "import { useState } from \"react\";\nimport { DateStrip } from \"@/components/ui/date-strip\";\nimport { SlotPicker, type SlotPickerSlot } from \"@/components/ui/slot-picker\";\n\nexport function PickTime({ day, onDay, slots, loading, nextFreeDay }: {\n  day: Date;\n  onDay: (day: Date) => void;\n  slots: SlotPickerSlot[];\n  loading: boolean;\n  nextFreeDay: Date;\n}) {\n  const [slot, setSlot] = useState<string | null>(null);\n  return (\n    <div className=\"grid gap-4\">\n      <DateStrip aria-label=\"Day\" value={day} onValueChange={onDay} />\n      <SlotPicker\n        aria-label=\"Time\"\n        day={day}\n        slots={slots}\n        loading={loading}\n        value={slot}\n        onValueChange={setSlot}\n        onNextFree={() => onDay(nextFreeDay)}\n      />\n    </div>\n  );\n}",
 			composition: ["booking", "date-strip"],
 		},
 	],
@@ -182,7 +182,7 @@ export const slotPickerSchema: ComponentSchemaInput = {
 		],
 		relatedComponents: ["date-strip", "time-picker", "schedule", "radio-group", "toggle-group"],
 		accessibilityNotes:
-			"One time is a role=\"radiogroup\" of native radios: one tab stop, and the arrow keys move and choose. Several times are native checkboxes in a role=\"group\": the arrow keys move and Space chooses. Every heading names a nested group. A slot is named with its time and state, such as \"10:00 AM, 2 left\". Taken slots are disabled, struck through and say so in text. A chosen slot that was taken is announced as an alert and stays on screen. Loading and the number of times are announced. After the next free day button, focus moves to the new times. Targets are at least 44px high.",
+			"One time is a role=\"radiogroup\" of native radios: one tab stop, and the arrow keys move and choose. Several times are native checkboxes in a role=\"group\": the arrow keys move and Space chooses. Every heading names a nested group. A slot is named with its time and state, such as \"10:00 AM, 2 left\". Taken slots are disabled, struck through and say so in text. A chosen slot that was taken is announced as an alert and stays on screen, no longer checked. A form sent without a required time says so and moves focus to the times, or to the next free day button. Loading and the number of times are announced. After the next free day button, focus moves to the new times. Targets are at least 44px high.",
 	},
 	tags: ["time", "slot", "appointment", "booking", "availability", "reservation", "picker"],
 };

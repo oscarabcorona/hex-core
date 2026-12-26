@@ -38,7 +38,7 @@ export function SlotPickerDemo() {
 				aria-label="Day"
 				now={TODAY}
 				value={day}
-				onChange={setDay}
+				onValueChange={setDay}
 				closed={(date) => date.getDay() === 0 && "Closed on Sundays"}
 				mark={(date) => {
 					if (date.getDay() === 0) return null;
@@ -51,7 +51,7 @@ export function SlotPickerDemo() {
 				day={day}
 				slots={slots}
 				value={chosen?.id ?? null}
-				onChange={(_id, slot) => setChosen(slot)}
+				onValueChange={(_id, slot) => setChosen(slot)}
 				onNextFree={() => setDay(new Date(2026, 11, FULL_DAY + 1))}
 			/>
 			<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

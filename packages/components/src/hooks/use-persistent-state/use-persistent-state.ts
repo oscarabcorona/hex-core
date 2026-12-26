@@ -81,6 +81,26 @@ function setAside(storage: PersistentStorage, key: string, text: string): void {
 }
 
 /**
+ * The stores of each key, per storage. Mostly one. There are more when a
+ * component made its change before its storage could be reached.
+ */
+const stores = new WeakMap<PersistentStorage, Map<string, Set<PersistentStore>>>();
+
+/**
+ * Find the stores that use one key of one storage.
+ * @param storage - The storage
+ * @param key - The key
+ * @returns The set they are kept in
+ */
+function storesOf(storage: PersistentStorage, key: string): Set<PersistentStore> {
+	const keys = stores.get(storage) ?? new Map<string, Set<PersistentStore>>();
+	stores.set(storage, keys);
+	const found = keys.get(key) ?? new Set<PersistentStore>();
+	keys.set(key, found);
+	return found;
+}
+
+/**
  * One key of one storage, shared by every component of the page that uses it.
  * It holds text and not values, so each component can check it with its own `parse`.
  */
@@ -94,11 +114,38 @@ class PersistentStore {
 	/** Whether a change is waiting to be written. */
 	private pending = false;
 	private timer: ReturnType<typeof setTimeout> | undefined;
+	/** The storage it belongs to, or null while it was never reached. */
+	private storage: PersistentStorage | null = null;
 
 	constructor(
-		private readonly key: string,
-		private readonly access: () => PersistentStorage,
+		readonly key: string,
+		private access: () => PersistentStorage,
 	) {}
+
+	/**
+	 * Whether a change is only in memory.
+	 * @returns True until the storage took it
+	 */
+	get waiting(): boolean {
+		return this.pending;
+	}
+
+	/**
+	 * Whether this store can go on with a storage: its own, or any while it has none.
+	 * @param storage - The storage, or null when it can't be reached
+	 * @returns True when the two fit
+	 */
+	fits(storage: PersistentStorage | null): boolean {
+		return this.storage === null || this.storage === storage;
+	}
+
+	/**
+	 * Use a newer function to get the storage, unless the storage is known already.
+	 * @param access - Returns the storage, or throws
+	 */
+	renew(access: () => PersistentStorage): void {
+		if (this.storage === null) this.access = access;
+	}
 
 	getSnapshot = (): Snapshot => this.snapshot;
 
@@ -115,7 +162,6 @@ class PersistentStore {
 			window.addEventListener("storage", this.handleStorage);
 			// A page that comes back from the browser's cache missed the events.
 			window.addEventListener("pageshow", this.catchUp);
-			window.addEventListener("pagehide", this.flush);
 		}
 		this.listeners.add(listener);
 		this.refresh();
@@ -124,15 +170,25 @@ class PersistentStore {
 			if (this.followed) return;
 			window.removeEventListener("storage", this.handleStorage);
 			window.removeEventListener("pageshow", this.catchUp);
-			window.removeEventListener("pagehide", this.flush);
 		};
 	};
+
+	/**
+	 * Get the storage, and join the other stores of the key.
+	 * @returns The storage
+	 */
+	private reach(): PersistentStorage {
+		const storage = this.access();
+		storesOf(storage, this.key).add(this);
+		this.storage = storage;
+		return storage;
+	}
 
 	/** Read the storage again, unless a change of our own is waiting. */
 	refresh = (): void => {
 		if (this.pending) return;
 		try {
-			this.seen = this.access().getItem(this.key);
+			this.seen = this.reach().getItem(this.key);
 			this.update(this.seen, "saved");
 		} catch {
 			this.update(this.snapshot.text, "unavailable");
@@ -165,7 +221,7 @@ class PersistentStore {
 		clearTimeout(this.timer);
 		let status: PersistentStateStatus = "unavailable";
 		try {
-			const storage = this.access();
+			const storage = this.reach();
 			const stored = storage.getItem(this.key);
 			status = "failing";
 			if (stored !== text) {
@@ -180,10 +236,18 @@ class PersistentStore {
 			this.broken = null;
 			this.pending = false;
 			status = "saved";
+			window.removeEventListener("pagehide", this.flush);
 		} catch {
 			this.timer = setTimeout(this.flush, RETRY_MS);
+			// Not tied to a component: the change outlives the one that made it.
+			window.addEventListener("pagehide", this.flush);
 		}
 		this.update(text, status);
+		if (this.pending || !this.storage) return;
+		// The browser tells other tabs about a write, but not this one.
+		for (const store of storesOf(this.storage, this.key)) {
+			if (store !== this) store.catchUp();
+		}
 	}
 
 	private catchUp = (): void => {
@@ -208,33 +272,49 @@ class PersistentStore {
 	}
 }
 
-const stores = new WeakMap<PersistentStorage, Map<string, PersistentStore>>();
-/** Stores made while their storage could not be reached. */
-const unreachable = new Map<string, PersistentStore>();
+/** Stores whose storage could not be reached, by the function that should return it. */
+const unreachable = new WeakMap<() => PersistentStorage, Map<string, PersistentStore>>();
 
 /**
  * Find the store of a key, or make it.
  * @param key - The storage key
  * @param access - Returns the storage, or throws
+ * @param previous - The store the component used until now
  * @returns The store shared by this page. On the server, one that nobody shares
  */
-function getStore(key: string, access: () => PersistentStorage): PersistentStore {
+function getStore(
+	key: string,
+	access: () => PersistentStorage,
+	previous: PersistentStore | null,
+): PersistentStore {
 	// Module state on a server would outlive the request.
 	if (typeof window === "undefined") return new PersistentStore(key, access);
 
-	let ofStorage = unreachable;
+	let storage: PersistentStorage | null = null;
+	let shared: PersistentStore | undefined;
 	try {
-		const storage = access();
-		const known = stores.get(storage) ?? new Map<string, PersistentStore>();
-		stores.set(storage, known);
-		ofStorage = known;
+		const reached = access();
+		[shared] = storesOf(reached, key);
+		storage = reached;
 	} catch {
-		// Stays with the unreachable ones.
+		// Blocked, or there is none.
 	}
-	// Once the storage can be reached, go on with the store that holds the changes.
-	const store = ofStorage.get(key) ?? unreachable.get(key) ?? new PersistentStore(key, access);
-	if (ofStorage !== unreachable) unreachable.delete(key);
-	ofStorage.set(key, store);
+
+	// A function written inline is a new one at each render, so only the
+	// component itself knows which store holds its change.
+	const own = previous?.key === key ? previous : null;
+	const keepOwn = own !== null && (storage ? own.waiting && own.fits(storage) : own.waiting || own.fits(null));
+	const sameAccess = unreachable.get(access)?.get(key);
+	const store =
+		(keepOwn ? own : shared) ??
+		(sameAccess?.fits(storage) ? sameAccess : undefined) ??
+		new PersistentStore(key, access);
+	store.renew(access);
+
+	if (!storage) {
+		const keys = unreachable.get(access) ?? new Map<string, PersistentStore>();
+		unreachable.set(access, keys.set(key, store));
+	}
 	// Nobody told it about changes while no component was mounted.
 	if (!store.followed) store.refresh();
 	return store;
@@ -282,6 +362,9 @@ function readValue<T>(text: string | null, source: Source<T>): { value: T; broke
  * copied to `<key>.aside` before a change overwrites it. The same happens to a
  * value another tab stored while a change of this tab was still waiting.
  *
+ * Components share a key when they use the same storage. While the storage
+ * can't be reached, only those with the same `storage` function do.
+ *
  * `initial` and `parse` are read when the key is first used, like the argument
  * of `useState`. The setter throws when a value is not JSON or `parse` refuses it.
  * @param key - The storage key
@@ -310,7 +393,11 @@ export function usePersistentState<T>(
 		setHeld(source);
 	}
 
-	const store = React.useMemo(() => getStore(key, storage), [key, storage]);
+	const committed = React.useRef<PersistentStore | null>(null);
+	const store = React.useMemo(() => getStore(key, storage, committed.current), [key, storage]);
+	React.useEffect(() => {
+		committed.current = store;
+	}, [store]);
 	const { text, status } = React.useSyncExternalStore(
 		store.subscribe,
 		store.getSnapshot,

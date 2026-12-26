@@ -16,6 +16,7 @@ const focused = () => document.activeElement?.querySelector(".sr-only")?.textCon
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	document.documentElement.removeAttribute("dir");
 });
@@ -31,11 +32,11 @@ describe("DateStrip", () => {
 	});
 
 	it("reports the local midnight of the chosen day, once", async () => {
-		const onChange = vi.fn();
-		render(<DateStrip now={NOW} onChange={onChange} />);
+		const onValueChange = vi.fn();
+		render(<DateStrip now={NOW} onValueChange={onValueChange} />);
 		await userEvent.click(day(/December 24/));
 		await userEvent.click(day(/December 24/));
-		expect(onChange).toHaveBeenCalledExactlyOnceWith(dec(24));
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(dec(24));
 		expect(chosen()).toHaveAccessibleName(/December 24/);
 		expect(screen.getByRole("gridcell", { selected: true })).toContainElement(chosen());
 	});
@@ -49,11 +50,11 @@ describe("DateStrip", () => {
 	});
 
 	it("keeps a closed day reachable, says why, and does not choose it", async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 		render(
 			<DateStrip
 				now={NOW}
-				onChange={onChange}
+				onValueChange={onValueChange}
 				closed={(date) => (date.getDate() === 25 ? "Public holiday" : date.getDay() === 0)}
 			/>,
 		);
@@ -61,7 +62,7 @@ describe("DateStrip", () => {
 		expect(holiday).toHaveAttribute("aria-disabled", "true");
 		expect(day("Sunday, December 27, 2026, Closed")).toBeInTheDocument();
 		await userEvent.click(holiday);
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 		expect(screen.getByRole("status")).toHaveTextContent("Friday, December 25, 2026: Public holiday");
 		await userEvent.click(day(/December 24/));
 		expect(screen.getByRole("status")).toBeEmptyDOMElement();
@@ -82,8 +83,8 @@ describe("DateStrip", () => {
 	});
 
 	it("moves by day, by week and to the ends of the week with the keys", async () => {
-		const onChange = vi.fn();
-		render(<DateStrip now={NOW} onChange={onChange} />);
+		const onValueChange = vi.fn();
+		render(<DateStrip now={NOW} onValueChange={onValueChange} />);
 		await userEvent.tab();
 		await userEvent.tab();
 		await userEvent.tab();
@@ -100,9 +101,9 @@ describe("DateStrip", () => {
 		expect(focused()).toBe("Saturday, January 2, 2027");
 		await userEvent.keyboard("{PageUp}{ArrowUp}");
 		expect(focused()).toBe("Saturday, December 26, 2026");
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 		await userEvent.keyboard("{Enter}");
-		expect(onChange).toHaveBeenCalledExactlyOnceWith(dec(26));
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(dec(26));
 		expect(screen.getAllByRole("button").filter((node) => node.closest("[role=grid]") && node.tabIndex === 0)).toHaveLength(1);
 	});
 
@@ -157,33 +158,110 @@ describe("DateStrip", () => {
 		expect(onVisibleChange).toHaveBeenLastCalledWith(new Date(2027, 1, 7), new Date(2027, 1, 13));
 	});
 
-	it("scrolls by the width of the days, and learns the week from a swipe", () => {
-		vi.useFakeTimers();
-		let scrolled = 0;
-		vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-			const index = this.getAttribute("data-day-index");
-			return index === null ? new DOMRect(0, 0, 350, 80) : new DOMRect(Number(index) * 50 - scrolled, 0, 50, 80);
+	describe("with a layout", () => {
+		// Lays the days out in cells of 50 pixels, and follows the scroll.
+		const layout = () => {
+			const state = { scrolled: 0, shown: true, resize: () => {} };
+			vi.stubGlobal(
+				"ResizeObserver",
+				class {
+					constructor(callback: () => void) {
+						state.resize = callback;
+					}
+					readonly observe = () => {};
+					readonly unobserve = () => {};
+					readonly disconnect = () => {};
+				},
+			);
+			vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+				if (!state.shown) return new DOMRect(0, 0, 0, 0);
+				const index = this.getAttribute("data-day-index");
+				return index === null
+					? new DOMRect(0, 0, 350, 80)
+					: new DOMRect(Number(index) * 50 - state.scrolled, 0, 50, 80);
+			});
+			const scrollTo = vi.fn((options?: ScrollToOptions | number) => {
+				if (typeof options === "object") state.scrolled = options.left ?? 0;
+			});
+			vi.spyOn(Element.prototype, "scrollTo").mockImplementation(scrollTo);
+			vi.spyOn(Element.prototype, "scrollLeft", "get").mockImplementation(() => state.scrolled);
+			return { state, scrollTo };
+		};
+		const scroller = () => {
+			const node = screen.getByRole("grid").parentElement;
+			if (!node) throw new Error("no scroller");
+			return node;
+		};
+
+		it("scrolls by the width of the days, and learns the week from a swipe", () => {
+			vi.useFakeTimers();
+			const { state, scrollTo } = layout();
+			const onVisibleChange = vi.fn();
+			render(<DateStrip now={NOW} from={dec(1)} onVisibleChange={onVisibleChange} />);
+			// Opens on the week of today, in place.
+			expect(scrollTo).toHaveBeenLastCalledWith({ left: 19 * 50, behavior: "instant" });
+			fireEvent.click(day("Next week"));
+			expect(scrollTo).toHaveBeenLastCalledWith({ left: 26 * 50, behavior: "auto" });
+			for (const reached of [30, 60, 90]) {
+				state.scrolled = reached * 50;
+				fireEvent.scroll(scroller());
+				// There is always more to swipe to.
+				expect(scroller().querySelector(`[data-day-index="${reached + 13}"]`)).not.toBeNull();
+			}
+			act(() => {
+				vi.advanceTimersByTime(200);
+			});
+			expect(onVisibleChange).toHaveBeenLastCalledWith(new Date(2027, 1, 29), new Date(2027, 2, 7));
+			expect(screen.getAllByRole("gridcell").length).toBeLessThan(90);
 		});
-		const scrollBy = vi.fn((options?: ScrollToOptions | number) => {
-			if (typeof options === "object") scrolled += options.left ?? 0;
+
+		it("shows the right week when it first appears hidden, and when it is hidden later", () => {
+			const { state, scrollTo } = layout();
+			state.shown = false;
+			render(<DateStrip now={NOW} from={dec(1)} />);
+			expect(scrollTo).not.toHaveBeenCalled();
+			act(() => {
+				state.shown = true;
+				state.resize();
+			});
+			expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ left: 19 * 50, behavior: "instant" });
+			act(() => {
+				state.shown = false;
+				state.resize();
+			});
+			// The browser forgets the scroll position of a hidden box.
+			state.scrolled = 0;
+			act(() => {
+				state.shown = true;
+				state.resize();
+			});
+			expect(scrollTo).toHaveBeenCalledTimes(2);
+			expect(state.scrolled).toBe(19 * 50);
 		});
-		vi.spyOn(Element.prototype, "scrollBy").mockImplementation(scrollBy);
+	});
+
+	it.each([
+		["ten years", new Date(2036, 11, 24)],
+		["thousands of years", new Date(9999, 11, 30)],
+	])("draws only the days near a day %s away", async (_, far) => {
 		const onVisibleChange = vi.fn();
-		render(<DateStrip now={NOW} from={dec(1)} onVisibleChange={onVisibleChange} />);
-		// Opens on the week of today, in place.
-		expect(scrollBy).toHaveBeenLastCalledWith({ left: 19 * 50, behavior: "instant" });
-		fireEvent.click(day("Next week"));
-		expect(scrollBy).toHaveBeenLastCalledWith({ left: 7 * 50, behavior: "auto" });
-		const before = screen.getAllByRole("gridcell").length;
-		scrolled = 30 * 50;
-		const scroller = screen.getByRole("grid").parentElement;
-		if (!scroller) throw new Error("no scroller");
-		fireEvent.scroll(scroller);
-		expect(screen.getAllByRole("gridcell").length).toBeGreaterThan(before);
-		act(() => {
-			vi.advanceTimersByTime(200);
-		});
-		expect(onVisibleChange).toHaveBeenLastCalledWith(dec(31), new Date(2027, 0, 6));
+		render(<DateStrip now={NOW} value={far} onVisibleChange={onVisibleChange} />);
+		expect(screen.getAllByRole("gridcell").length).toBeLessThan(100);
+		expect(chosen()).toHaveAttribute("tabindex", "0");
+		expect(onVisibleChange.mock.lastCall?.[0].getFullYear()).toBe(far.getFullYear());
+		chosen()?.focus();
+		await userEvent.keyboard("{PageUp}");
+		expect(focused()).toContain(`December ${far.getDate() - 7}, ${far.getFullYear()}`);
+	});
+
+	it("comes back to the last days when there are fewer", () => {
+		const onVisibleChange = vi.fn();
+		const props = { now: NOW, onVisibleChange };
+		const { rerender } = render(<DateStrip {...props} days={60} defaultValue={new Date(2027, 1, 1)} />);
+		rerender(<DateStrip {...props} days={10} />);
+		expect(screen.getByText("December 2026")).toBeInTheDocument();
+		expect(onVisibleChange).toHaveBeenLastCalledWith(dec(25), dec(31));
+		expect(screen.getAllByRole("gridcell")).toHaveLength(10);
 	});
 
 	it("speaks the locale and starts its week", async () => {
@@ -215,14 +293,14 @@ describe("DateStrip", () => {
 		["UTC", new Date(Date.UTC(2026, 2, 5, 12)), "Sunday, March 8, 2026", "Monday, March 9, 2026"],
 	])("keeps the days right over the clock change in %s, from %s", async (zone, now, sunday, monday) => {
 		vi.stubEnv("TZ", zone);
-		const onChange = vi.fn((_: Date) => {});
-		render(<DateStrip now={now} onChange={onChange} />);
+		const onValueChange = vi.fn((_: Date) => {});
+		render(<DateStrip now={now} onValueChange={onValueChange} />);
 		const names = screen.getAllByRole("gridcell").map((cell) => cell.querySelector(".sr-only")?.textContent);
 		expect(new Set(names).size).toBe(names.length);
 		day(sunday).focus();
 		await userEvent.keyboard("{ArrowRight}{ArrowLeft}{ArrowRight}{Enter}");
 		expect(chosen()).toHaveAccessibleName(monday);
-		const picked = onChange.mock.lastCall?.[0];
+		const picked = onValueChange.mock.lastCall?.[0];
 		expect(picked?.toLocaleDateString("en-US", { dateStyle: "full" })).toBe(monday);
 		expect([picked?.getHours(), picked?.getMinutes()]).toEqual([0, 0]);
 	});

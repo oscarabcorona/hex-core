@@ -199,6 +199,23 @@ describe("when writing fails", () => {
 		});
 		expect(fake.items.get("k")).toBe('"mine"');
 	});
+
+	it("tries when the page is left, also after the component went away, and then stops listening", () => {
+		vi.useFakeTimers();
+		const { result, unmount } = renderHook(() => useText());
+		fake.full = true;
+		act(() => result.current[1]("mine"));
+		unmount();
+		const leave = () => window.dispatchEvent(new Event("pagehide"));
+		leave();
+		expect(fake.items.has("k")).toBe(false);
+		fake.full = false;
+		const removed = vi.spyOn(window, "removeEventListener");
+		leave();
+		expect(fake.items.get("k")).toBe('"mine"');
+		expect(removed).toHaveBeenCalledWith("pagehide", expect.any(Function));
+		expect(vi.getTimerCount()).toBe(0);
+	});
 });
 
 describe("when the storage can't be reached", () => {
@@ -230,6 +247,82 @@ describe("when the storage can't be reached", () => {
 		act(() => result.current[1]("mine too"));
 		expect(result.current[2]).toBe("saved");
 		expect(fake.items.get("denied")).toBe('"mine too"');
+	});
+});
+
+describe("storages that can't be reached, on one key", () => {
+	const deny = (): PersistentStorage => {
+		throw new DOMException("denied", "SecurityError");
+	};
+	const use = (key: string, access?: () => PersistentStorage) =>
+		usePersistentState(key, "start", { parse: parseText, storage: access });
+
+	it("keeps a denied storage apart from one that works", () => {
+		const a = renderHook(() => use("apart", deny));
+		act(() => a.result.current[1]("denied value"));
+		const b = renderHook(() => use("apart"));
+		expect(b.result.current[0]).toBe("start");
+		act(() => b.result.current[1]("kept"));
+		expect(b.result.current[2]).toBe("saved");
+		expect(window.localStorage.getItem("apart")).toBe('"kept"');
+		expect(a.result.current[0]).toBe("denied value");
+		expect(a.result.current[2]).toBe("unavailable");
+	});
+
+	it("keeps two denied storages apart", () => {
+		const a = renderHook(() => use("two-denied", deny));
+		const b = renderHook(() => use("two-denied", () => deny()));
+		act(() => a.result.current[1]("a"));
+		expect(b.result.current[0]).toBe("start");
+		act(() => b.result.current[1]("b"));
+		expect(a.result.current[0]).toBe("a");
+	});
+
+	it("still shares the default storage while it is denied, and once it returns", () => {
+		vi.useFakeTimers();
+		const denied = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+			throw new DOMException("denied", "SecurityError");
+		});
+		const a = renderHook(() => use("shared"));
+		const b = renderHook(() => use("shared"));
+		act(() => a.result.current[1]("both"));
+		expect(b.result.current[0]).toBe("both");
+		denied.mockRestore();
+		act(() => vi.advanceTimersByTime(5000));
+		expect(b.result.current[2]).toBe("saved");
+		const c = renderHook(() => use("shared"));
+		act(() => c.result.current[1]("all"));
+		expect(a.result.current[0]).toBe("all");
+	});
+
+	it("keeps the waiting change of an inline function, and uses the newest one", () => {
+		const { result, rerender } = renderHook(({ access }) => use("inline", () => access()), {
+			initialProps: { access: deny },
+		});
+		act(() => result.current[1]("mine"));
+		rerender({ access: deny });
+		expect(result.current[0]).toBe("mine");
+		rerender({ access: storage });
+		expect(result.current[0]).toBe("mine");
+		act(() => result.current[1]((current) => current));
+		expect(result.current[2]).toBe("saved");
+		expect(fake.items.get("inline")).toBe('"mine"');
+	});
+
+	it("joins the others when its storage returns, and keeps a copy of their value", () => {
+		vi.useFakeTimers();
+		const a = renderHook(({ access }) => use("join", () => access()), { initialProps: { access: deny } });
+		const b = renderHook(() => use("join", storage));
+		act(() => a.result.current[1]("a"));
+		act(() => b.result.current[1]("b"));
+		a.rerender({ access: storage });
+		expect(a.result.current[0]).toBe("a");
+		act(() => vi.advanceTimersByTime(5000));
+		expect(a.result.current.slice(0, 3)).toEqual(["a", expect.any(Function), "saved"]);
+		expect(b.result.current[0]).toBe("a");
+		expect(fake.items.get("join.aside")).toBe('"b"');
+		act(() => b.result.current[1]("b again"));
+		expect(a.result.current[0]).toBe("b again");
 	});
 });
 

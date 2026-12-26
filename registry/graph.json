@@ -4,7 +4,7 @@
   "meta": {
     "itemCount": 297,
     "recipeCount": 26,
-    "edgeCount": 1735,
+    "edgeCount": 1737,
     "hubs": [
       "button",
       "input",
@@ -1289,7 +1289,7 @@
         "router"
       ],
       "tokenBudget": 4748,
-      "degree": 7,
+      "degree": 9,
       "exports": [
         "BottomNav",
         "BottomNavAction",
@@ -1430,7 +1430,7 @@
         "toolbar"
       ],
       "tokenBudget": 1347,
-      "degree": 97,
+      "degree": 98,
       "exports": [
         "Button",
         "buttonVariants"
@@ -3424,7 +3424,7 @@
         "filter",
         "form"
       ],
-      "tokenBudget": 10289,
+      "tokenBudget": 11241,
       "degree": 10,
       "exports": [
         "Button",
@@ -4607,7 +4607,7 @@
         "toolbar"
       ],
       "tokenBudget": 1186,
-      "degree": 11,
+      "degree": 12,
       "exports": [
         "Indicator"
       ],
@@ -8980,7 +8980,7 @@
         "read-only",
         "receipt"
       ],
-      "tokenBudget": 11539,
+      "tokenBudget": 11754,
       "degree": 7,
       "exports": [
         "Button",
@@ -9159,7 +9159,7 @@
         "date-strip",
         "form"
       ],
-      "tokenBudget": 12247,
+      "tokenBudget": 13129,
       "degree": 11,
       "exports": [
         "Button",
@@ -12745,6 +12745,20 @@
       "relation": "related",
       "confidence": "extracted",
       "weight": 0.6
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:button",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
+    },
+    {
+      "source": "item:bottom-nav",
+      "target": "item:indicator",
+      "relation": "requires",
+      "confidence": "extracted",
+      "weight": 1
     },
     {
       "source": "item:bounce",

@@ -273,6 +273,8 @@ export function SignaturePad({
 	const undoLine = () => {
 		if (!drawn) return;
 		const rest = drawn.strokes.slice(0, -1);
+		// Stay on the drawing area after the last line, and with it the focused button.
+		setChosenMethod("draw");
 		// It keeps what it was signed for: taking a line away is not signing again.
 		commit(rest.length > 0 ? { ...drawn, strokes: rest } : null);
 	};

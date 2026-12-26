@@ -108,7 +108,7 @@ const EXCEPTIONS: Readonly<Record<string, readonly Exception[]>> = {
 			law: "a disabled control does nothing",
 			seen: /^Calls: \[\]$/m,
 			after: /^(?:click button "|press (?:Enter|Space)$)/,
-			why: "Documented: a closed day takes focus and says why it is closed. It is never chosen, and onChange is not called",
+			why: "Documented: a closed day takes focus and says why it is closed. It is never chosen, and onValueChange is not called",
 		},
 	],
 	sonner: [

@@ -12,7 +12,7 @@ export const usePersistentStateSchema: ComponentSchemaDefinition = {
 			name: "key",
 			type: "string",
 			required: true,
-			description: "Storage key. Components that use the same key share the value.",
+			description: "Storage key. Components that use the same key of the same storage share the value.",
 		},
 		{
 			name: "initial",
@@ -34,7 +34,7 @@ export const usePersistentStateSchema: ComponentSchemaDefinition = {
 			required: false,
 			default: "() => window.localStorage",
 			description:
-				"Returns the storage: () => Pick<Storage, \"getItem\" | \"setItem\">. It must return the same object each time.",
+				"Returns the storage: () => Pick<Storage, \"getItem\" | \"setItem\">. It must return the same object each time. While the storage can't be reached, only components with the same function share the value.",
 		},
 	],
 	variants: [],
@@ -52,7 +52,7 @@ export const usePersistentStateSchema: ComponentSchemaDefinition = {
 			code: `import { NoticeBar, Textarea, usePersistentState } from "@hex-core/components";
 
 // Or the \`parse\` method of a Zod schema.
-function text(stored) {
+function text(stored: unknown): string {
   if (typeof stored !== "string") throw new Error("Not a text");
   return stored;
 }
@@ -93,6 +93,7 @@ function Draft() {
 			"A parse that returns its input unchecked: old or edited data then breaks the page. Validate, and throw when it does not fit",
 			"Storing a Date, Map or class without a parse that rebuilds it: values pass through JSON. The setter throws when parse refuses the result",
 			"Returning a new object from options.storage on each call, which starts a new store each time",
+			"Writing options.storage inline in several components that share a key: while the storage is blocked they can't share the value, and a closed component loses it from view. Define the function once, outside the components",
 		],
 		relatedComponents: ["notice-bar"],
 		accessibilityNotes:

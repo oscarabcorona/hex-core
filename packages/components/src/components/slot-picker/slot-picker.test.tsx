@@ -47,29 +47,29 @@ describe("SlotPicker", () => {
 	});
 
 	it("chooses one by click and with the arrow keys, past taken times", async () => {
-		const onChange = vi.fn();
-		render(<SlotPicker slots={SLOTS} onChange={onChange} />);
+		const onValueChange = vi.fn();
+		render(<SlotPicker slots={SLOTS} onValueChange={onValueChange} />);
 		await userEvent.click(radio("10:00 AM, 2 left"));
-		expect(onChange).toHaveBeenLastCalledWith("ten", SLOTS[2]);
+		expect(onValueChange).toHaveBeenLastCalledWith("ten", SLOTS[2]);
 		await userEvent.keyboard("{ArrowRight}");
 		expect(radio("12:00 PM")).toBeChecked();
 		expect(radio("12:00 PM")).toHaveFocus();
-		expect(onChange).toHaveBeenLastCalledWith("noon", SLOTS[4]);
+		expect(onValueChange).toHaveBeenLastCalledWith("noon", SLOTS[4]);
 		await userEvent.click(radio("11:00 AM, Taken"));
-		expect(onChange).toHaveBeenCalledTimes(2);
+		expect(onValueChange).toHaveBeenCalledTimes(2);
 	});
 
 	it("chooses several, with arrow keys to move", async () => {
-		const onChange = vi.fn();
-		render(<SlotPicker multiple slots={SLOTS} defaultValue={["nine"]} onChange={onChange} />);
+		const onValueChange = vi.fn();
+		render(<SlotPicker multiple slots={SLOTS} defaultValue={["nine"]} onValueChange={onValueChange} />);
 		expect(screen.getByRole("group", { name: "Times" })).toBeInTheDocument();
 		box("9:00 AM").focus();
 		await userEvent.keyboard("{ArrowRight}{ArrowDown}");
 		expect(box("12:00 PM")).toHaveFocus();
 		await userEvent.keyboard(" ");
-		expect(onChange).toHaveBeenLastCalledWith(["nine", "noon"]);
+		expect(onValueChange).toHaveBeenLastCalledWith(["nine", "noon"]);
 		await userEvent.keyboard("{ArrowDown}{ArrowDown} ");
-		expect(onChange).toHaveBeenLastCalledWith(["noon"]);
+		expect(onValueChange).toHaveBeenLastCalledWith(["noon"]);
 		await userEvent.keyboard("{ArrowUp}");
 		expect(box("5:00 PM")).toHaveFocus();
 	});
@@ -87,8 +87,8 @@ describe("SlotPicker", () => {
 		const alert = () => screen.getByRole("alert");
 
 		it("is said and kept when its state changes", async () => {
-			const onChange = vi.fn();
-			const props = { slots: SLOTS, value: "nine", onChange };
+			const onValueChange = vi.fn();
+			const props = { slots: SLOTS, value: "nine", onValueChange };
 			const { rerender } = render(<SlotPicker {...props} />);
 			expect(alert()).toBeEmptyDOMElement();
 			rerender(
@@ -96,8 +96,10 @@ describe("SlotPicker", () => {
 			);
 			expect(alert()).toHaveTextContent("9:00 AM was just taken. Please choose another time.");
 			expect(screen.getByRole("radiogroup")).toHaveAccessibleDescription(/9:00 AM was just taken/);
-			expect(radio("9:00 AM, Taken")).toBeChecked();
-			expect(onChange).not.toHaveBeenCalled();
+			expect(radio("9:00 AM, Taken").closest("label")).toHaveAttribute("data-lost");
+			// Checked and disabled, it would be the only tab stop of the group in WebKit.
+			expect(radio("9:00 AM, Taken")).not.toBeChecked();
+			expect(onValueChange).not.toHaveBeenCalled();
 		});
 
 		it("is said and kept when it is gone from the list, until another is chosen", async () => {
@@ -127,20 +129,34 @@ describe("SlotPicker", () => {
 		});
 
 		it("can be taken off a choice of several, and is not submitted", async () => {
-			const onChange = vi.fn();
+			const onValueChange = vi.fn();
 			const taken = SLOTS.map((slot): SlotPickerSlot => (slot.id === "nine" ? { ...slot, state: "taken" } : slot));
 			const { container } = render(
 				<form>
-					<SlotPicker multiple name="slot" slots={taken} defaultValue={["nine", "noon"]} onChange={onChange} />
+					<SlotPicker multiple name="slot" slots={taken} defaultValue={["nine", "noon"]} onValueChange={onValueChange} />
 				</form>,
 			);
 			const form = container.querySelector("form");
 			if (!form) throw new Error("no form");
 			expect(new FormData(form).getAll("slot")).toEqual(["noon"]);
 			await userEvent.click(box("9:00 AM, Taken"));
-			expect(onChange).toHaveBeenLastCalledWith(["noon"]);
+			expect(onValueChange).toHaveBeenLastCalledWith(["noon"]);
 			expect(alert()).toBeEmptyDOMElement();
 		});
+	});
+
+	it("keeps the focus when a lost time is unchecked", async () => {
+		const slots = SLOTS.map((slot): SlotPickerSlot => (slot.id === "ten" ? { ...slot, state: "taken" } : slot));
+		const { unmount } = render(<SlotPicker multiple slots={slots} defaultValue={["ten"]} />);
+		box("10:00 AM, Taken").focus();
+		await userEvent.keyboard(" ");
+		expect(box("10:00 AM, Taken")).toBeDisabled();
+		expect(box("12:00 PM")).toHaveFocus();
+		unmount();
+		render(<SlotPicker multiple slots={[{ id: "a", start: at(9), state: "taken" }]} defaultValue={["a"]} onNextFree={() => {}} />);
+		box("9:00 AM, Taken").focus();
+		await userEvent.keyboard(" ");
+		expect(screen.getByRole("button", { name: "Next free day" })).toHaveFocus();
 	});
 
 	it("offers the next free day when nothing is free, and moves focus to its times", async () => {
@@ -150,7 +166,7 @@ describe("SlotPicker", () => {
 				day.getDate() === 24 ? [{ id: "a", start: at(9), state: "taken" }] : [{ id: "b", start: at(9, 0, 26) }];
 			return (
 				<>
-					<DateStrip aria-label="Day" now={at(8)} value={day} onChange={setDay} />
+					<DateStrip aria-label="Day" now={at(8)} value={day} onValueChange={setDay} />
 					<SlotPicker day={day} slots={slots} onNextFree={() => setDay(at(0, 0, 26))} />
 				</>
 			);
@@ -193,6 +209,76 @@ describe("SlotPicker", () => {
 		act(() => form.reset());
 		expect(radio("9:00 AM")).toBeChecked();
 		expect(new FormData(form).get("slot")).toBe("nine");
+	});
+
+	describe("required", () => {
+		const taken = SLOTS.map((slot): SlotPickerSlot => ({ ...slot, state: "taken" }));
+		const nineTaken = SLOTS.map((slot): SlotPickerSlot => (slot.id === "nine" ? { ...slot, state: "taken" } : slot));
+		// Render the picker in a form.
+		const inForm = (picker: React.ReactElement) => {
+			const { container, rerender } = render(<form>{picker}</form>);
+			const form = container.querySelector("form");
+			if (!form) throw new Error("no form");
+			return { form, update: (next: React.ReactElement) => rerender(<form>{next}</form>) };
+		};
+
+		it.each([
+			["taken", nineTaken],
+			["gone", SLOTS.filter((slot) => slot.id !== "nine")],
+		])("is not met by a chosen time that is %s", async (_, slots) => {
+			const { form, update } = inForm(<SlotPicker name="slot" required slots={SLOTS} defaultValue="nine" />);
+			expect(form.checkValidity()).toBe(true);
+			update(<SlotPicker name="slot" required slots={slots} defaultValue="nine" />);
+			expect(form.checkValidity()).toBe(false);
+			act(() => form.reset());
+			expect(form.checkValidity()).toBe(false);
+			expect(new FormData(form).has("slot")).toBe(false);
+			await userEvent.click(radio("12:00 PM"));
+			expect(form.checkValidity()).toBe(true);
+			expect(new FormData(form).get("slot")).toBe("noon");
+		});
+
+		it.each([
+			["loading", { loading: true, slots: SLOTS }],
+			["empty", { slots: [] }],
+			["all taken", { slots: taken }],
+			["without a name", { slots: SLOTS, name: undefined }],
+		])("stops the form when %s", (_, props) => {
+			const { form, update } = inForm(<SlotPicker name="slot" required {...props} />);
+			expect(form.checkValidity()).toBe(false);
+			expect([...new FormData(form).keys()]).toEqual([]);
+			update(<SlotPicker name="slot" required disabled {...props} />);
+			expect(form.checkValidity()).toBe(true);
+			update(<SlotPicker name="slot" {...props} />);
+			expect(form.checkValidity()).toBe(true);
+		});
+
+		it("is met by a choice without a name", async () => {
+			const { form } = inForm(<SlotPicker required slots={SLOTS} />);
+			await userEvent.click(radio("9:00 AM"));
+			expect(form.checkValidity()).toBe(true);
+		});
+
+		it("says what is missing and leads somewhere useful", () => {
+			const send = (form: HTMLFormElement) => {
+				act(() => {
+					form.reportValidity();
+					// jsdom reports without moving the focus, as a browser does.
+					const field = form.querySelector<HTMLElement>("input[aria-hidden]");
+					field?.focus();
+				});
+			};
+			const { form, update } = inForm(<SlotPicker name="slot" required slots={[]} onNextFree={() => {}} />);
+			send(form);
+			expect(screen.getByText("Please choose a time.")).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: "Next free day" })).toHaveFocus();
+			update(<SlotPicker name="slot" required loading slots={[]} />);
+			send(form);
+			expect(form.querySelector("[aria-busy]")).toHaveFocus();
+			update(<SlotPicker required slots={nineTaken} />);
+			send(form);
+			expect(radio("10:00 AM, 2 left")).toHaveFocus();
+		});
 	});
 
 	it("stays out of the form without a name", () => {
@@ -247,6 +333,23 @@ describe("SlotPicker", () => {
 				"1:30 AM EDT",
 				"1:30 AM EST",
 				"2:30 AM",
+			]);
+		});
+
+		it("shows the zone at both ends of a slot over a clock change", () => {
+			vi.stubEnv("TZ", "America/New_York");
+			const over = (start: string, end: string) => ({ ...slot(start), end: new Date(end) });
+			render(
+				<SlotPicker
+					slots={[
+						over("2026-11-01T05:30:00Z", "2026-11-01T06:15:00Z"),
+						over("2026-11-01T07:00:00Z", "2026-11-01T07:30:00Z"),
+					]}
+				/>,
+			);
+			expect(screen.getAllByRole("radio").map((node) => node.getAttribute("aria-label"))).toEqual([
+				"1:30 AM EDT – 1:15 AM EST",
+				"2:00 AM – 2:30 AM",
 			]);
 		});
 

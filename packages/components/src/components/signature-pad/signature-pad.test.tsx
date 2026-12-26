@@ -111,6 +111,18 @@ describe("SignaturePad", () => {
 		expect(latest.value).toBeNull();
 	});
 
+	it.each(["Undo line", "Clear"])("keeps the drawing area and the focus when %s empties it", async (name) => {
+		setup({ defaultMethod: "type", defaultValue: { ...DRAWN, strokes: DRAWN.strokes.slice(0, 1) } });
+		const button = screen.getByRole("button", { name });
+		button.focus();
+		await userEvent.keyboard("{Enter}");
+		expect(screen.getByRole("radio", { name: "Draw" })).toBeChecked();
+		expect(button).toHaveFocus();
+		expect(button).toHaveAttribute("aria-disabled", "true");
+		await userEvent.keyboard("{Enter}");
+		expect(button).toHaveFocus();
+	});
+
 	it("can be signed with the keyboard alone", async () => {
 		const user = userEvent.setup();
 		const { latest } = setup({ signedFor: 12 });
@@ -229,6 +241,32 @@ describe("signature files", () => {
 		expect(svg).toContain("&lt;b&gt;&quot;A&amp;</text>");
 		expect(svg).not.toContain("<script>");
 		expect(new DOMParser().parseFromString(svg, "image/svg+xml").querySelector("parsererror")).toBeNull();
+	});
+
+	/**
+	 * Letter size in the picture of a typed name.
+	 * @returns The size, in a picture 600 wide
+	 */
+	const letterSize = (text: string) =>
+		Number(/font-size="([\d.]+)"/.exec(signatureToSvg({ type: "typed", text }))?.[1]);
+
+	it.each(["山田太郎左衛門之介長政公", "スーパーマーケットー", "ＡＬＥＸＡＮＤＲＡ", "남궁민수제갈공명선우"])(
+		"fits the full-width name %s",
+		(text) => {
+			// Each letter is as wide as the letter size.
+			expect(letterSize(text) * text.length).toBeLessThanOrEqual(600);
+		},
+	);
+
+	it("keeps the size of a common name, and makes room for capitals", () => {
+		expect(letterSize("Ana Li")).toBe(80);
+		// Capitals of a serif letter are about 0.72 as wide as the letter size.
+		expect(letterSize("MARGARET MONTGOMERY") * 19 * 0.72).toBeLessThanOrEqual(600);
+	});
+
+	it("keeps words apart and leaves out what XML refuses", () => {
+		const svg = signatureToSvg({ type: "typed", text: "Ana\tMaria\r\nLi\uFFFE\uFFFF" });
+		expect(svg).toContain(">Ana Maria Li</text>");
 	});
 
 	it("rejects when the browser has no canvas", async () => {

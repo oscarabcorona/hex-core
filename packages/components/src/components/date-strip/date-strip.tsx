@@ -33,7 +33,7 @@ export interface DateStripProps {
 	/** Starting day when uncontrolled. */
 	defaultValue?: Date | null;
 	/** Called with the first moment of the chosen day, in local time. */
-	onChange?: (day: Date) => void;
+	onValueChange?: (day: Date) => void;
 	/** First day of the strip. Today when omitted. */
 	from?: Date;
 	/** Number of days. Without it the strip goes on week after week. */
@@ -68,8 +68,17 @@ const DEFAULT_LABELS: DateStripLabels = {
 	closed: "Closed",
 };
 
-/** Days drawn at first, and added each time an endless strip nears its end. */
-const CHUNK = 4 * WEEK;
+/** Days drawn ahead of a place in the strip, so a swipe finds them. */
+const AHEAD = 4 * WEEK;
+
+/** Days drawn behind it. */
+const BEHIND = 2 * WEEK;
+
+/**
+ * Room before the week in view when it is far from the first day, about five
+ * years. Browsers cannot scroll the width of thousands of years.
+ */
+const ROOM = 260 * WEEK;
 
 const subscribeToNothing = () => () => {};
 
@@ -130,6 +139,22 @@ function measureDay(scroller: HTMLElement | null, index: number) {
 }
 
 /**
+ * The day at the start of the view.
+ * @returns Its position, or null when nothing is laid out
+ */
+function readFirst(scroller: HTMLElement | null, drawn: readonly number[]): number | null {
+	let nearest: { index: number; days: number } | null = null;
+	for (const index of drawn) {
+		const position = measureDay(scroller, index);
+		if (!position) return null;
+		const days = position.offset / position.width;
+		// Measured from the closest day, since rounding adds up over many.
+		if (!nearest || Math.abs(days) < Math.abs(nearest.days)) nearest = { index, days };
+	}
+	return nearest && Math.round(nearest.index - nearest.days);
+}
+
+/**
  * Arrow of the week buttons.
  * @returns A decorative icon
  */
@@ -162,7 +187,7 @@ function Arrow({ d }: { d: string }) {
  * <DateStrip
  *   aria-label="Day of the visit"
  *   value={day}
- *   onChange={setDay}
+ *   onValueChange={setDay}
  *   closed={(date) => date.getDay() === 0 && "Closed on Sundays"}
  * />
  * ```
@@ -190,7 +215,7 @@ export function DateStrip(props: DateStripProps) {
 function DateStripDays({
 	value: valueProp,
 	defaultValue = null,
-	onChange,
+	onValueChange,
 	from: fromProp,
 	days,
 	closed,
@@ -206,7 +231,7 @@ function DateStripDays({
 	"aria-labelledby": ariaLabelledby,
 }: DateStripProps & { today: Date }) {
 	const [value, setValue] = useControllable<Date | null>(valueProp, defaultValue, (next) => {
-		if (next) onChange?.(next);
+		if (next) onValueChange?.(next);
 	});
 	const labels = { ...DEFAULT_LABELS, ...labelOverrides };
 	const format = React.useMemo(() => createFormat(locale), [locale]);
@@ -229,7 +254,10 @@ function DateStripDays({
 	const weekOf = (index: number) => clampFirst(weekStartIndex(from, index, weekStartsOn));
 
 	const [first, setFirst] = React.useState(() => weekOf(selected ?? todayIndex ?? 0));
-	const [drawn, setDrawn] = React.useState(CHUNK);
+	/** Where the last scroll was, when that is away from the days drawn around `first`. */
+	const [near, setNear] = React.useState(first);
+	/** The first position that can be scrolled to. */
+	const [origin, setOrigin] = React.useState(() => Math.max(0, first - ROOM));
 	const [cursor, setCursor] = React.useState<number | null>(null);
 	const [paged, setPaged] = React.useState("");
 	const [reasonFor, setReasonFor] = React.useState<number | null>(null);
@@ -246,12 +274,37 @@ function DateStripDays({
 		setCursor(null);
 		setReasonFor(null);
 		if (moved || hidden) setFirst(weekOf(target));
+	} else if (first > clampFirst(first)) {
+		// There are fewer days than before.
+		setFirst(clampFirst(first));
+		setReasonFor(null);
+	}
+	if ((origin > 0 && first < origin + AHEAD) || first > origin + 2 * ROOM) {
+		const next = Math.max(0, first - ROOM);
+		if (next !== origin) setOrigin(next);
 	}
 
-	const count = Math.min(total, Math.max(drawn, first + 2 * WEEK));
-	const last = Math.min(first + WEEK, count) - 1;
-	const inStrip = (index: number | null) => (index !== null && index < count ? index : null);
-	const tabStop = inStrip(cursor) ?? inStrip(selected) ?? inStrip(todayIndex) ?? 0;
+	const last = Math.min(first + WEEK, total) - 1;
+	const inStrip = (index: number | null) =>
+		index !== null && index >= origin && index < total ? index : null;
+	const tabStop = inStrip(cursor) ?? inStrip(selected) ?? inStrip(todayIndex) ?? first;
+
+	// Only the days near the view, those a glide leads to and the tab stop are drawn.
+	const isDrawable = (index: number) => index >= origin && index < total;
+	const drawn = [
+		...new Set([
+			tabStop,
+			...[near, first].flatMap((index) =>
+				Array.from({ length: BEHIND + AHEAD }, (_, offset) => index - BEHIND + offset),
+			),
+		]),
+	]
+		.filter(isDrawable)
+		.sort((a, b) => a - b);
+	/** Where the strip ends for now. An endless one always has room ahead. */
+	const extent = Math.min(total, Math.max(near, first, tabStop) + 2 * AHEAD);
+	/** Width of a day, in percent of the view. */
+	const share = 100 / Math.min(WEEK, Math.max(1, total));
 
 	const scrollerRef = React.useRef<HTMLDivElement>(null);
 	const focusCursor = React.useRef(false);
@@ -263,18 +316,43 @@ function DateStripDays({
 	});
 
 	// The first view appears in place; later moves glide, by the scroller's own CSS.
-	const placed = React.useRef(false);
-	React.useLayoutEffect(() => {
+	// A hidden strip has no layout: null until it is shown.
+	const placed = React.useRef<{ first: number; origin: number } | null>(null);
+	const place = () => {
 		const scroller = scrollerRef.current;
 		const position = measureDay(scroller, first);
-		if (scroller && position && Math.abs(position.offset) >= 1) {
-			scroller.scrollBy({
-				left: position.rtl ? -position.offset : position.offset,
-				behavior: placed.current ? "auto" : "instant",
-			});
+		if (!scroller || !position) {
+			placed.current = null;
+			return;
 		}
-		placed.current = true;
-	}, [first, fromKey]);
+		clearTimeout(settle.current);
+		const before = placed.current;
+		const glides = before?.origin === origin && Math.abs(before.first - first) <= 2 * AHEAD;
+		placed.current = { first, origin };
+		if (Math.abs(position.offset) < 1) return;
+		// Not scrollBy: Firefox adds that to its own move back to the last snapped day.
+		scroller.scrollTo({
+			left: scroller.scrollLeft + (position.rtl ? -position.offset : position.offset),
+			behavior: glides ? "auto" : "instant",
+		});
+	};
+	const placeRef = React.useRef(place);
+	React.useLayoutEffect(() => {
+		placeRef.current = place;
+	});
+	React.useLayoutEffect(() => placeRef.current(), [first, fromKey, origin]);
+
+	// A hidden box loses its scroll position, so place the week each time it is shown.
+	React.useEffect(() => {
+		const scroller = scrollerRef.current;
+		if (!scroller) return;
+		const observer = new ResizeObserver(() => {
+			if (scroller.getBoundingClientRect().width === 0) placed.current = null;
+			else if (!placed.current) placeRef.current();
+		});
+		observer.observe(scroller);
+		return () => observer.disconnect();
+	}, []);
 
 	React.useEffect(() => {
 		if (!focusCursor.current) return;
@@ -294,10 +372,10 @@ function DateStripDays({
 	}, [firstKey, lastKey]);
 
 	const handleScroll = () => {
-		const start = measureDay(scrollerRef.current, 0);
-		if (!start) return;
-		const reached = Math.round(-start.offset / start.width);
-		if (reached + 2 * WEEK > count && count < total) setDrawn(count + CHUNK);
+		const reached = readFirst(scrollerRef.current, drawn);
+		if (reached === null) return;
+		const isDrawn = (index: number) => !isDrawable(index) || drawn.includes(index);
+		if (!isDrawn(reached - WEEK) || !isDrawn(reached) || !isDrawn(reached + 2 * WEEK)) setNear(reached);
 		clearTimeout(settle.current);
 		settle.current = setTimeout(() => {
 			const next = clampFirst(reached);
@@ -352,7 +430,7 @@ function DateStripDays({
 		<div ref={ref} className={cn("w-full min-w-0 text-foreground", className)}>
 			<div className="flex min-h-[var(--control-height-md,2.5rem)] items-center gap-[var(--space-1,0.25rem)]">
 				<div className="me-auto min-w-0 text-sm font-semibold first-letter:uppercase">
-					{count > 0 ? format.months(dayAt(from, first), dayAt(from, last)) : null}
+					{total > 0 ? format.months(dayAt(from, first), dayAt(from, last)) : null}
 				</div>
 				<span aria-live="polite" className="sr-only">
 					{paged}
@@ -388,9 +466,16 @@ function DateStripDays({
 				onScroll={handleScroll}
 				className="relative snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
 			>
-				<div role="grid" aria-label={ariaLabel} aria-labelledby={ariaLabelledby} onKeyDown={handleKeyDown}>
+				<div
+					role="grid"
+					aria-colcount={Number.isFinite(total) ? total : -1}
+					aria-label={ariaLabel}
+					aria-labelledby={ariaLabelledby}
+					onKeyDown={handleKeyDown}
+				>
 					<div role="row" className="flex">
-						{Array.from({ length: count }, (_, index) => {
+						{drawn.map((index, order) => {
+							const skipped = index - (drawn[order - 1] ?? origin - 1) - 1;
 							const day = dayAt(from, index);
 							const { isClosed, reason: why } = closedReason(day);
 							const isSelected = index === selected;
@@ -403,9 +488,10 @@ function DateStripDays({
 									key={isoDay(day)}
 									role="gridcell"
 									aria-selected={isSelected}
+									aria-colindex={index + 1}
 									data-day-index={index}
 									className="shrink-0 snap-start"
-									style={{ width: `${100 / Math.min(WEEK, count)}%` }}
+									style={{ width: `${share}%`, marginInlineStart: skipped > 0 ? `${skipped * share}%` : undefined }}
 								>
 									<button
 										type="button"
@@ -475,6 +561,12 @@ function DateStripDays({
 								</div>
 							);
 						})}
+						{/* Room for the days that are not drawn yet. */}
+						<div
+							aria-hidden="true"
+							className="shrink-0"
+							style={{ width: `${Math.max(0, extent - 1 - (drawn.at(-1) ?? extent)) * share}%` }}
+						/>
 					</div>
 				</div>
 			</div>

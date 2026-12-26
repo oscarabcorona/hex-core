@@ -21,7 +21,7 @@ export const dateStripSchema: ComponentSchemaInput = {
 			description: "Starting day when uncontrolled",
 		},
 		{
-			name: "onChange",
+			name: "onValueChange",
 			type: "function",
 			required: false,
 			description: "Called with the first moment of the chosen day in local time: (day: Date) => void",
@@ -122,7 +122,7 @@ export const dateStripSchema: ComponentSchemaInput = {
 		{
 			title: "Endless, with a count per day",
 			description: "Counts are loaded for the days in view",
-			code: "import { useState } from \"react\";\nimport { DateStrip } from \"@/components/ui/date-strip\";\n\nexport function DayFilter({ counts, onLoad }: { counts: Map<string, number>; onLoad: (first: Date, last: Date) => void }) {\n  const [day, setDay] = useState<Date | null>(null);\n  return (\n    <DateStrip\n      aria-label=\"Day\"\n      value={day}\n      onChange={setDay}\n      onVisibleChange={onLoad}\n      mark={(date) => {\n        const count = counts.get(date.toDateString());\n        return count ? { count, label: `${count} entries` } : null;\n      }}\n    />\n  );\n}",
+			code: "import { useState } from \"react\";\nimport { DateStrip } from \"@/components/ui/date-strip\";\n\nexport function DayFilter({ counts, onLoad }: { counts: Map<string, number>; onLoad: (first: Date, last: Date) => void }) {\n  const [day, setDay] = useState<Date | null>(null);\n  return (\n    <DateStrip\n      aria-label=\"Day\"\n      value={day}\n      onValueChange={setDay}\n      onVisibleChange={onLoad}\n      mark={(date) => {\n        const count = counts.get(date.toDateString());\n        return count ? { count, label: `${count} entries` } : null;\n      }}\n    />\n  );\n}",
 			composition: ["filter", "dashboard"],
 		},
 	],

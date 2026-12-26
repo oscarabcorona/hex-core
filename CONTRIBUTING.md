@@ -70,6 +70,7 @@ One consumer → colocate it. Two or more → promote it.
 | Everything about one component | `packages/components/src/{primitives\|components\|ai\|artifacts\|blocks}/<slug>/` |
 | Shared by 2+ components, internal (hooks, helpers) | `packages/components/src/_shared/`, imported as `../../_shared/<name>.js` (ships only with the items that import it) |
 | Shared by most components, or public | `packages/components/src/lib/` (own build entry, stays RSC-safe, and is copied into every registry item) |
+| A public hook | `packages/components/src/hooks/<slug>/`, exported from `hooks/index.ts`, with its schema and demo in `hooks/schemas/` |
 | Shared by 2+ packages | its own `packages/<name>` |
 | Used by one docs route | that route's folder |
 | Used by 2+ docs routes | `apps/docs/src/components/` or `apps/docs/src/lib/` |

@@ -276,6 +276,7 @@
       "Making a warning closable while the user can still lose work",
       "Placing a bottom bar before the content: sticky only holds inside its parent, so put it last",
       "Sticky headers with top-0 below it: use top-[var(--notice-bar-top,0px)]",
+      "A bottom bar on a page with a fixed BottomNav, which covers it: add bottom-[var(--bottom-nav-height,0px)]",
       "Two sticky bars on one side: they cover each other. Show the most serious one"
     ],
     "antiPatterns": [

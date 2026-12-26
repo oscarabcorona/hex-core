@@ -110,6 +110,20 @@ function sizeOf(signature: Signature): { width: number; height: number } {
 		: { width: DRAWING_WIDTH, height: TYPED_HEIGHT };
 }
 
+/** Han, kana, Hangul, full-width forms and emoji: as wide as the letter size. */
+const FULL_WIDTH =
+	/[\p{Script=Han}\p{Script=Hangul}\p{Extended_Pictographic}\u3000-\u30ff\uff01-\uff60\uffe0-\uffe6]/u;
+
+/**
+ * About how wide a character is, a little more than the average of its kind.
+ * @param character - One character
+ * @returns Its width as a part of the letter size
+ */
+function widthOf(character: string): number {
+	if (FULL_WIDTH.test(character)) return 1;
+	return /\p{Lu}/u.test(character) ? 0.8 : 0.62;
+}
+
 /**
  * Letter size at which a name fits the picture. Estimated, since text cannot
  * be measured on a server.
@@ -117,7 +131,8 @@ function sizeOf(signature: Signature): { width: number; height: number } {
  * @returns The size, in the units of the picture
  */
 function fontSizeFor(text: string): number {
-	return Math.min(TYPED_HEIGHT * 0.4, (DRAWING_WIDTH * 0.9) / (Math.max(1, [...text].length) * 0.62));
+	const width = [...text].reduce((sum, character) => sum + widthOf(character), 0);
+	return Math.min(TYPED_HEIGHT * 0.4, (DRAWING_WIDTH * 0.9) / Math.max(1, width));
 }
 
 /**
@@ -127,7 +142,8 @@ function fontSizeFor(text: string): number {
  */
 function escapeMarkup(text: string): string {
 	return text
-		.replace(/\p{Cc}/gu, "") // XML does not allow control characters.
+		.replace(/[\t\r\n]+/g, " ")
+		.replace(/[\p{Cc}\uFFFE\uFFFF]/gu, "") // XML does not allow these.
 		.replaceAll("&", "&amp;")
 		.replaceAll("<", "&lt;")
 		.replaceAll(">", "&gt;")

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { isoDay } from "../../_shared/date-control.js";
+import { DateFormInput, isoDay } from "../../_shared/date-control.js";
 import { moveRadioInRtl } from "../../_shared/move-radio-in-rtl.js";
 import { useControllable } from "../../_shared/use-controllable.js";
 import { useFormReset } from "../../_shared/use-form-reset.js";
@@ -41,6 +41,8 @@ export interface SlotPickerLabels {
 	few: (left: number | undefined) => string;
 	/** Warning that chosen times were taken by someone else. */
 	lost: (times: string, count: number) => string;
+	/** Shown when the form is sent without a required time. */
+	required: string;
 	/** Heading when no time is free. */
 	emptyTitle: string;
 	/** Text when no time is free. */
@@ -99,8 +101,11 @@ interface SlotPickerSingleProps extends SlotPickerBaseProps {
 	/** Id of the slot chosen at first when uncontrolled. */
 	defaultValue?: string | null;
 	/** Called with the id of the chosen slot, and the slot. */
-	onChange?: (id: string, slot: SlotPickerSlot) => void;
-	/** Require a time before the surrounding form can be submitted. */
+	onValueChange?: (id: string, slot: SlotPickerSlot) => void;
+	/**
+	 * Require a time before the surrounding form can be submitted, with or without a
+	 * `name`. A chosen time counts while it is shown and still free.
+	 */
 	required?: boolean;
 }
 
@@ -112,7 +117,7 @@ interface SlotPickerMultipleProps extends SlotPickerBaseProps {
 	/** Ids of the slots chosen at first when uncontrolled. */
 	defaultValue?: readonly string[];
 	/** Called with the ids of every chosen slot. */
-	onChange?: (ids: string[]) => void;
+	onValueChange?: (ids: string[]) => void;
 	/** Only for one time. */
 	required?: undefined;
 }
@@ -131,6 +136,7 @@ const DEFAULT_LABELS: SlotPickerLabels = {
 		count === 1
 			? `${times} was just taken. Please choose another time.`
 			: `${times} were just taken. Please choose other times.`,
+	required: "Please choose a time.",
 	emptyTitle: "No free times on this day",
 	emptyDescription: "Another day may still have room.",
 	nextFree: "Next free day",
@@ -138,6 +144,12 @@ const DEFAULT_LABELS: SlotPickerLabels = {
 	loaded: (free) => (free === 1 ? "1 free time" : `${free} free times`),
 	timeZone: (zone) => `Times are in ${zone}.`,
 };
+
+/** The radios or checkboxes, and not the hidden field that holds the form. */
+const SLOT_INPUTS = "input:not([aria-hidden])";
+
+/** What can take the focus in the picker. */
+const USABLE = `${SLOT_INPUTS}:enabled, button:enabled`;
 
 const subscribeToNothing = () => () => {};
 
@@ -186,6 +198,11 @@ function createFormat(locale: string, hourCycle: "h12" | "h23" | undefined, time
 			};
 		};
 	};
+	// Minutes a clock in the zone shown is ahead of UTC.
+	const offset = (date: Date) => {
+		const { day, hour, minute } = shown(date);
+		return Date.parse(`${day}T00:00:00Z`) / 60_000 + hour * 60 + Number(minute) - Math.floor(date.getTime() / 60_000);
+	};
 	const list = new Intl.ListFormat(locale, { type: "conjunction" });
 	const own = fields(undefined);
 	const shown = fields(timeZone);
@@ -196,6 +213,8 @@ function createFormat(locale: string, hourCycle: "h12" | "h23" | undefined, time
 			zone.formatToParts(date).find((part) => part.type === "timeZoneName")?.value ?? timeZone ?? "",
 		list: (texts: string[]) => list.format(texts),
 		fields: shown,
+		// Whether the clock changes between two moments.
+		clockChanges: (start: Date, end: Date) => offset(start) !== offset(end),
 		// Whether a clock in the person's own time zone shows something else.
 		differs: (date: Date) => {
 			const [a, b] = [own(date), shown(date)];
@@ -211,6 +230,7 @@ interface SlotOptionProps {
 	/** Line under the time. */
 	note: string;
 	type: "radio" | "checkbox";
+	/** Chosen, and still free. */
 	checked: boolean;
 	/** Chosen, but taken by someone else since. */
 	lost: boolean;
@@ -253,7 +273,6 @@ function SlotOption({
 					: "cursor-pointer shadow-xs hover:bg-accent hover:text-accent-foreground active:scale-[0.98] motion-reduce:active:scale-100",
 				(taken || disabled) && "border-dashed bg-muted/40 text-muted-foreground shadow-none",
 				checked &&
-					!lost &&
 					"border-solid border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground forced-colors:forced-color-adjust-none forced-colors:!bg-[Highlight] forced-colors:!text-[HighlightText]",
 				lost && "border-solid border-destructive",
 			)}
@@ -261,12 +280,14 @@ function SlotOption({
 			<input
 				type={type}
 				className="sr-only"
-				// A lost time must not be submitted. A radio stays in its group, since it is disabled.
-				name={type === "checkbox" && lost ? undefined : (name ?? groupName)}
+				// A lost time must not be submitted.
+				name={lost ? undefined : (name ?? groupName)}
 				// Pointing `form` at no real form keeps an unnamed picker out of the form's data.
 				form={name ? undefined : groupName}
 				value={slot.id}
-				checked={checked}
+				// A lost checkbox stays checked, to be unchecked. A lost radio would meet
+				// `required` with nothing to submit, and take the group's only tab stop.
+				checked={checked || (lost && type === "checkbox")}
 				disabled={disabled}
 				required={required}
 				aria-label={note ? `${time}, ${note}` : time}
@@ -304,7 +325,7 @@ function SlotOption({
  *     { id: "c", start: new Date(2026, 11, 24, 14), state: "taken" },
  *   ]}
  *   value={slotId}
- *   onChange={setSlotId}
+ *   onValueChange={setSlotId}
  *   onNextFree={goToNextFreeDay}
  * />
  * ```
@@ -349,14 +370,18 @@ export function SlotPicker(props: SlotPickerProps) {
 	const lostId = React.useId();
 	const groupName = React.useId();
 	const headingId = React.useId();
+	/** Whether the form was sent without a required time. */
+	const [asked, setAsked] = React.useState(false);
 
 	// The browser checks whichever inputs it holds as the default, so point those
 	// at the slots to show.
 	useFormReset(rootRef, () => {
 		const target = toIds(valueProp) ?? toIds(defaultValue) ?? [];
-		for (const input of rootRef.current?.querySelectorAll("input") ?? []) {
-			input.defaultChecked = target.includes(input.value);
+		for (const input of rootRef.current?.querySelectorAll<HTMLInputElement>(SLOT_INPUTS) ?? []) {
+			const isTaken = shown.some((slot) => slot.id === input.value && slot.state === "taken");
+			input.defaultChecked = target.includes(input.value) && (multiple || !isTaken);
 		}
+		setAsked(false);
 		if (valueProp === undefined) setChosen(toIds(defaultValue) ?? []);
 	});
 
@@ -383,6 +408,21 @@ export function SlotPicker(props: SlotPickerProps) {
 	const lost = loading ? [] : shown.filter((slot) => slot.state === "taken" && chosen.includes(slot.id));
 	const free = shown.filter((slot) => slot.state !== "taken").length;
 
+	const isMet = !loading && shown.some((slot) => slot.state !== "taken" && chosen.includes(slot.id));
+	const isMissing = required && !multiple && !disabled && !isMet;
+	// Named radios stop the form themselves. Without a name, or without a radio to
+	// check, a hidden field does.
+	const needsField = isMissing && (name === undefined || loading || free === 0);
+	if (asked && !needsField) setAsked(false);
+
+	/** Focus the chosen time, else the first thing that can be used, else the frame. */
+	const focusUsable = () => {
+		const root = rootRef.current;
+		const target =
+			root?.querySelector<HTMLElement>(`${SLOT_INPUTS}:checked:enabled`) ?? root?.querySelector<HTMLElement>(USABLE);
+		(target ?? root)?.focus();
+	};
+
 	// Say how many times there are, but only when loading ends: a background
 	// refresh every few seconds must not talk.
 	const [wasLoading, setWasLoading] = React.useState(loadingProp);
@@ -396,17 +436,14 @@ export function SlotPicker(props: SlotPickerProps) {
 	React.useEffect(() => {
 		if (!focusTimes.current || loading) return;
 		const active = document.activeElement;
-		if (active && active !== document.body) {
+		if (active && active !== document.body && active !== rootRef.current) {
 			// Still on the button, or the person has gone elsewhere.
 			if (!rootRef.current?.contains(active) || active instanceof HTMLInputElement) focusTimes.current = false;
 			return;
 		}
-		const target =
-			rootRef.current?.querySelector<HTMLElement>("input:checked:enabled") ??
-			rootRef.current?.querySelector<HTMLElement>("input:enabled, button:enabled");
-		if (!target) return;
+		if (!rootRef.current?.querySelector(USABLE)) return;
 		focusTimes.current = false;
-		target.focus();
+		focusUsable();
 	});
 
 	// When the clock goes back, an hour comes twice. The time zone tells them apart.
@@ -415,9 +452,15 @@ export function SlotPicker(props: SlotPickerProps) {
 		const text = format.time(start);
 		startsByTime.set(text, (startsByTime.get(text) ?? new Set()).add(start.getTime()));
 	}
+	const spansChange = (slot: SlotPickerSlot) => slot.end !== undefined && format.clockChanges(slot.start, slot.end);
 	const startText = (slot: SlotPickerSlot) => {
 		const text = format.time(slot.start);
-		return (startsByTime.get(text)?.size ?? 0) > 1 ? format.timeWithZone(slot.start) : text;
+		const isTwice = (startsByTime.get(text)?.size ?? 0) > 1;
+		return isTwice || spansChange(slot) ? format.timeWithZone(slot.start) : text;
+	};
+	const timeText = (slot: SlotPickerSlot) => {
+		if (!slot.end) return startText(slot);
+		return `${startText(slot)} – ${spansChange(slot) ? format.timeWithZone(slot.end) : format.time(slot.end)}`;
 	};
 
 	const headingOf = (slot: SlotPickerSlot) => {
@@ -435,16 +478,27 @@ export function SlotPicker(props: SlotPickerProps) {
 		else groups.set(heading, [slot]);
 	}
 
+	/** Leave a checkbox that is about to be disabled, for the nearest one that can be used. */
+	const leave = (id: string) => {
+		const root = rootRef.current;
+		const inputs = [...(root?.querySelectorAll<HTMLInputElement>(`${SLOT_INPUTS}:enabled`) ?? [])];
+		const index = inputs.findIndex((input) => input.value === id);
+		if (index === -1 || inputs[index] !== document.activeElement) return;
+		const target = inputs[index + 1] ?? inputs[index - 1] ?? root?.querySelector<HTMLElement>("button:enabled");
+		(target ?? root)?.focus();
+	};
+
 	const toggle = (slot: SlotPickerSlot) => {
 		if (props.multiple) {
+			if (slot.state === "taken") leave(slot.id);
 			const next = chosen.includes(slot.id)
 				? chosen.filter((id) => id !== slot.id)
 				: [...chosen, slot.id];
 			setChosen(next);
-			props.onChange?.(next);
+			props.onValueChange?.(next);
 		} else {
 			setChosen([slot.id]);
-			props.onChange?.(slot.id, slot);
+			props.onValueChange?.(slot.id, slot);
 		}
 	};
 
@@ -474,8 +528,10 @@ export function SlotPicker(props: SlotPickerProps) {
 	return (
 		<div
 			ref={setRoot}
+			// Takes the focus when nothing in it can: while loading, or on a full day.
+			tabIndex={-1}
 			aria-busy={loading || undefined}
-			className={cn("grid w-full min-w-0 gap-[var(--space-4,1rem)] text-foreground", className)}
+			className={cn("relative grid w-full min-w-0 gap-[var(--space-4,1rem)] text-foreground", className)}
 		>
 			<p role="status" className="sr-only">
 				{loadingProp ? labels.loading : loadedText}
@@ -487,6 +543,11 @@ export function SlotPicker(props: SlotPickerProps) {
 			<p id={lostId} role="alert" className={lost.length > 0 ? "text-sm font-medium text-destructive" : "sr-only"}>
 				{lost.length > 0 ? labels.lost(format.list(lost.map(startText)), lost.length) : null}
 			</p>
+			{asked && lost.length === 0 ? (
+				<p role="alert" className="text-sm font-medium text-destructive">
+					{labels.required}
+				</p>
+			) : null}
 			{loading ? (
 				<div aria-hidden="true" className="grid gap-[var(--space-2,0.5rem)]" style={columns}>
 					{Array.from({ length: 9 }, (_, index) => (
@@ -544,15 +605,14 @@ export function SlotPicker(props: SlotPickerProps) {
 								{group.map((slot) => {
 									const isChosen = chosen.includes(slot.id);
 									const isTaken = slot.state === "taken";
-									const start = startText(slot);
 									return (
 										<SlotOption
 											key={slot.id}
 											slot={slot}
-											time={slot.end ? `${start} – ${format.time(slot.end)}` : start}
+											time={timeText(slot)}
 											note={isTaken ? labels.taken : slot.state === "few" ? labels.few(slot.left) : ""}
 											type={multiple ? "checkbox" : "radio"}
-											checked={isChosen}
+											checked={isChosen && !isTaken}
 											lost={isTaken && isChosen}
 											// One of several that was taken can still be unchecked.
 											disabled={disabled || (isTaken && !(multiple && isChosen))}
@@ -566,6 +626,17 @@ export function SlotPicker(props: SlotPickerProps) {
 							</div>
 						</div>
 					))}
+				</div>
+			) : null}
+			{needsField ? (
+				<div className="contents" onInvalid={() => setAsked(true)}>
+					<DateFormInput
+						value=""
+						error={labels.required}
+						// The browser goes to the field that is wrong. Pass that on to something usable.
+						onFocusRequest={focusUsable}
+						onReset={() => {}}
+					/>
 				</div>
 			) : null}
 		</div>

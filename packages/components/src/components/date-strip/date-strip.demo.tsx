@@ -19,7 +19,7 @@ export function DateStripDemo() {
 					aria-label="Day"
 					now={TODAY}
 					value={day}
-					onChange={setDay}
+					onValueChange={setDay}
 					closed={(date) =>
 						date.getDate() === 25 && date.getMonth() === 11
 							? "Public holiday"

@@ -11,16 +11,23 @@ import {
 	usePersistentState,
 } from "@hex-core/components";
 
-let blocked = false;
-
-/** The browser's storage, with a switch that makes it refuse to write. */
-const demoStorage: PersistentStorage = {
-	getItem: (key) => window.localStorage.getItem(key),
-	setItem: (key, value) => {
-		if (blocked) throw new Error("The storage is full");
-		window.localStorage.setItem(key, value);
-	},
-};
+/**
+ * The browser's storage, with a switch that makes it refuse to write.
+ * @returns The storage, and `refuse` to turn the switch
+ */
+function refusingStorage(): PersistentStorage & { refuse: (on: boolean) => void } {
+	let refusing = false;
+	return {
+		getItem: (key) => window.localStorage.getItem(key),
+		setItem: (key, value) => {
+			if (refusing) throw new Error("The storage is full");
+			window.localStorage.setItem(key, value);
+		},
+		refuse: (on) => {
+			refusing = on;
+		},
+	};
+}
 
 /**
  * Check a stored note.
@@ -39,18 +46,17 @@ function parseNote(stored: unknown): string {
  * @returns The demo
  */
 export function NoticeBarDemo() {
+	const [storage] = React.useState(refusingStorage);
 	const [note, setNote, status] = usePersistentState("hex-notice-bar-demo", "", {
 		parse: parseNote,
-		storage: () => demoStorage,
+		storage: () => storage,
 	});
 	const [refuse, setRefuse] = React.useState(false);
 
 	React.useEffect(() => {
-		blocked = refuse;
-		return () => {
-			blocked = false;
-		};
-	}, [refuse]);
+		storage.refuse(refuse);
+		return () => storage.refuse(false);
+	}, [refuse, storage]);
 
 	return (
 		<div className="grid w-full max-w-lg gap-6">

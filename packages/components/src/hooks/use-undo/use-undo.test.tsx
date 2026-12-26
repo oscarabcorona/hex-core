@@ -181,6 +181,49 @@ describe("useUndo", () => {
 		});
 	});
 
+	it("takes a key that is named twice as one", () => {
+		const { result, values, set, call } = setup();
+		const first = set("a", 1);
+		const second = set("a", 2, ["a", "a"]);
+		expect(call(() => result.current.undo(second)).ok).toBe(true);
+		expect(call(() => result.current.undo(first)).ok).toBe(true);
+		expect(values.a).toBe(0);
+	});
+
+	it.each(["undo", "redo"] as const)("stays empty when %s clears the record", (direction) => {
+		const { result } = renderHook(() => useUndo());
+		let clears = false;
+		const replace = () => {
+			if (clears) result.current.clear();
+		};
+		act(() => {
+			const id = result.current.run({ label: "x", keys: ["x"], redo: replace, undo: replace });
+			if (direction === "redo") result.current.undo(id);
+			clears = true;
+			expect(result.current[direction](id).ok).toBe(true);
+			expect(result.current[direction](id)).toMatchObject({ ok: false, reason: "gone" });
+		});
+		expect(result.current.steps).toEqual([]);
+	});
+
+	it("keeps what touch says inside an undo", () => {
+		const { result } = renderHook(() => useUndo());
+		const nothing = () => {};
+		act(() => {
+			const older = result.current.run({ label: "older", keys: ["x"], redo: nothing, undo: nothing });
+			const newer = result.current.run({
+				label: "newer",
+				keys: ["x"],
+				redo: nothing,
+				undo: () => result.current.touch(["x"]),
+			});
+			expect(result.current.undo(newer).ok).toBe(true);
+			// Something else changed x during the undo, so neither step fits it any more.
+			expect(result.current.undo(older)).toMatchObject({ ok: false, reason: "changed" });
+			expect(result.current.redo(newer)).toMatchObject({ ok: false, reason: "gone" });
+		});
+	});
+
 	it("keeps the same functions between renders", () => {
 		const { result, set } = setup();
 		const { undo, run } = result.current;

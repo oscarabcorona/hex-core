@@ -183,7 +183,8 @@ export function useUndo<Data = undefined>(options: UseUndoOptions<Data> = {}): U
 			const journal = journalRef.current;
 			journal.count += 1;
 			const versions = new Map<string, { before: number; after: number }>();
-			for (const key of keys) {
+			// A key named twice is one key.
+			for (const key of new Set(keys)) {
 				versions.set(key, { before: journal.versions.get(key) ?? 0, after: journal.count });
 				journal.versions.set(key, journal.count);
 			}
@@ -226,13 +227,27 @@ export function useUndo<Data = undefined>(options: UseUndoOptions<Data> = {}): U
 			const message = optionsRef.current.check?.(entry.step, direction);
 			if (message) return { ok: false, reason: "blocked", message, step: entry.step };
 
-			// First the caller's part: if it throws, the step stays as it was.
-			entry[direction]();
+			const step: UndoStep<Data> = { ...entry.step, state: direction === "undo" ? "undone" : "done" };
+			const previous = journal.entries;
+			const taken = [...previous.filter((other) => other !== entry), { ...entry, step }];
 			for (const [key, { before, after }] of entry.versions) {
 				journal.versions.set(key, direction === "undo" ? before : after);
 			}
-			const step: UndoStep<Data> = { ...entry.step, state: direction === "undo" ? "undone" : "done" };
-			save([...journal.entries.filter((other) => other !== entry), { ...entry, step }]);
+			// Written down before the caller's part, which may itself call `clear` or
+			// `touch`: those then find the record as it is, and have the last word.
+			save(taken);
+			try {
+				entry[direction]();
+			} catch (error) {
+				// The step stays as it was, unless the caller's part changed the record.
+				if (journal.entries === taken) {
+					for (const [key, { before, after }] of entry.versions) {
+						journal.versions.set(key, direction === "undo" ? after : before);
+					}
+					save(previous);
+				}
+				throw error;
+			}
 			return { ok: true, step };
 		};
 

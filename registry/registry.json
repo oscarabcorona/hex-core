@@ -1199,6 +1199,8 @@
         "app shell"
       ],
       "internalDeps": [
+        "primitives/button/button",
+        "primitives/indicator/indicator",
         "lib/utils"
       ],
       "tokenBudget": 4748
@@ -1576,7 +1578,7 @@
         "primitives/skeleton/skeleton",
         "lib/utils"
       ],
-      "tokenBudget": 10289
+      "tokenBudget": 11241
     },
     {
       "name": "date-time-picker",
@@ -2358,7 +2360,7 @@
         "primitives/segmented-control/segmented-control",
         "lib/utils"
       ],
-      "tokenBudget": 11539
+      "tokenBudget": 11754
     },
     {
       "name": "slot-picker",
@@ -2381,7 +2383,7 @@
         "primitives/skeleton/skeleton",
         "lib/utils"
       ],
-      "tokenBudget": 12247
+      "tokenBudget": 13129
     },
     {
       "name": "sonner",

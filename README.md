@@ -142,7 +142,7 @@ This copies the skills into `.claude/skills/` so any agent working in your repo 
 
 **365 registry items** across three render targets.
 
-**264 for React DOM**: 58 primitives (Button, Input, NumberField, SegmentedControl, Rating, …), 80 compounds (Combobox, DataTable, DateRangePicker, Schedule, Chart, Carousel, TreeSelect, RichText, Tour, …), 43 section blocks (auth, pricing, settings, dashboard, …), 32 AI-native (Composer, Message, Reasoning, ToolCall, Confirmation, Questionnaire, Trace, Terminal, Canvas, Diagram, AudioPlayer, AudioWaveform, SpeechRecognition, …), 23 artifact diagrams (sankey, mindmap, gantt, …), 26 motion primitives (Motion factory, Presence, Timeline composer, useAnimate, useScroll, …), and 2 hooks. DataTable rows and Tree top-level nodes also opt into drag-to-reorder via the shared DnD primitive set.
+**271 for React DOM**: 58 primitives (Button, Input, NumberField, SegmentedControl, Rating, …), 85 compounds (Combobox, DataTable, DateRangePicker, Schedule, Chart, Carousel, TreeSelect, RichText, Tour, …), 43 section blocks (auth, pricing, settings, dashboard, …), 32 AI-native (Composer, Message, Reasoning, ToolCall, Confirmation, Questionnaire, Trace, Terminal, Canvas, Diagram, AudioPlayer, AudioWaveform, SpeechRecognition, …), 23 artifact diagrams (sankey, mindmap, gantt, …), 26 motion primitives (Motion factory, Presence, Timeline composer, useAnimate, useScroll, …), and 4 hooks. DataTable rows and Tree top-level nodes also opt into drag-to-reorder via the shared DnD primitive set.
 
 **26 for React Native** (see below).
 

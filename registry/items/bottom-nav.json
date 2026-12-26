@@ -183,6 +183,8 @@
       "tailwind-merge"
     ],
     "internal": [
+      "primitives/button/button",
+      "primitives/indicator/indicator",
       "lib/utils"
     ],
     "peer": [
@@ -233,6 +235,7 @@
       "A badge label that is only the number: write what it counts, such as \"3 unread\"",
       "Putting text or icons in the child of asChild: it must be empty, since the item fills it",
       "An uneven number of items around the main button, which moves it out of the middle",
+      "Something else at the foot of the screen, such as an ActionBar, FloatingActionButton, BackToTop or a bottom NoticeBar: they cover each other. Raise the other one by the bar's height, for example bottom-[calc(var(--bottom-nav-height,0px)+1.5rem)]",
       "Hiding the bar on wide screens without another way to the same places"
     ],
     "antiPatterns": [
