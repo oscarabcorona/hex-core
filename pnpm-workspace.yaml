@@ -15,7 +15,7 @@ packages:
 catalog:
   # Toolchain
   eslint: ^10.17.0
-  tsdown: ^0.23.11
+  tsdown: ^0.23.12
   tsx: ^4.23.16
   typescript: ^6.0.3
   vitest: ^5.1.2
@@ -32,7 +32,7 @@ catalog:
   "@types/react-dom": ^19.3.0
 
   # Shared runtime
-  "@hookform/resolvers": ^7.0.26
+  "@hookform/resolvers": ^7.0.29
   gpt-tokenizer: ^4.1.2
-  react-resizable-panels: ^4.28.0
+  react-resizable-panels: ^4.28.1
   zod: ^4.6.7
